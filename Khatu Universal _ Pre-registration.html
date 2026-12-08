@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Khatu Universal | Pre-registration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFFFF;--ink:#14173F;--indigo:#1B2063;--indigo2:#2A3092;--marigold:#F5A524;--marigold-d:#C97F00;--mist:#E8EAF8;--soft:#F5F6FD;--text:#2B2E55;--muted:#6B6F99;
+--pt:env(safe-area-inset-top,0px);--pb:env(safe-area-inset-bottom,0px)}
+:root:not([data-theme="light"]){color-scheme:light}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Instrument Sans",system-ui,sans-serif;line-height:1.55;padding:var(--pt) 0 var(--pb);overflow-x:hidden}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 20px 64px}
+.brand{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:1.3rem;color:var(--indigo);display:flex;align-items:center;gap:10px}
+.brand i{width:14px;height:14px;border-radius:50%;background:var(--marigold);box-shadow:0 0 0 4px var(--mist)}
+.brand b{color:var(--marigold-d)}
+.hero{display:grid;gap:36px;margin-top:40px;grid-template-columns:1fr}
+@media(min-width:900px){.hero{grid-template-columns:1fr 1.02fr;gap:64px;align-items:start;margin-top:72px}}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--soft);border:2px solid var(--mist);color:var(--indigo);font-weight:700;border-radius:999px;padding:7px 16px;font-size:.92rem}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--marigold)}
+h1{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;color:var(--ink);font-size:clamp(2.7rem,8.4vw,5rem);line-height:1;letter-spacing:-.035em;margin-top:22px}
+h1 .live{color:var(--indigo);background:linear-gradient(transparent 68%,rgba(245,165,36,.45) 68%)}
+#tap{-webkit-tap-highlight-color:transparent;user-select:none;cursor:default}
+.steps{list-style:none;padding:0;margin-top:34px;display:grid;gap:14px}
+.steps li{display:flex;gap:14px;align-items:center;font-weight:600;color:var(--ink)}
+.steps b{flex:none;width:34px;height:34px;border-radius:50%;background:var(--indigo);color:var(--marigold);display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif}
+.card{position:relative;background:linear-gradient(165deg,#2A3092,#1B2063 60%);color:#fff;border-radius:30px;padding:30px 22px;box-shadow:0 30px 60px -28px rgba(27,32,99,.6)}
+
+.card h2{font-family:"Bricolage Grotesque",sans-serif;font-size:1.6rem;font-weight:800;letter-spacing:-.01em}
+.sub{color:#C9CCF0;font-size:.94rem;margin:4px 0 6px}
+.step{display:flex;align-items:center;gap:10px;margin:24px 0 10px;font-weight:700;font-size:.95rem;color:#fff}
+.step span{width:24px;height:24px;border-radius:50%;background:var(--marigold);color:var(--ink);display:grid;place-items:center;font-size:.8rem}
+label{display:block;font-weight:600;font-size:.85rem;margin:12px 0 6px;color:#C9CCF0}
+input,textarea{width:100%;font:inherit;font-size:1rem;padding:14px 15px;border-radius:14px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff}
+input::placeholder,textarea::placeholder{color:#9BA0D6}
+input:focus,textarea:focus{border-color:var(--marigold);outline:0;background:rgba(255,255,255,.13)}
+input[type=file]{padding:12px;border-style:dashed;font-size:.9rem;color:#C9CCF0}
+::file-selector-button{font:inherit;font-weight:700;background:var(--marigold);color:var(--ink);border:0;border-radius:9px;padding:7px 12px;margin-right:12px;cursor:pointer}
+textarea{min-height:96px;resize:vertical}
+button:focus-visible,a:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+.amts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.amt{font:inherit;font-weight:800;font-size:1.15rem;padding:15px 0;border-radius:14px;border:1.5px solid rgba(255,255,255,.25);background:transparent;color:#fff;cursor:pointer;font-family:"Bricolage Grotesque",sans-serif}
+.amt[aria-pressed=true]{background:var(--marigold);border-color:var(--marigold);color:var(--ink)}
+.paylink{display:block;margin-top:12px;text-align:center;text-decoration:none;font-weight:700;color:var(--ink);background:#fff;border-radius:14px;padding:13px}
+.qrbtn{display:block;width:100%;margin-top:10px;font:inherit;font-weight:700;padding:12px;border-radius:14px;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:#fff;cursor:pointer}
+.qrbox{margin-top:12px;background:#fff;border-radius:16px;padding:16px;text-align:center;color:var(--ink);font-size:.9rem}
+.qrbox[hidden]{display:none}
+.qrbox img{display:block;width:200px;height:200px;margin:0 auto 8px}
+.btn{width:100%;margin-top:22px;font:inherit;font-weight:800;font-size:1.05rem;padding:16px;border:0;border-radius:16px;background:var(--marigold);color:var(--ink);cursor:pointer}
+.btn:hover{background:#FFB742}.btn[disabled]{opacity:.6;cursor:wait}
+.btn.sm{width:auto;margin-top:8px;padding:9px 14px;font-size:.92rem;border-radius:10px}
+.msg{margin-top:12px;font-size:.92rem;min-height:1.4em}.msg.ok{color:#8FF0BE}.msg.err{color:#FFB4A8}
+#doneView{display:none;text-align:center;padding:10px 0}
+.refund{margin-top:72px;background:var(--soft);border-radius:30px;padding:30px 22px;display:grid;gap:22px}
+@media(min-width:900px){.refund{grid-template-columns:.8fr 1.2fr;gap:56px;padding:44px}}
+.refund h2{font-family:"Bricolage Grotesque",sans-serif;color:var(--ink);font-size:1.8rem;line-height:1.1;letter-spacing:-.02em}
+.refund p{color:var(--muted);margin-top:10px}
+.refund label{color:var(--ink)}
+.refund input,.refund textarea{background:#fff;color:var(--ink);border:1.5px solid var(--mist)}
+.refund input::placeholder,.refund textarea::placeholder{color:#9A9DC0}
+.refund input:focus,.refund textarea:focus{border-color:var(--indigo);background:#fff}
+.refund input[type=file]{color:var(--muted)}
+.refund .btn{background:var(--indigo);color:#fff}.refund .btn:hover{background:var(--indigo2)}
+.refund .btn.alt{background:#fff;color:var(--indigo);border:2px solid var(--mist);margin-top:10px}
+.refund .msg.ok{color:#1E8E5A}.refund .msg.err{color:#C0392B}
+.reply{margin-top:10px;background:#fff;border:2px solid var(--mist);border-radius:14px;padding:14px;color:var(--ink);white-space:pre-wrap;display:none}
+.ov{position:fixed;inset:0;background:rgba(20,23,63,.72);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.ov.on{display:flex}
+.pop{background:#fff;border-radius:28px;padding:30px 20px;max-width:420px;width:100%;text-align:center;color:var(--ink)}
+.pop h2{font-family:"Bricolage Grotesque",sans-serif;font-size:2rem;color:var(--indigo);line-height:1.1}
+.pop p{color:var(--muted);margin-top:8px}
+.scratch{position:relative;width:100%;max-width:340px;height:170px;margin:20px auto 6px;border-radius:20px;overflow:hidden;background:var(--mist);touch-action:none}
+.scratch .code{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.scratch .code small{color:var(--muted);font-size:.85rem}
+.scratch .code strong{font-family:"Bricolage Grotesque",sans-serif;font-size:2.5rem;letter-spacing:.05em;color:var(--indigo)}
+.scratch canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+.pop .btn{display:none;background:var(--indigo);color:#fff}
+.fail .xmark{width:64px;height:64px;border-radius:50%;background:#C0392B;color:#fff;font-size:2rem;display:grid;place-items:center;margin:0 auto 14px}
+.fail h2{color:#C0392B}
+.pop.fail .btn{display:block}
+.adm{background:#fff;border-radius:22px;max-width:760px;width:100%;max-height:100%;overflow:auto;padding:22px 18px;color:var(--ink)}
+.adm h2{font-family:"Bricolage Grotesque",sans-serif;color:var(--indigo)}
+.adm input,.adm textarea{background:#fff;color:var(--ink);border:2px solid var(--mist)}
+.tabs{display:flex;gap:8px;margin:12px 0}
+.tabs button{font:inherit;font-weight:600;padding:8px 14px;border-radius:999px;border:2px solid var(--mist);background:#fff;color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.item{border:2px solid var(--mist);border-radius:14px;padding:12px;margin-top:10px;font-size:.93rem;overflow-wrap:anywhere}
+.item .meta,.adm .meta{color:var(--muted);font-size:.85rem}
+.item .user{margin-top:6px;white-space:pre-wrap}
+.item img{max-width:100%;margin-top:8px;border-radius:10px}
+.adm .btn{margin-top:8px;background:var(--indigo);color:#fff}.adm .x{float:right;background:none;border:0;font-size:1.6rem;cursor:pointer;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><i></i><span>Khatu <b>Universal</b></span></div>
+
+  <div class="hero">
+    <section>
+      <span class="pill">Pre-registration now</span>
+      <h1>Khatu Universal is <span class="live">live on <span id="tap">24</span> December</span></h1>
+      <ol class="steps">
+        <li><b>1</b>Pay by UPI</li>
+        <li><b>2</b>Upload your payment proof</li>
+        <li><b>3</b>Scratch your card and get your code</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      
+      <div id="formView">
+        <h2>Reserve your spot</h2>
+        <p class="sub">It takes less than a minute.</p>
+
+        <div class="step"><span>1</span><div id="al">Choose amount and pay</div></div>
+        <div class="amts" role="group" aria-labelledby="al">
+          <button class="amt" type="button" data-v="1" aria-pressed="false">₹1</button>
+          <button class="amt" type="button" data-v="5" aria-pressed="true">₹5</button>
+          <button class="amt" type="button" data-v="10" aria-pressed="false">₹10</button>
+          <button class="amt" type="button" data-v="20" aria-pressed="false">₹20</button>
+        </div>
+        <a class="paylink" id="payLink" href="/pay?am=5">Pay ₹5 with your UPI app</a>
+        <button class="qrbtn" id="qrBtn" type="button">Generate QR</button>
+        <div class="qrbox" id="qrBox" hidden><img id="qrImg" alt="UPI QR code"><div id="qrNote"></div></div>
+
+        <div class="step"><span>2</span>Your details</div>
+        <label for="phone">Mobile number</label>
+        <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10-digit number">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+
+        <div class="step"><span>3</span>Payment proof</div>
+        <label for="utr">UTR number</label>
+        <input id="utr" type="text" inputmode="numeric" maxlength="12" placeholder="12-digit UTR from your UPI app">
+        <label for="shot">Payment screenshot</label>
+        <input id="shot" type="file" accept="image/*">
+
+        <button class="btn" id="submit" type="button">Submit and get scratch card</button>
+        <div class="msg" id="msg" role="status"></div>
+      </div>
+
+      <div id="doneView">
+        <h2>You are registered</h2>
+        <p class="sub">Your scratch card is ready.</p>
+        <button class="btn" id="again" type="button">View scratch card</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="refund" id="refund">
+    <div>
+      <h2>Paid the wrong amount or to the wrong place?</h2>
+      <p>Send us the details with your payment screenshot. We will reply to you right here.</p>
+    </div>
+    <div>
+      <label for="rphone">Mobile number</label>
+      <input id="rphone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number">
+      <label for="rutr">UTR number</label>
+      <input id="rutr" type="text" inputmode="numeric" maxlength="12" placeholder="12-digit UTR">
+      <label for="rshot">Screenshot of the payment you made</label>
+      <input id="rshot" type="file" accept="image/*">
+      <label for="rmsg">What went wrong</label>
+      <textarea id="rmsg" placeholder="Example: I sent ₹50 instead of ₹5."></textarea>
+      <button class="btn" id="rsubmit" type="button">Send return request</button>
+      <button class="btn alt" id="chk" type="button">Check reply</button>
+      <div class="msg" id="rmsgOut" role="status"></div>
+      <div class="reply" id="rep"></div>
+    </div>
+  </section>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ph">
+  <div class="pop">
+    <h2 id="ph">Congratulations!</h2>
+    <p>Your payment is successful. Here is your scratch card.</p>
+    <div class="scratch" id="scratch">
+      <div class="code"><small>Your code</small><strong id="codeText">--</strong></div>
+      <canvas id="cv"></canvas>
+    </div>
+    <p id="hint">Use your finger or mouse to scratch.</p>
+    <button class="btn" id="closePop" type="button">Done</button>
+  </div>
+</div>
+<canvas id="cf"></canvas>
+
+<div class="ov" id="fov" role="alertdialog" aria-modal="true" aria-labelledby="fh">
+  <div class="pop fail">
+    <div class="xmark">✕</div>
+    <h2 id="fh">No, this payment has failed.</h2>
+    <p>We could not verify it. The UTR and screenshot must be from your payment made today. Please check and try again.</p>
+    <button class="btn" id="fclose" type="button">Try again</button>
+  </div>
+</div>
+
+<div class="ov" id="aov" role="dialog" aria-modal="true">
+  <div class="adm" id="adm"></div>
+</div>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  function say(e,t,c){e.textContent=t;e.className="msg "+(c||"")}
+  var okPhone=function(v){return /^[6-9]\d{9}$/.test(v)},okUtr=function(v){return /^\d{12}$/.test(v)};
+  var net=function(e){return e instanceof SyntaxError||e.message==="Failed to fetch"?"Server is not connected yet.":e.message};
+
+  var amount=5,btns=document.querySelectorAll(".amt");
+  btns.forEach(function(b){b.addEventListener("click",function(){amount=+b.dataset.v;
+    $("payLink").href="/pay?am="+amount;$("payLink").textContent="Pay ₹"+amount+" with your UPI app";if(!$("qrBox").hidden)showQr();
+    btns.forEach(function(x){x.setAttribute("aria-pressed",x===b)})})});
+
+  function showQr(){var img=$("qrImg");$("qrBox").hidden=false;$("qrNote").textContent="Scan with any UPI app to pay ₹"+amount+".";img.style.display="";img.src="/qr?am="+amount+"&t="+Date.now()}
+  $("qrImg").onerror=function(){this.style.display="none";$("qrNote").textContent="Server is not connected yet."};
+  $("qrBtn").onclick=function(){if($("qrBox").hidden){showQr();this.textContent="Hide QR"}else{$("qrBox").hidden=true;this.textContent="Generate QR"}};
+  function confetti(){
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    var cv=$("cf"),c=cv.getContext("2d");cv.width=innerWidth;cv.height=innerHeight;
+    var cols=["#F5A524","#1B2063","#FFD27A","#6C74E0","#FFFFFF"],ps=[],i;
+    for(i=0;i<160;i++){var l=i%2===0;ps.push({x:l?0:cv.width,y:cv.height,vx:(l?1:-1)*(4+Math.random()*9),vy:-(10+Math.random()*13),
+      s:6+Math.random()*7,c:cols[i%5],r:Math.random()*6,vr:(Math.random()-.5)*.4})}
+    var f=0;(function a(){c.clearRect(0,0,cv.width,cv.height);
+      ps.forEach(function(p){p.vy+=.28;p.vx*=.992;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;c.save();c.translate(p.x,p.y);c.rotate(p.r);
+        c.fillStyle=p.c;c.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);c.restore()});
+      if(++f<180)requestAnimationFrame(a);else c.clearRect(0,0,cv.width,cv.height)})();
+  }
+
+  var scratchReady=false;
+  function initScratch(){
+    var box=$("scratch"),cv=$("cv"),w=box.clientWidth,h=box.clientHeight,r=window.devicePixelRatio||1;
+    cv.width=w*r;cv.height=h*r;cv.style.display="block";var c=cv.getContext("2d");c.scale(r,r);
+    var g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,"#F5A524");g.addColorStop(1,"#C97F00");
+    c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle="#14173F";c.font="700 20px Bricolage Grotesque, sans-serif";
+    c.textAlign="center";c.fillText("Scratch here",w/2,h/2+7);c.globalCompositeOperation="destination-out";
+    var down=false,n=0;
+    function dot(e){var b=cv.getBoundingClientRect();c.beginPath();c.arc(e.clientX-b.left,e.clientY-b.top,22,0,7);c.fill();
+      if(++n%10===0){var d=c.getImageData(0,0,cv.width,cv.height).data,t=0,k=0;
+        for(var i=3;i<d.length;i+=64){k++;if(d[i]===0)t++}
+        if(t/k>.5){cv.style.display="none";$("hint").textContent="Keep this code safe.";$("closePop").style.display="block"}}}
+    cv.onpointerdown=function(e){down=true;cv.setPointerCapture(e.pointerId);dot(e)};
+    cv.onpointermove=function(e){if(down)dot(e)};cv.onpointerup=function(){down=false};
+  }
+  function openCard(code,fresh){
+    $("codeText").textContent=code;$("ov").classList.add("on");if(location.hash==="#demo")$("closePop").style.display="block";
+    if(!scratchReady){initScratch();scratchReady=true}
+    if(fresh)confetti();
+  }
+  $("closePop").onclick=function(){$("ov").classList.remove("on")};
+  function showFail(){$("fov").classList.add("on")}
+  $("fclose").onclick=function(){$("fov").classList.remove("on")};
+  if(location.hash==="#fail")showFail();
+  var lastCode="";
+  $("again").onclick=function(){openCard(lastCode,false)};
+  function registered(code){lastCode=code;$("formView").style.display="none";$("doneView").style.display="block";openCard(code,true)}
+  if(location.hash==="#demo")registered("KU7Q2M9XAB");
+
+  $("submit").addEventListener("click",async function(){
+    var m=$("msg"),f=$("shot").files[0],phone=$("phone").value.trim(),email=$("email").value.trim(),utr=$("utr").value.trim();
+    if(!okPhone(phone))return say(m,"Enter a valid 10-digit mobile number.","err");
+    if(!/^\S+@\S+\.\S+$/.test(email))return say(m,"Enter a valid email address.","err");
+    if(!okUtr(utr))return say(m,"UTR must be exactly 12 digits.","err");
+    if(!f)return say(m,"Upload your payment screenshot.","err");
+    if(f.size>5*1024*1024)return say(m,"Screenshot must be under 5 MB.","err");
+    var fd=new FormData();fd.append("phone",phone);fd.append("email",email);fd.append("utr",utr);fd.append("amount",amount);fd.append("screenshot",f);
+    this.disabled=true;say(m,"Submitting...");
+    try{var r=await fetch("/api/register",{method:"POST",body:fd}),j=await r.json();
+      if(j.failed){this.disabled=false;say(m,"");return showFail()}
+      if(!r.ok)throw new Error(j.error||"Something went wrong.");registered(j.code);
+    }catch(e){say(m,net(e),"err");this.disabled=false}
+  });
+
+  $("rsubmit").addEventListener("click",async function(){
+    var m=$("rmsgOut"),f=$("rshot").files[0],phone=$("rphone").value.trim(),utr=$("rutr").value.trim(),msg=$("rmsg").value.trim();
+    if(!okPhone(phone))return say(m,"Enter a valid 10-digit mobile number.","err");
+    if(!okUtr(utr))return say(m,"UTR must be exactly 12 digits.","err");
+    if(!f)return say(m,"Upload the screenshot of your payment.","err");
+    if(f.size>5*1024*1024)return say(m,"Screenshot must be under 5 MB.","err");
+    if(msg.length<5)return say(m,"Tell us what went wrong.","err");
+    var fd=new FormData();fd.append("phone",phone);fd.append("utr",utr);fd.append("message",msg);fd.append("screenshot",f);
+    this.disabled=true;say(m,"Sending...");
+    try{var r=await fetch("/api/return-request",{method:"POST",body:fd}),j=await r.json();
+      if(!r.ok)throw new Error(j.error||"Something went wrong.");
+      say(m,"Message sent. We will reply here. Come back and tap Check reply.","ok");
+    }catch(e){say(m,net(e),"err")}
+    this.disabled=false;
+  });
+  $("chk").addEventListener("click",async function(){
+    var m=$("rmsgOut"),rep=$("rep"),p=$("rphone").value.trim(),u=$("rutr").value.trim();
+    if(!okPhone(p)||!okUtr(u))return say(m,"Enter your mobile number and UTR first.","err");
+    try{var r=await fetch("/api/return-status?utr="+u+"&phone="+p),j=await r.json();
+      if(!r.ok)throw new Error(j.error||"Not found.");
+      rep.style.display="block";rep.textContent=j.reply||"No reply yet. Please check again later.";say(m,"");
+    }catch(e){say(m,net(e),"err")}
+  });
+
+  var taps=0,tm,tok="";
+  var DEMO=location.hash==="#demo",DEMO_DATA={returns:[{id:1,phone:"9876543210",utr:"412345678901",message:"I sent 50 rupees instead of 5.",screenshot:"",reply:"",created:"2026-12-08 18:30"},{id:2,phone:"9123456780",utr:"412345678902",message:"Paid to the wrong UPI ID.",screenshot:"",reply:"We have noted this and will respond shortly.",created:"2026-12-08 18:10"}],registrations:[{id:1,phone:"9876543210",email:"demo@example.com",amount:5,utr:"412345678903",code:"KU7Q2M9XAB",screenshot:"",created:"2026-12-08 18:00"}]};
+  $("tap").addEventListener("click",function(){
+    taps++;clearTimeout(tm);tm=setTimeout(function(){taps=0},4000);
+    if(taps>=10){taps=0;adminLogin()}
+  });
+  function adminLogin(){
+    var a=$("adm");a.textContent="";
+    var x=el("button","x","×");x.onclick=function(){$("aov").classList.remove("on")};
+    var pw=el("input");pw.type="password";pw.placeholder="Password";pw.autocomplete="off";
+    var go=el("button","btn","Open"),m=el("div","msg");
+    a.append(x,el("h2",null,"Admin"),pw,go,m);$("aov").classList.add("on");pw.focus();
+    async function doLogin(){
+      if(DEMO){if(pw.value==="12345"){tok="demo";return load()}m.textContent="Wrong password.";m.className="msg err";return}
+      try{var r=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pw.value})}),j=await r.json();
+        if(!r.ok)throw new Error(j.error||"Wrong password.");tok=j.token;load();
+      }catch(e){m.textContent=net(e);m.className="msg err"}
+    }
+    go.onclick=doLogin;pw.onkeydown=function(e){if(e.key==="Enter")doLogin()};
+  }
+  async function call(path,opt){
+    if(tok==="demo"){if(path==="/api/admin/reply"){var b=JSON.parse(opt.body);DEMO_DATA.returns.forEach(function(x){if(x.id===b.id)x.reply=b.reply})}return path==="/api/admin/data"?DEMO_DATA:{ok:true}}
+    opt=opt||{};opt.headers=Object.assign({"X-Admin-Token":tok},opt.headers||{});
+    var r=await fetch(path,opt),j=await r.json();if(!r.ok)throw new Error(j.error||"Error");return j;
+  }
+  async function showShot(box,kind,name){
+    if(tok==="demo"){box.appendChild(el("p","meta","Screenshot preview is not available in demo."));return}
+    var r=await fetch("/api/admin/file/"+kind+"/"+name,{headers:{"X-Admin-Token":tok}});
+    var img=el("img");img.src=URL.createObjectURL(await r.blob());box.appendChild(img);
+  }
+  async function load(){
+    var a=$("adm"),d;
+    try{d=await call("/api/admin/data")}catch(e){return adminLogin()}
+    a.textContent="";
+    var x=el("button","x","×");x.onclick=function(){$("aov").classList.remove("on")};
+    var tabs=el("div","tabs"),t1=el("button",null,"Messages ("+d.returns.length+")"),t2=el("button",null,"Registrations ("+d.registrations.length+")"),list=el("div");
+    tabs.append(t1,t2);a.append(x,el("h2",null,"Admin"),tabs,list);
+    function msgs(){
+      t1.setAttribute("aria-pressed",true);t2.setAttribute("aria-pressed",false);list.textContent="";
+      if(!d.returns.length)list.append(el("p","meta","No messages yet."));
+      d.returns.forEach(function(r){
+        var it=el("div","item");
+        it.append(el("div","meta",r.phone+" | UTR "+r.utr+" | "+r.created),el("div","user",r.message));
+        var sb=el("button","btn sm","View screenshot");sb.onclick=function(){sb.remove();showShot(it,"returns",r.screenshot)};
+        var ta=el("textarea");ta.value=r.reply||"";ta.placeholder="Write your reply";
+        var sd=el("button","btn sm",r.reply?"Update reply":"Send reply"),st=el("span","meta");
+        sd.onclick=async function(){try{await call("/api/admin/reply",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:r.id,reply:ta.value})});st.textContent=" Sent."}catch(e){st.textContent=" "+e.message}};
+        it.append(sb,ta,sd,st);list.append(it);
+      });
+    }
+    function regs(){
+      t2.setAttribute("aria-pressed",true);t1.setAttribute("aria-pressed",false);list.textContent="";
+      d.registrations.forEach(function(r){
+        var it=el("div","item");
+        it.append(el("div",null,r.code+"  |  ₹"+r.amount),el("div","meta",r.phone+" | "+r.email+" | UTR "+r.utr+" | "+r.created));
+        var sb=el("button","btn sm","View screenshot");sb.onclick=function(){sb.remove();showShot(it,"registrations",r.screenshot)};
+        it.append(sb);list.append(it);
+      });
+    }
+    t1.onclick=msgs;t2.onclick=regs;msgs();
+  }
+})();
+</script>
+</body>
+</html>
