@@ -1,17 +1,15 @@
-name: Auto Update and Push
-
 on:
   schedule:
-    - cron: '0 0 * * *' # Runs daily at 12:00 AM UTC (5:30 AM IST)
-  workflow_dispatch: # Allows manual execution from the Actions tab
+    - cron: '0 * * * *' # Runs hourly
+
+  workflow_dispatch:
 
 permissions:
-  contents: write # Required permission to push changes to the repository
+  contents: write
 
 jobs:
   update-and-push:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
