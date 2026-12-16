@@ -1,0 +1,35 @@
+name: Auto Update and Push
+
+on:
+  schedule:
+    - cron: '0 0 * * *' # Runs daily at 12:00 AM UTC (5:30 AM IST)
+  workflow_dispatch: # Allows manual execution from the Actions tab
+
+permissions:
+  contents: write # Required permission to push changes to the repository
+
+jobs:
+  update-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update files
+        run: |
+          # Write your script or command to update files here
+          # Example: updating index.html or a data file
+          echo "Last updated: $(date)" > last-updated.txt
+
+      - name: Commit and push changes
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add -A
+          if ! git diff --staged --quiet; then
+            git commit -m "Auto-update files"
+            git push
+          else
+            echo "No changes to commit"
+          fi
