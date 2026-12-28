@@ -507,7 +507,8 @@ def test_v13_204_services_hub_and_6_engines():
     # 2. Both /services/ and /tools/ routes return 200
     assert client.get("/services/").status_code == 200
     assert client.get("/tools/").status_code == 200
-    assert "Open 204 Live Tools Hub" in client.get("/").text
+    assert "1,200+ Services Hub" in client.get("/").text
+    assert "50,000+ Universe" in client.get("/").text
 
     # 3. All 6 engines + hub.js + styles.css served cleanly
     for path in [
@@ -532,3 +533,67 @@ def test_v13_204_services_hub_and_6_engines():
     assert "eval(" not in Path("services/engines/calculatorEngine.js").read_text(encoding="utf-8")
 
 
+def test_v14_1200_sharded_and_50k_universe():
+    import re
+    from pathlib import Path
+
+    emoji_re = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]")
+
+    # 1. Verify sharded 1,200+ Services catalog manifest & shards
+    r_man = client.get("/data/catalog/manifest.json")
+    assert r_man.status_code == 200
+    man = r_man.json()
+    assert man["total"] == 1200
+    assert len(man["categories"]) == 12
+
+    all_slugs = set()
+    colors = set()
+    for cat in man["categories"]:
+        colors.add(cat["color"])
+        r_shard = client.get(cat["file"])
+        assert r_shard.status_code == 200, f"Missing shard {cat['file']}"
+        shard = r_shard.json()
+        assert len(shard["services"]) == 100, f"Expected 100 tools in {cat['file']}"
+        for svc in shard["services"]:
+            assert svc["slug"] not in all_slugs, f"Duplicate slug {svc['slug']}"
+            all_slugs.add(svc["slug"])
+        assert emoji_re.findall(r_shard.text) == []
+    assert len(all_slugs) == 1200
+    assert len(colors) == 12
+
+    r_idx = client.get("/data/catalog/search-index.json")
+    assert r_idx.status_code == 200
+    idx = r_idx.json()
+    assert len(idx) == 1200
+
+    # 2. Verify new v14 routes and engines
+    for path in [
+        "/services/",
+        "/services/aiAgentPanel.js",
+        "/services/engines/aiPromptEngine.js",
+        "/universe/",
+        "/universe/universe.js",
+        "/core/matrixEngine.js",
+        "/data/seeds/engines.json",
+        "/data/seeds/domains.json",
+        "/data/seeds/formats.json",
+    ]:
+        res = client.get(path)
+        assert res.status_code == 200, f"Failed loading {path}"
+
+    # 3. Verify 50,000+ combinatorial seeds (100 x 50 x 10)
+    engines = client.get("/data/seeds/engines.json").json()
+    domains = client.get("/data/seeds/domains.json").json()
+    formats = client.get("/data/seeds/formats.json").json()
+    assert len(engines["sectors"]) == 10
+    assert len(engines["engines"]) == 100
+    assert len(domains) == 50
+    assert len(formats) == 10
+    assert len(engines["engines"]) * len(domains) * len(formats) == 50000
+
+    # 4. Security & hygiene checks
+    for p in ["core/matrixEngine.js", "services/engines/aiPromptEngine.js", "services/aiAgentPanel.js", "universe/universe.js"]:
+        txt = Path(p).read_text(encoding="utf-8")
+        assert "eval(" not in txt, f"eval( found in {p}"
+        assert "12 2 15.09 8.26" not in txt, f"Star polygon found in {p}"
+        assert emoji_re.findall(txt) == [], f"Emoji found in {p}"
