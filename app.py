@@ -33,6 +33,7 @@ import httpx
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from google.auth.transport import requests as google_requests
@@ -528,6 +529,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.add_middleware(GZipMiddleware, minimum_size=500)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
@@ -581,6 +583,8 @@ async def security_headers_and_limits(request: Request, call_next):
     response.headers["Content-Security-Policy"] = CONTENT_SECURITY_POLICY
     if COOKIE_SECURE:
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    if request.url.path.startswith("/static/img/") or request.url.path.startswith("/static/store-icons/"):
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     return response
 
 
@@ -657,12 +661,22 @@ class TurnstileVerifyRequest(BaseModel):
 
 
 # --- Routes ---
+_HOME_CACHE: dict[str, Any] = {"mtime": -1, "html": ""}
+
+
 @app.get("/", response_class=HTMLResponse)
 def serve_home():
     app_template = TEMPLATES_DIR / "app.html"
     if not app_template.exists():
         return HTMLResponse("<h1>Template missing</h1>", status_code=500)
-    return HTMLResponse(content=app_template.read_text(encoding="utf-8"))
+    mtime = app_template.stat().st_mtime_ns
+    if _HOME_CACHE["mtime"] != mtime or not _HOME_CACHE["html"]:
+        _HOME_CACHE["html"] = app_template.read_text(encoding="utf-8")
+        _HOME_CACHE["mtime"] = mtime
+    return HTMLResponse(
+        content=_HOME_CACHE["html"],
+        headers={"Cache-Control": "public, max-age=60, stale-while-revalidate=300"},
+    )
 
 
 @app.get("/api/health")
