@@ -31,9 +31,9 @@ from urllib.parse import urlparse
 
 import httpx
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token as google_id_token
@@ -109,6 +109,12 @@ MAIL_FROM = os.getenv("MAIL_FROM", "noreply@khatuuniversal.in").strip()
 CF_EMAIL_WEBHOOK_URL = os.getenv("CF_EMAIL_WEBHOOK_URL", "").strip()
 CF_EMAIL_SECRET = os.getenv("CF_EMAIL_SECRET", "").strip()
 RESEND_API_KEY = os.getenv("RESEND_API_KEY", "").strip()
+GITHUB_REPO = os.getenv("GITHUB_REPO", "khatuuniversal/KHATU-UNIVERSAL-NEW-WEBSITE-LAUNCHES-COMING").strip()
+GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "").strip()
+MAX_APK_UPLOAD_BYTES = 25 * 1024 * 1024  # 25 MB stored persistently in Layerbase 5GB PostgreSQL
+SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$")
+REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+ALLOWED_STORE_CATEGORIES = {"Apps", "Productivity", "Education", "AI Tools", "Utilities", "Games"}
 
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,253}\.[^@\s]{2,24}$")
 TICKET_ID_RE = re.compile(r"^[A-Z0-9-]{4,24}$")
@@ -349,6 +355,67 @@ def init_db_pool() -> None:
                   detail TEXT,
                   created_at TIMESTAMPTZ DEFAULT NOW()
                 );
+                CREATE TABLE IF NOT EXISTS store_apps (
+                  slug TEXT PRIMARY KEY,
+                  name TEXT NOT NULL,
+                  developer TEXT DEFAULT 'KHATU UNIVERSAL',
+                  package_name TEXT DEFAULT '',
+                  category TEXT DEFAULT 'Apps',
+                  short_desc TEXT DEFAULT '',
+                  description TEXT DEFAULT '',
+                  icon_url TEXT DEFAULT '',
+                  featured BOOLEAN DEFAULT FALSE,
+                  latest_version_name TEXT DEFAULT '1.0.0',
+                  latest_version_code INTEGER DEFAULT 1,
+                  download_count BIGINT DEFAULT 0,
+                  created_at TIMESTAMPTZ DEFAULT NOW(),
+                  updated_at TIMESTAMPTZ DEFAULT NOW()
+                );
+                CREATE TABLE IF NOT EXISTS store_app_versions (
+                  id SERIAL PRIMARY KEY,
+                  app_slug TEXT NOT NULL REFERENCES store_apps(slug) ON DELETE CASCADE,
+                  version_name TEXT NOT NULL,
+                  version_code INTEGER NOT NULL,
+                  changelog TEXT DEFAULT '',
+                  filename TEXT NOT NULL,
+                  size_bytes BIGINT NOT NULL DEFAULT 0,
+                  sha256 TEXT DEFAULT '',
+                  apk_bytes BYTEA,
+                  external_url TEXT DEFAULT '',
+                  is_latest BOOLEAN DEFAULT TRUE,
+                  created_at TIMESTAMPTZ DEFAULT NOW(),
+                  UNIQUE (app_slug, version_code)
+                );
+                CREATE TABLE IF NOT EXISTS store_reviews (
+                  id SERIAL PRIMARY KEY,
+                  app_slug TEXT NOT NULL REFERENCES store_apps(slug) ON DELETE CASCADE,
+                  account_key TEXT NOT NULL,
+                  author_name TEXT NOT NULL,
+                  rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
+                  comment TEXT DEFAULT '',
+                  created_at TIMESTAMPTZ DEFAULT NOW(),
+                  updated_at TIMESTAMPTZ DEFAULT NOW(),
+                  UNIQUE (app_slug, account_key)
+                );
+                CREATE TABLE IF NOT EXISTS store_download_logs (
+                  id SERIAL PRIMARY KEY,
+                  app_slug TEXT NOT NULL,
+                  version_code INTEGER NOT NULL DEFAULT 1,
+                  downloaded_at TIMESTAMPTZ DEFAULT NOW()
+                );
+                CREATE TABLE IF NOT EXISTS github_repo_sync (
+                  repo_full_name TEXT PRIMARY KEY,
+                  default_branch TEXT DEFAULT 'main',
+                  is_private BOOLEAN DEFAULT FALSE,
+                  stars INTEGER DEFAULT 0,
+                  open_issues INTEGER DEFAULT 0,
+                  pushed_at TEXT DEFAULT '',
+                  latest_commit_sha TEXT DEFAULT '',
+                  latest_commit_msg TEXT DEFAULT '',
+                  releases_json TEXT DEFAULT '[]',
+                  files_json TEXT DEFAULT '[]',
+                  synced_at TIMESTAMPTZ DEFAULT NOW()
+                );
                 """
             )
         conn.commit()
@@ -414,9 +481,10 @@ async def security_headers_and_limits(request: Request, call_next):
                 status_code=429,
                 content={"ok": False, "error": "Too many requests."},
             )
-    # Reject oversized JSON payloads (> 1.5 MB)
+    # Allow up to 26 MB only for multipart APK upload on /api/store/apps; keep all other endpoints <= 1.5 MB
+    max_body = (MAX_APK_UPLOAD_BYTES + 1_048_576) if (request.url.path == "/api/store/apps" and request.method == "POST") else 1_572_864
     content_length = request.headers.get("content-length")
-    if content_length and content_length.isdigit() and int(content_length) > 1_572_864:
+    if content_length and content_length.isdigit() and int(content_length) > max_body:
         return JSONResponse(
             status_code=413,
             content={"ok": False, "error": "Payload too large."},
@@ -1021,7 +1089,12 @@ def db_stats(_: None = Depends(require_admin)):
                   (SELECT COUNT(*) FROM agent_builds)::int,
                   (SELECT COUNT(*) FROM user_workspace)::int,
                   (SELECT COUNT(*) FROM activity_logs)::int,
-                  (SELECT COUNT(*) FROM email_logs)::int
+                  (SELECT COUNT(*) FROM email_logs)::int,
+                  (SELECT COUNT(*) FROM store_apps)::int,
+                  (SELECT COUNT(*) FROM store_app_versions)::int,
+                  (SELECT COUNT(*) FROM store_reviews)::int,
+                  (SELECT COUNT(*) FROM store_download_logs)::int,
+                  (SELECT COUNT(*) FROM github_repo_sync)::int
                 """
             )
             row = cur.fetchone()
@@ -1035,6 +1108,11 @@ def db_stats(_: None = Depends(require_admin)):
             "workspace_items": row[4],
             "logs": row[5],
             "email_logs": row[6],
+            "store_apps": row[7],
+            "store_versions": row[8],
+            "store_reviews": row[9],
+            "store_downloads": row[10],
+            "github_synced_repos": row[11],
         },
     }
 
@@ -1168,3 +1246,657 @@ async def verify_turnstile(body: TurnstileVerifyRequest, request: Request):
         return JSONResponse(status_code=403, content={"ok": False, "error": "Hostname mismatch."})
 
     return {"ok": True}
+
+
+# ==============================================================================
+# KHATU STORE (Play Store Alternative backed by Layerbase 5GB PostgreSQL)
+# ==============================================================================
+class StoreReviewRequest(BaseModel):
+    rating: int = Field(..., ge=1, le=5)
+    comment: str = Field(default="", max_length=1000)
+
+
+def _format_size(num_bytes: int) -> str:
+    if num_bytes <= 0:
+        return "0 B"
+    if num_bytes < 1024 * 1024:
+        return f"{num_bytes / 1024:.1f} KB"
+    return f"{num_bytes / (1024 * 1024):.1f} MB"
+
+
+def _safe_apk_filename(raw: str, fallback_slug: str, version_name: str) -> str:
+    base = Path(raw or "").name
+    cleaned = re.sub(r"[^A-Za-z0-9._-]", "_", base)
+    if not cleaned.lower().endswith(".apk"):
+        safe_ver = re.sub(r"[^A-Za-z0-9._-]", "", version_name) or "1.0.0"
+        cleaned = f"{fallback_slug}-v{safe_ver}.apk"
+    return cleaned[:120]
+
+
+@app.get("/api/store/apps")
+def list_store_apps(
+    q: str = Query(default="", max_length=100),
+    category: str = Query(default="", max_length=40),
+):
+    if db_pool is None:
+        return {"ok": True, "apps": [], "db": "dev-no-db"}
+
+    search = q.strip().lower()
+    cat = category.strip()
+    if cat == "All":
+        cat = ""
+
+    with db_pool.connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT
+                  a.slug, a.name, a.developer, a.package_name, a.category,
+                  a.short_desc, a.description, a.icon_url, a.featured,
+                  a.latest_version_name, a.latest_version_code, a.download_count,
+                  a.updated_at,
+                  COALESCE(v.filename, ''), COALESCE(v.size_bytes, 0), COALESCE(v.sha256, ''),
+                  COALESCE(v.changelog, ''), COALESCE(v.external_url, ''),
+                  (v.apk_bytes IS NOT NULL) AS has_apk_blob,
+                  COALESCE(ROUND(AVG(r.rating)::numeric, 1), 0)::float AS avg_rating,
+                  COUNT(r.id)::int AS review_count
+                FROM store_apps a
+                LEFT JOIN store_app_versions v ON v.app_slug = a.slug AND v.is_latest = TRUE
+                LEFT JOIN store_reviews r ON r.app_slug = a.slug
+                GROUP BY
+                  a.slug, a.name, a.developer, a.package_name, a.category,
+                  a.short_desc, a.description, a.icon_url, a.featured,
+                  a.latest_version_name, a.latest_version_code, a.download_count,
+                  a.updated_at, v.filename, v.size_bytes, v.sha256, v.changelog,
+                  v.external_url, v.apk_bytes
+                ORDER BY a.featured DESC, a.download_count DESC, a.updated_at DESC
+                """
+            )
+            rows = cur.fetchall()
+
+    apps = []
+    for row in rows:
+        app_cat = row[4] or "Apps"
+        if cat and app_cat.lower() != cat.lower():
+            continue
+        haystack = f"{row[1]} {row[2]} {row[5]} {row[6]} {app_cat}".lower()
+        if search and search not in haystack:
+            continue
+        size_bytes = int(row[14] or 0)
+        apps.append(
+            {
+                "slug": row[0],
+                "name": row[1],
+                "developer": row[2],
+                "packageName": row[3],
+                "category": app_cat,
+                "shortDesc": row[5],
+                "description": row[6],
+                "iconUrl": row[7] if (row[7] and (row[7].startswith("https://") or row[7].startswith("/static/"))) else "",
+                "featured": bool(row[8]),
+                "versionName": row[9],
+                "versionCode": int(row[10] or 1),
+                "downloads": int(row[11] or 0),
+                "updatedAt": row[12].isoformat() if row[12] else None,
+                "filename": row[13],
+                "sizeBytes": size_bytes,
+                "sizeLabel": _format_size(size_bytes),
+                "sha256": row[15],
+                "changelog": row[16],
+                "hasDownload": bool(row[18]) or bool(row[17]),
+                "avgRating": float(row[19] or 0),
+                "reviewCount": int(row[20] or 0),
+            }
+        )
+    return {"ok": True, "apps": apps, "db": "layerbase-5gb"}
+
+
+@app.get("/api/store/apps/{slug}")
+def get_store_app(slug: str):
+    clean_slug = slug.strip().lower()
+    if not SLUG_RE.match(clean_slug):
+        raise HTTPException(status_code=400, detail="Invalid app slug.")
+    pool = require_db()
+    with pool.connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT slug, name, developer, package_name, category, short_desc, description,
+                       icon_url, featured, latest_version_name, latest_version_code,
+                       download_count, created_at, updated_at
+                FROM store_apps WHERE slug = %s LIMIT 1
+                """,
+                (clean_slug,),
+            )
+            a = cur.fetchone()
+            if not a:
+                raise HTTPException(status_code=404, detail="App not found.")
+            cur.execute(
+                """
+                SELECT version_name, version_code, changelog, filename, size_bytes, sha256,
+                       (apk_bytes IS NOT NULL) AS has_blob, external_url, is_latest, created_at
+                FROM store_app_versions
+                WHERE app_slug = %s
+                ORDER BY version_code DESC
+                LIMIT 20
+                """,
+                (clean_slug,),
+            )
+            versions = cur.fetchall()
+            cur.execute(
+                """
+                SELECT COALESCE(ROUND(AVG(rating)::numeric, 1), 0)::float, COUNT(*)::int
+                FROM store_reviews WHERE app_slug = %s
+                """,
+                (clean_slug,),
+            )
+            rstat = cur.fetchone()
+    return {
+        "ok": True,
+        "app": {
+            "slug": a[0],
+            "name": a[1],
+            "developer": a[2],
+            "packageName": a[3],
+            "category": a[4],
+            "shortDesc": a[5],
+            "description": a[6],
+            "iconUrl": a[7] if (a[7] and (a[7].startswith("https://") or a[7].startswith("/static/"))) else "",
+            "featured": bool(a[8]),
+            "versionName": a[9],
+            "versionCode": int(a[10] or 1),
+            "downloads": int(a[11] or 0),
+            "createdAt": a[12].isoformat() if a[12] else None,
+            "updatedAt": a[13].isoformat() if a[13] else None,
+            "avgRating": float(rstat[0] or 0),
+            "reviewCount": int(rstat[1] or 0),
+            "versions": [
+                {
+                    "versionName": v[0],
+                    "versionCode": int(v[1]),
+                    "changelog": v[2],
+                    "filename": v[3],
+                    "sizeBytes": int(v[4] or 0),
+                    "sizeLabel": _format_size(int(v[4] or 0)),
+                    "sha256": v[5],
+                    "hasDownload": bool(v[6]) or bool(v[7]),
+                    "isLatest": bool(v[8]),
+                    "createdAt": v[9].isoformat() if v[9] else None,
+                }
+                for v in versions
+            ],
+        },
+    }
+
+
+@app.get("/api/store/apps/{slug}/reviews")
+def list_store_reviews(slug: str):
+    clean_slug = slug.strip().lower()
+    if not SLUG_RE.match(clean_slug):
+        raise HTTPException(status_code=400, detail="Invalid app slug.")
+    pool = require_db()
+    with pool.connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT id, author_name, rating, comment, updated_at
+                FROM store_reviews
+                WHERE app_slug = %s
+                ORDER BY updated_at DESC LIMIT 100
+                """,
+                (clean_slug,),
+            )
+            rows = cur.fetchall()
+    return {
+        "ok": True,
+        "reviews": [
+            {
+                "id": r[0],
+                "authorName": r[1],
+                "rating": int(r[2]),
+                "comment": r[3],
+                "updatedAt": r[4].isoformat() if r[4] else None,
+            }
+            for r in rows
+        ],
+    }
+
+
+@app.post("/api/store/apps/{slug}/reviews")
+def upsert_store_review(
+    slug: str,
+    body: StoreReviewRequest,
+    request: Request,
+    session: dict[str, Any] = Depends(require_session),
+):
+    enforce_rate_limit(request, "store_review", limit=10, window_seconds=600)
+    clean_slug = slug.strip().lower()
+    if not SLUG_RE.match(clean_slug):
+        raise HTTPException(status_code=400, detail="Invalid app slug.")
+    comment = body.comment.strip()
+    if is_unsafe_text(comment):
+        raise HTTPException(status_code=400, detail="Unsafe input blocked.")
+
+    account_key = session["sub"]
+    author_name = str(session.get("name") or "User").strip()[:80]
+    pool = require_db()
+    with pool.connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT 1 FROM store_apps WHERE slug = %s LIMIT 1", (clean_slug,))
+            if not cur.fetchone():
+                raise HTTPException(status_code=404, detail="App not found.")
+            cur.execute(
+                """
+                INSERT INTO store_reviews (app_slug, account_key, author_name, rating, comment, updated_at)
+                VALUES (%s, %s, %s, %s, %s, NOW())
+                ON CONFLICT (app_slug, account_key) DO UPDATE
+                SET author_name = EXCLUDED.author_name,
+                    rating = EXCLUDED.rating,
+                    comment = EXCLUDED.comment,
+                    updated_at = NOW()
+                """,
+                (clean_slug, account_key, author_name, body.rating, comment),
+            )
+            cur.execute(
+                "INSERT INTO activity_logs (account_key, action, detail) VALUES (%s, %s, %s)",
+                (account_key, "store_review", f"{clean_slug} ({body.rating}★)"),
+            )
+        conn.commit()
+    return {"ok": True}
+
+
+@app.delete("/api/store/apps/{slug}/reviews")
+def delete_store_review(slug: str, session: dict[str, Any] = Depends(require_session)):
+    clean_slug = slug.strip().lower()
+    if not SLUG_RE.match(clean_slug):
+        raise HTTPException(status_code=400, detail="Invalid app slug.")
+    pool = require_db()
+    with pool.connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "DELETE FROM store_reviews WHERE app_slug = %s AND account_key = %s",
+                (clean_slug, session["sub"]),
+            )
+        conn.commit()
+    return {"ok": True}
+
+
+@app.get("/api/store/apps/{slug}/download")
+def download_store_apk(slug: str, request: Request, version: Optional[int] = Query(default=None, ge=1)):
+    enforce_rate_limit(request, "store_download", limit=30, window_seconds=300)
+    clean_slug = slug.strip().lower()
+    if not SLUG_RE.match(clean_slug):
+        raise HTTPException(status_code=400, detail="Invalid app slug.")
+
+    pool = require_db()
+    with pool.connection() as conn:
+        with conn.cursor() as cur:
+            if version is not None:
+                cur.execute(
+                    """
+                    SELECT version_code, filename, apk_bytes, external_url, sha256
+                    FROM store_app_versions
+                    WHERE app_slug = %s AND version_code = %s LIMIT 1
+                    """,
+                    (clean_slug, version),
+                )
+            else:
+                cur.execute(
+                    """
+                    SELECT version_code, filename, apk_bytes, external_url, sha256
+                    FROM store_app_versions
+                    WHERE app_slug = %s AND is_latest = TRUE
+                    ORDER BY version_code DESC LIMIT 1
+                    """,
+                    (clean_slug,),
+                )
+            row = cur.fetchone()
+            if not row:
+                raise HTTPException(status_code=404, detail="APK version not found.")
+
+            ver_code, filename, apk_bytes, external_url, sha256_hex = row
+            if not apk_bytes and not external_url:
+                raise HTTPException(status_code=404, detail="No APK file uploaded for this version yet.")
+
+            cur.execute(
+                "UPDATE store_apps SET download_count = download_count + 1, updated_at = updated_at WHERE slug = %s",
+                (clean_slug,),
+            )
+            cur.execute(
+                "INSERT INTO store_download_logs (app_slug, version_code) VALUES (%s, %s)",
+                (clean_slug, int(ver_code)),
+            )
+        conn.commit()
+
+    if external_url and is_safe_https_url(external_url) and not apk_bytes:
+        return RedirectResponse(url=external_url, status_code=302)
+
+    safe_name = _safe_apk_filename(filename, clean_slug, str(ver_code))
+    headers = {
+        "Content-Disposition": f'attachment; filename="{safe_name}"',
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "private, max-age=300",
+    }
+    if sha256_hex:
+        headers["X-APK-SHA256"] = sha256_hex
+    return Response(
+        content=bytes(apk_bytes),
+        media_type="application/vnd.android.package-archive",
+        headers=headers,
+    )
+
+
+@app.post("/api/store/apps")
+async def publish_store_app(
+    request: Request,
+    slug: str = Form(...),
+    name: str = Form(...),
+    developer: str = Form("KHATU UNIVERSAL"),
+    package_name: str = Form(""),
+    category: str = Form("Apps"),
+    short_desc: str = Form(""),
+    description: str = Form(""),
+    icon_url: str = Form(""),
+    featured: bool = Form(False),
+    version_name: str = Form("1.0.0"),
+    version_code: int = Form(1),
+    changelog: str = Form(""),
+    external_url: str = Form(""),
+    apk_file: Optional[UploadFile] = File(None),
+    _: None = Depends(require_admin),
+):
+    enforce_rate_limit(request, "store_publish", limit=15, window_seconds=600)
+    clean_slug = slug.strip().lower()
+    if not SLUG_RE.match(clean_slug):
+        raise HTTPException(status_code=400, detail="Slug must be lowercase letters, numbers, and hyphens (3-64 chars).")
+    if version_code < 1:
+        raise HTTPException(status_code=400, detail="version_code must be >= 1.")
+
+    clean_name = name.strip()[:100]
+    clean_dev = developer.strip()[:80] or "KHATU UNIVERSAL"
+    clean_pkg = package_name.strip()[:120]
+    clean_cat = category.strip() if category.strip() in ALLOWED_STORE_CATEGORIES else "Apps"
+    clean_short = short_desc.strip()[:200]
+    clean_desc = description.strip()[:5000]
+    clean_icon = icon_url.strip()[:500]
+    if clean_icon and not (is_safe_https_url(clean_icon) or clean_icon.startswith("/static/")):
+        raise HTTPException(status_code=400, detail="icon_url must be HTTPS or /static/ path.")
+    clean_ver = version_name.strip()[:40] or "1.0.0"
+    clean_log = changelog.strip()[:2000]
+    clean_ext = external_url.strip()[:1000]
+    if clean_ext and not is_safe_https_url(clean_ext):
+        raise HTTPException(status_code=400, detail="external_url must use HTTPS.")
+
+    for txt in (clean_name, clean_dev, clean_short, clean_desc, clean_log):
+        if is_unsafe_text(txt):
+            raise HTTPException(status_code=400, detail="Unsafe input blocked.")
+
+    apk_bytes: Optional[bytes] = None
+    size_bytes = 0
+    sha256_hex = ""
+    safe_filename = _safe_apk_filename("", clean_slug, clean_ver)
+
+    if apk_file is not None and apk_file.filename:
+        if not apk_file.filename.lower().endswith(".apk"):
+            raise HTTPException(status_code=400, detail="Only .apk files are allowed.")
+        data = await apk_file.read(MAX_APK_UPLOAD_BYTES + 1)
+        if len(data) > MAX_APK_UPLOAD_BYTES:
+            raise HTTPException(status_code=413, detail="APK exceeds 25 MB DB upload limit. Use HTTPS external_url for larger APKs.")
+        if len(data) < 22 or not data.startswith(b"PK\x03\x04"):
+            raise HTTPException(status_code=400, detail="Invalid APK file signature (expected valid ZIP/APK archive).")
+        apk_bytes = data
+        size_bytes = len(data)
+        sha256_hex = hashlib.sha256(data).hexdigest()
+        safe_filename = _safe_apk_filename(apk_file.filename, clean_slug, clean_ver)
+    elif not clean_ext:
+        raise HTTPException(status_code=400, detail="Provide either an .apk file or an HTTPS external_url.")
+
+    pool = require_db()
+    with pool.connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO store_apps (
+                  slug, name, developer, package_name, category, short_desc, description,
+                  icon_url, featured, latest_version_name, latest_version_code, updated_at
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
+                ON CONFLICT (slug) DO UPDATE SET
+                  name = EXCLUDED.name,
+                  developer = EXCLUDED.developer,
+                  package_name = EXCLUDED.package_name,
+                  category = EXCLUDED.category,
+                  short_desc = EXCLUDED.short_desc,
+                  description = EXCLUDED.description,
+                  icon_url = COALESCE(NULLIF(EXCLUDED.icon_url, ''), store_apps.icon_url),
+                  featured = EXCLUDED.featured,
+                  latest_version_name = CASE WHEN EXCLUDED.latest_version_code >= store_apps.latest_version_code THEN EXCLUDED.latest_version_name ELSE store_apps.latest_version_name END,
+                  latest_version_code = GREATEST(store_apps.latest_version_code, EXCLUDED.latest_version_code),
+                  updated_at = NOW()
+                """,
+                (clean_slug, clean_name, clean_dev, clean_pkg, clean_cat, clean_short, clean_desc, clean_icon, featured, clean_ver, version_code),
+            )
+            cur.execute("UPDATE store_app_versions SET is_latest = FALSE WHERE app_slug = %s", (clean_slug,))
+            cur.execute(
+                """
+                INSERT INTO store_app_versions (
+                  app_slug, version_name, version_code, changelog, filename,
+                  size_bytes, sha256, apk_bytes, external_url, is_latest
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, TRUE)
+                ON CONFLICT (app_slug, version_code) DO UPDATE SET
+                  version_name = EXCLUDED.version_name,
+                  changelog = EXCLUDED.changelog,
+                  filename = EXCLUDED.filename,
+                  size_bytes = EXCLUDED.size_bytes,
+                  sha256 = EXCLUDED.sha256,
+                  apk_bytes = EXCLUDED.apk_bytes,
+                  external_url = EXCLUDED.external_url,
+                  is_latest = TRUE
+                """,
+                (clean_slug, clean_ver, version_code, clean_log, safe_filename, size_bytes, sha256_hex, apk_bytes, clean_ext),
+            )
+            # Keep is_latest strictly on the highest version_code
+            cur.execute(
+                """
+                UPDATE store_app_versions SET is_latest = (
+                  version_code = (SELECT MAX(version_code) FROM store_app_versions WHERE app_slug = %s)
+                ) WHERE app_slug = %s
+                """,
+                (clean_slug, clean_slug),
+            )
+            cur.execute(
+                "INSERT INTO activity_logs (account_key, action, detail) VALUES ('admin', 'store_publish', %s)",
+                (f"{clean_slug} v{clean_ver} (code {version_code})",),
+            )
+        conn.commit()
+    return {
+        "ok": True,
+        "slug": clean_slug,
+        "versionName": clean_ver,
+        "versionCode": version_code,
+        "sizeBytes": size_bytes,
+        "sha256": sha256_hex,
+        "downloadUrl": f"/api/store/apps/{clean_slug}/download",
+    }
+
+
+@app.delete("/api/store/apps/{slug}")
+def delete_store_app(slug: str, _: None = Depends(require_admin)):
+    clean_slug = slug.strip().lower()
+    if not SLUG_RE.match(clean_slug):
+        raise HTTPException(status_code=400, detail="Invalid app slug.")
+    pool = require_db()
+    with pool.connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM store_apps WHERE slug = %s RETURNING slug", (clean_slug,))
+            deleted = cur.fetchone()
+        conn.commit()
+    if not deleted:
+        raise HTTPException(status_code=404, detail="App not found.")
+    return {"ok": True, "slug": clean_slug}
+
+
+# ==============================================================================
+# GitHub Repository Metadata -> Layerbase 5GB PostgreSQL Sync
+# ==============================================================================
+@app.get("/api/github/status")
+def github_sync_status():
+    if db_pool is None:
+        return {"ok": True, "synced": None, "repo": GITHUB_REPO, "db": "dev-no-db"}
+    with db_pool.connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT repo_full_name, default_branch, is_private, stars, open_issues,
+                       pushed_at, latest_commit_sha, latest_commit_msg,
+                       releases_json, files_json, synced_at
+                FROM github_repo_sync
+                WHERE repo_full_name = %s LIMIT 1
+                """,
+                (GITHUB_REPO,),
+            )
+            row = cur.fetchone()
+    if not row:
+        return {"ok": True, "synced": None, "repo": GITHUB_REPO}
+    try:
+        releases = json.loads(row[8] or "[]")
+    except Exception:
+        releases = []
+    try:
+        files = json.loads(row[9] or "[]")
+    except Exception:
+        files = []
+    return {
+        "ok": True,
+        "synced": {
+            "repo": row[0],
+            "defaultBranch": row[1],
+            "isPrivate": bool(row[2]),
+            "stars": int(row[3] or 0),
+            "openIssues": int(row[4] or 0),
+            "pushedAt": row[5],
+            "latestCommitSha": row[6],
+            "latestCommitMsg": row[7],
+            "releases": releases,
+            "files": files,
+            "syncedAt": row[10].isoformat() if row[10] else None,
+        },
+    }
+
+
+@app.post("/api/github/sync")
+async def sync_github_to_layerbase(request: Request, _: None = Depends(require_admin)):
+    enforce_rate_limit(request, "github_sync", limit=5, window_seconds=300)
+    if not REPO_RE.match(GITHUB_REPO):
+        raise HTTPException(status_code=400, detail="Invalid GITHUB_REPO configuration.")
+
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "KHATU-UNIVERSAL-Layerbase-Sync/2.0",
+    }
+    if GITHUB_TOKEN:
+        headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
+
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            repo_res = await client.get(f"https://api.github.com/repos/{GITHUB_REPO}", headers=headers)
+            if not repo_res.is_success:
+                raise HTTPException(status_code=502, detail=f"GitHub API returned {repo_res.status_code}.")
+            repo = repo_res.json()
+            default_branch = str(repo.get("default_branch") or "main")
+
+            commits_res = await client.get(
+                f"https://api.github.com/repos/{GITHUB_REPO}/commits",
+                params={"sha": default_branch, "per_page": 1},
+                headers=headers,
+            )
+            latest_sha = ""
+            latest_msg = ""
+            if commits_res.is_success:
+                clist = commits_res.json()
+                if isinstance(clist, list) and clist:
+                    latest_sha = str(clist[0].get("sha") or "")[:40]
+                    latest_msg = str(((clist[0].get("commit") or {}).get("message")) or "").splitlines()[0][:240]
+
+            rel_res = await client.get(
+                f"https://api.github.com/repos/{GITHUB_REPO}/releases",
+                params={"per_page": 10},
+                headers=headers,
+            )
+            releases = []
+            if rel_res.is_success and isinstance(rel_res.json(), list):
+                for rel in rel_res.json()[:10]:
+                    releases.append(
+                        {
+                            "tag": rel.get("tag_name"),
+                            "name": rel.get("name"),
+                            "publishedAt": rel.get("published_at"),
+                            "url": rel.get("html_url"),
+                        }
+                    )
+
+            contents_res = await client.get(
+                f"https://api.github.com/repos/{GITHUB_REPO}/contents",
+                params={"ref": default_branch},
+                headers=headers,
+            )
+            files = []
+            if contents_res.is_success and isinstance(contents_res.json(), list):
+                for item in contents_res.json()[:100]:
+                    files.append(
+                        {
+                            "name": item.get("name"),
+                            "type": item.get("type"),
+                            "size": item.get("size"),
+                        }
+                    )
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("GitHub sync failed")
+        raise HTTPException(status_code=502, detail="Failed reaching GitHub API.")
+
+    pool = require_db()
+    with pool.connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO github_repo_sync (
+                  repo_full_name, default_branch, is_private, stars, open_issues,
+                  pushed_at, latest_commit_sha, latest_commit_msg,
+                  releases_json, files_json, synced_at
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
+                ON CONFLICT (repo_full_name) DO UPDATE SET
+                  default_branch = EXCLUDED.default_branch,
+                  is_private = EXCLUDED.is_private,
+                  stars = EXCLUDED.stars,
+                  open_issues = EXCLUDED.open_issues,
+                  pushed_at = EXCLUDED.pushed_at,
+                  latest_commit_sha = EXCLUDED.latest_commit_sha,
+                  latest_commit_msg = EXCLUDED.latest_commit_msg,
+                  releases_json = EXCLUDED.releases_json,
+                  files_json = EXCLUDED.files_json,
+                  synced_at = NOW()
+                """,
+                (
+                    GITHUB_REPO,
+                    default_branch,
+                    bool(repo.get("private")),
+                    int(repo.get("stargazers_count") or 0),
+                    int(repo.get("open_issues_count") or 0),
+                    str(repo.get("pushed_at") or ""),
+                    latest_sha,
+                    latest_msg,
+                    json.dumps(releases),
+                    json.dumps(files),
+                ),
+            )
+            cur.execute(
+                "INSERT INTO activity_logs (account_key, action, detail) VALUES ('admin', 'github_sync', %s)",
+                (f"{GITHUB_REPO} @ {latest_sha[:7]}",),
+            )
+        conn.commit()
+
+    return {"ok": True, "repo": GITHUB_REPO, "latestCommitSha": latest_sha, "fileCount": len(files)}

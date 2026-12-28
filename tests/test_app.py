@@ -98,3 +98,66 @@ def test_input_validation_blocks_xss_and_bad_keys():
     assert app_module.is_unsafe_text("javascript:alert(1)") is True
     assert app_module.is_unsafe_text("<img onerror=alert(1)>") is True
     assert app_module.is_unsafe_text("Normal Chemistry Experiment") is False
+
+
+def test_store_catalog_and_github_status_dev_no_db():
+    r1 = client.get("/api/store/apps")
+    assert r1.status_code == 200
+    assert r1.json()["ok"] is True
+    assert isinstance(r1.json()["apps"], list)
+
+    r2 = client.get("/api/github/status")
+    assert r2.status_code == 200
+    assert r2.json()["ok"] is True
+
+
+def test_store_admin_endpoints_protected():
+    r_pub = client.post(
+        "/api/store/apps",
+        data={"slug": "test-app", "name": "Test App"},
+    )
+    assert r_pub.status_code == 403
+
+    r_del = client.delete("/api/store/apps/test-app")
+    assert r_del.status_code == 403
+
+    r_gh = client.post("/api/github/sync")
+    assert r_gh.status_code == 403
+
+
+def test_store_rejects_fake_apk_signature():
+    r = client.post(
+        "/api/store/apps",
+        headers={"X-Admin-Key": "test-admin-key-1234567890"},
+        data={
+            "slug": "fake-app",
+            "name": "Fake App",
+            "version_name": "1.0.0",
+            "version_code": "1",
+        },
+        files={"apk_file": ("fake.apk", b"NOT-A-REAL-APK-FILE-1234567890", "application/vnd.android.package-archive")},
+    )
+    assert r.status_code == 400
+    assert "Invalid APK" in r.json()["detail"]
+
+
+def test_store_review_requires_auth():
+    r = client.post(
+        "/api/store/apps/my-app/reviews",
+        json={"rating": 5, "comment": "Great app!"},
+    )
+    assert r.status_code == 401
+
+
+def test_store_rejects_bad_slug():
+    r = client.get("/api/store/apps/INVALID_SLUG!!")
+    assert r.status_code == 400
+    assert client.get("/api/store/apps/..%2Fetc/download").status_code in (400, 404)
+
+
+def test_home_contains_khatu_store_ui():
+    res = client.get("/")
+    assert res.status_code == 200
+    assert "page-store" in res.text
+    assert "KHATU STORE" in res.text
+    assert "ks-admin-form" in res.text

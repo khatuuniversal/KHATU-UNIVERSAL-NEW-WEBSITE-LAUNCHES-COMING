@@ -4172,6 +4172,7 @@
           <li><button type="button" class="nav-link" data-go="search">Search</button></li>
           <li><button type="button" class="nav-link" data-go="services">Services</button></li>
           <li><button type="button" class="nav-link" data-go="tools">Daily Tools</button></li>
+          <li><button type="button" class="nav-link" data-go="store">Khatu Store</button></li>
           <li><button type="button" class="nav-link" data-go="lab">Study Lab</button></li>
           <li><button type="button" class="nav-link" id="nav-open-unified-agent" data-new-until="2026-12-26T23:59:59+05:30">Coding Agent</button></li>
           <li><button type="button" class="nav-link" data-go="process">Process</button></li>
@@ -4192,6 +4193,7 @@
               <button type="button" class="dot-rail-item" data-go="profile"><span>Your Profile</span><span class="dot-rail-tag">Account</span></button>
               <button type="button" class="dot-rail-item" data-go="services"><span>Services</span><span class="dot-rail-tag">Methods</span></button>
               <button type="button" class="dot-rail-item" data-go="tools"><span>Daily Tools</span><span class="dot-rail-tag">Counter</span></button>
+              <button type="button" class="dot-rail-item" data-go="store"><span>खाटू स्टोर (Store)</span><span class="dot-rail-tag">APK</span></button>
               <button type="button" class="dot-rail-item" data-go="lab"><span>Study Lab</span><span class="dot-rail-tag">Free Tier</span></button>
               <button type="button" class="dot-rail-item" data-go="coder" data-new-until="2026-12-26T23:59:59+05:30"><span>Coding Agent</span><span class="dot-rail-tag">All-in-1</span></button>
                             <button type="button" class="dot-rail-item" data-go="process"><span>Process</span><span class="dot-rail-tag">4 Steps</span></button>
@@ -4215,6 +4217,7 @@
           <button type="button" class="nav-link" data-go="search">Search</button>
           <button type="button" class="nav-link" data-go="services">Services</button>
           <button type="button" class="nav-link" data-go="tools">Daily Tools</button>
+          <button type="button" class="nav-link" data-go="store">Khatu Store</button>
           <button type="button" class="nav-link" data-go="lab">Study Lab</button>
           <button type="button" class="nav-link" data-go="process">Process</button>
           <button type="button" class="nav-link" data-go="faq">FAQ</button>
@@ -4254,6 +4257,11 @@
               <div class="ku-hub-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="12" x2="10" y2="12"/><line x1="14" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="10" y2="16"/><line x1="14" y1="16" x2="16" y2="16"/></svg></div>
               <strong>Daily &amp; Worker Tools</strong>
               <span>Tally counter, daily wage calc &amp; notes.</span>
+            </button>
+            <button type="button" class="ku-hub-card" data-go="store">
+              <div class="ku-hub-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg></div>
+              <strong>खाटू स्टोर (KHATU STORE)</strong>
+              <span>Official APK apps — Download, update &amp; review.</span>
             </button>
             <button type="button" class="ku-hub-card" id="ku-hub-open-gg">
               <div class="ku-hub-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
@@ -5808,6 +5816,66 @@
           <div id="ticket-recent-wrap" style="margin-top:14px;"></div>
         </div>
       </section>
+      <!-- KHATU STORE (Play Store Alternative) -->
+      <section class="page-view" id="page-store">
+        <div class="ks-wrap">
+          <div class="ks-hero">
+            <div class="ks-hero-top">
+              <div class="ks-brand-row">
+                <div class="ks-brand-mark" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><polygon points="5,3 20,12 5,21" fill="#10b981"/><polygon points="5,3 14,12 5,21" fill="#059669"/><polygon points="5,3 14,12 12,10" fill="#34d399"/></svg>
+                </div>
+                <div>
+                  <div class="ks-badge-row">
+                    <span class="ks-pill">खाटू स्टोर · OFFICIAL</span>
+                    <span class="ks-pill db" id="ks-db-pill">Layerbase 5GB DB</span>
+                  </div>
+                  <h2 class="ks-title">KHATU STORE</h2>
+                  <p class="ks-sub">Verified Android APK apps — Download, update, rate &amp; review just like Play Store.</p>
+                </div>
+              </div>
+              <div class="ks-hero-actions">
+                <button type="button" class="ks-btn-outline" id="ks-refresh-btn">↻ Refresh</button>
+                <button type="button" class="ks-btn-primary" id="ks-open-admin-btn">+ Publish / Update APK</button>
+              </div>
+            </div>
+            <div class="ks-search-row">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="ks-search-input" placeholder="Search apps, tools, games on Khatu Store..." autocomplete="off">
+            </div>
+          </div>
+
+          <div class="ks-cats" id="ks-cats" role="tablist" aria-label="App categories">
+            <button type="button" class="ks-cat active" data-ks-cat="All">All Apps</button>
+            <button type="button" class="ks-cat" data-ks-cat="Apps">Apps</button>
+            <button type="button" class="ks-cat" data-ks-cat="Productivity">Productivity</button>
+            <button type="button" class="ks-cat" data-ks-cat="Education">Education</button>
+            <button type="button" class="ks-cat" data-ks-cat="AI Tools">AI Tools</button>
+            <button type="button" class="ks-cat" data-ks-cat="Utilities">Utilities</button>
+            <button type="button" class="ks-cat" data-ks-cat="Games">Games</button>
+            <button type="button" class="ks-cat" data-ks-cat="Updates">Updates <span id="ks-upd-count" class="ks-upd-dot" style="display:none;">0</span></button>
+          </div>
+
+          <div class="ks-gh-bar" id="ks-gh-bar">
+            <span><strong>GitHub Sync:</strong> <span id="ks-gh-status">Checking Layerbase 5GB DB status...</span></span>
+            <span class="ks-safe-tag">✓ SHA-256 Verified APKs</span>
+          </div>
+
+          <div id="ks-apps-grid" class="ks-grid"></div>
+          <div id="ks-empty" class="ks-empty hidden">
+            <div class="ks-empty-ico">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            </div>
+            <h3>Khatu Store Ready for Your First APK</h3>
+            <p>अभी कोई APK अपलोड नहीं हुई है। आप अपनी ऐप फ़ाइल यहाँ भेज सकते हैं या ऊपर <strong>“+ Publish / Update APK”</strong> बटन से सीधे Layerbase 5GB डेटाबेस में real <code>.apk</code> अपलोड कर सकते हैं।</p>
+            <div class="ks-empty-steps">
+              <span>1. APK तैयार करें</span>
+              <span>2. Publish / Update APK</span>
+              <span>3. Download, Update &amp; Review चालू</span>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="footer">
@@ -5818,6 +5886,7 @@
           <button type="button" data-go="home">Home</button>
           <button type="button" data-go="search">Search</button>
           <button type="button" data-go="services">Services</button>
+          <button type="button" data-go="store">Khatu Store</button>
           <button type="button" data-go="lab">Study Lab</button>
           <button type="button" data-go="coder">Coding Agent</button>
           <button type="button" data-go="profile">Profile</button>
@@ -6120,10 +6189,11 @@
       profile: "Profile / KHATU UNIVERSAL OFFICIAL WEBSITE",
       process: "Process / KHATU UNIVERSAL OFFICIAL WEBSITE",
       faq: "FAQ / KHATU UNIVERSAL OFFICIAL WEBSITE",
+      store: "KHATU STORE — Official Apps / KHATU UNIVERSAL",
       contact: "Support & Contact / KHATU UNIVERSAL OFFICIAL WEBSITE"
     };
     function goToPage(page, fromHash) {
-      const valid=["home","search","profile","services","tools","lab","coder","runner","process","faq","contact"];
+      const valid=["home","search","store","profile","services","tools","lab","coder","runner","process","faq","contact"];
       const target=valid.includes(page)?page:"home"; state.page=target;
       document.title = PAGE_TITLES[target] || "KHATU UNIVERSAL OFFICIAL WEBSITE";
       if (typeof closeAllDotMenus === "function") closeAllDotMenus();
@@ -14734,5 +14804,523 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
   later();
 })();
 </script>
+
+<!-- KHATU STORE: App Detail Modal -->
+<div id="ks-detail-modal" class="ks-modal hidden" role="dialog" aria-modal="true" aria-labelledby="ks-md-title">
+  <div class="ks-modal-card">
+    <button type="button" class="ks-modal-close" id="ks-md-close" aria-label="Close">×</button>
+    <div id="ks-md-body"></div>
+  </div>
+</div>
+
+<!-- KHATU STORE: Admin Publish / Update APK & GitHub Sync Modal -->
+<div id="ks-admin-modal" class="ks-modal hidden" role="dialog" aria-modal="true" aria-labelledby="ks-adm-title">
+  <div class="ks-modal-card">
+    <button type="button" class="ks-modal-close" id="ks-adm-close" aria-label="Close">×</button>
+    <h3 id="ks-adm-title" style="margin:0 0 4px;font-size:1.25rem;">Publisher Console — Khatu Store</h3>
+    <p style="margin:0 0 14px;font-size:0.84rem;opacity:0.78;">Upload a real <code>.apk</code> (up to 25 MB stored directly in Layerbase 5GB PostgreSQL) or publish a new version update. Requires <code>X-Admin-Key</code>.</p>
+    <form id="ks-admin-form" class="ks-form">
+      <div class="ks-form-row">
+        <label>Admin API Key *<input type="password" id="ks-f-key" required autocomplete="off" placeholder="ADMIN_API_KEY from Render"></label>
+      </div>
+      <div class="ks-form-2">
+        <label>App Slug * (e.g. khatu-app)<input type="text" id="ks-f-slug" required pattern="[a-z0-9][a-z0-9-]{1,62}[a-z0-9]" placeholder="khatu-universal"></label>
+        <label>App Name *<input type="text" id="ks-f-name" required maxlength="100" placeholder="KHATU UNIVERSAL App"></label>
+      </div>
+      <div class="ks-form-2">
+        <label>Version Name *<input type="text" id="ks-f-vname" required value="1.0.0" maxlength="40"></label>
+        <label>Version Code * (integer)<input type="number" id="ks-f-vcode" required value="1" min="1"></label>
+      </div>
+      <div class="ks-form-2">
+        <label>Category
+          <select id="ks-f-cat">
+            <option>Apps</option>
+            <option>Productivity</option>
+            <option>Education</option>
+            <option>AI Tools</option>
+            <option>Utilities</option>
+            <option>Games</option>
+          </select>
+        </label>
+        <label>Package Name<input type="text" id="ks-f-pkg" placeholder="in.khatuuniversal.app" maxlength="120"></label>
+      </div>
+      <div class="ks-form-2">
+        <label>Developer<input type="text" id="ks-f-dev" value="KHATU UNIVERSAL" maxlength="80"></label>
+        <label>Icon URL (https:// or /static/)<input type="url" id="ks-f-icon" placeholder="https://..."></label>
+      </div>
+      <div class="ks-form-row">
+        <label>Short Tagline<input type="text" id="ks-f-short" maxlength="200" placeholder="Official Android app for Khatu Universal"></label>
+      </div>
+      <div class="ks-form-row">
+        <label>Full Description<textarea id="ks-f-desc" rows="3" maxlength="5000" placeholder="Features, permissions, and app highlights..."></textarea></label>
+      </div>
+      <div class="ks-form-row">
+        <label>What's New (Changelog for Updates)<textarea id="ks-f-changelog" rows="2" maxlength="2000" placeholder="Initial release / Bug fixes & speed improvements"></textarea></label>
+      </div>
+      <div class="ks-form-row">
+        <label>APK File (.apk, max 25 MB)<input type="file" id="ks-f-apk" accept=".apk,application/vnd.android.package-archive"></label>
+      </div>
+      <div class="ks-form-row">
+        <label>OR External HTTPS APK URL (for APKs &gt; 25 MB)<input type="url" id="ks-f-ext" placeholder="https://github.com/.../app.apk"></label>
+      </div>
+      <label class="ks-check"><input type="checkbox" id="ks-f-feat"> Feature this app at top of Khatu Store</label>
+      <div id="ks-adm-msg" class="ks-msg" aria-live="polite"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+        <button type="submit" class="ks-btn-primary" id="ks-adm-submit">Upload &amp; Publish to Store</button>
+        <button type="button" class="ks-btn-outline" id="ks-gh-sync-btn">Sync GitHub → Layerbase DB</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style id="ku-store-css">
+  .ks-wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 60px; }
+  .ks-hero {
+    background: linear-gradient(135deg, #064e3b 0%, #047857 52%, #0f766e 100%);
+    color: #ffffff;
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: 0 18px 40px rgba(4, 120, 87, 0.22);
+    margin-bottom: 18px;
+  }
+  .ks-hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .ks-brand-row { display: flex; gap: 14px; align-items: center; }
+  .ks-brand-mark { width: 54px; height: 54px; border-radius: 16px; background: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 8px 20px rgba(0,0,0,0.18); }
+  .ks-badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .ks-pill { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.05em; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.2); color: #ffffff; }
+  .ks-pill.db { background: rgba(16, 185, 129, 0.35); border: 1px solid rgba(255,255,255,0.35); }
+  .ks-title { margin: 0; font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 800; letter-spacing: -0.02em; color: #ffffff !important; }
+  .ks-sub { margin: 4px 0 0; font-size: 0.92rem; color: rgba(255,255,255,0.92) !important; max-width: 560px; }
+  .ks-hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ks-btn-primary { background: #01875f; color: #ffffff; border: 1px solid rgba(255,255,255,0.25); padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 0.86rem; cursor: pointer; transition: transform .12s, background .15s; }
+  .ks-btn-primary:hover { background: #016e4d; transform: translateY(-1px); }
+  .ks-btn-outline { background: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.35); padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 0.86rem; cursor: pointer; }
+  .ks-btn-outline:hover { background: rgba(255,255,255,0.24); }
+  .ks-modal .ks-btn-outline { background: transparent; color: inherit; border-color: rgba(100,116,139,0.45); }
+  .ks-search-row { margin-top: 18px; display: flex; align-items: center; gap: 10px; background: #ffffff; color: #0f172a; border-radius: 999px; padding: 10px 18px; max-width: 540px; box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+  .ks-search-row input { border: none; outline: none; flex: 1; font-size: 0.94rem; background: transparent; color: #0f172a; }
+  .ks-cats { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 12px; margin-bottom: 10px; }
+  .ks-cat { white-space: nowrap; border: 1px solid rgba(100,116,139,0.28); background: #ffffff; color: #1e293b; border-radius: 999px; padding: 7px 16px; font-size: 0.84rem; font-weight: 700; cursor: pointer; transition: all .15s; }
+  .ks-cat.active { background: #e6f4ea; border-color: #01875f; color: #01875f; }
+  .ks-upd-dot { background: #dc2626; color: #ffffff; border-radius: 999px; font-size: 0.7rem; padding: 1px 6px; margin-left: 4px; }
+  .ks-gh-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 16px; border-radius: 12px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); font-size: 0.82rem; margin-bottom: 18px; }
+  .ks-safe-tag { font-weight: 800; color: #047857; }
+  .ks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 16px; }
+  .ks-card { background: #ffffff; color: #0f172a; border: 1px solid rgba(15, 23, 42, 0.1); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); transition: transform .15s, box-shadow .15s; cursor: pointer; }
+  .ks-card:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(15, 23, 42, 0.11); }
+  .ks-card-top { display: flex; gap: 12px; align-items: center; }
+  .ks-icon { width: 58px; height: 58px; border-radius: 15px; background: linear-gradient(135deg, #10b981, #0284c7); color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.35rem; flex-shrink: 0; overflow: hidden; }
+  .ks-icon img { width: 100%; height: 100%; object-fit: cover; }
+  .ks-card-meta { min-width: 0; flex: 1; }
+  .ks-card-title { margin: 0; font-size: 1.02rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #0f172a !important; }
+  .ks-card-dev { font-size: 0.78rem; color: #475569 !important; margin-top: 2px; }
+  .ks-card-stats { display: flex; gap: 10px; font-size: 0.77rem; font-weight: 700; color: #334155 !important; flex-wrap: wrap; }
+  .ks-card-desc { font-size: 0.84rem; color: #475569 !important; line-height: 1.45; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ks-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; }
+  .ks-ver-tag { font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #f1f5f9; color: #334155; }
+  .ks-ver-tag.upd { background: #dcfce7; color: #166534; }
+  .ks-install-btn { background: #01875f; color: #ffffff; border: none; border-radius: 999px; padding: 8px 18px; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
+  .ks-install-btn.upd { background: #15803d; }
+  .ks-empty { text-align: center; padding: 48px 20px; border-radius: 20px; border: 2px dashed rgba(5, 150, 105, 0.35); background: rgba(16, 185, 129, 0.05); }
+  .ks-empty-ico { width: 76px; height: 76px; border-radius: 22px; background: #ecfdf5; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+  .ks-empty h3 { margin: 0 0 8px; font-size: 1.2rem; }
+  .ks-empty p { margin: 0 auto 16px; max-width: 520px; font-size: 0.92rem; opacity: 0.85; line-height: 1.55; }
+  .ks-empty-steps { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .ks-empty-steps span { font-size: 0.78rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: #e6f4ea; color: #065f46; }
+  .ks-modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(4px); }
+  .ks-modal.hidden { display: none !important; }
+  .ks-modal-card { position: relative; width: min(680px, 100%); max-height: 90vh; overflow-y: auto; background: #ffffff; color: #0f172a; border-radius: 22px; padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
+  .ks-modal-close { position: sticky; top: 0; float: right; width: 34px; height: 34px; border-radius: 999px; border: 1px solid rgba(15,23,42,0.16); background: #f1f5f9; color: #0f172a; font-size: 1.25rem; cursor: pointer; line-height: 1; }
+  .ks-form { display: flex; flex-direction: column; gap: 10px; }
+  .ks-form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 560px) { .ks-form-2 { grid-template-columns: 1fr; } }
+  .ks-form label { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; font-weight: 700; color: #334155; }
+  .ks-form input, .ks-form select, .ks-form textarea { border: 1px solid #cbd5e1; border-radius: 10px; padding: 9px 11px; font-size: 0.88rem; color: #0f172a; background: #f8fafc; }
+  .ks-check { flex-direction: row !important; align-items: center; gap: 8px !important; }
+  .ks-msg { font-size: 0.84rem; font-weight: 700; min-height: 18px; }
+  .ks-detail-head { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+  .ks-detail-head .ks-icon { width: 72px; height: 72px; font-size: 1.7rem; }
+  .ks-stat-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px; border-radius: 14px; background: #f1f5f9; text-align: center; margin: 12px 0; }
+  .ks-stat-strip strong { display: block; font-size: 1.05rem; color: #0f172a; }
+  .ks-stat-strip span { font-size: 0.72rem; color: #475569; }
+  .ks-sha { font-family: ui-monospace, Menlo, monospace; font-size: 0.72rem; background: #0f172a; color: #a7f3d0; padding: 8px 10px; border-radius: 10px; word-break: break-all; margin: 8px 0; }
+  .ks-ver-item { padding: 10px 12px; border-left: 3px solid #01875f; background: #f8fafc; border-radius: 0 10px 10px 0; margin-bottom: 8px; font-size: 0.83rem; }
+  .ks-rev-box { margin-top: 16px; border-top: 1px solid #e2e8f0; padding-top: 14px; }
+  .ks-stars { display: flex; gap: 6px; margin: 6px 0 8px; }
+  .ks-star-btn { font-size: 1.5rem; background: none; border: none; cursor: pointer; color: #cbd5e1; padding: 0; }
+  .ks-star-btn.on { color: #f59e0b; }
+  .ks-rev-card { padding: 10px 12px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; margin-top: 8px; }
+</style>
+
+<script id="ku-store-js">
+(function(){
+  const INSTALLED_KEY = "ku_store_installed_v1";
+  let allApps = [];
+  let activeCat = "All";
+  let searchTimer = null;
+
+  const esc = window.kuEscapeHtml || function(s){
+    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  };
+  function apiUrl(path){
+    return typeof window.kuApiUrl === "function" ? window.kuApiUrl(path) : path;
+  }
+  function getInstalled(){
+    try { return JSON.parse(localStorage.getItem(INSTALLED_KEY) || "{}") || {}; } catch { return {}; }
+  }
+  function markInstalled(slug, versionCode){
+    try {
+      const m = getInstalled();
+      m[slug] = Number(versionCode || 1);
+      localStorage.setItem(INSTALLED_KEY, JSON.stringify(m));
+    } catch {}
+  }
+  function updateCount(){
+    const inst = getInstalled();
+    const n = allApps.filter(a => inst[a.slug] && Number(a.versionCode) > Number(inst[a.slug])).length;
+    const dot = document.getElementById("ks-upd-count");
+    if(dot){
+      dot.textContent = String(n);
+      dot.style.display = n > 0 ? "inline-block" : "none";
+    }
+    return n;
+  }
+  function fmtDownloads(n){
+    n = Number(n || 0);
+    if(n >= 1000000) return (n/1000000).toFixed(1) + "M+";
+    if(n >= 1000) return (n/1000).toFixed(1) + "K+";
+    return String(n);
+  }
+  function iconHtml(app){
+    if(app.iconUrl && (app.iconUrl.startsWith("https://") || app.iconUrl.startsWith("/static/"))){
+      return `<img src="${esc(app.iconUrl)}" alt="${esc(app.name)}">`;
+    }
+    return esc((app.name || "K").charAt(0).toUpperCase());
+  }
+
+  function renderGrid(){
+    const grid = document.getElementById("ks-apps-grid");
+    const empty = document.getElementById("ks-empty");
+    if(!grid || !empty) return;
+    const inst = getInstalled();
+    updateCount();
+
+    const q = (document.getElementById("ks-search-input")?.value || "").trim().toLowerCase();
+    const filtered = allApps.filter(a => {
+      if(activeCat === "Updates"){
+        if(!(inst[a.slug] && Number(a.versionCode) > Number(inst[a.slug]))) return false;
+      } else if(activeCat !== "All" && (a.category || "").toLowerCase() !== activeCat.toLowerCase()){
+        return false;
+      }
+      if(q){
+        const hay = `${a.name} ${a.developer} ${a.shortDesc} ${a.category}`.toLowerCase();
+        if(!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if(!filtered.length){
+      grid.innerHTML = "";
+      empty.classList.remove("hidden");
+      return;
+    }
+    empty.classList.add("hidden");
+    grid.innerHTML = filtered.map(a => {
+      const hasUpd = inst[a.slug] && Number(a.versionCode) > Number(inst[a.slug]);
+      const btnLabel = hasUpd ? "Update" : (inst[a.slug] ? "Download Again" : "Install APK");
+      return `<article class="ks-card" data-ks-slug="${esc(a.slug)}">
+        <div class="ks-card-top">
+          <div class="ks-icon">${iconHtml(a)}</div>
+          <div class="ks-card-meta">
+            <h3 class="ks-card-title">${esc(a.name)}</h3>
+            <div class="ks-card-dev">${esc(a.developer)} · ${esc(a.category)}</div>
+          </div>
+        </div>
+        <div class="ks-card-stats">
+          <span>★ ${a.avgRating > 0 ? a.avgRating.toFixed(1) : "New"} (${a.reviewCount})</span>
+          <span>↓ ${fmtDownloads(a.downloads)}</span>
+          <span>${esc(a.sizeLabel || "APK")}</span>
+        </div>
+        <p class="ks-card-desc">${esc(a.shortDesc || a.description || "Verified Android APK on KHATU STORE.")}</p>
+        <div class="ks-card-foot">
+          <span class="ks-ver-tag ${hasUpd ? "upd" : ""}">${hasUpd ? "UPDATE AVAILABLE · " : ""}v${esc(a.versionName)}</span>
+          <button type="button" class="ks-install-btn ${hasUpd ? "upd" : ""}" data-ks-dl="${esc(a.slug)}" data-ks-vc="${Number(a.versionCode)}">${btnLabel}</button>
+        </div>
+      </article>`;
+    }).join("");
+
+    grid.querySelectorAll(".ks-card").forEach(card => {
+      card.addEventListener("click", ev => {
+        if(ev.target.closest("[data-ks-dl]")) return;
+        openDetailModal(card.getAttribute("data-ks-slug"));
+      });
+    });
+    grid.querySelectorAll("[data-ks-dl]").forEach(btn => {
+      btn.addEventListener("click", ev => {
+        ev.stopPropagation();
+        triggerApkDownload(btn.getAttribute("data-ks-dl"), btn.getAttribute("data-ks-vc"));
+      });
+    });
+  }
+
+  function triggerApkDownload(slug, verCode){
+    if(!slug) return;
+    const url = apiUrl("/api/store/apps/" + encodeURIComponent(slug) + "/download");
+    const a = document.createElement("a");
+    a.href = url;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    markInstalled(slug, verCode || 1);
+    if(typeof showToast === "function") showToast("Downloading APK from Khatu Store...");
+    setTimeout(loadStore, 900);
+  }
+
+  async function openDetailModal(slug){
+    const modal = document.getElementById("ks-detail-modal");
+    const body = document.getElementById("ks-md-body");
+    if(!modal || !body) return;
+    body.innerHTML = "<p>Loading app details...</p>";
+    modal.classList.remove("hidden");
+    try{
+      const [appRes, revRes] = await Promise.all([
+        fetch(apiUrl("/api/store/apps/" + encodeURIComponent(slug)), { credentials: "include" }),
+        fetch(apiUrl("/api/store/apps/" + encodeURIComponent(slug) + "/reviews"), { credentials: "include" }),
+      ]);
+      const appData = await appRes.json();
+      const revData = revRes.ok ? await revRes.json() : { reviews: [] };
+      if(!appRes.ok || !appData.ok || !appData.app){
+        body.textContent = "Could not load app details.";
+        return;
+      }
+      const a = appData.app;
+      const inst = getInstalled();
+      const hasUpd = inst[a.slug] && Number(a.versionCode) > Number(inst[a.slug]);
+      const latest = (a.versions && a.versions[0]) || null;
+      const reviews = Array.isArray(revData.reviews) ? revData.reviews : [];
+
+      body.innerHTML = `
+        <div class="ks-detail-head">
+          <div class="ks-icon">${iconHtml(a)}</div>
+          <div>
+            <h3 id="ks-md-title" style="margin:0;font-size:1.35rem;">${esc(a.name)}</h3>
+            <div style="font-size:0.84rem;color:#01875f;font-weight:700;">${esc(a.developer)} · ✓ Verified APK</div>
+            <div style="font-size:0.78rem;color:#475569;margin-top:2px;">${esc(a.category)}${a.packageName ? " · " + esc(a.packageName) : ""}</div>
+          </div>
+        </div>
+        <div class="ks-stat-strip">
+          <div><strong>★ ${a.avgRating > 0 ? a.avgRating.toFixed(1) : "New"}</strong><span>${a.reviewCount} reviews</span></div>
+          <div><strong>${latest ? esc(latest.sizeLabel) : "APK"}</strong><span>v${esc(a.versionName)}</span></div>
+          <div><strong>${fmtDownloads(a.downloads)}</strong><span>Downloads</span></div>
+        </div>
+        <button type="button" class="ks-btn-primary" id="ks-md-install" style="width:100%;font-size:0.96rem;padding:12px;">
+          ${hasUpd ? "↑ Update to v" + esc(a.versionName) : "↓ Download APK (v" + esc(a.versionName) + ")"}
+        </button>
+        ${latest && latest.sha256 ? `<div class="ks-sha">SHA-256: ${esc(latest.sha256)}</div>` : ""}
+        <div style="margin-top:14px;">
+          <h4 style="margin:0 0 6px;">About this app</h4>
+          <p style="margin:0;font-size:0.9rem;line-height:1.55;color:#334155;white-space:pre-line;">${esc(a.description || a.shortDesc || "Official Android application hosted on KHATU STORE.")}</p>
+        </div>
+        <div style="margin-top:16px;">
+          <h4 style="margin:0 0 8px;">What's New &amp; Version History</h4>
+          ${(a.versions || []).map(v => `<div class="ks-ver-item"><strong>v${esc(v.versionName)}</strong> (code ${Number(v.versionCode)}) · ${esc(v.sizeLabel)} ${v.isLatest ? '<span style="color:#01875f;font-weight:800;">· Latest</span>' : ""}<div style="margin-top:3px;color:#475569;">${esc(v.changelog || "Release build")}</div></div>`).join("") || "<p style='font-size:0.84rem;color:#64748b;'>No release notes yet.</p>"}
+        </div>
+        <div class="ks-rev-box">
+          <h4 style="margin:0 0 4px;">Rate &amp; Review</h4>
+          <p style="margin:0 0 6px;font-size:0.78rem;color:#64748b;">Sign in with Google to submit or update your review.</p>
+          <div class="ks-stars" id="ks-stars">
+            ${[1,2,3,4,5].map(n => `<button type="button" class="ks-star-btn on" data-ks-star="${n}" aria-label="${n} stars">★</button>`).join("")}
+          </div>
+          <textarea id="ks-rev-text" rows="2" maxlength="1000" placeholder="Share your experience with this app..." style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;font-size:0.88rem;"></textarea>
+          <div id="ks-rev-msg" class="ks-msg" style="margin:6px 0;"></div>
+          <button type="button" class="ks-btn-primary" id="ks-rev-submit">Submit Review</button>
+          <div id="ks-rev-list" style="margin-top:12px;">
+            ${reviews.map(r => `<div class="ks-rev-card"><div style="display:flex;justify-content:space-between;font-size:0.8rem;"><strong>${esc(r.authorName)}</strong><span style="color:#d97706;">${"★".repeat(Number(r.rating||0))}${"☆".repeat(Math.max(0,5-Number(r.rating||0)))}</span></div><p style="margin:4px 0 0;font-size:0.86rem;color:#334155;">${esc(r.comment || "")}</p></div>`).join("") || "<p style='font-size:0.83rem;color:#64748b;'>No reviews yet. Be the first to review!</p>"}
+          </div>
+        </div>
+      `;
+
+      let selectedRating = 5;
+      const starBtns = body.querySelectorAll("[data-ks-star]");
+      starBtns.forEach(sb => {
+        sb.addEventListener("click", () => {
+          selectedRating = Number(sb.getAttribute("data-ks-star"));
+          starBtns.forEach(b => b.classList.toggle("on", Number(b.getAttribute("data-ks-star")) <= selectedRating));
+        });
+      });
+
+      document.getElementById("ks-md-install")?.addEventListener("click", () => triggerApkDownload(a.slug, a.versionCode));
+      document.getElementById("ks-rev-submit")?.addEventListener("click", async () => {
+        const msgEl = document.getElementById("ks-rev-msg");
+        const comment = (document.getElementById("ks-rev-text")?.value || "").trim();
+        msgEl.textContent = "Submitting review...";
+        try{
+          const r = await fetch(apiUrl("/api/store/apps/" + encodeURIComponent(a.slug) + "/reviews"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ rating: selectedRating, comment }),
+          });
+          if(r.status === 401){
+            msgEl.style.color = "#dc2626";
+            msgEl.textContent = "Please sign in with Google first to submit a review.";
+            return;
+          }
+          const d = await r.json().catch(()=>({}));
+          if(!r.ok || !d.ok){
+            msgEl.style.color = "#dc2626";
+            msgEl.textContent = d.detail || d.error || "Could not submit review.";
+            return;
+          }
+          msgEl.style.color = "#01875f";
+          msgEl.textContent = "✓ Review saved to Layerbase 5GB DB!";
+          loadStore();
+          setTimeout(() => openDetailModal(a.slug), 600);
+        }catch{
+          msgEl.style.color = "#dc2626";
+          msgEl.textContent = "Network error. Please retry.";
+        }
+      });
+    }catch{
+      body.textContent = "Failed to reach Khatu Store server.";
+    }
+  }
+
+  async function loadGithubStatus(){
+    const el = document.getElementById("ks-gh-status");
+    if(!el) return;
+    try{
+      const r = await fetch(apiUrl("/api/github/status"), { credentials: "include" });
+      if(!r.ok){ el.textContent = "Backend unreachable"; return; }
+      const d = await r.json();
+      if(d && d.synced){
+        const sha = (d.synced.latestCommitSha || "").slice(0, 7);
+        el.textContent = `${d.synced.repo} @ ${sha || "synced"} · ${(d.synced.files||[]).length} files stored`;
+      } else {
+        el.textContent = `${(d && d.repo) || "GitHub"} ready to sync into Layerbase 5GB DB`;
+      }
+    }catch{
+      el.textContent = "Connect Python backend to inspect GitHub sync";
+    }
+  }
+
+  async function loadStore(){
+    const pill = document.getElementById("ks-db-pill");
+    try{
+      const r = await fetch(apiUrl("/api/store/apps"), { credentials: "include" });
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      const d = await r.json();
+      allApps = Array.isArray(d.apps) ? d.apps : [];
+      if(pill) pill.textContent = d.db === "dev-no-db" ? "Preview Mode (No DB)" : "Layerbase 5GB Connected";
+    }catch{
+      allApps = [];
+      if(pill) pill.textContent = "Backend Offline";
+    }
+    renderGrid();
+    loadGithubStatus();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("ks-refresh-btn")?.addEventListener("click", loadStore);
+    document.getElementById("ks-search-input")?.addEventListener("input", () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(renderGrid, 150);
+    });
+    document.querySelectorAll("[data-ks-cat]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeCat = btn.getAttribute("data-ks-cat") || "All";
+        document.querySelectorAll("[data-ks-cat]").forEach(b => b.classList.toggle("active", b === btn));
+        renderGrid();
+      });
+    });
+
+    const detailModal = document.getElementById("ks-detail-modal");
+    document.getElementById("ks-md-close")?.addEventListener("click", () => detailModal?.classList.add("hidden"));
+    detailModal?.addEventListener("click", e => { if(e.target === detailModal) detailModal.classList.add("hidden"); });
+
+    const admModal = document.getElementById("ks-admin-modal");
+    document.getElementById("ks-open-admin-btn")?.addEventListener("click", () => admModal?.classList.remove("hidden"));
+    document.getElementById("ks-adm-close")?.addEventListener("click", () => admModal?.classList.add("hidden"));
+    admModal?.addEventListener("click", e => { if(e.target === admModal) admModal.classList.add("hidden"); });
+
+    document.getElementById("ks-admin-form")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      const msg = document.getElementById("ks-adm-msg");
+      const key = (document.getElementById("ks-f-key")?.value || "").trim();
+      const fd = new FormData();
+      fd.append("slug", (document.getElementById("ks-f-slug")?.value || "").trim().toLowerCase());
+      fd.append("name", (document.getElementById("ks-f-name")?.value || "").trim());
+      fd.append("version_name", (document.getElementById("ks-f-vname")?.value || "1.0.0").trim());
+      fd.append("version_code", String(Number(document.getElementById("ks-f-vcode")?.value || 1)));
+      fd.append("category", document.getElementById("ks-f-cat")?.value || "Apps");
+      fd.append("package_name", (document.getElementById("ks-f-pkg")?.value || "").trim());
+      fd.append("developer", (document.getElementById("ks-f-dev")?.value || "KHATU UNIVERSAL").trim());
+      fd.append("icon_url", (document.getElementById("ks-f-icon")?.value || "").trim());
+      fd.append("short_desc", (document.getElementById("ks-f-short")?.value || "").trim());
+      fd.append("description", (document.getElementById("ks-f-desc")?.value || "").trim());
+      fd.append("changelog", (document.getElementById("ks-f-changelog")?.value || "").trim());
+      fd.append("external_url", (document.getElementById("ks-f-ext")?.value || "").trim());
+      fd.append("featured", document.getElementById("ks-f-feat")?.checked ? "true" : "false");
+      const apkFile = document.getElementById("ks-f-apk")?.files?.[0];
+      if(apkFile) fd.append("apk_file", apkFile);
+
+      msg.style.color = "#334155";
+      msg.textContent = "Uploading & verifying APK signature...";
+      try{
+        const r = await fetch(apiUrl("/api/store/apps"), {
+          method: "POST",
+          headers: { "X-Admin-Key": key },
+          body: fd,
+        });
+        const d = await r.json().catch(()=>({}));
+        if(!r.ok || !d.ok){
+          msg.style.color = "#dc2626";
+          msg.textContent = d.detail || d.error || ("Upload failed (HTTP " + r.status + ")");
+          return;
+        }
+        msg.style.color = "#01875f";
+        msg.textContent = `✓ Published ${d.slug} v${d.versionName}! Real download ready.`;
+        loadStore();
+      }catch{
+        msg.style.color = "#dc2626";
+        msg.textContent = "Network error uploading APK.";
+      }
+    });
+
+    document.getElementById("ks-gh-sync-btn")?.addEventListener("click", async () => {
+      const msg = document.getElementById("ks-adm-msg");
+      const key = (document.getElementById("ks-f-key")?.value || "").trim();
+      if(!key){ msg.style.color = "#dc2626"; msg.textContent = "Enter Admin API Key first."; return; }
+      msg.style.color = "#334155";
+      msg.textContent = "Syncing GitHub repository metadata to Layerbase 5GB DB...";
+      try{
+        const r = await fetch(apiUrl("/api/github/sync"), {
+          method: "POST",
+          headers: { "X-Admin-Key": key },
+        });
+        const d = await r.json().catch(()=>({}));
+        if(!r.ok || !d.ok){
+          msg.style.color = "#dc2626";
+          msg.textContent = d.detail || d.error || "Sync failed.";
+          return;
+        }
+        msg.style.color = "#01875f";
+        msg.textContent = `✓ Synced ${d.repo} (${d.fileCount} files) into Layerbase 5GB DB!`;
+        loadGithubStatus();
+      }catch{
+        msg.style.color = "#dc2626";
+        msg.textContent = "Network error during GitHub sync.";
+      }
+    });
+
+    document.querySelectorAll('[data-go="store"]').forEach(el => {
+      el.addEventListener("click", () => setTimeout(loadStore, 100));
+    });
+    if(window.location.hash === "#store") setTimeout(loadStore, 200);
+  });
+})();
+</script>
+
 </body>
 </html>

@@ -64,3 +64,25 @@ A `render.yaml` Blueprint is included:
 > **Note about GitHub Pages (`CNAME`):** GitHub Pages only serves static files (`index.html`). It cannot run Python (`app.py`) or Node.js (`server.js`). Point `khatuuniversal.in` to your Render Python service to activate full server-side security.
 
 > **Security Follow-Up:** Since the repo was previously made public for review, make sure to **switch it back to Private** after merging and rotate any API keys/secrets stored outside this repo if needed.
+
+---
+
+## खाटू स्टोर (KHATU STORE) & Layerbase 5GB Database Sync
+
+All website data, **KHATU STORE** apps/APKs (up to 25 MB per APK stored directly in PostgreSQL `BYTEA` so downloads persist across Render restarts), version updates, user reviews, download counts, and **GitHub repository metadata** are stored in **Layerbase 5GB PostgreSQL** (`DATABASE_URL`).
+
+### New Tables (auto-created by `app.py` on startup)
+- `store_apps` — app catalog, category, description, latest version, download count
+- `store_app_versions` — version history, changelog, SHA-256 checksum, `.apk` bytes or HTTPS URL
+- `store_reviews` — authenticated 1–5 star user ratings & reviews (1 per user per app)
+- `store_download_logs` — download audit log
+- `github_repo_sync` — synced GitHub repo info, latest commit, releases, and file inventory
+
+### New Endpoints
+- `GET /api/store/apps` — search & filter catalog
+- `GET /api/store/apps/{slug}` — app details & version history
+- `GET /api/store/apps/{slug}/reviews` — list reviews
+- `POST /api/store/apps/{slug}/reviews` — add/update review (requires Google Sign-In session)
+- `GET /api/store/apps/{slug}/download` — real `.apk` download (`application/vnd.android.package-archive` + `X-APK-SHA256`)
+- `POST /api/store/apps` — admin-only (`X-Admin-Key`) multipart `.apk` upload / update publisher
+- `GET /api/github/status` & `POST /api/github/sync` (`X-Admin-Key`) — sync GitHub metadata to Layerbase 5GB DB

@@ -28,3 +28,7 @@ services:
         value: "false"
       - key: ALLOW_DEV_NO_DB
         value: "false"
+      - key: GITHUB_REPO
+        value: khatuuniversal/KHATU-UNIVERSAL-NEW-WEBSITE-LAUNCHES-COMING
+      - key: GITHUB_TOKEN
+        sync: false
