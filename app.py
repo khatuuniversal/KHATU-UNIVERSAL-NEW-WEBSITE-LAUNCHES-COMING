@@ -636,6 +636,15 @@ async def security_headers_and_limits(request: Request, call_next):
 # Only expose safe asset directories — NEVER root source files
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 app.mount("/downloads", StaticFiles(directory=str(DOWNLOADS_DIR)), name="downloads")
+SERVICES_DIR = BASE_DIR / "services"
+TOOLS_DIR = BASE_DIR / "tools"
+DATA_DIR = BASE_DIR / "data"
+if SERVICES_DIR.exists():
+    app.mount("/services", StaticFiles(directory=str(SERVICES_DIR), html=True), name="services")
+if TOOLS_DIR.exists():
+    app.mount("/tools", StaticFiles(directory=str(TOOLS_DIR), html=True), name="tools")
+if DATA_DIR.exists():
+    app.mount("/data", StaticFiles(directory=str(DATA_DIR)), name="data")
 
 
 # --- Pydantic Request Schemas ---

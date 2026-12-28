@@ -484,3 +484,51 @@ def test_v12_hidden_infra_no_contact_turnstile_no_admin_modal_icons_and_history(
     assert "ks-open-easy-btn" in ms
     assert "ks-open-admin-btn" not in ms
 
+
+def test_v13_204_services_hub_and_6_engines():
+    import json
+    import re
+    from pathlib import Path
+
+    # 1. Catalog JSON integrity
+    r_cat = client.get("/data/services-catalog.json")
+    assert r_cat.status_code == 200
+    cat = json.loads(r_cat.text)
+    assert cat["total"] == 204
+    assert len(cat["services"]) == 204
+    assert len(cat["categories"]) == 10
+    slugs = [s["slug"] for s in cat["services"]]
+    assert len(set(slugs)) == 204
+    valid_engines = {"canvas", "conv", "calc", "text", "dev", "gen"}
+    assert all(s["engine"] in valid_engines for s in cat["services"])
+    for extra in ("upi-qr-builder", "battery-network-info", "mic-speaker-check", "tone-freq-generator"):
+        assert extra in slugs
+
+    # 2. Both /services/ and /tools/ routes return 200
+    assert client.get("/services/").status_code == 200
+    assert client.get("/tools/").status_code == 200
+    assert "Open 204 Live Tools Hub" in client.get("/").text
+
+    # 3. All 6 engines + hub.js + styles.css served cleanly
+    for path in [
+        "/services/styles.css",
+        "/services/hub.js",
+        "/services/engines/converterEngine.js",
+        "/services/engines/calculatorEngine.js",
+        "/services/engines/textEngine.js",
+        "/services/engines/canvasImageEngine.js",
+        "/services/engines/devCodeEngine.js",
+        "/services/engines/generatorEngine.js",
+        "/tools/launcher.js",
+    ]:
+        res = client.get(path)
+        assert res.status_code == 200, f"Failed loading {path}"
+
+    # 4. Security & design hygiene: no star polygons, no eval(), no emojis in catalog/hub
+    emoji_re = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]")
+    assert emoji_re.findall(r_cat.text) == []
+    hub_js = Path("services/hub.js").read_text(encoding="utf-8")
+    assert "12 2 15.09 8.26" not in hub_js
+    assert "eval(" not in Path("services/engines/calculatorEngine.js").read_text(encoding="utf-8")
+
+

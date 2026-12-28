@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#05070E">
+  <meta name="description" content="KHATU UNIVERSAL — 200+ Live Client-Side Services, Free Utility Tools, Calculators, Image & PDF Studios, Developer Utilities, and AI Prompt Studios.">
+  <title>200+ Live Services &amp; Tools Hub | KHATU UNIVERSAL</title>
+  <link rel="icon" type="image/png" href="/static/img/ku-asset-5ba817aa9a.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="/services/styles.css?v=1">
+  <script src="/static/js/02-ku-api-config.js?v=12" defer></script>
+</head>
+<body>
+  <div class="ks-bg-grid" aria-hidden="true"></div>
+  <div class="ks-orb ks-orb-a" aria-hidden="true"></div>
+  <div class="ks-orb ks-orb-b" aria-hidden="true"></div>
+
+  <header class="ksh-nav">
+    <div class="ksh-nav-inner">
+      <a href="/" class="ksh-brand" aria-label="Back to KHATU UNIVERSAL Home">
+        <img src="/static/img/ku-asset-00e30b8d66.jpg" alt="KHATU UNIVERSAL" width="34" height="34">
+        <div>
+          <strong>KHATU UNIVERSAL</strong>
+          <span>Services &amp; Tools Hub</span>
+        </div>
+      </a>
+      <div class="ksh-nav-actions">
+        <button type="button" id="ksh-cmd-btn" class="ksh-btn-ghost" title="Quick launch (Ctrl+K)">Search Ctrl+K</button>
+        <a href="/#store" class="ksh-nav-link">Khatu Store</a>
+        <a href="/" class="ksh-btn-ghost">Main Site</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="ksh-main">
+    <section class="ksh-hero">
+      <div class="ksh-eyebrow">
+        <span class="ksh-dot"></span>
+        <span id="ksh-live-badge">200+ LIVE SERVICES</span>
+        <span>· 100% Client-Side</span>
+      </div>
+      <h1>Services &amp; AI Tools Directory</h1>
+      <p>Instant, browser-based calculators, image &amp; PDF studios, creator kits, developer utilities, India GST tools, QR/UPI builders, and next-gen studios — zero login needed.</p>
+
+      <div class="ksh-search-wrap">
+        <svg class="ksh-search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="search" id="ksh-search" placeholder="Search 200+ services (e.g. passport, gst, upi qr, json, age, pdf)..." autocomplete="off" aria-label="Search services">
+        <button type="button" id="ksh-search-clear" class="ksh-clear-btn hidden">Clear</button>
+      </div>
+
+      <div class="ksh-pills" id="ksh-cats" role="tablist" aria-label="Service categories"></div>
+    </section>
+
+    <section id="ksh-quick-bar" class="ksh-quick-bar hidden" aria-label="Pinned and recently used services">
+      <span class="ksh-quick-lbl" id="ksh-quick-lbl">Recent</span>
+      <div id="ksh-quick-chips" class="ksh-quick-chips"></div>
+    </section>
+
+    <section class="ksh-dir-wrap">
+      <div class="ksh-meta-row">
+        <span id="ksh-count-label">Loading directory...</span>
+        <span class="ksh-priv-pill">Runs privately in your browser</span>
+      </div>
+      <div id="ksh-grid" class="ksh-grid"></div>
+      <div id="ksh-empty" class="ksh-empty hidden">
+        <h3>No matching services</h3>
+        <p>Try a broader keyword like "pdf", "gst", "qr", "color", or "text".</p>
+        <button type="button" id="ksh-reset-btn" class="ksh-btn-cyan">Show All Services</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Distraction-free Workspace Modal -->
+  <div id="ksh-modal" class="ksh-modal hidden" role="dialog" aria-modal="true" aria-labelledby="kshm-title">
+    <div class="ksh-modal-shell">
+      <div class="ksh-modal-head">
+        <div class="kshm-title-row">
+          <div class="kshm-ico" id="kshm-ico" aria-hidden="true"></div>
+          <div>
+            <div class="kshm-cat" id="kshm-cat"></div>
+            <h2 id="kshm-title">Service Workspace</h2>
+          </div>
+        </div>
+        <div class="kshm-actions">
+          <button type="button" id="kshm-pin" class="ksh-btn-ghost">Pin</button>
+          <button type="button" id="kshm-share" class="ksh-btn-ghost">Share</button>
+          <button type="button" id="kshm-back" class="ksh-btn-close">Back to All 204 Services</button>
+        </div>
+      </div>
+      <div class="ksh-modal-body" id="kshm-body"></div>
+    </div>
+  </div>
+
+  <!-- Ctrl+K Command Palette -->
+  <div id="ksh-palette" class="ksh-palette hidden" role="dialog" aria-modal="true" aria-label="Quick Service Launcher">
+    <div class="ksh-pal-card">
+      <input type="search" id="ksh-pal-input" placeholder="Type any service name (e.g. EMI, QR, Passport, JSON)..." autocomplete="off">
+      <div id="ksh-pal-list" class="ksh-pal-list"></div>
+    </div>
+  </div>
+
+  <div id="ksh-toast" class="ksh-toast hidden" role="status" aria-live="polite"></div>
+
+  <footer class="ksh-footer">
+    <span>KHATU UNIVERSAL · 204 Live Client-Side Services · Zero Tracking</span>
+    <span>Make in India</span>
+  </footer>
+
+  <script src="/services/hub.js?v=1" defer></script>
+</body>
+</html>

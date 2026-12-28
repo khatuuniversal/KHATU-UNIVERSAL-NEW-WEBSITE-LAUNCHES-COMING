@@ -1,0 +1,2107 @@
+{
+  "total": 204,
+  "categories": [
+    {
+      "id": "image-media",
+      "name": "Image & Media Studio",
+      "icon": "image",
+      "count": 22
+    },
+    {
+      "id": "pdf-docs",
+      "name": "PDF & Document Utilities",
+      "icon": "doc",
+      "count": 20
+    },
+    {
+      "id": "creator-social",
+      "name": "Creator, YouTube & Reels Hub",
+      "icon": "video",
+      "count": 22
+    },
+    {
+      "id": "text-writing",
+      "name": "Text, Writing & Language Tools",
+      "icon": "type",
+      "count": 22
+    },
+    {
+      "id": "dev-coding",
+      "name": "Developer, Web & Coding Tools",
+      "icon": "code",
+      "count": 22
+    },
+    {
+      "id": "finance-gst",
+      "name": "Finance, Business & India GST",
+      "icon": "chart",
+      "count": 20
+    },
+    {
+      "id": "student-science",
+      "name": "Student, Exam & Science Lab",
+      "icon": "grid",
+      "count": 20
+    },
+    {
+      "id": "unit-converters",
+      "name": "Unit & Everyday Converters",
+      "icon": "refresh",
+      "count": 20
+    },
+    {
+      "id": "productivity-qr",
+      "name": "Productivity, QR & Utility Suite",
+      "icon": "bolt",
+      "count": 22
+    },
+    {
+      "id": "ai-nextgen",
+      "name": "Futuristic AI & Next-Gen Studios",
+      "icon": "cpu",
+      "count": 14
+    }
+  ],
+  "services": [
+    {
+      "slug": "img-resizer",
+      "name": "Image Resizer",
+      "desc": "Resize images to exact pixel dimensions with live aspect lock.",
+      "categoryId": "image-media",
+      "category": "Image & Media Studio",
+      "engine": "canvas",
+      "icon": "resize",
+      "keywords": "image resizer resize images to exact pixel dimensions with live aspect lock. image & media studio img resizer"
+    },
+    {
+      "slug": "img-compressor",
+      "name": "Image Compressor",
+      "desc": "Compress JPG, PNG, and WebP locally with before/after KB size.",
+      "categoryId": "image-media",
+      "category": "Image & Media Studio",
+      "engine": "canvas",
+      "icon": "minimize",
+      "keywords": "image compressor compress jpg, png, and webp locally with before/after kb size. image & media studio img compressor"
+    },
+    {
+      "slug": "img-cropper",
+      "name": "Image Cropper",
+      "desc": "Crop images interactively to custom ratios and download fast.",
+      "categoryId": "image-media",
+      "category": "Image & Media Studio",
+      "engine": "canvas",
+      "icon": "crop",
+      "keywords": "image cropper crop images interactively to custom ratios and download fast. image & media studio img cropper"
+    },
+    {
+      "slug": "passport-photo-india",
+      "name": "Passport Photo (India)",
+      "desc": "Frame 35x45mm or 2x2in exam/passport photos with print sheet.",
+      "categoryId": "image-media",
+      "category": "Image & Media Studio",
+      "engine": "canvas",
+      "icon": "frame",
+      "keywords": "passport photo (india) frame 35x45mm or 2x2in exam/passport photos with print sheet. image & media studio passport photo india"
+    },
+    {
+      "slug": "img-to-pdf",
+      "name": "Image to PDF Converter",
+      "desc": "Merge multiple photos into one clean downloadable PDF file.",
+      "categoryId": "image-media",
+      "category": "Image & Media Studio",
+      "engine": "canvas",
+      "icon": "doc",
+      "keywords": "image to pdf converter merge multiple photos into one clean downloadable pdf file. image & media studio img to pdf"
+    },
+    {
+      "slug": "pdf-to-image",
+      "name": "PDF Page Snap Studio",
+      "desc": "Inspect PDF info and export high-DPI visual page sheets locally.",
+      "categoryId": "image-media",
+      "category": "Image & Media Studio",
+      "engine": "canvas",
+      "icon": "layers",
+      "keywords": "pdf page snap studio inspect pdf info and export high-dpi visual page sheets locally. image & media studio pdf to image"
+    },
+    {
+      "slug": "img-format-converter",
+      "name": "Format Converter (JPG/PNG/WEBP)",
+      "desc": "Convert uploaded images cleanly between JPG, PNG, and WebP.",
+      "categoryId": "image-media",
+      "category": "Image & Media Studio",
+      "engine": "canvas",
+      "icon": "refresh",
+      "keywords": "format converter (jpg/png/webp) convert uploaded images cleanly between jpg, png, and webp. image & media studio img format converter"
+    },
+    {
+      "slug": "img-color-picker",
+      "name": "Image Color Picker",
+      "desc": "Click any pixel to copy exact HEX, RGB, and HSL values.",
+      "categoryId": "image-media",
+      "category": "Image & Media Studio",
+      "engine": "canvas",
+      "icon": "droplet",
+      "keywords": "image color picker click any pixel to copy exact hex, rgb, and hsl values. image & media studio img color picker"
+    },
+    {
+      "slug": "palette-extractor",
+      "name": "Palette Extractor",
+      "desc": "Extract a clean 5-color dominant palette from any image.",
+      "categoryId": "image-media",
+      "category": "Image & Media Studio",
+      "engine": "canvas",
+      "icon": "grid",
+      "keywords": "palette extractor extract a clean 5-color dominant palette from any image. image & media studio palette extractor"
+    },
+    {
+      "slug": "watermark-adder",
+      "name": "Watermark Adder",
+      "desc": "Stamp custom text watermarks with opacity and corner controls.",
+      "categoryId": "image-media",
+      "category": "Image & Media Studio",
+      "engine": "canvas",
+      "icon": "shield",
+      "keywords": "watermark adder stamp custom text watermarks with opacity and corner controls. image & media studio watermark adder"
+    },
+    {
+      "slug": "blur-pixelate",
+      "name": "Blur & Pixelate Tool",
+      "desc": "Anonymize faces or private text with adjustable pixelation.",
+      "categoryId": "image-media",
+      "category": "Image & Media Studio",
+      "engine": "canvas",
+      "icon": "blur",
+      "keywords": "blur & pixelate tool anonymize faces or private text with adjustable pixelation. image & media studio blur pixelate"
+    },
+    {
+      "slug": "rounded-corners",
+      "name": "Rounded Corners Maker",
+      "desc": "Add smooth rounded corners and transparent edges to photos.",
+      "categoryId": "image-media",
+      "category": "Image & Media Studio",
+      "engine": "canvas",
+      "icon": "frame",
+      "keywords": "rounded corners maker add smooth rounded corners and transparent edges to photos. image & media studio rounded corners"
+    },
+    {
+      "slug": "img-filters",
+      "name": "Grayscale, Sepia & Filters",
+      "desc": "Apply instant grayscale, sepia, invert, and vintage looks.",
+      "categoryId": "image-media",
+      "category": "Image & Media Studio",
+      "engine": "canvas",
+      "icon": "sliders",
+      "keywords": "grayscale, sepia & filters apply instant grayscale, sepia, invert, and vintage looks. image & media studio img filters"
+    },
+    {
+      "slug": "aspect-ratio-frame",
+      "name": "Aspect Ratio Frame",
+      "desc": "Pad any photo into 16:9, 9:16, 4:5, or 1:1 without distortion.",
+      "categoryId": "image-media",
+      "category": "Image & Media Studio",
+      "engine": "canvas",
+      "icon": "crop",
+      "keywords": "aspect ratio frame pad any photo into 16:9, 9:16, 4:5, or 1:1 without distortion. image & media studio aspect ratio frame"
+    },
+    {
+      "slug": "thumbnail-safe-zone",
+      "name": "Thumbnail Safe-Zone Cropper",
+      "desc": "Preview YouTube 16:9, Shorts 9:16, and 1:1 safe zones.",
+      "categoryId": "image-media",
+      "category": "Image & Media Studio",
+      "engine": "canvas",
+      "icon": "monitor",
+      "keywords": "thumbnail safe-zone cropper preview youtube 16:9, shorts 9:16, and 1:1 safe zones. image & media studio thumbnail safe zone"
+    },
+    {
+      "slug": "meme-caption-maker",
+      "name": "Meme Caption Maker",
+      "desc": "Add crisp top/bottom impact captions and download as PNG.",
+      "categoryId": "image-media",
+      "category": "Image & Media Studio",
+      "engine": "canvas",
+      "icon": "type",
+      "keywords": "meme caption maker add crisp top/bottom impact captions and download as png. image & media studio meme caption maker"
+    },
+    {
+      "slug": "favicon-generator",
+      "name": "Favicon Generator",
+      "desc": "Export crisp 32x32, 64x64, and 192x192 PNG site icons.",
+      "categoryId": "image-media",
+      "category": "Image & Media Studio",
+      "engine": "canvas",
+      "icon": "box",
+      "keywords": "favicon generator export crisp 32x32, 64x64, and 192x192 png site icons. image & media studio favicon generator"
+    },
+    {
+      "slug": "svg-to-png",
+      "name": "SVG to PNG Converter",
+      "desc": "Render inline SVG code to sharp high-res PNG downloads.",
+      "categoryId": "image-media",
+      "category": "Image & Media Studio",
+      "engine": "canvas",
+      "icon": "code",
+      "keywords": "svg to png converter render inline svg code to sharp high-res png downloads. image & media studio svg to png"
+    },
+    {
+      "slug": "base64-img-encoder",
+      "name": "Base64 Image Encoder",
+      "desc": "Convert local images into ready-to-paste data URI strings.",
+      "categoryId": "image-media",
+      "category": "Image & Media Studio",
+      "engine": "canvas",
+      "icon": "link",
+      "keywords": "base64 image encoder convert local images into ready-to-paste data uri strings. image & media studio base64 img encoder"
+    },
+    {
+      "slug": "dpi-info-viewer",
+      "name": "Image Info & DPI Viewer",
+      "desc": "Inspect dimensions, megapixels, aspect ratio, and file size.",
+      "categoryId": "image-media",
+      "category": "Image & Media Studio",
+      "engine": "canvas",
+      "icon": "info",
+      "keywords": "image info & dpi viewer inspect dimensions, megapixels, aspect ratio, and file size. image & media studio dpi info viewer"
+    },
+    {
+      "slug": "mirror-flip-tool",
+      "name": "Mirror & Flip Tool",
+      "desc": "Flip photos horizontally/vertically or rotate 90 degrees.",
+      "categoryId": "image-media",
+      "category": "Image & Media Studio",
+      "engine": "canvas",
+      "icon": "refresh",
+      "keywords": "mirror & flip tool flip photos horizontally/vertically or rotate 90 degrees. image & media studio mirror flip tool"
+    },
+    {
+      "slug": "brightness-contrast",
+      "name": "Brightness & Contrast Tuner",
+      "desc": "Fine-tune brightness, contrast, and saturation live.",
+      "categoryId": "image-media",
+      "category": "Image & Media Studio",
+      "engine": "canvas",
+      "icon": "sliders",
+      "keywords": "brightness & contrast tuner fine-tune brightness, contrast, and saturation live. image & media studio brightness contrast"
+    },
+    {
+      "slug": "text-to-pdf",
+      "name": "Text to PDF Exporter",
+      "desc": "Turn typed notes into a clean downloadable PDF document.",
+      "categoryId": "pdf-docs",
+      "category": "PDF & Document Utilities",
+      "engine": "text",
+      "icon": "doc",
+      "keywords": "text to pdf exporter turn typed notes into a clean downloadable pdf document. pdf & document utilities text to pdf"
+    },
+    {
+      "slug": "markdown-to-pdf",
+      "name": "Markdown to PDF",
+      "desc": "Format markdown headings/lists and export clean PDF sheets.",
+      "categoryId": "pdf-docs",
+      "category": "PDF & Document Utilities",
+      "engine": "text",
+      "icon": "doc",
+      "keywords": "markdown to pdf format markdown headings/lists and export clean pdf sheets. pdf & document utilities markdown to pdf"
+    },
+    {
+      "slug": "gst-invoice-india",
+      "name": "Invoice Generator (India GST)",
+      "desc": "Create GST-ready invoices with CGST/SGST and PDF export.",
+      "categoryId": "pdf-docs",
+      "category": "PDF & Document Utilities",
+      "engine": "text",
+      "icon": "receipt",
+      "keywords": "invoice generator (india gst) create gst-ready invoices with cgst/sgst and pdf export. pdf & document utilities gst invoice india"
+    },
+    {
+      "slug": "resume-builder",
+      "name": "Resume Builder",
+      "desc": "Generate a clean ATS-friendly resume and export to PDF/TXT.",
+      "categoryId": "pdf-docs",
+      "category": "PDF & Document Utilities",
+      "engine": "text",
+      "icon": "user",
+      "keywords": "resume builder generate a clean ats-friendly resume and export to pdf/txt. pdf & document utilities resume builder"
+    },
+    {
+      "slug": "certificate-maker",
+      "name": "Certificate Maker",
+      "desc": "Design downloadable participation or achievement certificates.",
+      "categoryId": "pdf-docs",
+      "category": "PDF & Document Utilities",
+      "engine": "canvas",
+      "icon": "award",
+      "keywords": "certificate maker design downloadable participation or achievement certificates. pdf & document utilities certificate maker"
+    },
+    {
+      "slug": "cover-letter-builder",
+      "name": "Cover Letter Builder",
+      "desc": "Draft tailored job cover letters in seconds.",
+      "categoryId": "pdf-docs",
+      "category": "PDF & Document Utilities",
+      "engine": "text",
+      "icon": "doc",
+      "keywords": "cover letter builder draft tailored job cover letters in seconds. pdf & document utilities cover letter builder"
+    },
+    {
+      "slug": "bill-receipt-maker",
+      "name": "Bill & Receipt Maker",
+      "desc": "Generate instant payment receipts for shops and services.",
+      "categoryId": "pdf-docs",
+      "category": "PDF & Document Utilities",
+      "engine": "text",
+      "icon": "receipt",
+      "keywords": "bill & receipt maker generate instant payment receipts for shops and services. pdf & document utilities bill receipt maker"
+    },
+    {
+      "slug": "quotation-generator",
+      "name": "Quotation Generator",
+      "desc": "Build itemized client quotes with tax and validity dates.",
+      "categoryId": "pdf-docs",
+      "category": "PDF & Document Utilities",
+      "engine": "text",
+      "icon": "receipt",
+      "keywords": "quotation generator build itemized client quotes with tax and validity dates. pdf & document utilities quotation generator"
+    },
+    {
+      "slug": "exam-timetable-maker",
+      "name": "Exam Study Timetable Maker",
+      "desc": "Plan daily study blocks and export a printable schedule.",
+      "categoryId": "pdf-docs",
+      "category": "PDF & Document Utilities",
+      "engine": "text",
+      "icon": "calendar",
+      "keywords": "exam study timetable maker plan daily study blocks and export a printable schedule. pdf & document utilities exam timetable maker"
+    },
+    {
+      "slug": "checklist-builder",
+      "name": "Checklist Builder",
+      "desc": "Create interactive, exportable checklists for any task.",
+      "categoryId": "pdf-docs",
+      "category": "PDF & Document Utilities",
+      "engine": "text",
+      "icon": "check",
+      "keywords": "checklist builder create interactive, exportable checklists for any task. pdf & document utilities checklist builder"
+    },
+    {
+      "slug": "notes-export-txt-md",
+      "name": "Notes Export (TXT / MD)",
+      "desc": "Write cleanly and export as .txt or .md instantaneously.",
+      "categoryId": "pdf-docs",
+      "category": "PDF & Document Utilities",
+      "engine": "text",
+      "icon": "doc",
+      "keywords": "notes export (txt / md) write cleanly and export as .txt or .md instantaneously. pdf & document utilities notes export txt md"
+    },
+    {
+      "slug": "print-grid-sheet",
+      "name": "Print Grid Sheet Maker",
+      "desc": "Generate lined, dot, or graph PNG sheets for printing.",
+      "categoryId": "pdf-docs",
+      "category": "PDF & Document Utilities",
+      "engine": "canvas",
+      "icon": "grid",
+      "keywords": "print grid sheet maker generate lined, dot, or graph png sheets for printing. pdf & document utilities print grid sheet"
+    },
+    {
+      "slug": "word-to-html-cleaner",
+      "name": "Word to HTML Cleaner",
+      "desc": "Strip messy pasted tags and keep semantic clean markup.",
+      "categoryId": "pdf-docs",
+      "category": "PDF & Document Utilities",
+      "engine": "text",
+      "icon": "code",
+      "keywords": "word to html cleaner strip messy pasted tags and keep semantic clean markup. pdf & document utilities word to html cleaner"
+    },
+    {
+      "slug": "meeting-minutes",
+      "name": "Meeting Minutes Formatter",
+      "desc": "Organize agenda, attendees, decisions, and action items.",
+      "categoryId": "pdf-docs",
+      "category": "PDF & Document Utilities",
+      "engine": "text",
+      "icon": "doc",
+      "keywords": "meeting minutes formatter organize agenda, attendees, decisions, and action items. pdf & document utilities meeting minutes"
+    },
+    {
+      "slug": "contract-template",
+      "name": "Contract Template Builder",
+      "desc": "Generate simple freelance or service agreement drafts.",
+      "categoryId": "pdf-docs",
+      "category": "PDF & Document Utilities",
+      "engine": "text",
+      "icon": "shield",
+      "keywords": "contract template builder generate simple freelance or service agreement drafts. pdf & document utilities contract template"
+    },
+    {
+      "slug": "id-card-preview",
+      "name": "ID Card Layout Preview",
+      "desc": "Preview and download sleek student or staff ID card PNGs.",
+      "categoryId": "pdf-docs",
+      "category": "PDF & Document Utilities",
+      "engine": "canvas",
+      "icon": "frame",
+      "keywords": "id card layout preview preview and download sleek student or staff id card pngs. pdf & document utilities id card preview"
+    },
+    {
+      "slug": "brochure-organizer",
+      "name": "Brochure Text Organizer",
+      "desc": "Structure front, inside, and back tri-fold brochure copy.",
+      "categoryId": "pdf-docs",
+      "category": "PDF & Document Utilities",
+      "engine": "text",
+      "icon": "layers",
+      "keywords": "brochure text organizer structure front, inside, and back tri-fold brochure copy. pdf & document utilities brochure organizer"
+    },
+    {
+      "slug": "flashcard-generator",
+      "name": "Flashcard Generator",
+      "desc": "Create interactive flip flashcards from Q: / A: pairs.",
+      "categoryId": "pdf-docs",
+      "category": "PDF & Document Utilities",
+      "engine": "text",
+      "icon": "layers",
+      "keywords": "flashcard generator create interactive flip flashcards from q: / a: pairs. pdf & document utilities flashcard generator"
+    },
+    {
+      "slug": "reading-list-tracker",
+      "name": "Reading List Tracker",
+      "desc": "Track books, articles, and completion status locally.",
+      "categoryId": "pdf-docs",
+      "category": "PDF & Document Utilities",
+      "engine": "gen",
+      "icon": "doc",
+      "keywords": "reading list tracker track books, articles, and completion status locally. pdf & document utilities reading list tracker"
+    },
+    {
+      "slug": "daily-log-exporter",
+      "name": "Daily Log Exporter",
+      "desc": "Log daily wins/tasks and export as a dated report.",
+      "categoryId": "pdf-docs",
+      "category": "PDF & Document Utilities",
+      "engine": "text",
+      "icon": "calendar",
+      "keywords": "daily log exporter log daily wins/tasks and export as a dated report. pdf & document utilities daily log exporter"
+    },
+    {
+      "slug": "script-to-storyboard",
+      "name": "Script to Storyboard",
+      "desc": "Break video scripts into clean shot-by-shot scenes.",
+      "categoryId": "creator-social",
+      "category": "Creator, YouTube & Reels Hub",
+      "engine": "text",
+      "icon": "video",
+      "keywords": "script to storyboard break video scripts into clean shot-by-shot scenes. creator, youtube & reels hub script to storyboard"
+    },
+    {
+      "slug": "hook-generator",
+      "name": "Hook Generator",
+      "desc": "Craft scroll-stopping first 3-second hooks for videos.",
+      "categoryId": "creator-social",
+      "category": "Creator, YouTube & Reels Hub",
+      "engine": "text",
+      "icon": "bolt",
+      "keywords": "hook generator craft scroll-stopping first 3-second hooks for videos. creator, youtube & reels hub hook generator"
+    },
+    {
+      "slug": "yt-title-optimizer",
+      "name": "YouTube Title Optimizer",
+      "desc": "Score CTR readability and length across draft titles.",
+      "categoryId": "creator-social",
+      "category": "Creator, YouTube & Reels Hub",
+      "engine": "text",
+      "icon": "type",
+      "keywords": "youtube title optimizer score ctr readability and length across draft titles. creator, youtube & reels hub yt title optimizer"
+    },
+    {
+      "slug": "thumbnail-text-checker",
+      "name": "Thumbnail Text Checker",
+      "desc": "Verify word count, readability, and contrast quickly.",
+      "categoryId": "creator-social",
+      "category": "Creator, YouTube & Reels Hub",
+      "engine": "text",
+      "icon": "monitor",
+      "keywords": "thumbnail text checker verify word count, readability, and contrast quickly. creator, youtube & reels hub thumbnail text checker"
+    },
+    {
+      "slug": "tag-keyword-formatter",
+      "name": "Tag & Keyword Formatter",
+      "desc": "Clean comma-separated YouTube tags and check 500-char cap.",
+      "categoryId": "creator-social",
+      "category": "Creator, YouTube & Reels Hub",
+      "engine": "text",
+      "icon": "hash",
+      "keywords": "tag & keyword formatter clean comma-separated youtube tags and check 500-char cap. creator, youtube & reels hub tag keyword formatter"
+    },
+    {
+      "slug": "hashtag-block-builder",
+      "name": "Hashtag Block Builder",
+      "desc": "Generate neatly spaced Instagram and Reels hashtag blocks.",
+      "categoryId": "creator-social",
+      "category": "Creator, YouTube & Reels Hub",
+      "engine": "text",
+      "icon": "hash",
+      "keywords": "hashtag block builder generate neatly spaced instagram and reels hashtag blocks. creator, youtube & reels hub hashtag block builder"
+    },
+    {
+      "slug": "description-template",
+      "name": "Description Template Maker",
+      "desc": "Build structured YouTube descriptions with links & credits.",
+      "categoryId": "creator-social",
+      "category": "Creator, YouTube & Reels Hub",
+      "engine": "text",
+      "icon": "doc",
+      "keywords": "description template maker build structured youtube descriptions with links & credits. creator, youtube & reels hub description template"
+    },
+    {
+      "slug": "speaking-time-calc",
+      "name": "Speaking Time Calculator",
+      "desc": "Estimate voiceover duration for Shorts, Reels, or long videos.",
+      "categoryId": "creator-social",
+      "category": "Creator, YouTube & Reels Hub",
+      "engine": "text",
+      "icon": "clock",
+      "keywords": "speaking time calculator estimate voiceover duration for shorts, reels, or long videos. creator, youtube & reels hub speaking time calc"
+    },
+    {
+      "slug": "caption-safe-zone",
+      "name": "Caption Safe-Zone Preview",
+      "desc": "Test vertical Reels/Shorts overlays before publishing.",
+      "categoryId": "creator-social",
+      "category": "Creator, YouTube & Reels Hub",
+      "engine": "canvas",
+      "icon": "monitor",
+      "keywords": "caption safe-zone preview test vertical reels/shorts overlays before publishing. creator, youtube & reels hub caption safe zone"
+    },
+    {
+      "slug": "fancy-bio-fonts",
+      "name": "Bio & Fancy Font Generator",
+      "desc": "Convert text into stylish Unicode styles with one-tap copy.",
+      "categoryId": "creator-social",
+      "category": "Creator, YouTube & Reels Hub",
+      "engine": "text",
+      "icon": "type",
+      "keywords": "bio & fancy font generator convert text into stylish unicode styles with one-tap copy. creator, youtube & reels hub fancy bio fonts"
+    },
+    {
+      "slug": "channel-name-ideas",
+      "name": "Channel Name Idea Generator",
+      "desc": "Generate brandable creator channel names by niche.",
+      "categoryId": "creator-social",
+      "category": "Creator, YouTube & Reels Hub",
+      "engine": "text",
+      "icon": "bolt",
+      "keywords": "channel name idea generator generate brandable creator channel names by niche. creator, youtube & reels hub channel name ideas"
+    },
+    {
+      "slug": "video-idea-matrix",
+      "name": "Video Idea Matrix",
+      "desc": "Combine niches and formats into fresh content ideas.",
+      "categoryId": "creator-social",
+      "category": "Creator, YouTube & Reels Hub",
+      "engine": "text",
+      "icon": "grid",
+      "keywords": "video idea matrix combine niches and formats into fresh content ideas. creator, youtube & reels hub video idea matrix"
+    },
+    {
+      "slug": "posting-schedule",
+      "name": "Posting Schedule Planner",
+      "desc": "Build a weekly multi-platform upload calendar cleanly.",
+      "categoryId": "creator-social",
+      "category": "Creator, YouTube & Reels Hub",
+      "engine": "text",
+      "icon": "calendar",
+      "keywords": "posting schedule planner build a weekly multi-platform upload calendar cleanly. creator, youtube & reels hub posting schedule"
+    },
+    {
+      "slug": "sponsor-pitch-email",
+      "name": "Sponsor Pitch Email Builder",
+      "desc": "Draft professional brand-deal outreach emails fast.",
+      "categoryId": "creator-social",
+      "category": "Creator, YouTube & Reels Hub",
+      "engine": "text",
+      "icon": "mail",
+      "keywords": "sponsor pitch email builder draft professional brand-deal outreach emails fast. creator, youtube & reels hub sponsor pitch email"
+    },
+    {
+      "slug": "disclaimer-builder",
+      "name": "Disclaimer & Copyright Builder",
+      "desc": "Generate fair-use, affiliate, and privacy disclaimers.",
+      "categoryId": "creator-social",
+      "category": "Creator, YouTube & Reels Hub",
+      "engine": "text",
+      "icon": "shield",
+      "keywords": "disclaimer & copyright builder generate fair-use, affiliate, and privacy disclaimers. creator, youtube & reels hub disclaimer builder"
+    },
+    {
+      "slug": "chapter-timestamps",
+      "name": "Chapter Timestamp Formatter",
+      "desc": "Format clean YouTube chapters starting at 00:00.",
+      "categoryId": "creator-social",
+      "category": "Creator, YouTube & Reels Hub",
+      "engine": "text",
+      "icon": "clock",
+      "keywords": "chapter timestamp formatter format clean youtube chapters starting at 00:00. creator, youtube & reels hub chapter timestamps"
+    },
+    {
+      "slug": "poll-question-gen",
+      "name": "Poll Question Generator",
+      "desc": "Create engaging audience polls for YouTube and Stories.",
+      "categoryId": "creator-social",
+      "category": "Creator, YouTube & Reels Hub",
+      "engine": "text",
+      "icon": "chat",
+      "keywords": "poll question generator create engaging audience polls for youtube and stories. creator, youtube & reels hub poll question gen"
+    },
+    {
+      "slug": "shorts-script-timer",
+      "name": "Shorts & Reels Script Timer",
+      "desc": "Live 60s countdown teleprompter paced for creators.",
+      "categoryId": "creator-social",
+      "category": "Creator, YouTube & Reels Hub",
+      "engine": "gen",
+      "icon": "timer",
+      "keywords": "shorts & reels script timer live 60s countdown teleprompter paced for creators. creator, youtube & reels hub shorts script timer"
+    },
+    {
+      "slug": "comment-reply-templates",
+      "name": "Comment Reply Templates",
+      "desc": "Instant polite, pinned, and FAQ reply drafts.",
+      "categoryId": "creator-social",
+      "category": "Creator, YouTube & Reels Hub",
+      "engine": "text",
+      "icon": "chat",
+      "keywords": "comment reply templates instant polite, pinned, and faq reply drafts. creator, youtube & reels hub comment reply templates"
+    },
+    {
+      "slug": "giveaway-picker",
+      "name": "Giveaway Winner Picker",
+      "desc": "Fair client-side random winner selection from pasted names.",
+      "categoryId": "creator-social",
+      "category": "Creator, YouTube & Reels Hub",
+      "engine": "gen",
+      "icon": "award",
+      "keywords": "giveaway winner picker fair client-side random winner selection from pasted names. creator, youtube & reels hub giveaway picker"
+    },
+    {
+      "slug": "watermark-text-designer",
+      "name": "Watermark Text Designer",
+      "desc": "Export transparent PNG creator handles and badges.",
+      "categoryId": "creator-social",
+      "category": "Creator, YouTube & Reels Hub",
+      "engine": "canvas",
+      "icon": "droplet",
+      "keywords": "watermark text designer export transparent png creator handles and badges. creator, youtube & reels hub watermark text designer"
+    },
+    {
+      "slug": "end-screen-cta",
+      "name": "End-Screen CTA Planner",
+      "desc": "Draft crisp verbal and pinned-comment CTAs.",
+      "categoryId": "creator-social",
+      "category": "Creator, YouTube & Reels Hub",
+      "engine": "text",
+      "icon": "video",
+      "keywords": "end-screen cta planner draft crisp verbal and pinned-comment ctas. creator, youtube & reels hub end screen cta"
+    },
+    {
+      "slug": "word-char-counter",
+      "name": "Word & Character Counter",
+      "desc": "Live words, chars, sentences, paragraphs, and read time.",
+      "categoryId": "text-writing",
+      "category": "Text, Writing & Language Tools",
+      "engine": "text",
+      "icon": "type",
+      "keywords": "word & character counter live words, chars, sentences, paragraphs, and read time. text, writing & language tools word char counter"
+    },
+    {
+      "slug": "case-converter",
+      "name": "Case Converter",
+      "desc": "Convert UPPER, lower, Title, Sentence, camelCase & snake_case.",
+      "categoryId": "text-writing",
+      "category": "Text, Writing & Language Tools",
+      "engine": "text",
+      "icon": "type",
+      "keywords": "case converter convert upper, lower, title, sentence, camelcase & snake_case. text, writing & language tools case converter"
+    },
+    {
+      "slug": "remove-extra-spaces",
+      "name": "Remove Extra Spaces",
+      "desc": "Trim tabs, blank lines, and double spaces in one click.",
+      "categoryId": "text-writing",
+      "category": "Text, Writing & Language Tools",
+      "engine": "text",
+      "icon": "sliders",
+      "keywords": "remove extra spaces trim tabs, blank lines, and double spaces in one click. text, writing & language tools remove extra spaces"
+    },
+    {
+      "slug": "duplicate-line-remover",
+      "name": "Duplicate Line Remover",
+      "desc": "Deduplicate pasted lists with count stats.",
+      "categoryId": "text-writing",
+      "category": "Text, Writing & Language Tools",
+      "engine": "text",
+      "icon": "layers",
+      "keywords": "duplicate line remover deduplicate pasted lists with count stats. text, writing & language tools duplicate line remover"
+    },
+    {
+      "slug": "sort-lines",
+      "name": "Sort Lines A-Z / Z-A",
+      "desc": "Sort text alphabetically, numerically, or by length.",
+      "categoryId": "text-writing",
+      "category": "Text, Writing & Language Tools",
+      "engine": "text",
+      "icon": "layers",
+      "keywords": "sort lines a-z / z-a sort text alphabetically, numerically, or by length. text, writing & language tools sort lines"
+    },
+    {
+      "slug": "reverse-text",
+      "name": "Reverse Text & Words",
+      "desc": "Flip characters, words, or line order instantly.",
+      "categoryId": "text-writing",
+      "category": "Text, Writing & Language Tools",
+      "engine": "text",
+      "icon": "refresh",
+      "keywords": "reverse text & words flip characters, words, or line order instantly. text, writing & language tools reverse text"
+    },
+    {
+      "slug": "find-replace-regex",
+      "name": "Find & Replace (Regex)",
+      "desc": "Batch replace text with plain or regex patterns safely.",
+      "categoryId": "text-writing",
+      "category": "Text, Writing & Language Tools",
+      "engine": "text",
+      "icon": "search",
+      "keywords": "find & replace (regex) batch replace text with plain or regex patterns safely. text, writing & language tools find replace regex"
+    },
+    {
+      "slug": "text-diff-checker",
+      "name": "Text Diff Checker",
+      "desc": "Compare two drafts line by line to spot every change.",
+      "categoryId": "text-writing",
+      "category": "Text, Writing & Language Tools",
+      "engine": "text",
+      "icon": "code",
+      "keywords": "text diff checker compare two drafts line by line to spot every change. text, writing & language tools text diff checker"
+    },
+    {
+      "slug": "slug-generator",
+      "name": "URL Slug Generator",
+      "desc": "Turn titles into clean lowercase hyphenated web slugs.",
+      "categoryId": "text-writing",
+      "category": "Text, Writing & Language Tools",
+      "engine": "text",
+      "icon": "link",
+      "keywords": "url slug generator turn titles into clean lowercase hyphenated web slugs. text, writing & language tools slug generator"
+    },
+    {
+      "slug": "lorem-ipsum-gen",
+      "name": "Lorem Ipsum Generator",
+      "desc": "Generate placeholder paragraphs, sentences, or words.",
+      "categoryId": "text-writing",
+      "category": "Text, Writing & Language Tools",
+      "engine": "text",
+      "icon": "doc",
+      "keywords": "lorem ipsum generator generate placeholder paragraphs, sentences, or words. text, writing & language tools lorem ipsum gen"
+    },
+    {
+      "slug": "reading-level-checker",
+      "name": "Reading Level Checker",
+      "desc": "Compute readability grade and average sentence length.",
+      "categoryId": "text-writing",
+      "category": "Text, Writing & Language Tools",
+      "engine": "text",
+      "icon": "info",
+      "keywords": "reading level checker compute readability grade and average sentence length. text, writing & language tools reading level checker"
+    },
+    {
+      "slug": "morse-translator",
+      "name": "Morse Code Translator",
+      "desc": "Encode or decode international Morse code cleanly.",
+      "categoryId": "text-writing",
+      "category": "Text, Writing & Language Tools",
+      "engine": "text",
+      "icon": "bolt",
+      "keywords": "morse code translator encode or decode international morse code cleanly. text, writing & language tools morse translator"
+    },
+    {
+      "slug": "binary-to-text",
+      "name": "Binary <-> Text Converter",
+      "desc": "Convert ASCII/UTF-8 text to binary bytes and back.",
+      "categoryId": "text-writing",
+      "category": "Text, Writing & Language Tools",
+      "engine": "text",
+      "icon": "code",
+      "keywords": "binary <-> text converter convert ascii/utf-8 text to binary bytes and back. text, writing & language tools binary to text"
+    },
+    {
+      "slug": "phonetic-spelling",
+      "name": "Phonetic Spelling Helper",
+      "desc": "Convert names and codes to NATO phonetic words.",
+      "categoryId": "text-writing",
+      "category": "Text, Writing & Language Tools",
+      "engine": "text",
+      "icon": "chat",
+      "keywords": "phonetic spelling helper convert names and codes to nato phonetic words. text, writing & language tools phonetic spelling"
+    },
+    {
+      "slug": "number-to-words",
+      "name": "Number to Words (IN / Intl)",
+      "desc": "Spell currency or integers in Indian Lakhs/Crores or Millions.",
+      "categoryId": "text-writing",
+      "category": "Text, Writing & Language Tools",
+      "engine": "conv",
+      "icon": "hash",
+      "keywords": "number to words (in / intl) spell currency or integers in indian lakhs/crores or millions. text, writing & language tools number to words"
+    },
+    {
+      "slug": "bullet-to-comma",
+      "name": "Bullet to Comma Converter",
+      "desc": "Turn multi-line lists into comma/semicolon strings.",
+      "categoryId": "text-writing",
+      "category": "Text, Writing & Language Tools",
+      "engine": "text",
+      "icon": "layers",
+      "keywords": "bullet to comma converter turn multi-line lists into comma/semicolon strings. text, writing & language tools bullet to comma"
+    },
+    {
+      "slug": "json-to-csv",
+      "name": "JSON to CSV Converter",
+      "desc": "Convert JSON object arrays into clean CSV exports.",
+      "categoryId": "text-writing",
+      "category": "Text, Writing & Language Tools",
+      "engine": "dev",
+      "icon": "grid",
+      "keywords": "json to csv converter convert json object arrays into clean csv exports. text, writing & language tools json to csv"
+    },
+    {
+      "slug": "csv-to-table",
+      "name": "CSV to Table Preview",
+      "desc": "Inspect CSV data in a clean responsive preview table.",
+      "categoryId": "text-writing",
+      "category": "Text, Writing & Language Tools",
+      "engine": "dev",
+      "icon": "grid",
+      "keywords": "csv to table preview inspect csv data in a clean responsive preview table. text, writing & language tools csv to table"
+    },
+    {
+      "slug": "voice-to-text",
+      "name": "Voice-to-Text (Hindi & English)",
+      "desc": "Hands-free browser dictation in Hindi or English.",
+      "categoryId": "text-writing",
+      "category": "Text, Writing & Language Tools",
+      "engine": "text",
+      "icon": "mic",
+      "keywords": "voice-to-text (hindi & english) hands-free browser dictation in hindi or english. text, writing & language tools voice to text"
+    },
+    {
+      "slug": "text-to-speech",
+      "name": "Text-to-Speech Reader",
+      "desc": "Listen to pasted articles aloud with speed and pitch.",
+      "categoryId": "text-writing",
+      "category": "Text, Writing & Language Tools",
+      "engine": "gen",
+      "icon": "volume",
+      "keywords": "text-to-speech reader listen to pasted articles aloud with speed and pitch. text, writing & language tools text to speech"
+    },
+    {
+      "slug": "char-frequency",
+      "name": "Character Frequency Counter",
+      "desc": "Analyze top words and character distribution live.",
+      "categoryId": "text-writing",
+      "category": "Text, Writing & Language Tools",
+      "engine": "text",
+      "icon": "chart",
+      "keywords": "character frequency counter analyze top words and character distribution live. text, writing & language tools char frequency"
+    },
+    {
+      "slug": "clean-paste-stripper",
+      "name": "Clean Copy-Paste Stripper",
+      "desc": "Remove hidden formatting, smart quotes, and odd spaces.",
+      "categoryId": "text-writing",
+      "category": "Text, Writing & Language Tools",
+      "engine": "text",
+      "icon": "shield",
+      "keywords": "clean copy-paste stripper remove hidden formatting, smart quotes, and odd spaces. text, writing & language tools clean paste stripper"
+    },
+    {
+      "slug": "json-formatter",
+      "name": "JSON Formatter & Validator",
+      "desc": "Pretty-print, validate syntax errors, and minify JSON.",
+      "categoryId": "dev-coding",
+      "category": "Developer, Web & Coding Tools",
+      "engine": "dev",
+      "icon": "code",
+      "keywords": "json formatter & validator pretty-print, validate syntax errors, and minify json. developer, web & coding tools json formatter"
+    },
+    {
+      "slug": "html-formatter",
+      "name": "HTML Formatter",
+      "desc": "Cleanly indent and format messy HTML markup.",
+      "categoryId": "dev-coding",
+      "category": "Developer, Web & Coding Tools",
+      "engine": "dev",
+      "icon": "code",
+      "keywords": "html formatter cleanly indent and format messy html markup. developer, web & coding tools html formatter"
+    },
+    {
+      "slug": "css-minifier",
+      "name": "CSS Minifier",
+      "desc": "Strip whitespace and comments to shrink stylesheets.",
+      "categoryId": "dev-coding",
+      "category": "Developer, Web & Coding Tools",
+      "engine": "dev",
+      "icon": "minimize",
+      "keywords": "css minifier strip whitespace and comments to shrink stylesheets. developer, web & coding tools css minifier"
+    },
+    {
+      "slug": "js-minifier",
+      "name": "JS Minifier",
+      "desc": "Compact simple JS snippets cleanly in the browser.",
+      "categoryId": "dev-coding",
+      "category": "Developer, Web & Coding Tools",
+      "engine": "dev",
+      "icon": "minimize",
+      "keywords": "js minifier compact simple js snippets cleanly in the browser. developer, web & coding tools js minifier"
+    },
+    {
+      "slug": "base64-codec",
+      "name": "Base64 Encode / Decode",
+      "desc": "UTF-8 safe Base64 encoding and decoding locally.",
+      "categoryId": "dev-coding",
+      "category": "Developer, Web & Coding Tools",
+      "engine": "dev",
+      "icon": "lock",
+      "keywords": "base64 encode / decode utf-8 safe base64 encoding and decoding locally. developer, web & coding tools base64 codec"
+    },
+    {
+      "slug": "url-codec",
+      "name": "URL Encode / Decode",
+      "desc": "Encode query parameters and decode escaped URLs.",
+      "categoryId": "dev-coding",
+      "category": "Developer, Web & Coding Tools",
+      "engine": "dev",
+      "icon": "link",
+      "keywords": "url encode / decode encode query parameters and decode escaped urls. developer, web & coding tools url codec"
+    },
+    {
+      "slug": "jwt-decoder",
+      "name": "JWT Decoder (Client-Side)",
+      "desc": "Inspect JWT headers and payload JSON safely offline.",
+      "categoryId": "dev-coding",
+      "category": "Developer, Web & Coding Tools",
+      "engine": "dev",
+      "icon": "shield",
+      "keywords": "jwt decoder (client-side) inspect jwt headers and payload json safely offline. developer, web & coding tools jwt decoder"
+    },
+    {
+      "slug": "hash-generator",
+      "name": "Hash Generator (SHA-256 / SHA-512)",
+      "desc": "Compute real cryptographic digests via Web Crypto.",
+      "categoryId": "dev-coding",
+      "category": "Developer, Web & Coding Tools",
+      "engine": "dev",
+      "icon": "lock",
+      "keywords": "hash generator (sha-256 / sha-512) compute real cryptographic digests via web crypto. developer, web & coding tools hash generator"
+    },
+    {
+      "slug": "regex-tester",
+      "name": "Regex Tester",
+      "desc": "Test regular expressions with match counts and flags.",
+      "categoryId": "dev-coding",
+      "category": "Developer, Web & Coding Tools",
+      "engine": "dev",
+      "icon": "search",
+      "keywords": "regex tester test regular expressions with match counts and flags. developer, web & coding tools regex tester"
+    },
+    {
+      "slug": "color-converter",
+      "name": "Color Converter (HEX/RGB/HSL)",
+      "desc": "Convert colors live with instant preview swatch.",
+      "categoryId": "dev-coding",
+      "category": "Developer, Web & Coding Tools",
+      "engine": "conv",
+      "icon": "droplet",
+      "keywords": "color converter (hex/rgb/hsl) convert colors live with instant preview swatch. developer, web & coding tools color converter"
+    },
+    {
+      "slug": "css-box-shadow",
+      "name": "CSS Box-Shadow Generator",
+      "desc": "Tune blur, spread, offset, and copy ready CSS.",
+      "categoryId": "dev-coding",
+      "category": "Developer, Web & Coding Tools",
+      "engine": "dev",
+      "icon": "layers",
+      "keywords": "css box-shadow generator tune blur, spread, offset, and copy ready css. developer, web & coding tools css box shadow"
+    },
+    {
+      "slug": "css-gradient-gen",
+      "name": "CSS Gradient Generator",
+      "desc": "Craft multi-stop linear/radial CSS gradients live.",
+      "categoryId": "dev-coding",
+      "category": "Developer, Web & Coding Tools",
+      "engine": "dev",
+      "icon": "sliders",
+      "keywords": "css gradient generator craft multi-stop linear/radial css gradients live. developer, web & coding tools css gradient gen"
+    },
+    {
+      "slug": "css-glassmorphism",
+      "name": "CSS Glassmorphism Generator",
+      "desc": "Dial blur, transparency, and border alpha live.",
+      "categoryId": "dev-coding",
+      "category": "Developer, Web & Coding Tools",
+      "engine": "dev",
+      "icon": "frame",
+      "keywords": "css glassmorphism generator dial blur, transparency, and border alpha live. developer, web & coding tools css glassmorphism"
+    },
+    {
+      "slug": "flexbox-playground",
+      "name": "Flexbox Playground",
+      "desc": "Preview justify, align, direction, and gap rules.",
+      "categoryId": "dev-coding",
+      "category": "Developer, Web & Coding Tools",
+      "engine": "dev",
+      "icon": "grid",
+      "keywords": "flexbox playground preview justify, align, direction, and gap rules. developer, web & coding tools flexbox playground"
+    },
+    {
+      "slug": "border-radius-preview",
+      "name": "Border-Radius Previewer",
+      "desc": "Shape each corner independently and copy CSS.",
+      "categoryId": "dev-coding",
+      "category": "Developer, Web & Coding Tools",
+      "engine": "dev",
+      "icon": "frame",
+      "keywords": "border-radius previewer shape each corner independently and copy css. developer, web & coding tools border radius preview"
+    },
+    {
+      "slug": "cron-explainer",
+      "name": "Cron Expression Explainer",
+      "desc": "Decode 5-field cron schedules into plain English.",
+      "categoryId": "dev-coding",
+      "category": "Developer, Web & Coding Tools",
+      "engine": "dev",
+      "icon": "clock",
+      "keywords": "cron expression explainer decode 5-field cron schedules into plain english. developer, web & coding tools cron explainer"
+    },
+    {
+      "slug": "http-status-lookup",
+      "name": "HTTP Status Code Lookup",
+      "desc": "Search 1xx-5xx status meanings and typical causes.",
+      "categoryId": "dev-coding",
+      "category": "Developer, Web & Coding Tools",
+      "engine": "dev",
+      "icon": "info",
+      "keywords": "http status code lookup search 1xx-5xx status meanings and typical causes. developer, web & coding tools http status lookup"
+    },
+    {
+      "slug": "markdown-previewer",
+      "name": "Markdown Live Previewer",
+      "desc": "Write Markdown and inspect safe rendered output.",
+      "categoryId": "dev-coding",
+      "category": "Developer, Web & Coding Tools",
+      "engine": "dev",
+      "icon": "doc",
+      "keywords": "markdown live previewer write markdown and inspect safe rendered output. developer, web & coding tools markdown previewer"
+    },
+    {
+      "slug": "uuid-v4-gen",
+      "name": "UUID v4 Generator",
+      "desc": "Generate batches of cryptographically random UUIDs.",
+      "categoryId": "dev-coding",
+      "category": "Developer, Web & Coding Tools",
+      "engine": "dev",
+      "icon": "bolt",
+      "keywords": "uuid v4 generator generate batches of cryptographically random uuids. developer, web & coding tools uuid v4 gen"
+    },
+    {
+      "slug": "random-test-data",
+      "name": "Random Test Data Generator",
+      "desc": "Generate mock names, emails, phones, and JSON rows.",
+      "categoryId": "dev-coding",
+      "category": "Developer, Web & Coding Tools",
+      "engine": "dev",
+      "icon": "grid",
+      "keywords": "random test data generator generate mock names, emails, phones, and json rows. developer, web & coding tools random test data"
+    },
+    {
+      "slug": "sql-formatter",
+      "name": "SQL Formatter",
+      "desc": "Uppercase keywords and indent SELECT/JOIN queries.",
+      "categoryId": "dev-coding",
+      "category": "Developer, Web & Coding Tools",
+      "engine": "dev",
+      "icon": "code",
+      "keywords": "sql formatter uppercase keywords and indent select/join queries. developer, web & coding tools sql formatter"
+    },
+    {
+      "slug": "meta-og-generator",
+      "name": "Meta & OpenGraph Generator",
+      "desc": "Generate SEO title, description, and OG tags cleanly.",
+      "categoryId": "dev-coding",
+      "category": "Developer, Web & Coding Tools",
+      "engine": "dev",
+      "icon": "globe",
+      "keywords": "meta & opengraph generator generate seo title, description, and og tags cleanly. developer, web & coding tools meta og generator"
+    },
+    {
+      "slug": "gst-calculator",
+      "name": "GST Calculator (Add / Remove)",
+      "desc": "Instant 5%, 12%, 18%, 28% GST with CGST/SGST split.",
+      "categoryId": "finance-gst",
+      "category": "Finance, Business & India GST",
+      "engine": "calc",
+      "icon": "percent",
+      "keywords": "gst calculator (add / remove) instant 5%, 12%, 18%, 28% gst with cgst/sgst split. finance, business & india gst gst calculator"
+    },
+    {
+      "slug": "emi-calculator",
+      "name": "EMI & Loan Calculator",
+      "desc": "Monthly EMI, total interest, and visual breakdown bar.",
+      "categoryId": "finance-gst",
+      "category": "Finance, Business & India GST",
+      "engine": "calc",
+      "icon": "chart",
+      "keywords": "emi & loan calculator monthly emi, total interest, and visual breakdown bar. finance, business & india gst emi calculator"
+    },
+    {
+      "slug": "sip-calculator",
+      "name": "SIP Wealth Calculator",
+      "desc": "Project mutual fund maturity from monthly investments.",
+      "categoryId": "finance-gst",
+      "category": "Finance, Business & India GST",
+      "engine": "calc",
+      "icon": "chart",
+      "keywords": "sip wealth calculator project mutual fund maturity from monthly investments. finance, business & india gst sip calculator"
+    },
+    {
+      "slug": "fd-rd-calculator",
+      "name": "FD & RD Calculator",
+      "desc": "Estimate fixed and recurring deposit maturity values.",
+      "categoryId": "finance-gst",
+      "category": "Finance, Business & India GST",
+      "engine": "calc",
+      "icon": "chart",
+      "keywords": "fd & rd calculator estimate fixed and recurring deposit maturity values. finance, business & india gst fd rd calculator"
+    },
+    {
+      "slug": "interest-calculator",
+      "name": "Simple & Compound Interest",
+      "desc": "Compare SI vs CI growth across compounding periods.",
+      "categoryId": "finance-gst",
+      "category": "Finance, Business & India GST",
+      "engine": "calc",
+      "icon": "percent",
+      "keywords": "simple & compound interest compare si vs ci growth across compounding periods. finance, business & india gst interest calculator"
+    },
+    {
+      "slug": "profit-margin-calc",
+      "name": "Profit Margin & Markup",
+      "desc": "Compute net profit, margin %, and markup % fast.",
+      "categoryId": "finance-gst",
+      "category": "Finance, Business & India GST",
+      "engine": "calc",
+      "icon": "chart",
+      "keywords": "profit margin & markup compute net profit, margin %, and markup % fast. finance, business & india gst profit margin calc"
+    },
+    {
+      "slug": "discount-calculator",
+      "name": "Discount Calculator",
+      "desc": "Find final sale price and exact savings amount.",
+      "categoryId": "finance-gst",
+      "category": "Finance, Business & India GST",
+      "engine": "calc",
+      "icon": "percent",
+      "keywords": "discount calculator find final sale price and exact savings amount. finance, business & india gst discount calculator"
+    },
+    {
+      "slug": "percentage-calculator",
+      "name": "Percentage Calculator",
+      "desc": "X% of Y, % change, and ratio-to-percent helpers.",
+      "categoryId": "finance-gst",
+      "category": "Finance, Business & India GST",
+      "engine": "calc",
+      "icon": "percent",
+      "keywords": "percentage calculator x% of y, % change, and ratio-to-percent helpers. finance, business & india gst percentage calculator"
+    },
+    {
+      "slug": "split-bill-calc",
+      "name": "Split Bill Calculator",
+      "desc": "Split restaurant/trip bills with optional tip cleanly.",
+      "categoryId": "finance-gst",
+      "category": "Finance, Business & India GST",
+      "engine": "calc",
+      "icon": "receipt",
+      "keywords": "split bill calculator split restaurant/trip bills with optional tip cleanly. finance, business & india gst split bill calc"
+    },
+    {
+      "slug": "salary-ctc-calc",
+      "name": "Salary / CTC Estimator",
+      "desc": "Estimate monthly take-home breakdown from annual CTC.",
+      "categoryId": "finance-gst",
+      "category": "Finance, Business & India GST",
+      "engine": "calc",
+      "icon": "receipt",
+      "keywords": "salary / ctc estimator estimate monthly take-home breakdown from annual ctc. finance, business & india gst salary ctc calc"
+    },
+    {
+      "slug": "break-even-calc",
+      "name": "Break-Even Calculator",
+      "desc": "Calculate units and revenue needed to cover fixed costs.",
+      "categoryId": "finance-gst",
+      "category": "Finance, Business & India GST",
+      "engine": "calc",
+      "icon": "chart",
+      "keywords": "break-even calculator calculate units and revenue needed to cover fixed costs. finance, business & india gst break even calc"
+    },
+    {
+      "slug": "roi-calculator",
+      "name": "ROI Calculator",
+      "desc": "Measure return on investment % and net gain.",
+      "categoryId": "finance-gst",
+      "category": "Finance, Business & India GST",
+      "engine": "calc",
+      "icon": "chart",
+      "keywords": "roi calculator measure return on investment % and net gain. finance, business & india gst roi calculator"
+    },
+    {
+      "slug": "unit-price-compare",
+      "name": "Unit Price Comparator",
+      "desc": "Compare Pack A vs Pack B to spot the real best value.",
+      "categoryId": "finance-gst",
+      "category": "Finance, Business & India GST",
+      "engine": "calc",
+      "icon": "grid",
+      "keywords": "unit price comparator compare pack a vs pack b to spot the real best value. finance, business & india gst unit price compare"
+    },
+    {
+      "slug": "fuel-cost-calc",
+      "name": "Fuel Cost Calculator",
+      "desc": "Estimate trip petrol/diesel cost from distance & mileage.",
+      "categoryId": "finance-gst",
+      "category": "Finance, Business & India GST",
+      "engine": "calc",
+      "icon": "gauge",
+      "keywords": "fuel cost calculator estimate trip petrol/diesel cost from distance & mileage. finance, business & india gst fuel cost calc"
+    },
+    {
+      "slug": "electricity-bill",
+      "name": "Electricity Bill Estimator",
+      "desc": "Compute kWh consumption and estimated slab bill.",
+      "categoryId": "finance-gst",
+      "category": "Finance, Business & India GST",
+      "engine": "calc",
+      "icon": "bolt",
+      "keywords": "electricity bill estimator compute kwh consumption and estimated slab bill. finance, business & india gst electricity bill"
+    },
+    {
+      "slug": "daily-profit-tracker",
+      "name": "Daily Profit Tracker",
+      "desc": "Add daily sales & expenses and save locally.",
+      "categoryId": "finance-gst",
+      "category": "Finance, Business & India GST",
+      "engine": "gen",
+      "icon": "chart",
+      "keywords": "daily profit tracker add daily sales & expenses and save locally. finance, business & india gst daily profit tracker"
+    },
+    {
+      "slug": "freelance-rate-calc",
+      "name": "Freelance Hourly Rate Calc",
+      "desc": "Calculate target hourly/day rates from income goals.",
+      "categoryId": "finance-gst",
+      "category": "Finance, Business & India GST",
+      "engine": "calc",
+      "icon": "clock",
+      "keywords": "freelance hourly rate calc calculate target hourly/day rates from income goals. finance, business & india gst freelance rate calc"
+    },
+    {
+      "slug": "savings-goal-planner",
+      "name": "Savings Goal Planner",
+      "desc": "Find monthly savings needed to hit any target date.",
+      "categoryId": "finance-gst",
+      "category": "Finance, Business & India GST",
+      "engine": "calc",
+      "icon": "calendar",
+      "keywords": "savings goal planner find monthly savings needed to hit any target date. finance, business & india gst savings goal planner"
+    },
+    {
+      "slug": "inflation-estimator",
+      "name": "Inflation Impact Estimator",
+      "desc": "See future cost and real value erosion over time.",
+      "categoryId": "finance-gst",
+      "category": "Finance, Business & India GST",
+      "engine": "calc",
+      "icon": "percent",
+      "keywords": "inflation impact estimator see future cost and real value erosion over time. finance, business & india gst inflation estimator"
+    },
+    {
+      "slug": "gst-invoice-number",
+      "name": "GST Invoice Number Generator",
+      "desc": "Generate compliant sequential FY invoice IDs.",
+      "categoryId": "finance-gst",
+      "category": "Finance, Business & India GST",
+      "engine": "gen",
+      "icon": "hash",
+      "keywords": "gst invoice number generator generate compliant sequential fy invoice ids. finance, business & india gst gst invoice number"
+    },
+    {
+      "slug": "age-calculator",
+      "name": "Age Calculator",
+      "desc": "Exact age in years, months, days & next birthday.",
+      "categoryId": "student-science",
+      "category": "Student, Exam & Science Lab",
+      "engine": "calc",
+      "icon": "calendar",
+      "keywords": "age calculator exact age in years, months, days & next birthday. student, exam & science lab age calculator"
+    },
+    {
+      "slug": "date-difference",
+      "name": "Date Difference Calculator",
+      "desc": "Exact days, weeks, and months between two dates.",
+      "categoryId": "student-science",
+      "category": "Student, Exam & Science Lab",
+      "engine": "calc",
+      "icon": "calendar",
+      "keywords": "date difference calculator exact days, weeks, and months between two dates. student, exam & science lab date difference"
+    },
+    {
+      "slug": "days-countdown",
+      "name": "Days Countdown Timer",
+      "desc": "Count days remaining until any exam or launch date.",
+      "categoryId": "student-science",
+      "category": "Student, Exam & Science Lab",
+      "engine": "calc",
+      "icon": "timer",
+      "keywords": "days countdown timer count days remaining until any exam or launch date. student, exam & science lab days countdown"
+    },
+    {
+      "slug": "scientific-calculator",
+      "name": "Scientific Calculator",
+      "desc": "Zero-eval math engine with trig, log, powers & roots.",
+      "categoryId": "student-science",
+      "category": "Student, Exam & Science Lab",
+      "engine": "calc",
+      "icon": "grid",
+      "keywords": "scientific calculator zero-eval math engine with trig, log, powers & roots. student, exam & science lab scientific calculator"
+    },
+    {
+      "slug": "gpa-cgpa-percent",
+      "name": "GPA / CGPA to Percentage",
+      "desc": "Convert 10-point CGPA or 4-point GPA scales cleanly.",
+      "categoryId": "student-science",
+      "category": "Student, Exam & Science Lab",
+      "engine": "calc",
+      "icon": "percent",
+      "keywords": "gpa / cgpa to percentage convert 10-point cgpa or 4-point gpa scales cleanly. student, exam & science lab gpa cgpa percent"
+    },
+    {
+      "slug": "attendance-calc",
+      "name": "Attendance Shortage Calculator",
+      "desc": "Find classes needed to reach 75% or safe skips left.",
+      "categoryId": "student-science",
+      "category": "Student, Exam & Science Lab",
+      "engine": "calc",
+      "icon": "check",
+      "keywords": "attendance shortage calculator find classes needed to reach 75% or safe skips left. student, exam & science lab attendance calc"
+    },
+    {
+      "slug": "quadratic-solver",
+      "name": "Quadratic Equation Solver",
+      "desc": "Solve ax^2 + bx + c = 0 including complex roots.",
+      "categoryId": "student-science",
+      "category": "Student, Exam & Science Lab",
+      "engine": "calc",
+      "icon": "code",
+      "keywords": "quadratic equation solver solve ax^2 + bx + c = 0 including complex roots. student, exam & science lab quadratic solver"
+    },
+    {
+      "slug": "linear-solver",
+      "name": "Linear Equation Solver (2x2)",
+      "desc": "Solve simultaneous 2-variable linear equations fast.",
+      "categoryId": "student-science",
+      "category": "Student, Exam & Science Lab",
+      "engine": "calc",
+      "icon": "code",
+      "keywords": "linear equation solver (2x2) solve simultaneous 2-variable linear equations fast. student, exam & science lab linear solver"
+    },
+    {
+      "slug": "matrix-2x2-calc",
+      "name": "Matrix 2x2 Calculator",
+      "desc": "Compute determinant, trace, inverse, and transpose.",
+      "categoryId": "student-science",
+      "category": "Student, Exam & Science Lab",
+      "engine": "calc",
+      "icon": "grid",
+      "keywords": "matrix 2x2 calculator compute determinant, trace, inverse, and transpose. student, exam & science lab matrix 2x2 calc"
+    },
+    {
+      "slug": "lcm-hcf-finder",
+      "name": "LCM & HCF Finder",
+      "desc": "Find exact LCM and GCD for comma-separated integers.",
+      "categoryId": "student-science",
+      "category": "Student, Exam & Science Lab",
+      "engine": "calc",
+      "icon": "hash",
+      "keywords": "lcm & hcf finder find exact lcm and gcd for comma-separated integers. student, exam & science lab lcm hcf finder"
+    },
+    {
+      "slug": "prime-checker",
+      "name": "Prime Number Checker",
+      "desc": "Check primality and list prime factors instantly.",
+      "categoryId": "student-science",
+      "category": "Student, Exam & Science Lab",
+      "engine": "calc",
+      "icon": "check",
+      "keywords": "prime number checker check primality and list prime factors instantly. student, exam & science lab prime checker"
+    },
+    {
+      "slug": "factorial-npr-ncr",
+      "name": "Factorial, nPr & nCr",
+      "desc": "Fast combinatorics and permutation calculator.",
+      "categoryId": "student-science",
+      "category": "Student, Exam & Science Lab",
+      "engine": "calc",
+      "icon": "hash",
+      "keywords": "factorial, npr & ncr fast combinatorics and permutation calculator. student, exam & science lab factorial npr ncr"
+    },
+    {
+      "slug": "roman-numeral",
+      "name": "Roman Numeral Converter",
+      "desc": "Convert between integers (1-3999) and Roman numerals.",
+      "categoryId": "student-science",
+      "category": "Student, Exam & Science Lab",
+      "engine": "conv",
+      "icon": "type",
+      "keywords": "roman numeral converter convert between integers (1-3999) and roman numerals. student, exam & science lab roman numeral"
+    },
+    {
+      "slug": "base-converter",
+      "name": "Base Converter (Bin/Oct/Dec/Hex)",
+      "desc": "Convert integers across number bases instantaneously.",
+      "categoryId": "student-science",
+      "category": "Student, Exam & Science Lab",
+      "engine": "conv",
+      "icon": "code",
+      "keywords": "base converter (bin/oct/dec/hex) convert integers across number bases instantaneously. student, exam & science lab base converter"
+    },
+    {
+      "slug": "ohms-law-calc",
+      "name": "Ohm's Law Calculator",
+      "desc": "Solve voltage (V), current (I), resistance (R), & power.",
+      "categoryId": "student-science",
+      "category": "Student, Exam & Science Lab",
+      "engine": "calc",
+      "icon": "bolt",
+      "keywords": "ohm's law calculator solve voltage (v), current (i), resistance (r), & power. student, exam & science lab ohms law calc"
+    },
+    {
+      "slug": "speed-distance-time",
+      "name": "Speed, Distance & Time",
+      "desc": "Solve any missing motion variable with units.",
+      "categoryId": "student-science",
+      "category": "Student, Exam & Science Lab",
+      "engine": "calc",
+      "icon": "gauge",
+      "keywords": "speed, distance & time solve any missing motion variable with units. student, exam & science lab speed distance time"
+    },
+    {
+      "slug": "kinetic-potential",
+      "name": "Kinetic & Potential Energy",
+      "desc": "Compute KE and PE in Joules from mass, speed & height.",
+      "categoryId": "student-science",
+      "category": "Student, Exam & Science Lab",
+      "engine": "calc",
+      "icon": "bolt",
+      "keywords": "kinetic & potential energy compute ke and pe in joules from mass, speed & height. student, exam & science lab kinetic potential"
+    },
+    {
+      "slug": "periodic-table",
+      "name": "Periodic Table Quick Lookup",
+      "desc": "Search elements by symbol, name, or atomic number.",
+      "categoryId": "student-science",
+      "category": "Student, Exam & Science Lab",
+      "engine": "gen",
+      "icon": "grid",
+      "keywords": "periodic table quick lookup search elements by symbol, name, or atomic number. student, exam & science lab periodic table"
+    },
+    {
+      "slug": "fraction-simplifier",
+      "name": "Fraction Simplifier",
+      "desc": "Reduce fractions to lowest terms and decimal form.",
+      "categoryId": "student-science",
+      "category": "Student, Exam & Science Lab",
+      "engine": "calc",
+      "icon": "percent",
+      "keywords": "fraction simplifier reduce fractions to lowest terms and decimal form. student, exam & science lab fraction simplifier"
+    },
+    {
+      "slug": "ratio-proportion",
+      "name": "Ratio & Proportion Solver",
+      "desc": "Simplify A:B ratios and solve missing X values.",
+      "categoryId": "student-science",
+      "category": "Student, Exam & Science Lab",
+      "engine": "calc",
+      "icon": "sliders",
+      "keywords": "ratio & proportion solver simplify a:b ratios and solve missing x values. student, exam & science lab ratio proportion"
+    },
+    {
+      "slug": "conv-length",
+      "name": "Length Converter",
+      "desc": "mm, cm, m, km, inch, ft, yard, and mile conversions.",
+      "categoryId": "unit-converters",
+      "category": "Unit & Everyday Converters",
+      "engine": "conv",
+      "icon": "sliders",
+      "keywords": "length converter mm, cm, m, km, inch, ft, yard, and mile conversions. unit & everyday converters conv length"
+    },
+    {
+      "slug": "conv-weight",
+      "name": "Weight & Mass Converter",
+      "desc": "mg, g, kg, tonne, oz, lb, and Indian tola units.",
+      "categoryId": "unit-converters",
+      "category": "Unit & Everyday Converters",
+      "engine": "conv",
+      "icon": "sliders",
+      "keywords": "weight & mass converter mg, g, kg, tonne, oz, lb, and indian tola units. unit & everyday converters conv weight"
+    },
+    {
+      "slug": "conv-temp",
+      "name": "Temperature Converter",
+      "desc": "Exact Celsius, Fahrenheit, and Kelvin conversion.",
+      "categoryId": "unit-converters",
+      "category": "Unit & Everyday Converters",
+      "engine": "conv",
+      "icon": "sliders",
+      "keywords": "temperature converter exact celsius, fahrenheit, and kelvin conversion. unit & everyday converters conv temp"
+    },
+    {
+      "slug": "conv-area",
+      "name": "Area Converter (incl. Bigha)",
+      "desc": "Sq.ft, Sq.m, Acre, Hectare, Gaj, and Bigha units.",
+      "categoryId": "unit-converters",
+      "category": "Unit & Everyday Converters",
+      "engine": "conv",
+      "icon": "grid",
+      "keywords": "area converter (incl. bigha) sq.ft, sq.m, acre, hectare, gaj, and bigha units. unit & everyday converters conv area"
+    },
+    {
+      "slug": "conv-volume",
+      "name": "Volume Converter",
+      "desc": "mL, L, gal, qt, cup, tsp, and cubic meters.",
+      "categoryId": "unit-converters",
+      "category": "Unit & Everyday Converters",
+      "engine": "conv",
+      "icon": "droplet",
+      "keywords": "volume converter ml, l, gal, qt, cup, tsp, and cubic meters. unit & everyday converters conv volume"
+    },
+    {
+      "slug": "conv-speed",
+      "name": "Speed Converter",
+      "desc": "m/s, km/h, mph, and knots instantaneously.",
+      "categoryId": "unit-converters",
+      "category": "Unit & Everyday Converters",
+      "engine": "conv",
+      "icon": "gauge",
+      "keywords": "speed converter m/s, km/h, mph, and knots instantaneously. unit & everyday converters conv speed"
+    },
+    {
+      "slug": "conv-time",
+      "name": "Time Converter",
+      "desc": "ms, sec, min, hour, day, week, month, and year.",
+      "categoryId": "unit-converters",
+      "category": "Unit & Everyday Converters",
+      "engine": "conv",
+      "icon": "clock",
+      "keywords": "time converter ms, sec, min, hour, day, week, month, and year. unit & everyday converters conv time"
+    },
+    {
+      "slug": "conv-data",
+      "name": "Data Storage Converter",
+      "desc": "Bits, Bytes, KB, MB, GB, TB, and PB (SI & binary).",
+      "categoryId": "unit-converters",
+      "category": "Unit & Everyday Converters",
+      "engine": "conv",
+      "icon": "layers",
+      "keywords": "data storage converter bits, bytes, kb, mb, gb, tb, and pb (si & binary). unit & everyday converters conv data"
+    },
+    {
+      "slug": "conv-bandwidth",
+      "name": "Bandwidth & Transfer Time",
+      "desc": "Estimate download/upload duration from size & Mbps.",
+      "categoryId": "unit-converters",
+      "category": "Unit & Everyday Converters",
+      "engine": "calc",
+      "icon": "bolt",
+      "keywords": "bandwidth & transfer time estimate download/upload duration from size & mbps. unit & everyday converters conv bandwidth"
+    },
+    {
+      "slug": "conv-power",
+      "name": "Power Converter",
+      "desc": "Watts, kW, MW, horsepower (HP), and BTU/h.",
+      "categoryId": "unit-converters",
+      "category": "Unit & Everyday Converters",
+      "engine": "conv",
+      "icon": "bolt",
+      "keywords": "power converter watts, kw, mw, horsepower (hp), and btu/h. unit & everyday converters conv power"
+    },
+    {
+      "slug": "conv-energy",
+      "name": "Energy Converter",
+      "desc": "Joules, kJ, cal, kcal, Wh, and kWh.",
+      "categoryId": "unit-converters",
+      "category": "Unit & Everyday Converters",
+      "engine": "conv",
+      "icon": "bolt",
+      "keywords": "energy converter joules, kj, cal, kcal, wh, and kwh. unit & everyday converters conv energy"
+    },
+    {
+      "slug": "conv-pressure",
+      "name": "Pressure Converter",
+      "desc": "Pa, kPa, bar, atm, psi, and mmHg.",
+      "categoryId": "unit-converters",
+      "category": "Unit & Everyday Converters",
+      "engine": "conv",
+      "icon": "gauge",
+      "keywords": "pressure converter pa, kpa, bar, atm, psi, and mmhg. unit & everyday converters conv pressure"
+    },
+    {
+      "slug": "conv-angle",
+      "name": "Angle Converter",
+      "desc": "Degrees, radians, gradians, and full turns.",
+      "categoryId": "unit-converters",
+      "category": "Unit & Everyday Converters",
+      "engine": "conv",
+      "icon": "refresh",
+      "keywords": "angle converter degrees, radians, gradians, and full turns. unit & everyday converters conv angle"
+    },
+    {
+      "slug": "conv-mileage",
+      "name": "Fuel Mileage Converter",
+      "desc": "Convert km/L, MPG (US/UK), and L/100km.",
+      "categoryId": "unit-converters",
+      "category": "Unit & Everyday Converters",
+      "engine": "conv",
+      "icon": "gauge",
+      "keywords": "fuel mileage converter convert km/l, mpg (us/uk), and l/100km. unit & everyday converters conv mileage"
+    },
+    {
+      "slug": "conv-currency",
+      "name": "Currency Quick Estimator",
+      "desc": "Manual exchange-rate converter (100% offline safe).",
+      "categoryId": "unit-converters",
+      "category": "Unit & Everyday Converters",
+      "engine": "calc",
+      "icon": "percent",
+      "keywords": "currency quick estimator manual exchange-rate converter (100% offline safe). unit & everyday converters conv currency"
+    },
+    {
+      "slug": "shoe-size-guide",
+      "name": "Shoe Size Guide",
+      "desc": "Compare Indian, UK, US, EU, and cm foot lengths.",
+      "categoryId": "unit-converters",
+      "category": "Unit & Everyday Converters",
+      "engine": "gen",
+      "icon": "grid",
+      "keywords": "shoe size guide compare indian, uk, us, eu, and cm foot lengths. unit & everyday converters shoe size guide"
+    },
+    {
+      "slug": "clothing-size-guide",
+      "name": "Clothing Size Guide",
+      "desc": "Quick XS-XXL chest/waist reference charts.",
+      "categoryId": "unit-converters",
+      "category": "Unit & Everyday Converters",
+      "engine": "gen",
+      "icon": "grid",
+      "keywords": "clothing size guide quick xs-xxl chest/waist reference charts. unit & everyday converters clothing size guide"
+    },
+    {
+      "slug": "timezone-converter",
+      "name": "Time Zone Converter",
+      "desc": "Compare IST, UTC, EST, PST, GMT, JST & more.",
+      "categoryId": "unit-converters",
+      "category": "Unit & Everyday Converters",
+      "engine": "gen",
+      "icon": "globe",
+      "keywords": "time zone converter compare ist, utc, est, pst, gmt, jst & more. unit & everyday converters timezone converter"
+    },
+    {
+      "slug": "aspect-ratio-calc",
+      "name": "Aspect Ratio Calculator",
+      "desc": "Simplify resolutions or calculate proportional sizes.",
+      "categoryId": "unit-converters",
+      "category": "Unit & Everyday Converters",
+      "engine": "calc",
+      "icon": "crop",
+      "keywords": "aspect ratio calculator simplify resolutions or calculate proportional sizes. unit & everyday converters aspect ratio calc"
+    },
+    {
+      "slug": "screen-ppi-dpi",
+      "name": "Screen PPI / DPI Calculator",
+      "desc": "Compute pixel density and dot pitch for any display.",
+      "categoryId": "unit-converters",
+      "category": "Unit & Everyday Converters",
+      "engine": "calc",
+      "icon": "monitor",
+      "keywords": "screen ppi / dpi calculator compute pixel density and dot pitch for any display. unit & everyday converters screen ppi dpi"
+    },
+    {
+      "slug": "qr-generator",
+      "name": "QR Code Generator",
+      "desc": "Create scannable PNG QR codes for URL, Wi-Fi, UPI & text.",
+      "categoryId": "productivity-qr",
+      "category": "Productivity, QR & Utility Suite",
+      "engine": "gen",
+      "icon": "grid",
+      "keywords": "qr code generator create scannable png qr codes for url, wi-fi, upi & text. productivity, qr & utility suite qr generator"
+    },
+    {
+      "slug": "whatsapp-direct",
+      "name": "WhatsApp Direct Link",
+      "desc": "Generate wa.me links or chat without saving numbers.",
+      "categoryId": "productivity-qr",
+      "category": "Productivity, QR & Utility Suite",
+      "engine": "gen",
+      "icon": "chat",
+      "keywords": "whatsapp direct link generate wa.me links or chat without saving numbers. productivity, qr & utility suite whatsapp direct"
+    },
+    {
+      "slug": "mailto-builder",
+      "name": "Email Link (mailto:) Builder",
+      "desc": "Build encoded mailto URLs with subject & body.",
+      "categoryId": "productivity-qr",
+      "category": "Productivity, QR & Utility Suite",
+      "engine": "gen",
+      "icon": "mail",
+      "keywords": "email link (mailto:) builder build encoded mailto urls with subject & body. productivity, qr & utility suite mailto builder"
+    },
+    {
+      "slug": "password-generator",
+      "name": "Strong Password Generator",
+      "desc": "Crypto-random passwords with custom charset toggles.",
+      "categoryId": "productivity-qr",
+      "category": "Productivity, QR & Utility Suite",
+      "engine": "gen",
+      "icon": "shield",
+      "keywords": "strong password generator crypto-random passwords with custom charset toggles. productivity, qr & utility suite password generator"
+    },
+    {
+      "slug": "password-strength",
+      "name": "Password Strength Checker",
+      "desc": "Estimate entropy bits and crack-time guidance locally.",
+      "categoryId": "productivity-qr",
+      "category": "Productivity, QR & Utility Suite",
+      "engine": "gen",
+      "icon": "lock",
+      "keywords": "password strength checker estimate entropy bits and crack-time guidance locally. productivity, qr & utility suite password strength"
+    },
+    {
+      "slug": "pomodoro-timer",
+      "name": "Pomodoro Focus Timer",
+      "desc": "25/5 min work timer with audio chime and checklist.",
+      "categoryId": "productivity-qr",
+      "category": "Productivity, QR & Utility Suite",
+      "engine": "gen",
+      "icon": "timer",
+      "keywords": "pomodoro focus timer 25/5 min work timer with audio chime and checklist. productivity, qr & utility suite pomodoro timer"
+    },
+    {
+      "slug": "stopwatch-laps",
+      "name": "Stopwatch with Laps",
+      "desc": "Precision timer with split/lap logging and reset.",
+      "categoryId": "productivity-qr",
+      "category": "Productivity, QR & Utility Suite",
+      "engine": "gen",
+      "icon": "clock",
+      "keywords": "stopwatch with laps precision timer with split/lap logging and reset. productivity, qr & utility suite stopwatch laps"
+    },
+    {
+      "slug": "countdown-timer",
+      "name": "Countdown Timer",
+      "desc": "Custom minutes/seconds timer with audio completion alert.",
+      "categoryId": "productivity-qr",
+      "category": "Productivity, QR & Utility Suite",
+      "engine": "gen",
+      "icon": "timer",
+      "keywords": "countdown timer custom minutes/seconds timer with audio completion alert. productivity, qr & utility suite countdown timer"
+    },
+    {
+      "slug": "world-clock",
+      "name": "World Clock",
+      "desc": "Live multi-city digital clocks using Intl timezones.",
+      "categoryId": "productivity-qr",
+      "category": "Productivity, QR & Utility Suite",
+      "engine": "gen",
+      "icon": "globe",
+      "keywords": "world clock live multi-city digital clocks using intl timezones. productivity, qr & utility suite world clock"
+    },
+    {
+      "slug": "habit-tracker",
+      "name": "Habit Tracker",
+      "desc": "Track daily streaks saved privately in your browser.",
+      "categoryId": "productivity-qr",
+      "category": "Productivity, QR & Utility Suite",
+      "engine": "gen",
+      "icon": "check",
+      "keywords": "habit tracker track daily streaks saved privately in your browser. productivity, qr & utility suite habit tracker"
+    },
+    {
+      "slug": "todo-checklist",
+      "name": "To-Do Checklist",
+      "desc": "Fast local task manager with completion stats.",
+      "categoryId": "productivity-qr",
+      "category": "Productivity, QR & Utility Suite",
+      "engine": "gen",
+      "icon": "check",
+      "keywords": "to-do checklist fast local task manager with completion stats. productivity, qr & utility suite todo checklist"
+    },
+    {
+      "slug": "scratchpad-notepad",
+      "name": "Scratchpad Notepad",
+      "desc": "Auto-saved distraction-free quick notes pad.",
+      "categoryId": "productivity-qr",
+      "category": "Productivity, QR & Utility Suite",
+      "engine": "gen",
+      "icon": "doc",
+      "keywords": "scratchpad notepad auto-saved distraction-free quick notes pad. productivity, qr & utility suite scratchpad notepad"
+    },
+    {
+      "slug": "decision-spinner",
+      "name": "Decision Spinner Wheel",
+      "desc": "Animated canvas wheel to break ties fairly.",
+      "categoryId": "productivity-qr",
+      "category": "Productivity, QR & Utility Suite",
+      "engine": "gen",
+      "icon": "refresh",
+      "keywords": "decision spinner wheel animated canvas wheel to break ties fairly. productivity, qr & utility suite decision spinner"
+    },
+    {
+      "slug": "coin-dice-roller",
+      "name": "Coin Flip & Dice Roller",
+      "desc": "Random coin tosses and multi-sided dice rolls.",
+      "categoryId": "productivity-qr",
+      "category": "Productivity, QR & Utility Suite",
+      "engine": "gen",
+      "icon": "box",
+      "keywords": "coin flip & dice roller random coin tosses and multi-sided dice rolls. productivity, qr & utility suite coin dice roller"
+    },
+    {
+      "slug": "random-number-gen",
+      "name": "Random Number Generator",
+      "desc": "Generate unique or repeated integers in any range.",
+      "categoryId": "productivity-qr",
+      "category": "Productivity, QR & Utility Suite",
+      "engine": "gen",
+      "icon": "hash",
+      "keywords": "random number generator generate unique or repeated integers in any range. productivity, qr & utility suite random number gen"
+    },
+    {
+      "slug": "team-name-gen",
+      "name": "Team Name Generator",
+      "desc": "Create bold squad, gaming, or startup team names.",
+      "categoryId": "productivity-qr",
+      "category": "Productivity, QR & Utility Suite",
+      "engine": "gen",
+      "icon": "user",
+      "keywords": "team name generator create bold squad, gaming, or startup team names. productivity, qr & utility suite team name gen"
+    },
+    {
+      "slug": "keyboard-tester",
+      "name": "Keyboard Shortcut Tester",
+      "desc": "Press any key to inspect key, code, and modifiers.",
+      "categoryId": "productivity-qr",
+      "category": "Productivity, QR & Utility Suite",
+      "engine": "gen",
+      "icon": "type",
+      "keywords": "keyboard shortcut tester press any key to inspect key, code, and modifiers. productivity, qr & utility suite keyboard tester"
+    },
+    {
+      "slug": "screen-res-checker",
+      "name": "Screen Resolution Checker",
+      "desc": "Check viewport, screen size, DPR, and orientation.",
+      "categoryId": "productivity-qr",
+      "category": "Productivity, QR & Utility Suite",
+      "engine": "gen",
+      "icon": "monitor",
+      "keywords": "screen resolution checker check viewport, screen size, dpr, and orientation. productivity, qr & utility suite screen res checker"
+    },
+    {
+      "slug": "browser-info-check",
+      "name": "Browser Info & Privacy Check",
+      "desc": "Inspect UA, languages, cores, cookies & online status.",
+      "categoryId": "productivity-qr",
+      "category": "Productivity, QR & Utility Suite",
+      "engine": "gen",
+      "icon": "info",
+      "keywords": "browser info & privacy check inspect ua, languages, cores, cookies & online status. productivity, qr & utility suite browser info check"
+    },
+    {
+      "slug": "link-safety-check",
+      "name": "Link Safety Pattern Analyzer",
+      "desc": "Inspect URLs locally for suspicious phishing patterns.",
+      "categoryId": "productivity-qr",
+      "category": "Productivity, QR & Utility Suite",
+      "engine": "gen",
+      "icon": "shield",
+      "keywords": "link safety pattern analyzer inspect urls locally for suspicious phishing patterns. productivity, qr & utility suite link safety check"
+    },
+    {
+      "slug": "p2p-file-beam",
+      "name": "Encrypted File Beam",
+      "desc": "Package files with AES-GCM encryption & WebRTC offers.",
+      "categoryId": "ai-nextgen",
+      "category": "Futuristic AI & Next-Gen Studios",
+      "engine": "gen",
+      "icon": "lock",
+      "keywords": "encrypted file beam package files with aes-gcm encryption & webrtc offers. futuristic ai & next-gen studios p2p file beam"
+    },
+    {
+      "slug": "ai-mood-narrator",
+      "name": "AI Mood Narrator Studio",
+      "desc": "Speak text with tuned pitch, speed & mood presets.",
+      "categoryId": "ai-nextgen",
+      "category": "Futuristic AI & Next-Gen Studios",
+      "engine": "gen",
+      "icon": "volume",
+      "keywords": "ai mood narrator studio speak text with tuned pitch, speed & mood presets. futuristic ai & next-gen studios ai mood narrator"
+    },
+    {
+      "slug": "prompt-to-3d",
+      "name": "Prompt-to-3D Scene Viewer",
+      "desc": "Preview interactive wireframe 3D scenes from prompts.",
+      "categoryId": "ai-nextgen",
+      "category": "Futuristic AI & Next-Gen Studios",
+      "engine": "gen",
+      "icon": "box",
+      "keywords": "prompt-to-3d scene viewer preview interactive wireframe 3d scenes from prompts. futuristic ai & next-gen studios prompt to 3d"
+    },
+    {
+      "slug": "scam-text-guard",
+      "name": "Scam & Phishing Text Guard",
+      "desc": "Heuristic offline risk scorer for suspicious messages.",
+      "categoryId": "ai-nextgen",
+      "category": "Futuristic AI & Next-Gen Studios",
+      "engine": "gen",
+      "icon": "shield",
+      "keywords": "scam & phishing text guard heuristic offline risk scorer for suspicious messages. futuristic ai & next-gen studios scam text guard"
+    },
+    {
+      "slug": "ar-camera-grid",
+      "name": "AR Camera Overlay Grid",
+      "desc": "Rule-of-thirds & framing grid over live camera preview.",
+      "categoryId": "ai-nextgen",
+      "category": "Futuristic AI & Next-Gen Studios",
+      "engine": "gen",
+      "icon": "crop",
+      "keywords": "ar camera overlay grid rule-of-thirds & framing grid over live camera preview. futuristic ai & next-gen studios ar camera grid"
+    },
+    {
+      "slug": "air-draw-canvas",
+      "name": "Freehand Air-Draw Canvas",
+      "desc": "Neon cyan sketching canvas with instant PNG download.",
+      "categoryId": "ai-nextgen",
+      "category": "Futuristic AI & Next-Gen Studios",
+      "engine": "gen",
+      "icon": "droplet",
+      "keywords": "freehand air-draw canvas neon cyan sketching canvas with instant png download. futuristic ai & next-gen studios air draw canvas"
+    },
+    {
+      "slug": "digital-time-capsule",
+      "name": "Encrypted Time Capsule",
+      "desc": "AES-GCM encrypt messages with passphrase & unlock date.",
+      "categoryId": "ai-nextgen",
+      "category": "Futuristic AI & Next-Gen Studios",
+      "engine": "gen",
+      "icon": "lock",
+      "keywords": "encrypted time capsule aes-gcm encrypt messages with passphrase & unlock date. futuristic ai & next-gen studios digital time capsule"
+    },
+    {
+      "slug": "portfolio-builder",
+      "name": "Portfolio Micro-Site Builder",
+      "desc": "Build and download a single-file responsive portfolio.",
+      "categoryId": "ai-nextgen",
+      "category": "Futuristic AI & Next-Gen Studios",
+      "engine": "gen",
+      "icon": "globe",
+      "keywords": "portfolio micro-site builder build and download a single-file responsive portfolio. futuristic ai & next-gen studios portfolio builder"
+    },
+    {
+      "slug": "ai-prompt-enhancer",
+      "name": "AI Prompt Enhancer",
+      "desc": "Upgrade Video, Image, and Coding prompts structurally.",
+      "categoryId": "ai-nextgen",
+      "category": "Futuristic AI & Next-Gen Studios",
+      "engine": "text",
+      "icon": "bolt",
+      "keywords": "ai prompt enhancer upgrade video, image, and coding prompts structurally. futuristic ai & next-gen studios ai prompt enhancer"
+    },
+    {
+      "slug": "workflow-chainer",
+      "name": "Tool Workflow Chainer",
+      "desc": "Quick-jump Ctrl+K launcher and saved tool combos.",
+      "categoryId": "ai-nextgen",
+      "category": "Futuristic AI & Next-Gen Studios",
+      "engine": "gen",
+      "icon": "layers",
+      "keywords": "tool workflow chainer quick-jump ctrl+k launcher and saved tool combos. futuristic ai & next-gen studios workflow chainer"
+    },
+    {
+      "slug": "audio-bpm-finder",
+      "name": "Audio Beat / Tempo Tap Finder",
+      "desc": "Tap rhythmically to measure accurate song BPM.",
+      "categoryId": "ai-nextgen",
+      "category": "Futuristic AI & Next-Gen Studios",
+      "engine": "gen",
+      "icon": "clock",
+      "keywords": "audio beat / tempo tap finder tap rhythmically to measure accurate song bpm. futuristic ai & next-gen studios audio bpm finder"
+    },
+    {
+      "slug": "brand-theme-exporter",
+      "name": "Brand Palette & Theme Exporter",
+      "desc": "Generate & copy CSS custom-property design tokens.",
+      "categoryId": "ai-nextgen",
+      "category": "Futuristic AI & Next-Gen Studios",
+      "engine": "gen",
+      "icon": "sliders",
+      "keywords": "brand palette & theme exporter generate & copy css custom-property design tokens. futuristic ai & next-gen studios brand theme exporter"
+    },
+    {
+      "slug": "upi-qr-builder",
+      "name": "UPI Payment QR Builder (India)",
+      "desc": "Generate instant scannable UPI QR codes with payee & amount.",
+      "categoryId": "productivity-qr",
+      "category": "Productivity, QR & Utility Suite",
+      "engine": "gen",
+      "icon": "grid",
+      "keywords": "upi payment qr builder (india) generate instant scannable upi qr codes with payee & amount. productivity, qr & utility suite upi qr builder"
+    },
+    {
+      "slug": "battery-network-info",
+      "name": "Battery, Network & Speed Info",
+      "desc": "View device battery, connection type, and downlink estimate.",
+      "categoryId": "productivity-qr",
+      "category": "Productivity, QR & Utility Suite",
+      "engine": "gen",
+      "icon": "gauge",
+      "keywords": "battery, network & speed info view device battery, connection type, and downlink estimate. productivity, qr & utility suite battery network info"
+    },
+    {
+      "slug": "mic-speaker-check",
+      "name": "Microphone & Speaker Sound Check",
+      "desc": "Live mic volume meter plus left/right stereo speaker test.",
+      "categoryId": "ai-nextgen",
+      "category": "Futuristic AI & Next-Gen Studios",
+      "engine": "gen",
+      "icon": "volume",
+      "keywords": "microphone & speaker sound check live mic volume meter plus left/right stereo speaker test. futuristic ai & next-gen studios mic speaker check"
+    },
+    {
+      "slug": "tone-freq-generator",
+      "name": "Tone & Frequency Generator (Hz)",
+      "desc": "Play pure sine or square test waves for audio tuning.",
+      "categoryId": "ai-nextgen",
+      "category": "Futuristic AI & Next-Gen Studios",
+      "engine": "gen",
+      "icon": "sliders",
+      "keywords": "tone & frequency generator (hz) play pure sine or square test waves for audio tuning. futuristic ai & next-gen studios tone freq generator"
+    }
+  ]
+}
