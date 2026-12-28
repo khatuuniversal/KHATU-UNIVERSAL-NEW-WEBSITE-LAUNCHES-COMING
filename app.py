@@ -499,6 +499,49 @@ def init_db_pool() -> None:
                   files_json TEXT DEFAULT '[]',
                   synced_at TIMESTAMPTZ DEFAULT NOW()
                 );
+                CREATE TABLE IF NOT EXISTS store_submissions (
+                  submission_id TEXT PRIMARY KEY,
+                  app_name TEXT NOT NULL,
+                  slug TEXT NOT NULL,
+                  category TEXT DEFAULT 'Apps',
+                  description TEXT DEFAULT '',
+                  disclaimer_text TEXT DEFAULT '',
+                  disclaimer_accepted BOOLEAN DEFAULT FALSE,
+                  file_name TEXT DEFAULT '',
+                  file_type TEXT DEFAULT '',
+                  file_size INTEGER DEFAULT 0,
+                  file_sha256 TEXT DEFAULT '',
+                  logo_data TEXT DEFAULT '',
+                  banner_data TEXT DEFAULT '',
+                  agent1_status TEXT DEFAULT 'pending',
+                  agent1_notes TEXT DEFAULT '',
+                  agent2_status TEXT DEFAULT 'pending',
+                  agent2_notes TEXT DEFAULT '',
+                  status TEXT DEFAULT 'in_review',
+                  eta_text TEXT DEFAULT '1–2 hours in review',
+                  submitter_key TEXT DEFAULT 'anonymous',
+                  created_at TIMESTAMPTZ DEFAULT NOW(),
+                  updated_at TIMESTAMPTZ DEFAULT NOW()
+                );
+                CREATE TABLE IF NOT EXISTS published_web_apps (
+                  slug TEXT PRIMARY KEY,
+                  app_name TEXT NOT NULL,
+                  tagline TEXT DEFAULT '',
+                  theme_color TEXT DEFAULT '#0284c7',
+                  accent_color TEXT DEFAULT '#0d9488',
+                  banner_style TEXT DEFAULT 'gradient',
+                  header_style TEXT DEFAULT 'hero',
+                  card_radius INTEGER DEFAULT 14,
+                  font_family TEXT DEFAULT 'Inter',
+                  layout_mode TEXT DEFAULT 'stack',
+                  logo_emoji TEXT DEFAULT '📱',
+                  greeting TEXT DEFAULT 'Welcome to our official app!',
+                  screens_json TEXT DEFAULT '["Home","About","Updates","Contact"]',
+                  features_json TEXT DEFAULT '[]',
+                  published_url TEXT NOT NULL,
+                  created_at TIMESTAMPTZ DEFAULT NOW(),
+                  updated_at TIMESTAMPTZ DEFAULT NOW()
+                );
                 """
             )
         conn.commit()
@@ -566,8 +609,9 @@ async def security_headers_and_limits(request: Request, call_next):
                 status_code=429,
                 content={"ok": False, "error": "Too many requests."},
             )
-    # Allow up to 26 MB only for multipart APK upload on /api/store/apps; keep all other endpoints <= 1.5 MB
-    max_body = (MAX_APK_UPLOAD_BYTES + 1_048_576) if (request.url.path == "/api/store/apps" and request.method == "POST") else 1_572_864
+    # Allow up to 26 MB only for multipart APK/AAB uploads on /api/store/apps and /api/store/submissions
+    is_apk_upload = request.method == "POST" and request.url.path in ("/api/store/apps", "/api/store/submissions")
+    max_body = (MAX_APK_UPLOAD_BYTES + 1_048_576) if is_apk_upload else 1_572_864
     content_length = request.headers.get("content-length")
     if content_length and content_length.isdigit() and int(content_length) > max_body:
         return JSONResponse(
@@ -2151,3 +2195,568 @@ async def kus_aggregated_search(
         _SEARCH_CACHE.pop(oldest_key, None)
     _SEARCH_CACHE[cache_key] = (now, payload)
     return payload
+
+
+# ==============================================================================
+# KHATU STORE — Easy App Submission & 2-Stage Automated Review Pipeline
+# ==============================================================================
+import io
+import zipfile
+import html as _html_lib
+
+_DEV_SUBMISSIONS: list[dict[str, Any]] = []
+_DEV_WEB_APPS: dict[str, dict[str, Any]] = {}
+
+
+def _safe_image_data_uri(val: str, max_len: int = 350_000) -> str:
+    s = (val or "").strip()
+    if not s:
+        return ""
+    if len(s) > max_len:
+        return ""
+    if re.match(r"^data:image/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$", s):
+        return s
+    return ""
+
+
+def _run_two_stage_app_review(
+    app_name: str,
+    description: str,
+    disclaimer_text: str,
+    disclaimer_accepted: bool,
+    file_name: str,
+    file_bytes: bytes,
+    logo_data: str,
+    banner_data: str,
+) -> dict[str, Any]:
+    """Run two real automated static checks on an uploaded APK/AAB submission."""
+    a1_errors: list[str] = []
+    a2_errors: list[str] = []
+    a1_passed: list[str] = []
+    a2_passed: list[str] = []
+
+    fname = (file_name or "").strip()
+    low = fname.lower()
+    ftype = "apk" if low.endswith(".apk") else ("aab" if low.endswith(".aab") else "unknown")
+    sha256_hex = hashlib.sha256(file_bytes).hexdigest() if file_bytes else ""
+
+    # ---- AGENT 1: Initial File, Metadata & Policy Check ----
+    if len(app_name.strip()) < 2:
+        a1_errors.append("App name must be at least 2 characters.")
+    elif is_unsafe_text(app_name):
+        a1_errors.append("App name contains unsafe characters.")
+    else:
+        a1_passed.append("App name format OK")
+
+    if ftype not in ("apk", "aab"):
+        a1_errors.append("Only .apk or .aab files are accepted.")
+    else:
+        a1_passed.append(f"Valid extension (.{ftype})")
+
+    if not file_bytes or len(file_bytes) < 64:
+        a1_errors.append("Uploaded file is empty or too small.")
+    elif len(file_bytes) > MAX_APK_UPLOAD_BYTES:
+        a1_errors.append("File exceeds 25 MB limit.")
+    elif not file_bytes[:4] == b"PK\x03\x04":
+        a1_errors.append("Invalid archive header — not a real APK/AAB package.")
+    else:
+        a1_passed.append(f"Archive header valid ({round(len(file_bytes) / 1024, 1)} KB)")
+
+    if not disclaimer_accepted:
+        a1_errors.append("Disclaimer checkbox must be accepted.")
+    else:
+        a1_passed.append("Disclaimer accepted")
+
+    if is_unsafe_text(description) or is_unsafe_text(disclaimer_text):
+        a1_errors.append("Unsafe HTML/script detected in description or disclaimer.")
+    else:
+        a1_passed.append("Metadata XSS scan clean")
+
+    if a1_errors:
+        return {
+            "fileType": ftype,
+            "fileSha256": sha256_hex,
+            "agent1Status": "rejected",
+            "agent1Notes": "; ".join(a1_errors),
+            "agent2Status": "skipped",
+            "agent2Notes": "Skipped because Agent 1 rejected the submission.",
+            "status": "rejected",
+            "etaText": "Rejected — please fix errors and resubmit.",
+        }
+
+    # ---- AGENT 2: Strict Archive Structure & Security Audit ----
+    if len(description.strip()) < 10:
+        a2_errors.append("Description is too short (minimum 10 characters required).")
+    else:
+        a2_passed.append("Description quality OK")
+
+    if len(disclaimer_text.strip()) < 8:
+        a2_errors.append("Please provide a short disclaimer statement (min 8 chars).")
+    else:
+        a2_passed.append("Disclaimer text verified")
+
+    try:
+        with zipfile.ZipFile(io.BytesIO(file_bytes), "r") as zf:
+            infos = zf.infolist()
+            names = [i.filename for i in infos]
+            if len(infos) > 5000:
+                a2_errors.append("Archive contains too many entries (security limit).")
+            total_uncomp = sum(i.file_size for i in infos)
+            if total_uncomp > 250 * 1024 * 1024:
+                a2_errors.append("Uncompressed size exceeds safety limit (250 MB).")
+            if any(".." in n or n.startswith("/") for n in names):
+                a2_errors.append("Unsafe path traversal entry detected in archive.")
+
+            if ftype == "apk":
+                if "AndroidManifest.xml" not in names:
+                    a2_errors.append("APK missing AndroidManifest.xml.")
+                else:
+                    a2_passed.append("AndroidManifest.xml found")
+                if not any(n.endswith(".dex") for n in names):
+                    a2_errors.append("APK missing compiled .dex bytecode (classes.dex).")
+                else:
+                    a2_passed.append("Compiled DEX bytecode found")
+            elif ftype == "aab":
+                if "BundleConfig.pb" not in names and "base/manifest/AndroidManifest.xml" not in names:
+                    a2_errors.append("AAB missing BundleConfig.pb / base manifest.")
+                else:
+                    a2_passed.append("AAB bundle structure verified")
+    except zipfile.BadZipFile:
+        a2_errors.append("Corrupted APK/AAB archive — failed strict integrity check.")
+
+    if logo_data:
+        a2_passed.append("Custom logo attached")
+    if banner_data:
+        a2_passed.append("Background banner attached")
+
+    if a2_errors:
+        return {
+            "fileType": ftype,
+            "fileSha256": sha256_hex,
+            "agent1Status": "passed",
+            "agent1Notes": "; ".join(a1_passed),
+            "agent2Status": "rejected",
+            "agent2Notes": "; ".join(a2_errors),
+            "status": "rejected",
+            "etaText": "Rejected by strict check — fix issues & resubmit.",
+        }
+
+    return {
+        "fileType": ftype,
+        "fileSha256": sha256_hex,
+        "agent1Status": "passed",
+        "agent1Notes": "; ".join(a1_passed),
+        "agent2Status": "passed",
+        "agent2Notes": "; ".join(a2_passed) + f" · SHA-256: {sha256_hex[:12]}…",
+        "status": "approved_live",
+        "etaText": "Passed both automated checks — Review window 1–2 hours before public listing.",
+    }
+
+
+@app.post("/api/store/submissions")
+async def submit_store_app_easy(
+    request: Request,
+    appName: str = Form(..., min_length=2, max_length=100),
+    category: str = Form("Apps", max_length=40),
+    description: str = Form("", max_length=3000),
+    disclaimer: str = Form("", max_length=1000),
+    disclaimerAccepted: str = Form("false"),
+    logoData: str = Form("", max_length=400_000),
+    bannerData: str = Form("", max_length=400_000),
+    appFile: UploadFile = File(...),
+):
+    enforce_rate_limit(request, "store_submit", limit=10, window_seconds=300)
+    clean_name = app_name_clean = appName.strip()
+    clean_cat = category.strip() or "Apps"
+    clean_desc = description.strip()
+    clean_disc = disclaimer.strip()
+    accepted = str(disclaimerAccepted).lower() in ("true", "1", "yes", "on")
+    safe_logo = _safe_image_data_uri(logoData)
+    safe_banner = _safe_image_data_uri(bannerData)
+
+    raw_bytes = await appFile.read(MAX_APK_UPLOAD_BYTES + 1)
+    fname = re.sub(r"[^A-Za-z0-9._-]", "_", (appFile.filename or "app.apk"))[:120]
+
+    review = _run_two_stage_app_review(
+        app_name=app_name_clean,
+        description=clean_desc,
+        disclaimer_text=clean_disc,
+        disclaimer_accepted=accepted,
+        file_name=fname,
+        file_bytes=raw_bytes,
+        logo_data=safe_logo,
+        banner_data=safe_banner,
+    )
+
+    sub_id = "KS-" + secrets.token_hex(3).upper()
+    slug = re.sub(r"[^a-z0-9]+", "-", clean_name.lower()).strip("-")[:48] or sub_id.lower()
+    sess = get_optional_session(request)
+    submitter = sess["email"] if sess and sess.get("email") else "community"
+
+    record = {
+        "submissionId": sub_id,
+        "appName": clean_name,
+        "slug": slug,
+        "category": clean_cat,
+        "description": clean_desc,
+        "disclaimerText": clean_disc,
+        "disclaimerAccepted": accepted,
+        "fileName": fname,
+        "fileType": review["fileType"],
+        "fileSize": len(raw_bytes),
+        "fileSha256": review["fileSha256"],
+        "hasLogo": bool(safe_logo),
+        "hasBanner": bool(safe_banner),
+        "agent1Status": review["agent1Status"],
+        "agent1Notes": review["agent1Notes"],
+        "agent2Status": review["agent2Status"],
+        "agent2Notes": review["agent2Notes"],
+        "status": review["status"],
+        "etaText": review["etaText"],
+        "createdAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+
+    if db_pool is not None:
+        try:
+            with db_pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        INSERT INTO store_submissions (
+                          submission_id, app_name, slug, category, description,
+                          disclaimer_text, disclaimer_accepted, file_name, file_type,
+                          file_size, file_sha256, logo_data, banner_data,
+                          agent1_status, agent1_notes, agent2_status, agent2_notes,
+                          status, eta_text, submitter_key
+                        ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                        """,
+                        (
+                            sub_id, clean_name, slug, clean_cat, clean_desc,
+                            clean_disc, accepted, fname, review["fileType"],
+                            len(raw_bytes), review["fileSha256"], safe_logo, safe_banner,
+                            review["agent1Status"], review["agent1Notes"],
+                            review["agent2Status"], review["agent2Notes"],
+                            review["status"], review["etaText"], submitter,
+                        ),
+                    )
+                conn.commit()
+        except Exception as exc:
+            logger.warning("store_submissions DB insert failed: %s", exc)
+            _DEV_SUBMISSIONS.insert(0, record)
+    else:
+        _DEV_SUBMISSIONS.insert(0, record)
+        del _DEV_SUBMISSIONS[50:]
+
+    return {"ok": True, "submission": record}
+
+
+@app.get("/api/store/submissions")
+def list_store_submissions(id: Optional[str] = Query(None, max_length=32)):
+    if db_pool is not None:
+        try:
+            with db_pool.connection() as conn:
+                with conn.cursor() as cur:
+                    if id:
+                        cur.execute(
+                            """
+                            SELECT submission_id, app_name, slug, category, file_name, file_type,
+                                   file_size, file_sha256, agent1_status, agent1_notes,
+                                   agent2_status, agent2_notes, status, eta_text, created_at
+                            FROM store_submissions WHERE submission_id = %s LIMIT 1
+                            """,
+                            (id.strip().upper(),),
+                        )
+                    else:
+                        cur.execute(
+                            """
+                            SELECT submission_id, app_name, slug, category, file_name, file_type,
+                                   file_size, file_sha256, agent1_status, agent1_notes,
+                                   agent2_status, agent2_notes, status, eta_text, created_at
+                            FROM store_submissions ORDER BY created_at DESC LIMIT 20
+                            """
+                        )
+                    rows = cur.fetchall()
+            items = [
+                {
+                    "submissionId": r[0],
+                    "appName": r[1],
+                    "slug": r[2],
+                    "category": r[3],
+                    "fileName": r[4],
+                    "fileType": r[5],
+                    "fileSize": r[6],
+                    "fileSha256": r[7],
+                    "agent1Status": r[8],
+                    "agent1Notes": r[9],
+                    "agent2Status": r[10],
+                    "agent2Notes": r[11],
+                    "status": r[12],
+                    "etaText": r[13],
+                    "createdAt": r[14].isoformat() if r[14] else "",
+                }
+                for r in rows
+            ]
+            return {"ok": True, "submissions": items}
+        except Exception as exc:
+            logger.warning("store_submissions DB read failed: %s", exc)
+
+    items = _DEV_SUBMISSIONS
+    if id:
+        items = [x for x in items if x["submissionId"] == id.strip().upper()]
+    return {"ok": True, "submissions": items[:20]}
+
+
+# ==============================================================================
+# MOBILE APP STUDIO — Publish Live Chrome-Ready Web Apps on khatuuniversal.in/apps/{slug}
+# ==============================================================================
+class PublishWebAppBody(BaseModel):
+    slug: str = Field(..., min_length=3, max_length=40)
+    appName: str = Field(..., min_length=2, max_length=60)
+    tagline: str = Field("", max_length=140)
+    themeColor: str = Field("#0284c7", max_length=16)
+    accentColor: str = Field("#0d9488", max_length=16)
+    bannerStyle: str = Field("gradient", max_length=24)
+    headerStyle: str = Field("hero", max_length=24)
+    cardRadius: int = Field(14, ge=4, le=28)
+    fontFamily: str = Field("Inter", max_length=40)
+    layoutMode: str = Field("stack", max_length=16)
+    logoEmoji: str = Field("📱", max_length=8)
+    greeting: str = Field("Welcome to our official app!", max_length=140)
+    screens: list[str] = Field(default_factory=lambda: ["Home", "About", "Updates", "Contact"])
+    features: list[str] = Field(default_factory=list)
+
+
+def _safe_hex(c: str, fallback: str) -> str:
+    return c if re.match(r"^#[0-9a-fA-F]{6}$", (c or "").strip()) else fallback
+
+
+@app.post("/api/web-apps")
+def publish_web_app(request: Request, body: PublishWebAppBody):
+    enforce_rate_limit(request, "web_app_publish", limit=15, window_seconds=300)
+    clean_slug = re.sub(r"[^a-z0-9-]+", "-", body.slug.strip().lower()).strip("-")
+    if not re.match(r"^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$", clean_slug):
+        raise HTTPException(status_code=400, detail="Slug must be 3–40 lowercase letters, numbers, or hyphens.")
+    if is_unsafe_text(body.appName) or is_unsafe_text(body.tagline) or is_unsafe_text(body.greeting):
+        raise HTTPException(status_code=400, detail="Unsafe text rejected.")
+
+    allowed_fonts = {"Inter", "Outfit", "Plus Jakarta Sans", "Space Grotesk", "system-ui"}
+    safe_font = body.fontFamily if body.fontFamily in allowed_fonts else "Inter"
+    safe_banner = body.bannerStyle if body.bannerStyle in ("gradient", "aurora", "solid", "midnight") else "gradient"
+    safe_header = body.headerStyle if body.headerStyle in ("hero", "compact", "centered") else "hero"
+    safe_layout = body.layoutMode if body.layoutMode in ("stack", "grid") else "stack"
+    safe_screens = [s.strip()[:16] for s in body.screens[:5] if s.strip() and not is_unsafe_text(s)] or ["Home", "About", "Contact"]
+    safe_feats = [f.strip()[:24] for f in body.features[:10] if f.strip() and not is_unsafe_text(f)]
+    theme_hex = _safe_hex(body.themeColor, "#0284c7")
+    accent_hex = _safe_hex(body.accentColor, "#0d9488")
+    pub_url = f"https://www.khatuuniversal.in/apps/{clean_slug}"
+
+    record = {
+        "slug": clean_slug,
+        "appName": body.appName.strip(),
+        "tagline": body.tagline.strip(),
+        "themeColor": theme_hex,
+        "accentColor": accent_hex,
+        "bannerStyle": safe_banner,
+        "headerStyle": safe_header,
+        "cardRadius": int(body.cardRadius),
+        "fontFamily": safe_font,
+        "layoutMode": safe_layout,
+        "logoEmoji": (body.logoEmoji or "📱")[:6],
+        "greeting": body.greeting.strip(),
+        "screens": safe_screens,
+        "features": safe_feats,
+        "publishedUrl": pub_url,
+        "chromePath": f"/apps/{clean_slug}",
+    }
+
+    if db_pool is not None:
+        try:
+            with db_pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        INSERT INTO published_web_apps (
+                          slug, app_name, tagline, theme_color, accent_color, banner_style,
+                          header_style, card_radius, font_family, layout_mode, logo_emoji,
+                          greeting, screens_json, features_json, published_url, updated_at
+                        ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,NOW())
+                        ON CONFLICT (slug) DO UPDATE SET
+                          app_name=EXCLUDED.app_name, tagline=EXCLUDED.tagline,
+                          theme_color=EXCLUDED.theme_color, accent_color=EXCLUDED.accent_color,
+                          banner_style=EXCLUDED.banner_style, header_style=EXCLUDED.header_style,
+                          card_radius=EXCLUDED.card_radius, font_family=EXCLUDED.font_family,
+                          layout_mode=EXCLUDED.layout_mode, logo_emoji=EXCLUDED.logo_emoji,
+                          greeting=EXCLUDED.greeting, screens_json=EXCLUDED.screens_json,
+                          features_json=EXCLUDED.features_json, updated_at=NOW()
+                        """,
+                        (
+                            clean_slug, record["appName"], record["tagline"], theme_hex, accent_hex,
+                            safe_banner, safe_header, record["cardRadius"], safe_font, safe_layout,
+                            record["logoEmoji"], record["greeting"],
+                            json.dumps(safe_screens), json.dumps(safe_feats), pub_url,
+                        ),
+                    )
+                conn.commit()
+        except Exception as exc:
+            logger.warning("published_web_apps upsert failed: %s", exc)
+            _DEV_WEB_APPS[clean_slug] = record
+    else:
+        _DEV_WEB_APPS[clean_slug] = record
+
+    return {"ok": True, "app": record}
+
+
+def _load_web_app_record(slug: str) -> Optional[dict[str, Any]]:
+    clean_slug = re.sub(r"[^a-z0-9-]+", "", (slug or "").lower())
+    if not clean_slug:
+        return None
+    if db_pool is not None:
+        try:
+            with db_pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        SELECT slug, app_name, tagline, theme_color, accent_color, banner_style,
+                               header_style, card_radius, font_family, layout_mode, logo_emoji,
+                               greeting, screens_json, features_json, published_url
+                        FROM published_web_apps WHERE slug = %s LIMIT 1
+                        """,
+                        (clean_slug,),
+                    )
+                    r = cur.fetchone()
+            if r:
+                return {
+                    "slug": r[0],
+                    "appName": r[1],
+                    "tagline": r[2],
+                    "themeColor": r[3],
+                    "accentColor": r[4],
+                    "bannerStyle": r[5],
+                    "headerStyle": r[6],
+                    "cardRadius": r[7],
+                    "fontFamily": r[8],
+                    "layoutMode": r[9],
+                    "logoEmoji": r[10],
+                    "greeting": r[11],
+                    "screens": json.loads(r[12] or "[]"),
+                    "features": json.loads(r[13] or "[]"),
+                    "publishedUrl": r[14],
+                }
+        except Exception as exc:
+            logger.warning("published_web_apps fetch failed: %s", exc)
+    return _DEV_WEB_APPS.get(clean_slug)
+
+
+@app.get("/api/web-apps")
+def list_web_apps():
+    if db_pool is not None:
+        try:
+            with db_pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "SELECT slug, app_name, tagline, theme_color, logo_emoji, published_url FROM published_web_apps ORDER BY updated_at DESC LIMIT 30"
+                    )
+                    rows = cur.fetchall()
+            return {
+                "ok": True,
+                "apps": [
+                    {
+                        "slug": r[0],
+                        "appName": r[1],
+                        "tagline": r[2],
+                        "themeColor": r[3],
+                        "logoEmoji": r[4],
+                        "publishedUrl": r[5],
+                    }
+                    for r in rows
+                ],
+            }
+        except Exception as exc:
+            logger.warning("list_web_apps failed: %s", exc)
+    return {"ok": True, "apps": list(_DEV_WEB_APPS.values())[:30]}
+
+
+@app.get("/api/web-apps/{slug}")
+def get_web_app_json(slug: str):
+    rec = _load_web_app_record(slug)
+    if not rec:
+        raise HTTPException(status_code=404, detail="Web app not found.")
+    return {"ok": True, "app": rec}
+
+
+@app.get("/apps/{slug}", response_class=HTMLResponse)
+def render_live_web_app(slug: str):
+    rec = _load_web_app_record(slug)
+    if not rec:
+        return HTMLResponse(
+            "<h1>App Not Found</h1><p>This app has not been published on khatuuniversal.in yet.</p><p><a href='/'>← Back to KHATU UNIVERSAL</a></p>",
+            status_code=404,
+        )
+    e = _html_lib.escape
+    name = e(rec["appName"])
+    tag = e(rec["tagline"])
+    greet = e(rec["greeting"])
+    logo = e(rec["logoEmoji"])
+    c1 = _safe_hex(rec["themeColor"], "#0284c7")
+    c2 = _safe_hex(rec["accentColor"], "#0d9488")
+    rad = int(rec.get("cardRadius", 14))
+    is_dark = "dark" in (rec.get("features") or [])
+    bg = "#050e1c" if is_dark else "#f1f7fc"
+    surf = "#0b1c33" if is_dark else "#ffffff"
+    ink = "#f0f9ff" if is_dark else "#0b2545"
+    muted = "#9eb8d4" if is_dark else "#475569"
+    banner_bg = (
+        c1 if rec["bannerStyle"] == "solid"
+        else "#050e1c" if rec["bannerStyle"] == "midnight"
+        else f"linear-gradient(135deg, #0b2545 0%, {c1} 45%, {c2} 78%, #38bdf8 100%)" if rec["bannerStyle"] == "aurora"
+        else f"linear-gradient(135deg, {c1} 0%, {c2} 100%)"
+    )
+    grid_css = "grid-template-columns: repeat(2, minmax(0, 1fr));" if rec["layoutMode"] == "grid" else "grid-template-columns: 1fr;"
+    align_css = "text-align:center;" if rec["headerStyle"] == "centered" else "text-align:left;"
+    head_pad = "14px 16px" if rec["headerStyle"] == "compact" else "24px 18px"
+    screens_html = "".join(
+        f'<button type="button" class="tab{" active" if i == 0 else ""}" data-s="{e(s)}">{e(s)}</button>'
+        for i, s in enumerate(rec["screens"][:5])
+    )
+    feats_html = "".join(f'<span class="pill">{e(f)}</span>' for f in rec.get("features", [])[:8])
+
+    page_html = f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="{c1}">
+<title>{name} · khatuuniversal.in</title>
+<style>
+  *{{box-sizing:border-box}} body{{margin:0;font-family:{e(rec['fontFamily'])},system-ui,sans-serif;background:{bg};color:{ink};padding-bottom:74px}}
+  .ku-bar{{background:#0b2545;color:#e0f2fe;font-size:12px;font-weight:700;padding:6px 14px;display:flex;justify-content:space-between;align-items:center}}
+  .ku-bar a{{color:#7dd3fc;text-decoration:none}}
+  header{{background:{banner_bg};color:#fff;padding:{head_pad};{align_css}}}
+  .logo{{font-size:32px;display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:{rad}px;background:rgba(255,255,255,0.18);margin-bottom:8px}}
+  h1{{margin:0;font-size:1.55rem}} .tag{{margin:6px 0 0;opacity:.92;font-size:.95rem}}
+  main{{max-width:720px;margin:16px auto;padding:0 14px;display:grid;gap:12px;{grid_css}}}
+  .card{{background:{surf};border:1px solid rgba(125,211,252,0.22);border-radius:{rad}px;padding:16px;box-shadow:0 8px 24px rgba(2,6,23,.08)}}
+  .card h2{{margin:0 0 6px;font-size:1.05rem}} .card p{{margin:0;color:{muted};font-size:.9rem;line-height:1.5}}
+  .pill{{display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(2,132,199,0.14);color:{c1};font-size:12px;font-weight:700;margin:3px 4px 0 0}}
+  nav{{position:fixed;bottom:0;left:0;right:0;background:{surf};border-top:1px solid rgba(148,163,184,0.25);display:flex;justify-content:space-around;padding:8px}}
+  .tab{{border:none;background:transparent;color:{muted};font-weight:700;font-size:13px;padding:7px 12px;border-radius:999px;cursor:pointer}}
+  .tab.active{{background:{c1};color:#fff}}
+</style>
+</head>
+<body data-app-name="{name}">
+<div class="ku-bar"><span>khatuuniversal.in/apps/{e(rec['slug'])}</span><a href="/">KHATU UNIVERSAL</a></div>
+<header>
+  <div class="logo">{logo}</div>
+  <h1>{name}</h1>
+  <p class="tag">{tag}</p>
+</header>
+<main id="app-main">
+  <div class="card"><h2 id="scr-title">{e(rec['screens'][0])}</h2><p id="scr-body">{greet}</p></div>
+  <div class="card"><h2>Enabled Capabilities</h2><div>{feats_html or '<span class="pill">Chrome Ready</span>'}</div></div>
+</main>
+<nav>{screens_html}</nav>
+<script src="/static/js/live-webapp.js" defer></script>
+</body>
+</html>"""
+    return HTMLResponse(page_html)
+

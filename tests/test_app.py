@@ -202,8 +202,8 @@ def test_notebook_pro_google_ai_faq_process_and_support():
     assert "ku-gem-url" in home
     assert "ku-sup-topic-chips" in home
     assert "ku-sup-open-ai" in home
-    assert "/static/js/lab-notebook-pro.js?v=10" in home
-    assert "/static/css/winter-theme.css?v=10" in home
+    assert "/static/js/lab-notebook-pro.js?v=11" in home
+    assert "/static/css/winter-theme.css?v=11" in home
     assert "Christmas Special" not in home
     assert client.get("/static/js/lab-notebook-pro.js").status_code == 200
 
@@ -262,5 +262,176 @@ def test_v10_profile_circle_hidden_pill_topic_studio_and_os_guide():
     assert "border-radius: 50% !important" in css
 
 
+def _make_zip_bytes(entries: dict[str, bytes]) -> bytes:
+    import io
+    import zipfile
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for name, data in entries.items():
+            zf.writestr(name, data)
+    return buf.getvalue()
 
 
+def test_v11_easy_store_two_stage_review_apk_and_aab():
+    # 1. Valid APK ZIP passes Agent 1 + Agent 2
+    apk_ok = _make_zip_bytes({
+        "AndroidManifest.xml": b"<manifest package='in.khatu.test'/>" * 3,
+        "classes.dex": b"dex\n035\x00" + b"0" * 64,
+    })
+    r1 = client.post(
+        "/api/store/submissions",
+        data={
+            "appName": "Khatu Valid App",
+            "category": "Education",
+            "description": "Fast offline study app with notes and quizzes.",
+            "disclaimer": "I own this app and confirm it is safe.",
+            "disclaimerAccepted": "true",
+        },
+        files={"appFile": ("valid.apk", apk_ok, "application/vnd.android.package-archive")},
+    )
+    assert r1.status_code == 200
+    s1 = r1.json()["submission"]
+    assert s1["agent1Status"] == "passed"
+    assert s1["agent2Status"] == "passed"
+    assert s1["status"] == "approved_live"
+    assert "1–2 hours" in s1["etaText"]
+
+    # 2. APK missing classes.dex passes Agent 1, rejected by Agent 2
+    apk_missing_dex = _make_zip_bytes({
+        "AndroidManifest.xml": b"<manifest package='in.khatu.nodex'/>" * 4,
+    })
+    r2 = client.post(
+        "/api/store/submissions",
+        data={
+            "appName": "No Dex App",
+            "category": "Apps",
+            "description": "This app is missing compiled dex bytecode.",
+            "disclaimer": "Safety disclaimer provided here.",
+            "disclaimerAccepted": "true",
+        },
+        files={"appFile": ("nodex.apk", apk_missing_dex, "application/vnd.android.package-archive")},
+    )
+    assert r2.status_code == 200
+    s2 = r2.json()["submission"]
+    assert s2["agent1Status"] == "passed"
+    assert s2["agent2Status"] == "rejected"
+    assert s2["status"] == "rejected"
+
+    # 3. Invalid non-ZIP file rejected by Agent 1 (Agent 2 skipped)
+    r3 = client.post(
+        "/api/store/submissions",
+        data={
+            "appName": "Bad File App",
+            "category": "Apps",
+            "description": "Attempting to upload invalid bytes.",
+            "disclaimer": "Safety disclaimer text.",
+            "disclaimerAccepted": "true",
+        },
+        files={"appFile": ("bad.apk", b"FAKE-BYTES-" * 10, "application/vnd.android.package-archive")},
+    )
+    assert r3.status_code == 200
+    s3 = r3.json()["submission"]
+    assert s3["agent1Status"] == "rejected"
+    assert s3["agent2Status"] == "skipped"
+    assert s3["status"] == "rejected"
+
+    # 4. Valid AAB bundle passes both agents
+    aab_ok = _make_zip_bytes({
+        "BundleConfig.pb": b"proto-config-bytes-" * 8,
+        "base/manifest/AndroidManifest.xml": b"<manifest/>" * 4,
+    })
+    r4 = client.post(
+        "/api/store/submissions",
+        data={
+            "appName": "Khatu AAB App",
+            "category": "Utilities",
+            "description": "Valid Android App Bundle ready for review.",
+            "disclaimer": "I confirm this AAB is genuine and safe.",
+            "disclaimerAccepted": "true",
+        },
+        files={"appFile": ("release.aab", aab_ok, "application/octet-stream")},
+    )
+    assert r4.status_code == 200
+    s4 = r4.json()["submission"]
+    assert s4["fileType"] == "aab"
+    assert s4["status"] == "approved_live"
+
+    # 5. Tracker listing returns submissions without leaking submitter email
+    r_list = client.get("/api/store/submissions")
+    assert r_list.status_code == 200
+    assert any(x["submissionId"] == s1["submissionId"] for x in r_list.json()["submissions"])
+    assert "submitter_key" not in r_list.text
+
+
+def test_v11_publish_live_web_app_chrome_and_xss_safety():
+    r_bad = client.post(
+        "/api/web-apps",
+        json={"slug": "ab", "appName": "Short Slug"},
+    )
+    assert r_bad.status_code in (400, 422)
+
+    r_pub = client.post(
+        "/api/web-apps",
+        json={
+            "slug": "khatu-study-live",
+            "appName": "Khatu Study Live",
+            "tagline": "Fast notes & quiz app",
+            "themeColor": "#0284c7",
+            "accentColor": "#0d9488",
+            "bannerStyle": "aurora",
+            "headerStyle": "centered",
+            "cardRadius": 18,
+            "fontFamily": "Outfit",
+            "layoutMode": "grid",
+            "logoEmoji": "📚",
+            "greeting": "Welcome students!",
+            "screens": ["Home", "Quiz", "Notes", "Rank"],
+            "features": ["offline", "dark"],
+        },
+    )
+    assert r_pub.status_code == 200
+    app_data = r_pub.json()["app"]
+    assert app_data["publishedUrl"] == "https://www.khatuuniversal.in/apps/khatu-study-live"
+
+    r_list = client.get("/api/web-apps")
+    assert r_list.status_code == 200
+    assert any(a["slug"] == "khatu-study-live" for a in r_list.json()["apps"])
+
+    r_html = client.get("/apps/khatu-study-live")
+    assert r_html.status_code == 200
+    assert "khatuuniversal.in/apps/khatu-study-live" in r_html.text
+    assert "/static/js/live-webapp.js" in r_html.text
+    assert 'data-app-name="Khatu Study Live"' in r_html.text
+    assert "border-radius:18px" in r_html.text
+    assert client.get("/static/js/live-webapp.js").status_code == 200
+
+    # XSS payload rejected cleanly
+    r_xss = client.post(
+        "/api/web-apps",
+        json={"slug": "xss-check-app", "appName": "<script>alert(1)</script>"},
+    )
+    assert r_xss.status_code == 400
+
+
+def test_v11_ui_elements_present():
+    home = client.get("/").text
+    for needle in [
+        'id="ks-open-easy-btn"',
+        'id="ks-easy-modal"',
+        'id="ks-easy-form"',
+        'id="ks-review-tracker"',
+        'id="ma-logo-emoji"',
+        'id="ma-banner-style"',
+        'id="ma-header-style"',
+        'id="ma-font"',
+        'id="ma-layout"',
+        'id="ma-radius"',
+        'id="ma-greeting"',
+        'id="ma-publish-web-btn"',
+        'id="ma-web-slug"',
+        "/static/js/store-easy-submit.js?v=11",
+        "/static/js/mobile-app-studio.js?v=11",
+    ]:
+        assert needle in home, f"Missing {needle} in index.html"
+    assert client.get("/static/js/store-easy-submit.js").status_code == 200

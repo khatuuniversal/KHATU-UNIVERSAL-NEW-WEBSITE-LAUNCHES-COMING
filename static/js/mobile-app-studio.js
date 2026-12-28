@@ -118,19 +118,36 @@
     if (typeof window.showToast === "function") window.showToast(msg);
   }
 
+  function apiUrl(p) {
+    return typeof window.kuApiUrl === "function" ? window.kuApiUrl(p) : p;
+  }
+
   function readCfg() {
     const name = (document.getElementById("ma-name")?.value || "Khatu Smart App").trim();
     const tagline = (document.getElementById("ma-tagline")?.value || "Fast, modern & built with KHATU UNIVERSAL").trim();
     const pkg = (document.getElementById("ma-pkg")?.value || ("in.khatuuniversal." + slugify(name).replace(/-/g, ""))).trim();
     const tpl = document.getElementById("ma-tpl")?.value || "store";
     const color = document.getElementById("ma-color")?.value || "#0284c7";
+    const color2 = document.getElementById("ma-color2")?.value || "#0d9488";
+    const logoEmoji = (document.getElementById("ma-logo-emoji")?.value || "🚀").trim().slice(0, 6) || "🚀";
+    const bannerStyle = document.getElementById("ma-banner-style")?.value || "gradient";
+    const headerStyle = document.getElementById("ma-header-style")?.value || "hero";
+    const font = document.getElementById("ma-font")?.value || "Inter";
+    const layout = document.getElementById("ma-layout")?.value || "stack";
+    const radius = Math.min(26, Math.max(4, Number(document.getElementById("ma-radius")?.value || 14) || 14));
+    const greeting = (document.getElementById("ma-greeting")?.value || "Welcome to our official app!").trim().slice(0, 100);
+    const webSlug = slugify(document.getElementById("ma-web-slug")?.value || name);
     const version = (document.getElementById("ma-ver")?.value || "1.0.0").trim();
     const vcode = Number(document.getElementById("ma-vcode")?.value || 1) || 1;
     const minSdk = document.getElementById("ma-minsdk")?.value || "24";
     const tgtSdk = document.getElementById("ma-tgtsdk")?.value || "35";
     const signMode = document.getElementById("ma-sign")?.value || "release";
     const feats = Array.from(document.querySelectorAll("[data-ma-feat]:checked")).map((el) => el.getAttribute("data-ma-feat"));
-    return { name, tagline, pkg, tpl, color, version, vcode, minSdk, tgtSdk, signMode, feats, screens: [...screens] };
+    return {
+      name, tagline, pkg, tpl, color, color2, logoEmoji, bannerStyle, headerStyle,
+      font, layout, radius, greeting, webSlug, version, vcode, minSdk, tgtSdk, signMode, feats,
+      screens: [...screens]
+    };
   }
 
   function inferFromTopic(topicRaw) {
@@ -293,27 +310,56 @@ class MainActivity : AppCompatActivity() {
     const body = document.getElementById("ma-prev-body");
     const nav = document.getElementById("ma-prev-nav");
     const screenEl = document.getElementById("ma-prev-screen");
+    const radVal = document.getElementById("ma-radius-val");
 
-    if (status) status.style.background = c.color;
-    if (head) head.style.background = `linear-gradient(135deg, ${c.color} 0%, #0b1c33 100%)`;
-    if (title) title.textContent = c.name;
+    if (radVal) radVal.textContent = String(c.radius);
+    if (status) status.style.background = c.bannerStyle === "midnight" ? "#050e1c" : c.color;
+    if (head) {
+      const bg =
+        c.bannerStyle === "solid"
+          ? c.color
+          : c.bannerStyle === "midnight"
+          ? "#050e1c"
+          : c.bannerStyle === "aurora"
+          ? `linear-gradient(135deg, #0b2545 0%, ${c.color} 45%, ${c.color2} 78%, #38bdf8 100%)`
+          : `linear-gradient(135deg, ${c.color} 0%, ${c.color2} 100%)`;
+      head.style.background = bg;
+      head.style.textAlign = c.headerStyle === "centered" ? "center" : "left";
+      head.style.padding = c.headerStyle === "compact" ? "10px 14px" : "16px 14px";
+    }
+    if (title) title.textContent = `${c.logoEmoji} ${c.name}`;
     if (sub) sub.textContent = `${curScreen} · ${c.tagline}`;
-    if (screenEl) screenEl.style.background = dark ? "#071120" : "#f8fafc";
+    if (screenEl) {
+      screenEl.style.background = dark ? "#071120" : "#f8fafc";
+      screenEl.style.fontFamily = `'${c.font}', system-ui, sans-serif`;
+    }
 
     const cards = preset.cards[curScreen] || [
       [`${curScreen} Overview`, `Interactive ${curScreen.toLowerCase()} screen ready inside ${c.name}.`],
       ["Quick Action", `Synced features: ${c.feats.slice(0, 3).join(", ") || "Core Shell"}.`]
     ];
 
+    const isGrid = c.layout === "grid";
+    const cardStyle = `border-radius:${c.radius}px;${dark ? "background:#0f2542;border-color:#26456c;color:#f0f9ff;" : ""}`;
+
     if (body) {
+      body.style.display = isGrid ? "grid" : "flex";
+      body.style.gridTemplateColumns = isGrid ? "repeat(2, minmax(0, 1fr))" : "";
+      body.style.flexDirection = isGrid ? "" : "column";
+      body.style.gap = "8px";
+      const greetHtml =
+        activeScreenIdx === 0 && c.greeting
+          ? `<div class="ku-phone-card" style="grid-column:${isGrid ? "1 / -1" : "auto"};border-left:3px solid ${c.color2};${cardStyle}"><strong style="${dark ? "color:#ffffff!important;" : ""}">${escHtml(c.greeting)}</strong><span>Live URL: khatuuniversal.in/apps/${escHtml(c.webSlug)}</span></div>`
+          : "";
       body.innerHTML =
+        greetHtml +
         cards
           .map(
             ([t, d]) =>
-              `<div class="ku-phone-card" style="${dark ? "background:#0f2542;border-color:#26456c;color:#f0f9ff;" : ""}"><strong style="${dark ? "color:#ffffff!important;" : ""}">${escHtml(t)}</strong><span>${escHtml(d)}</span></div>`
+              `<div class="ku-phone-card" style="${cardStyle}"><strong style="${dark ? "color:#ffffff!important;" : ""}">${escHtml(t)}</strong><span>${escHtml(d)}</span></div>`
           )
           .join("") +
-        `<div class="ku-phone-card" style="border-left:3px solid ${c.color};${dark ? "background:#0f2542;border-color:#26456c;color:#cbd5e1;" : ""}"><strong style="${dark ? "color:#7dd3fc!important;" : ""}">Android ${c.tgtSdk === "35" ? "15" : "14"} Build</strong><span>${escHtml(c.pkg)} · v${escHtml(c.version)} (${c.signMode})</span></div>`;
+        `<div class="ku-phone-card" style="grid-column:${isGrid ? "1 / -1" : "auto"};border-left:3px solid ${c.color};${cardStyle}"><strong style="${dark ? "color:#7dd3fc!important;" : ""}">Android ${c.tgtSdk === "35" ? "15" : "14"} Build</strong><span>${escHtml(c.pkg)} · v${escHtml(c.version)} (${c.signMode})</span></div>`;
     }
 
     if (nav) {
@@ -323,7 +369,7 @@ class MainActivity : AppCompatActivity() {
         .slice(0, 5)
         .map(
           (t, i) =>
-            `<button type="button" class="ma-phone-nav-btn" data-ma-tab="${i}" style="color:${i === activeScreenIdx ? c.color : dark ? "#cbd5e1" : "#475569"};${i === activeScreenIdx ? "background:rgba(2,132,199,0.12);" : ""}">${escHtml(t)}</button>`
+            `<button type="button" class="ma-phone-nav-btn" data-ma-tab="${i}" style="border-radius:${Math.min(18, c.radius)}px;color:${i === activeScreenIdx ? c.color : dark ? "#cbd5e1" : "#475569"};${i === activeScreenIdx ? `background:${c.color}1f;` : ""}">${escHtml(t)}</button>`
         )
         .join("");
       nav.querySelectorAll("[data-ma-tab]").forEach((btn) => {
@@ -460,6 +506,15 @@ class MainActivity : AppCompatActivity() {
       set("ma-pkg", d.pkg);
       set("ma-tpl", d.tpl);
       set("ma-color", d.color);
+      set("ma-color2", d.color2);
+      set("ma-logo-emoji", d.logoEmoji);
+      set("ma-banner-style", d.bannerStyle);
+      set("ma-header-style", d.headerStyle);
+      set("ma-font", d.font);
+      set("ma-layout", d.layout);
+      set("ma-radius", d.radius);
+      set("ma-greeting", d.greeting);
+      set("ma-web-slug", d.webSlug);
       set("ma-ver", d.version);
       set("ma-vcode", d.vcode);
       set("ma-minsdk", d.minSdk);
@@ -474,6 +529,101 @@ class MainActivity : AppCompatActivity() {
     } catch (_) {}
   }
 
+  let lastPublishedUrl = "";
+
+  function renderPublishedList(apps) {
+    const wrap = document.getElementById("ma-pub-list");
+    if (!wrap) return;
+    if (!Array.isArray(apps) || !apps.length) {
+      wrap.innerHTML = "";
+      return;
+    }
+    wrap.innerHTML = apps
+      .slice(0, 6)
+      .map((a) => {
+        const href = apiUrl("/apps/" + encodeURIComponent(a.slug));
+        return `<div class="ma-pub-item">
+          <span><strong>${escHtml(a.logoEmoji || "📱")} ${escHtml(a.appName)}</strong> · <code>khatuuniversal.in/apps/${escHtml(a.slug)}</code></span>
+          <a href="${escHtml(href)}" target="_blank" rel="noopener noreferrer" style="color:var(--ku-glacier);font-weight:800;text-decoration:none;">Open ↗</a>
+        </div>`;
+      })
+      .join("");
+  }
+
+  async function refreshPublishedApps() {
+    try {
+      const r = await fetch(apiUrl("/api/web-apps"));
+      if (r.ok) {
+        const d = await r.json();
+        if (d && d.ok && Array.isArray(d.apps)) renderPublishedList(d.apps);
+      }
+    } catch (_) {}
+  }
+
+  async function publishWebApp() {
+    const c = readCfg();
+    const btn = document.getElementById("ma-publish-web-btn");
+    const status = document.getElementById("ma-pub-status");
+    const openLink = document.getElementById("ma-open-live-web");
+    const copyBtn = document.getElementById("ma-copy-live-web");
+    const slugEl = document.getElementById("ma-web-slug");
+    const cleanSlug = slugify(c.webSlug);
+    if (slugEl) slugEl.value = cleanSlug;
+
+    if (cleanSlug.length < 3) {
+      toast("App slug must be at least 3 characters.");
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = "Publishing..."; }
+    try {
+      const res = await fetch(apiUrl("/api/web-apps"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slug: cleanSlug,
+          appName: c.name,
+          tagline: c.tagline,
+          themeColor: c.color,
+          accentColor: c.color2,
+          bannerStyle: c.bannerStyle,
+          headerStyle: c.headerStyle,
+          cardRadius: c.radius,
+          fontFamily: c.font,
+          layoutMode: c.layout,
+          logoEmoji: c.logoEmoji,
+          greeting: c.greeting,
+          screens: c.screens,
+          features: c.feats
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok || !data.app) {
+        if (status) status.textContent = data.detail || "Could not publish app. Check name & slug.";
+        toast(data.detail || "Publish failed.");
+        return;
+      }
+      const appRec = data.app;
+      lastPublishedUrl = appRec.publishedUrl || ("https://www.khatuuniversal.in/apps/" + appRec.slug);
+      const chromeHref = apiUrl("/apps/" + appRec.slug);
+      if (openLink) {
+        openLink.href = chromeHref;
+        openLink.style.display = "inline-flex";
+      }
+      if (copyBtn) copyBtn.style.display = "inline-flex";
+      if (status) {
+        status.innerHTML = `Live now on <strong>${escHtml(lastPublishedUrl)}</strong> — ready to open smoothly in Google Chrome!`;
+      }
+      saveDraft();
+      refreshPublishedApps();
+      toast("Published live on khatuuniversal.in!");
+    } catch (_) {
+      if (status) status.textContent = "Network error while publishing. Please try again.";
+      toast("Network error publishing web app.");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Publish Live on Web"; }
+    }
+  }
+
   function applyTopic(topicText) {
     const gen = inferFromTopic(topicText);
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
@@ -482,6 +632,7 @@ class MainActivity : AppCompatActivity() {
     set("ma-pkg", gen.pkg);
     set("ma-tpl", gen.tpl);
     set("ma-color", gen.color);
+    set("ma-web-slug", slugify(gen.name));
     screens = [...gen.screens];
     activeScreenIdx = 0;
     document.querySelectorAll("[data-ma-feat]").forEach((cb) => {
@@ -502,11 +653,27 @@ class MainActivity : AppCompatActivity() {
     if (!document.getElementById("page-mobile-studio")) return;
     loadDraft();
 
-    ["ma-name", "ma-tagline", "ma-pkg", "ma-tpl", "ma-color", "ma-ver", "ma-vcode", "ma-minsdk", "ma-tgtsdk", "ma-sign"].forEach((id) => {
+    [
+      "ma-name", "ma-tagline", "ma-pkg", "ma-tpl", "ma-color", "ma-color2",
+      "ma-logo-emoji", "ma-banner-style", "ma-header-style", "ma-font",
+      "ma-layout", "ma-radius", "ma-greeting", "ma-web-slug",
+      "ma-ver", "ma-vcode", "ma-minsdk", "ma-tgtsdk", "ma-sign"
+    ].forEach((id) => {
       document.getElementById(id)?.addEventListener("input", renderPhone);
       document.getElementById(id)?.addEventListener("change", renderPhone);
     });
     document.querySelectorAll("[data-ma-feat]").forEach((cb) => cb.addEventListener("change", renderPhone));
+
+    document.getElementById("ma-publish-web-btn")?.addEventListener("click", publishWebApp);
+    document.getElementById("ma-copy-live-web")?.addEventListener("click", async () => {
+      const target = lastPublishedUrl || ("https://www.khatuuniversal.in/apps/" + readCfg().webSlug);
+      try {
+        await navigator.clipboard.writeText(target);
+        toast("Copied " + target);
+      } catch (_) {
+        toast(target);
+      }
+    });
 
     document.getElementById("ma-create-app-btn")?.addEventListener("click", () => {
       const val = (document.getElementById("ma-topic-input")?.value || "").trim();
@@ -578,6 +745,7 @@ class MainActivity : AppCompatActivity() {
     renderScreensList();
     renderPhone();
     renderOsGuide();
+    refreshPublishedApps();
   }
 
   if (document.readyState === "loading") {

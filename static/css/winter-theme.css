@@ -1617,5 +1617,137 @@ html.ku-dark-mode #profile-menu.profile-menu {
   font-size: 0.79rem; color: var(--ku-ice-ink);
 }
 
+/* ==========================================================================
+   16. EASY KHATU STORE SUBMIT (NO URLS), 2-STAGE REVIEW & WEB APP PUBLISH
+   ========================================================================== */
+.ks-easy-warn {
+  padding: 11px 13px; border-radius: 12px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.48);
+  color: #92400e; font-size: 0.81rem; line-height: 1.45;
+  margin: 8px 0 12px;
+}
+html.ku-dark-mode .ks-easy-warn { color: #fde68a; background: rgba(245, 158, 11, 0.16); }
+.ks-upload-pair {
+  display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: center;
+  margin: 8px 0 12px;
+}
+.ks-logo-prev {
+  width: 82px; height: 82px; border-radius: 20px;
+  background: var(--ku-ice-bg-2); border: 1.5px dashed var(--ku-ice-border-strong);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.74rem; font-weight: 800; color: var(--ku-ice-muted);
+  overflow: hidden;
+}
+.ks-logo-prev img { width: 100%; height: 100%; object-fit: cover; }
+.ks-banner-prev {
+  height: 82px; border-radius: 14px;
+  background-color: var(--ku-ice-bg-2);
+  background-size: cover; background-position: center;
+  border: 1.5px dashed var(--ku-ice-border-strong);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.76rem; font-weight: 700; color: var(--ku-ice-muted);
+}
+.ks-rpill {
+  display: inline-block; padding: 3px 10px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
+}
+.ks-rpill.ok { background: rgba(22, 163, 74, 0.16); color: #15803d; border: 1px solid rgba(22, 163, 74, 0.4); }
+.ks-rpill.bad { background: rgba(220, 38, 38, 0.16); color: #b91c1c; border: 1px solid rgba(220, 38, 38, 0.4); }
+.ks-rpill.wait { background: rgba(2, 132, 199, 0.16); color: #0369a1; border: 1px solid rgba(2, 132, 199, 0.4); }
+html.ku-dark-mode .ks-rpill.ok { color: #86efac; }
+html.ku-dark-mode .ks-rpill.bad { color: #fca5a5; }
+html.ku-dark-mode .ks-rpill.wait { color: #7dd3fc; }
+#ks-easy-receipt {
+  margin-top: 14px; padding: 14px; border-radius: 14px;
+  background: var(--ku-ice-surface-soft); border: 1.5px solid var(--ku-ice-border-strong);
+}
+.ks-receipt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ks-receipt-eta { font-size: 0.82rem; color: var(--ku-ice-muted); margin: 6px 0 10px; }
+.ks-agent-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.ks-agent-box {
+  padding: 10px 12px; border-radius: 12px;
+  background: var(--ku-ice-surface); border: 1px solid var(--ku-ice-border);
+}
+.ks-agent-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 0.82rem; }
+.ks-agent-box p { margin: 0; font-size: 0.78rem; color: var(--ku-ice-muted); line-height: 1.4; }
+.ks-sub-row {
+  padding: 12px 14px; border-radius: 14px;
+  background: var(--ku-ice-surface-soft); border: 1px solid var(--ku-ice-border);
+  margin-bottom: 9px;
+}
+.ks-sub-row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+.ks-sub-meta { display: block; font-size: 0.74rem; color: var(--ku-ice-muted); margin-top: 2px; }
+.ks-sub-stages { display: flex; flex-direction: column; gap: 3px; font-size: 0.78rem; color: var(--ku-ice-ink); margin-top: 7px; }
+.ks-sub-stages b.ok { color: #16a34a; }
+.ks-sub-stages b.bad { color: #dc2626; }
+.ks-sub-eta { font-size: 0.75rem; font-weight: 700; color: var(--ku-glacier); margin-top: 6px; }
 
+/* Live Publish Web App on khatuuniversal.in bar */
+.ma-live-web-box {
+  margin-top: 14px; padding: 14px; border-radius: 15px;
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.08), rgba(13, 148, 136, 0.08));
+  border: 1.5px solid var(--ku-ice-border-strong);
+}
+.ma-domain-input {
+  display: flex; align-items: center; border-radius: 11px; overflow: hidden;
+  border: 1.5px solid var(--ku-ice-border-strong);
+  background: var(--ku-ice-surface);
+}
+.ma-domain-prefix {
+  padding: 9px 10px; font-size: 0.8rem; font-weight: 800;
+  background: #0b2545; color: #7dd3fc; white-space: nowrap;
+}
+.ma-domain-input input {
+  flex: 1; border: none !important; outline: none !important;
+  padding: 9px 10px !important; font-size: 0.88rem !important;
+  background: transparent !important; min-width: 100px;
+}
+.ma-pub-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.ma-pub-item {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap; padding: 8px 11px;
+  border-radius: 11px; background: var(--ku-ice-surface);
+  border: 1px solid var(--ku-ice-border); font-size: 0.8rem;
+}
+#ks-easy-modal .ks-modal-card {
+  background: var(--ku-ice-surface) !important;
+  color: var(--ku-ice-ink) !important;
+  border: 1.5px solid var(--ku-ice-border-strong) !important;
+}
+#ks-easy-modal h3, #ks-easy-modal label, #ks-easy-modal strong {
+  color: var(--ku-ice-ink) !important;
+}
+#ks-easy-modal .ks-form input,
+#ks-easy-modal .ks-form select,
+#ks-easy-modal .ks-form textarea {
+  background: var(--ku-ice-surface-soft) !important;
+  color: var(--ku-ice-ink) !important;
+  border: 1px solid var(--ku-ice-border-strong) !important;
+}
+#ks-easy-modal .ks-modal-close {
+  background: var(--ku-ice-surface-soft) !important;
+  color: var(--ku-ice-ink) !important;
+  border: 1px solid var(--ku-ice-border-strong) !important;
+}
+#ks-easy-modal .ks-easy-warn strong { color: inherit !important; }
+#ks-easy-modal .ks-check {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  gap: 9px !important;
+  line-height: 1.45;
+  cursor: pointer;
+}
+#ks-easy-modal .ks-check input[type="checkbox"] {
+  width: 17px !important;
+  height: 17px !important;
+  margin-top: 2px !important;
+  flex-shrink: 0 !important;
+}
+#ks-easy-modal .ks-check span {
+  display: block;
+  flex: 1;
+  font-weight: 600;
+}
 

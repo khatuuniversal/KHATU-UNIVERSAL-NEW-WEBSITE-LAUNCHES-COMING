@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <script src="/static/js/01-chunk.js?v=10"></script>
+  <script src="/static/js/01-chunk.js?v=11"></script>
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#05070d">
@@ -40,7 +40,7 @@
   
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
-<script src="/static/js/02-ku-api-config.js?v=10"></script>
+<script src="/static/js/02-ku-api-config.js?v=11"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,8 +48,8 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Outfit:wght@600;700;800&display=swap"></noscript>
   
 
-  <link rel="stylesheet" href="/static/css/app.css?v=10">
-  <link rel="stylesheet" href="/static/css/winter-theme.css?v=10">
+  <link rel="stylesheet" href="/static/css/app.css?v=11">
+  <link rel="stylesheet" href="/static/css/winter-theme.css?v=11">
 </head>
 <body>
   
@@ -1897,7 +1897,8 @@
               </div>
               <div class="ks-hero-actions">
                 <button type="button" class="ks-btn-outline" id="ks-refresh-btn">↻ Refresh</button>
-                <button type="button" class="ks-btn-primary" id="ks-open-admin-btn">+ Publish APK</button>
+                <button type="button" class="ks-btn-outline" id="ks-open-admin-btn">Admin</button>
+                <button type="button" class="ks-btn-primary" id="ks-open-easy-btn">+ Submit App</button>
               </div>
             </div>
             <div class="ks-search-row">
@@ -1917,13 +1918,13 @@
               <button type="button" class="ks-cat" data-ks-cat="Games">Games</button>
               <button type="button" class="ks-cat" data-ks-cat="Updates">Updates <span id="ks-upd-count" class="ks-upd-dot" style="display:none;">0</span></button>
             </div>
-            <div class="ks-safe-tag">✓ SHA-256 Verified Downloads</div>
+            <div class="ks-safe-tag">✓ 2-Stage Review · SHA-256 Verified</div>
           </div>
 
           <div class="ku-smart-bridge">
             <div>
               <strong>Smart App Builder ↔ KHATU STORE</strong><br>
-              <span>Design your Android app by topic, build an APK-ready package, and auto-fill the publisher form here.</span>
+              <span>Design your app by topic, customize every detail, publish live on <code>khatuuniversal.in</code>, or send your <code>.apk/.aab</code> for review.</span>
             </div>
             <button type="button" class="btn btn-accent btn-sm" data-go="appstudio">Open Mobile App Studio</button>
           </div>
@@ -1938,13 +1939,28 @@
             <div class="ks-empty-ico">
               <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
             </div>
-            <h3>Store Catalog Is Ready</h3>
-            <p>No apps are published yet. Upload a signed <code>.apk</code> using <strong>+ Publish APK</strong> to make it available for direct download, version updates, and user reviews.</p>
+            <h3>Submit Your App — Simple &amp; Fast</h3>
+            <p>No URLs required! Upload your <code>.apk</code> or <code>.aab</code> file with logo, banner, info &amp; disclaimer. Our 2-stage review checks it (estimated live time: <strong>1–2 hours</strong>).</p>
             <div class="ks-empty-features">
-              <div class="ks-ef-card"><strong>Direct APK</strong><span>Verified downloads with SHA-256 integrity checks.</span></div>
-              <div class="ks-ef-card"><strong>Smart Updates</strong><span>Automatic version tracking and release changelogs.</span></div>
-              <div class="ks-ef-card"><strong>User Reviews</strong><span>Ratings and feedback synced to Layerbase 5GB DB.</span></div>
+              <div class="ks-ef-card"><strong>Agent 1 · Initial Check</strong><span>File type (.apk/.aab), archive header, name &amp; disclaimer check.</span></div>
+              <div class="ks-ef-card"><strong>Agent 2 · Strict Check</strong><span>Manifest/DEX/bundle audit, SHA-256 hash &amp; security verification.</span></div>
+              <div class="ks-ef-card"><strong>1–2 Hr Review ETA</strong><span>Approved apps go live cleanly; flawed files are rejected with clear reasons.</span></div>
             </div>
+          </div>
+
+          <!-- 2-Stage App Review Status Tracker -->
+          <div class="card" id="ks-review-tracker" style="margin-top:20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <div>
+                <h3 style="margin:0;">App Review Queue &amp; Status Tracker</h3>
+                <p style="margin:2px 0 0;font-size:0.82rem;color:var(--ku-ice-muted);">Track your submitted <code>.apk</code> / <code>.aab</code> across Agent 1 (Initial Check) and Agent 2 (Strict Audit). Typical review window: <strong>1–2 hours</strong>.</p>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <input id="ks-track-id" type="text" maxlength="16" placeholder="Submission ID (KS-...)" style="padding:7px 10px;border-radius:10px;font-size:0.82rem;width:170px;">
+                <button type="button" class="btn btn-ghost btn-sm" id="ks-track-refresh">Check Status</button>
+              </div>
+            </div>
+            <div id="ks-submissions-list"></div>
           </div>
         </div>
       </section>
@@ -2032,6 +2048,44 @@
               <label class="ku-app-feat-chip"><input type="checkbox" data-ma-feat="camera"> Camera</label>
               <label class="ku-app-feat-chip"><input type="checkbox" data-ma-feat="location"> GPS Location</label>
               <label class="ku-app-feat-chip"><input type="checkbox" data-ma-feat="biometric"> Biometric Lock</label>
+            </div>
+
+            <div style="font-size:0.78rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--ku-glacier);margin-top:12px;">5. Deep Visual Customization</div>
+            <div class="ku-app-form-grid" style="margin-top:6px;">
+              <div class="field" style="margin:0;"><label for="ma-logo-emoji">App Logo Icon</label><input id="ma-logo-emoji" type="text" maxlength="6" value="🚀"></div>
+              <div class="field" style="margin:0;"><label for="ma-color2">Accent Color</label><input id="ma-color2" type="color" value="#0d9488" style="height:42px;padding:3px;width:100%;"></div>
+              <div class="field" style="margin:0;"><label for="ma-banner-style">Banner Style</label>
+                <select id="ma-banner-style"><option value="gradient">Gradient</option><option value="solid">Solid Color</option><option value="midnight">Midnight Dark</option><option value="aurora">Aurora Glow</option></select>
+              </div>
+              <div class="field" style="margin:0;"><label for="ma-header-style">Header Style</label>
+                <select id="ma-header-style"><option value="hero">Hero Left</option><option value="centered">Centered Brand</option><option value="compact">Compact Bar</option></select>
+              </div>
+              <div class="field" style="margin:0;"><label for="ma-font">Font Style</label>
+                <select id="ma-font"><option value="Inter">Inter</option><option value="Outfit">Outfit</option><option value="Plus Jakarta Sans">Plus Jakarta Sans</option><option value="Space Grotesk">Space Grotesk</option></select>
+              </div>
+              <div class="field" style="margin:0;"><label for="ma-layout">Card Layout</label>
+                <select id="ma-layout"><option value="stack">Card Stack</option><option value="grid">2-Column Grid</option></select>
+              </div>
+              <div class="field" style="margin:0;"><label for="ma-radius">Corner Roundness (<span id="ma-radius-val">14</span>px)</label><input id="ma-radius" type="range" min="4" max="26" value="14" style="width:100%;"></div>
+              <div class="field" style="margin:0;grid-column:1 / -1;"><label for="ma-greeting">Welcome Message</label><input id="ma-greeting" type="text" maxlength="100" value="Welcome to our official app!"></div>
+            </div>
+
+            <div class="ma-live-web-box" id="ma-live-publish-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+                <strong style="font-size:0.9rem;color:var(--ku-ice-ink);">6. Go Live on Web (Chrome Ready · khatuuniversal.in Only)</strong>
+                <span class="svc-badge live">khatuuniversal.in</span>
+              </div>
+              <div class="ma-domain-input">
+                <span class="ma-domain-prefix">khatuuniversal.in/apps/</span>
+                <input id="ma-web-slug" type="text" maxlength="40" value="khatu-smart-app" placeholder="your-app-name">
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">
+                <button type="button" class="btn btn-accent btn-sm" id="ma-publish-web-btn">Publish Live on Web</button>
+                <a class="btn btn-ghost btn-sm" id="ma-open-live-web" href="/apps/khatu-smart-app" target="_blank" rel="noopener noreferrer" style="display:none;text-decoration:none;">Open in Chrome ↗</a>
+                <button type="button" class="btn btn-ghost btn-sm" id="ma-copy-live-web" style="display:none;">Copy Link</button>
+              </div>
+              <div id="ma-pub-status" style="font-size:0.78rem;color:var(--ku-ice-muted);margin-top:6px;">Only apps branded under <strong>khatuuniversal.in/apps/&lt;your-name&gt;</strong> can be published live for smooth Chrome access.</div>
+              <div class="ma-pub-list" id="ma-pub-list"></div>
             </div>
 
             <div class="ma-action-bar">
@@ -2180,7 +2234,7 @@
     </div>
   </div>
 
-  <script src="/static/js/03-chunk.js?v=10"></script>
+  <script src="/static/js/03-chunk.js?v=11"></script>
 <div id="cf-gate-overlay" class="cf-gate-bg hidden" role="dialog" aria-modal="true" aria-labelledby="cf-gate-title">
   <div class="cf-gate-card" id="cf-gate-card">
     <div class="cf-gate-ico">
@@ -2205,8 +2259,8 @@
   </div>
 </div>
 
-<script src="/static/js/04-khatu-cf-turnstile-js.js?v=10"></script>
-<script src="/static/js/05-khatu-xmas-coder-js.js?v=10"></script>
+<script src="/static/js/04-khatu-cf-turnstile-js.js?v=11"></script>
+<script src="/static/js/05-khatu-xmas-coder-js.js?v=11"></script>
 
 <!-- UNIFIED FULL-SCREEN STANDALONE WINDOW: KHATU UNIVERSAL AI AGENT -->
 <div id="ku-agent-window" class="kua-light" role="dialog" aria-modal="true" aria-label="KHATU UNIVERSAL AI AGENT">
@@ -2381,16 +2435,16 @@
   </div>
 </div>
 
-<script src="/static/js/06-ku-unified-agent-js.js?v=10"></script>
+<script src="/static/js/06-ku-unified-agent-js.js?v=11"></script>
 </div>
 
-<script src="/static/js/07-ku-email-notify-js.js?v=10"></script>
+<script src="/static/js/07-ku-email-notify-js.js?v=11"></script>
 
 <div id="ku-theme-sweep-line" aria-hidden="true"></div>
-<script src="/static/js/08-ku-theme-sweep-js.js?v=10"></script>
+<script src="/static/js/08-ku-theme-sweep-js.js?v=11"></script>
 
 <button type="button" id="ku-scroll-top" title="Back to Top" aria-label="Scroll to top">↑</button>
-<script src="/static/js/09-ku-polish-js.js?v=10"></script>
+<script src="/static/js/09-ku-polish-js.js?v=11"></script>
 
 <!-- ============================================================
      KHATU UNIVERSAL — ULTRA-REALISTIC HAPPY NEW YEAR 2027 MODULE
@@ -2427,7 +2481,7 @@
 
 <button type="button" id="ku-ny-reopen" title="Open Happy New Year 2027 Celebration"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg> New Year 2027</button>
 
-<script src="/static/js/10-ku-ny2027-js.js?v=10"></script>
+<script src="/static/js/10-ku-ny2027-js.js?v=11"></script>
 
 <!-- ============================================================
      GOLDEN BOX — Free NEW YEAR 2027 -> 2028 COMMENT & PHOTO VAULT
@@ -2455,7 +2509,7 @@
   <button type="button" id="ku-gg-bye-close" style="background:rgba(255,255,255,0.12);border:1px solid rgba(253,224,71,0.4);color:#fef3c7;border-radius:8px;padding:4px 9px;cursor:pointer;font-weight:700;">OK</button>
 </div>
 
-<script src="/static/js/11-ku-golden-guard-js.js?v=10"></script>
+<script src="/static/js/11-ku-golden-guard-js.js?v=11"></script>
 
 <!-- ============================================================
      KHATU UNIVERSAL MEGA FIX:
@@ -2478,7 +2532,7 @@
   </div>
 </div>
 
-<script src="/static/js/12-ku-mega-fix-js.js?v=10"></script>
+<script src="/static/js/12-ku-mega-fix-js.js?v=11"></script>
 
 <!-- KHATU SEARCH IN-PAGE SELF-LEARNING TRAINER & THEME POLISH -->
 
@@ -2495,7 +2549,7 @@
   </div>
 </div>
 
-<script src="/static/js/13-ku-inpage-search-js.js?v=10"></script>
+<script src="/static/js/13-ku-inpage-search-js.js?v=11"></script>
 
 <!-- ============================================================
      1. KHATU UNIVERSAL AI TRADE / CUSTOM AI MODEL TRAINER (6-Month Limit)
@@ -2571,11 +2625,11 @@
   </div>
 </div>
 
-<script src="/static/js/14-ku-suite-v3-js.js?v=10"></script>
+<script src="/static/js/14-ku-suite-v3-js.js?v=11"></script>
 
-<script src="/static/js/15-ku-search-only-mode-js.js?v=10"></script>
+<script src="/static/js/15-ku-search-only-mode-js.js?v=11"></script>
 
-<script src="/static/js/16-ku-google-clean-hero-js.js?v=10"></script>
+<script src="/static/js/16-ku-google-clean-hero-js.js?v=11"></script>
 
 <div id="kua-addmodel-modal" role="dialog" aria-modal="true" aria-label="Add Custom AI Model">
   <div class="kua-addmodel-card">
@@ -2592,9 +2646,9 @@
   </div>
 </div>
 
-<script src="/static/js/17-ku-pro-models-and-profile-js.js?v=10"></script>
+<script src="/static/js/17-ku-pro-models-and-profile-js.js?v=11"></script>
 
-<script src="/static/js/18-ku-home-hub-final-js.js?v=10"></script>
+<script src="/static/js/18-ku-home-hub-final-js.js?v=11"></script>
 
 <!-- EDIT PROFILE MODAL -->
 
@@ -2621,7 +2675,7 @@
   </div>
 </div>
 
-<script src="/static/js/19-ku-editprof-js.js?v=10"></script>
+<script src="/static/js/19-ku-editprof-js.js?v=11"></script>
 
 <div id="ku-cmdk-modal" role="dialog" aria-modal="true" aria-label="Quick Jump Command Palette">
   <div class="ku-cmdk-card">
@@ -2630,9 +2684,9 @@
   </div>
 </div>
 
-<script src="/static/js/20-ku-pro-upgrade-js.js?v=10"></script>
+<script src="/static/js/20-ku-pro-upgrade-js.js?v=11"></script>
 
-<script src="/static/js/21-ku-services-filter-js.js?v=10"></script>
+<script src="/static/js/21-ku-services-filter-js.js?v=11"></script>
 
 <div id="ku-mt-drawer-backdrop"></div>
 <aside id="ku-mt-drawer" aria-label="Recent History Drawer">
@@ -2643,13 +2697,13 @@
   <div class="ku-mt-drawer-body" id="ku-mt-hist-list"></div>
 </aside>
 
-<script src="/static/js/22-ku-mini-tools-js.js?v=10"></script>
+<script src="/static/js/22-ku-mini-tools-js.js?v=11"></script>
 
-<script src="/static/js/23-ku-quiz-js.js?v=10"></script>
+<script src="/static/js/23-ku-quiz-js.js?v=11"></script>
 
-<script src="/static/js/24-ku-layerbase-cloud-sync-js.js?v=10"></script>
+<script src="/static/js/24-ku-layerbase-cloud-sync-js.js?v=11"></script>
 
-<script src="/static/js/25-ku-study-lab-js.js?v=10"></script>
+<script src="/static/js/25-ku-study-lab-js.js?v=11"></script>
 
 <a id="ku-wa-float-btn" href="https://chat.whatsapp.com/E94fKoeKMeY4wS5DN8gOFQ?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer" aria-label="Join Official WhatsApp Group" title="Join Official WhatsApp Group">
   <svg class="ku-wa-logo" width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -2672,7 +2726,7 @@
 </div>
 </div>
 
-<script src="/static/js/26-ku-wa-and-nudge-js.js?v=10"></script>
+<script src="/static/js/26-ku-wa-and-nudge-js.js?v=11"></script>
 
 <div id="ku-quick-edit-modal" role="dialog" aria-modal="true" aria-label="Quick Edit Build">
   <div class="ku-sub-modal-card">
@@ -2702,9 +2756,9 @@
   </div>
 </div>
 
-<script src="/static/js/27-ku-agent-guard-and-support-js.js?v=10"></script>
+<script src="/static/js/27-ku-agent-guard-and-support-js.js?v=11"></script>
 
-<script src="/static/js/28-ku-contrast-fix.js?v=10"></script>
+<script src="/static/js/28-ku-contrast-fix.js?v=11"></script>
 
 <!-- KHATU STORE: App Detail Modal -->
 <div id="ks-detail-modal" class="ks-modal hidden" role="dialog" aria-modal="true" aria-labelledby="ks-md-title">
@@ -2774,7 +2828,7 @@
   </div>
 </div>
 
-<script src="/static/js/29-ku-store-js.js?v=10"></script>
+<script src="/static/js/29-ku-store-js.js?v=11"></script>
 
 <!-- 100-Check Automated Website Guardian Pill & Dashboard -->
 <button type="button" id="ku-guardian-pill" title="Open 100-Agent Health & Auto-Repair Monitor" aria-label="100-Agent Guardian">
@@ -2792,6 +2846,58 @@
     </div>
     <div class="ku-g-grid" id="ku-g-grid"></div>
     <p style="margin:12px 0 0;font-size:0.74rem;opacity:0.8;">Note: These are client-side automated health &amp; UI auto-repair checks. They fix safe DOM/contrast/scroll glitches immediately without altering backend data or production source code.</p>
+  </div>
+</div>
+
+<!-- KHATU STORE: Easy App Submission Modal (Zero URLs · 2-Stage Agent Review) -->
+<div id="ks-easy-modal" class="ks-modal hidden" role="dialog" aria-modal="true" aria-labelledby="kse-modal-title">
+  <div class="ks-modal-card">
+    <button type="button" class="ks-modal-close" id="ks-easy-close" aria-label="Close">×</button>
+    <h3 id="kse-modal-title" style="margin:0 0 4px;font-size:1.25rem;">Submit App to KHATU STORE</h3>
+    <p style="margin:0 0 12px;font-size:0.84rem;opacity:0.85;">No URLs needed! Upload your <strong>.apk</strong> or <strong>.aab</strong> file, add Logo, Banner, short info &amp; disclaimer.</p>
+    <div class="ks-easy-warn">
+      <strong>Important Review Notice:</strong> Every submission goes through <strong>Agent 1 (Initial File &amp; Policy Check)</strong> followed by <strong>Agent 2 (Strict Security &amp; Archive Audit)</strong>. Estimated review time: <strong>1–2 hours</strong> before public listing. If any error, corruption, or missing manifest/DEX is found, your submission will be <strong>rejected</strong> with clear reasons.
+    </div>
+    <form id="ks-easy-form" class="ks-form">
+      <div class="ks-form-row">
+        <label>App File * (.apk or .aab only, max 25 MB)
+          <input type="file" id="kse-file" accept=".apk,.aab,application/vnd.android.package-archive" required>
+        </label>
+        <div id="kse-file-label" style="font-size:0.78rem;opacity:0.8;margin-top:3px;">No file selected (.apk or .aab)</div>
+      </div>
+      <div class="ks-form-2">
+        <label>App Name *<input type="text" id="kse-name" required minlength="2" maxlength="100" placeholder="e.g. Khatu Daily Study"></label>
+        <label>Category
+          <select id="kse-cat">
+            <option>Apps</option>
+            <option>Productivity</option>
+            <option>Education</option>
+            <option>AI Tools</option>
+            <option>Utilities</option>
+            <option>Games</option>
+          </select>
+        </label>
+      </div>
+      <div class="ks-form-2">
+        <label>App Logo Image (PNG/JPG/WebP, max 220 KB)<input type="file" id="kse-logo" accept="image/*"></label>
+        <label>Background Banner (PNG/JPG/WebP, max 320 KB)<input type="file" id="kse-banner" accept="image/*"></label>
+      </div>
+      <div class="ks-upload-pair" aria-label="Logo and Banner preview">
+        <div class="ks-logo-prev" id="kse-logo-prev">Logo</div>
+        <div class="ks-banner-prev" id="kse-banner-prev">Banner Preview</div>
+      </div>
+      <div class="ks-form-row">
+        <label>Short App Information / Description * (min 10 chars)<textarea id="kse-desc" rows="3" required minlength="10" maxlength="3000" placeholder="Explain what your app does, key features, and target users..."></textarea></label>
+      </div>
+      <div class="ks-form-row">
+        <label>Disclaimer * (min 8 chars)<textarea id="kse-disclaimer" rows="2" required minlength="8" maxlength="1000" placeholder="Declare ownership, safety compliance, and no harmful content..."></textarea></label>
+      </div>
+      <label class="ks-check"><input type="checkbox" id="kse-accept" required><span>I understand my <strong>.apk / .aab</strong> will undergo 2-stage automated review (1–2 hours ETA) and may be rejected if errors or unsafe files are detected.</span></label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+        <button type="submit" class="ks-btn-primary" id="kse-submit-btn">Submit for 2-Stage Review</button>
+      </div>
+    </form>
+    <div id="ks-easy-receipt" style="display:none;" aria-live="polite"></div>
   </div>
 </div>
 
@@ -2816,10 +2922,11 @@
   </div>
 </div>
 
-<script src="/static/js/kus-boost.js?v=10" defer></script>
-  <script src="/static/js/winter-frost.js?v=10" defer></script>
-  <script src="/static/js/lab-notebook-pro.js?v=10" defer></script>
-  <script src="/static/js/ku-guardian-100.js?v=10" defer></script>
-  <script src="/static/js/mobile-app-studio.js?v=10" defer></script>
+<script src="/static/js/kus-boost.js?v=11" defer></script>
+  <script src="/static/js/winter-frost.js?v=11" defer></script>
+  <script src="/static/js/lab-notebook-pro.js?v=11" defer></script>
+  <script src="/static/js/ku-guardian-100.js?v=11" defer></script>
+  <script src="/static/js/mobile-app-studio.js?v=11" defer></script>
+  <script src="/static/js/store-easy-submit.js?v=11" defer></script>
 </body>
 </html>

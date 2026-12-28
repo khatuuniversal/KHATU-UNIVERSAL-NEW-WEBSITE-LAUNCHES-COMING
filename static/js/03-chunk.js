@@ -240,6 +240,7 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
       if(!fromHash && window.location.hash!=="#"+target) history.pushState(null,"","#"+target);
       window.scrollTo({top:0,behavior:"smooth"}); syncAccountUI();
     }
+    window.goToPage = goToPage;
     window.addEventListener("hashchange", () => {
       const h = (window.location.hash || "#home").slice(1);
       goToPage(h, true);
