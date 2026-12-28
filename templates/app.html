@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <script src="/static/js/01-chunk.js?v=9"></script>
+  <script src="/static/js/01-chunk.js?v=10"></script>
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#05070d">
@@ -40,7 +40,7 @@
   
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
-<script src="/static/js/02-ku-api-config.js?v=9"></script>
+<script src="/static/js/02-ku-api-config.js?v=10"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,8 +48,8 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Outfit:wght@600;700;800&display=swap"></noscript>
   
 
-  <link rel="stylesheet" href="/static/css/app.css?v=9">
-  <link rel="stylesheet" href="/static/css/winter-theme.css?v=9">
+  <link rel="stylesheet" href="/static/css/app.css?v=10">
+  <link rel="stylesheet" href="/static/css/winter-theme.css?v=10">
 </head>
 <body>
   
@@ -1920,6 +1920,14 @@
             <div class="ks-safe-tag">✓ SHA-256 Verified Downloads</div>
           </div>
 
+          <div class="ku-smart-bridge">
+            <div>
+              <strong>Smart App Builder ↔ KHATU STORE</strong><br>
+              <span>Design your Android app by topic, build an APK-ready package, and auto-fill the publisher form here.</span>
+            </div>
+            <button type="button" class="btn btn-accent btn-sm" data-go="appstudio">Open Mobile App Studio</button>
+          </div>
+
           <div class="ks-gh-bar" id="ks-gh-bar">
             <span><strong>Backend Status:</strong> <span id="ks-gh-status">Ready for Layerbase 5GB PostgreSQL sync</span></span>
             <span class="ks-store-count" id="ks-store-count">0 Apps Listed</span>
@@ -1941,80 +1949,140 @@
         </div>
       </section>
 
-      <!-- MOBILE APP DEVELOPMENT STUDIO (LIVE) -->
+      <!-- MOBILE APP DEVELOPMENT STUDIO (TOPIC-TO-APP, APK BUILDER & CUSTOM ANDROID OS GUIDE) -->
       <section class="page-view" id="page-mobile-studio">
         <div class="page-title-row">
           <div>
             <h2>Mobile App Development Studio</h2>
-            <p>Live Android &amp; cross-platform app builder — customize your screens, preview on a phone frame, and export real Kotlin, AndroidManifest, Flutter &amp; PWA starter code.</p>
+            <p>Enter any app topic to generate your Android app visually — no raw code clutter on screen. Configure screens, permissions, SDK targets, build an APK-ready package, and learn how to create your own Custom Android OS step by step.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-ghost btn-sm" id="ma-save-bp">Save Blueprint</button>
-            <button type="button" class="btn btn-accent btn-sm" id="ma-request-apk">Request APK Build</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="ma-save-bp">Save Draft</button>
+            <button type="button" class="btn btn-accent btn-sm" id="ma-publish-store">Publish to Khatu Store</button>
+          </div>
+        </div>
+
+        <div class="ma-topic-hero">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <strong style="font-size:0.96rem;color:var(--ku-ice-ink);">1. Describe Your App Topic</strong>
+            <span class="svc-badge live">Smart Topic Builder</span>
+          </div>
+          <div class="ma-topic-row">
+            <input id="ma-topic-input" type="text" maxlength="120" placeholder="e.g., Kirana Billing Store, School Attendance, Quiz Learning App, Fitness Tracker...">
+            <button type="button" class="btn btn-accent" id="ma-create-app-btn">Create App</button>
+          </div>
+          <div class="ma-topic-chips">
+            <button type="button" class="ma-topic-chip" data-ma-topic="Kirana Grocery Store App with Cart &amp; Orders">Grocery Store</button>
+            <button type="button" class="ma-topic-chip" data-ma-topic="School Study &amp; Daily Quiz App with Notes">Study &amp; Quiz</button>
+            <button type="button" class="ma-topic-chip" data-ma-topic="Fitness Workout &amp; Water Reminder Tracker">Fitness Tracker</button>
+            <button type="button" class="ma-topic-chip" data-ma-topic="Local News &amp; Video Portal App">News Portal</button>
+            <button type="button" class="ma-topic-chip" data-ma-topic="Smart Shop Billing &amp; Tally Utility App">Shop Billing</button>
           </div>
         </div>
 
         <div class="ku-app-studio-grid">
           <div class="card">
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-              <h3 style="margin:0;">App Configuration &amp; Starter Code</h3>
-              <span class="svc-badge live">Live Studio</span>
+              <h3 style="margin:0;">2. App Studio Controls (All-in-One)</h3>
+              <span class="svc-badge live" id="ma-ready-badge">Draft Ready</span>
             </div>
 
             <div class="ku-app-form-grid">
-              <div class="field" style="margin:0;"><label for="ma-name">App Name</label><input id="ma-name" type="text" maxlength="40" value="Khatu Demo App"></div>
-              <div class="field" style="margin:0;"><label for="ma-pkg">Package ID</label><input id="ma-pkg" type="text" maxlength="60" value="in.khatuuniversal.demoapp"></div>
-              <div class="field" style="margin:0;"><label for="ma-tpl">App Template</label>
+              <div class="field" style="margin:0;"><label for="ma-name">App Name</label><input id="ma-name" type="text" maxlength="40" value="Khatu Smart App"></div>
+              <div class="field" style="margin:0;"><label for="ma-pkg">Package ID</label><input id="ma-pkg" type="text" maxlength="60" value="in.khatuuniversal.smartapp"></div>
+              <div class="field" style="margin:0;"><label for="ma-tpl">Category / Template</label>
                 <select id="ma-tpl">
-                  <option value="store">Business &amp; Store App</option>
-                  <option value="study">Study &amp; Quiz App</option>
-                  <option value="utility">Utility &amp; Tools App</option>
-                  <option value="portfolio">Brand &amp; News App</option>
+                  <option value="store">Apps / Store &amp; Commerce</option>
+                  <option value="study">Education / Study &amp; Quiz</option>
+                  <option value="utility">Utilities / Tools &amp; Billing</option>
+                  <option value="portfolio">Apps / News &amp; Brand</option>
                 </select>
               </div>
-              <div class="field" style="margin:0;"><label for="ma-ver">Version</label><input id="ma-ver" type="text" maxlength="20" value="1.0.0"></div>
-              <div class="field" style="margin:0;"><label for="ma-tagline">Short Tagline</label><input id="ma-tagline" type="text" maxlength="90" value="Fast, secure &amp; built with KHATU UNIVERSAL"></div>
-              <div class="field" style="margin:0;"><label for="ma-color">Theme Color</label><input id="ma-color" type="color" value="#0284c7" style="height:42px;padding:3px;width:100%;"></div>
+              <div class="field" style="margin:0;"><label for="ma-ver">Version Name</label><input id="ma-ver" type="text" maxlength="20" value="1.0.0"></div>
+              <div class="field" style="margin:0;"><label for="ma-tagline">Tagline</label><input id="ma-tagline" type="text" maxlength="90" value="Fast, modern &amp; built with KHATU UNIVERSAL"></div>
+              <div class="field" style="margin:0;"><label for="ma-color">Brand Color</label><input id="ma-color" type="color" value="#0284c7" style="height:42px;padding:3px;width:100%;"></div>
             </div>
 
-            <div style="font-size:0.78rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--ku-glacier);margin-top:8px;">App Capabilities</div>
+            <div class="ku-app-form-grid">
+              <div class="field" style="margin:0;"><label for="ma-minsdk">Min Android SDK</label>
+                <select id="ma-minsdk"><option value="24">API 24 (Android 7.0)</option><option value="26">API 26 (Android 8.0)</option><option value="28">API 28 (Android 9.0)</option></select>
+              </div>
+              <div class="field" style="margin:0;"><label for="ma-tgtsdk">Target Android SDK</label>
+                <select id="ma-tgtsdk"><option value="35" selected>API 35 (Android 15)</option><option value="34">API 34 (Android 14)</option></select>
+              </div>
+              <div class="field" style="margin:0;"><label for="ma-sign">Build / Signing Mode</label>
+                <select id="ma-sign"><option value="release">Release (Signed-Ready)</option><option value="debug">Debug (Testing)</option></select>
+              </div>
+              <div class="field" style="margin:0;"><label for="ma-vcode">Version Code</label><input id="ma-vcode" type="number" min="1" value="1"></div>
+            </div>
+
+            <div style="font-size:0.78rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--ku-glacier);margin-top:8px;">3. Screens Manager (Tap Tabs in Phone to Test)</div>
+            <div class="ma-topic-row" style="margin-top:6px;">
+              <input id="ma-new-screen" type="text" maxlength="16" placeholder="Add screen name (e.g. Wallet, Offers, Chat)">
+              <button type="button" class="btn btn-ghost btn-sm" id="ma-add-screen-btn">+ Add Screen</button>
+            </div>
+            <div class="ma-screens-list" id="ma-screens-list"></div>
+
+            <div style="font-size:0.78rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--ku-glacier);margin-top:14px;">4. App Features &amp; Android Permissions</div>
             <div class="ku-app-feat-grid">
-              <label class="ku-app-feat-chip"><input type="checkbox" data-ma-feat="offline" checked> Offline Cache</label>
+              <label class="ku-app-feat-chip"><input type="checkbox" data-ma-feat="offline" checked> Offline Mode</label>
               <label class="ku-app-feat-chip"><input type="checkbox" data-ma-feat="dark"> Dark Theme</label>
-              <label class="ku-app-feat-chip"><input type="checkbox" data-ma-feat="push" checked> Push Ready</label>
-              <label class="ku-app-feat-chip"><input type="checkbox" data-ma-feat="sync" checked> Layerbase Sync</label>
-              <label class="ku-app-feat-chip"><input type="checkbox" data-ma-feat="biometric"> Biometric Hook</label>
+              <label class="ku-app-feat-chip"><input type="checkbox" data-ma-feat="push" checked> Push Notifications</label>
+              <label class="ku-app-feat-chip"><input type="checkbox" data-ma-feat="sync" checked> Layerbase Cloud Sync</label>
+              <label class="ku-app-feat-chip"><input type="checkbox" data-ma-feat="camera"> Camera</label>
+              <label class="ku-app-feat-chip"><input type="checkbox" data-ma-feat="location"> GPS Location</label>
+              <label class="ku-app-feat-chip"><input type="checkbox" data-ma-feat="biometric"> Biometric Lock</label>
             </div>
 
-            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:14px;">
-              <div class="ku-code-tabs">
-                <button type="button" class="ku-svc-chip active" data-ma-codetab="kotlin">MainActivity.kt</button>
-                <button type="button" class="ku-svc-chip" data-ma-codetab="manifest">AndroidManifest.xml</button>
-                <button type="button" class="ku-svc-chip" data-ma-codetab="flutter">main.dart (Flutter)</button>
-                <button type="button" class="ku-svc-chip" data-ma-codetab="pwa">manifest.json (PWA)</button>
-              </div>
-              <div style="display:flex;gap:6px;">
-                <button type="button" class="btn btn-ghost btn-sm" id="ma-copy-code">Copy Code</button>
-                <button type="button" class="btn btn-accent btn-sm" id="ma-dl-code">Download File</button>
-              </div>
+            <div class="ma-action-bar">
+              <button type="button" class="btn btn-accent" id="ma-build-apk-btn">Build APK Project</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="ma-dl-bundle-btn">Download Full Bundle</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="ma-request-apk">Request Signed APK</button>
             </div>
-            <pre class="ku-code-out" id="ma-code-out"></pre>
+            <p style="font-size:0.76rem;color:var(--ku-ice-muted);margin:10px 0 0;">
+              Source code is generated cleanly inside the build popup (kept hidden here for a distraction-free builder). Note: browsers generate complete Kotlin/Manifest/Gradle/Flutter/PWA project files; final signed <code>.apk</code> binary compilation runs in Android Studio / Gradle or via <strong>Request Signed APK</strong>.
+            </p>
           </div>
 
           <div class="card" style="text-align:center;">
-            <h3 style="margin:0 0 12px;">Live Phone Preview</h3>
+            <h3 style="margin:0 0 12px;">Interactive Phone Preview</h3>
             <div class="ku-phone-frame">
               <div class="ku-phone-screen" id="ma-prev-screen">
                 <div class="ku-phone-status" id="ma-prev-status"><span>9:41</span><span>5G · 100%</span></div>
                 <div class="ku-phone-header" id="ma-prev-header">
-                  <h4 id="ma-prev-title">Khatu Demo App</h4>
-                  <p id="ma-prev-sub">Fast, secure &amp; built with KHATU UNIVERSAL</p>
+                  <h4 id="ma-prev-title">Khatu Smart App</h4>
+                  <p id="ma-prev-sub">Fast, modern &amp; built with KHATU UNIVERSAL</p>
                 </div>
                 <div class="ku-phone-body" id="ma-prev-body"></div>
                 <div class="ku-phone-nav" id="ma-prev-nav"></div>
               </div>
             </div>
-            <p style="font-size:0.78rem;color:var(--ku-ice-muted);margin:12px 0 0;">Updates in real time. Compile downloaded Kotlin/Flutter code locally in Android Studio or request a signed APK via Support.</p>
+            <div id="ma-prev-hint" style="font-size:0.76rem;color:var(--ku-ice-muted);margin-top:10px;">Tap bottom tabs on the phone to switch live screens!</div>
+          </div>
+        </div>
+
+        <!-- NEW FEATURE: STEP-BY-STEP CUSTOM ANDROID OS (AOSP) GUIDE -->
+        <div class="ku-os-guide" id="ku-android-os-guide">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h3 style="margin:0;">How to Build Your Own Custom Android OS (Step-by-Step)</h3>
+              <p style="margin:3px 0 0;font-size:0.84rem;color:var(--ku-ice-muted);">Interactive AOSP roadmap — learn every layer of Android and track your progress as you build your own ROM.</p>
+            </div>
+            <span class="svc-badge live" id="ku-os-prog-badge">0 / 8 Steps Done</span>
+          </div>
+
+          <div class="ku-os-arch" aria-label="Android OS Architecture Layers">
+            <span class="ku-os-layer">1. Linux Kernel</span><span>→</span>
+            <span class="ku-os-layer">2. Hardware Abstraction (HAL)</span><span>→</span>
+            <span class="ku-os-layer">3. Native Libs &amp; ART Runtime</span><span>→</span>
+            <span class="ku-os-layer">4. Android Framework</span><span>→</span>
+            <span class="ku-os-layer">5. SystemUI &amp; Launcher</span>
+          </div>
+
+          <div class="ku-os-steps" id="ku-os-steps"></div>
+
+          <div class="ku-os-warn">
+            <strong>Safety &amp; Hardware Note:</strong> Building AOSP from source requires a 64-bit Linux PC (16–32 GB RAM, 300–400 GB free SSD). Always back up device data before unlocking bootloaders or flashing custom builds, and verify device codenames carefully to avoid bricking hardware.
           </div>
         </div>
       </section>
@@ -2112,7 +2180,7 @@
     </div>
   </div>
 
-  <script src="/static/js/03-chunk.js?v=9"></script>
+  <script src="/static/js/03-chunk.js?v=10"></script>
 <div id="cf-gate-overlay" class="cf-gate-bg hidden" role="dialog" aria-modal="true" aria-labelledby="cf-gate-title">
   <div class="cf-gate-card" id="cf-gate-card">
     <div class="cf-gate-ico">
@@ -2137,8 +2205,8 @@
   </div>
 </div>
 
-<script src="/static/js/04-khatu-cf-turnstile-js.js?v=9"></script>
-<script src="/static/js/05-khatu-xmas-coder-js.js?v=9"></script>
+<script src="/static/js/04-khatu-cf-turnstile-js.js?v=10"></script>
+<script src="/static/js/05-khatu-xmas-coder-js.js?v=10"></script>
 
 <!-- UNIFIED FULL-SCREEN STANDALONE WINDOW: KHATU UNIVERSAL AI AGENT -->
 <div id="ku-agent-window" class="kua-light" role="dialog" aria-modal="true" aria-label="KHATU UNIVERSAL AI AGENT">
@@ -2313,16 +2381,16 @@
   </div>
 </div>
 
-<script src="/static/js/06-ku-unified-agent-js.js?v=9"></script>
+<script src="/static/js/06-ku-unified-agent-js.js?v=10"></script>
 </div>
 
-<script src="/static/js/07-ku-email-notify-js.js?v=9"></script>
+<script src="/static/js/07-ku-email-notify-js.js?v=10"></script>
 
 <div id="ku-theme-sweep-line" aria-hidden="true"></div>
-<script src="/static/js/08-ku-theme-sweep-js.js?v=9"></script>
+<script src="/static/js/08-ku-theme-sweep-js.js?v=10"></script>
 
 <button type="button" id="ku-scroll-top" title="Back to Top" aria-label="Scroll to top">↑</button>
-<script src="/static/js/09-ku-polish-js.js?v=9"></script>
+<script src="/static/js/09-ku-polish-js.js?v=10"></script>
 
 <!-- ============================================================
      KHATU UNIVERSAL — ULTRA-REALISTIC HAPPY NEW YEAR 2027 MODULE
@@ -2359,7 +2427,7 @@
 
 <button type="button" id="ku-ny-reopen" title="Open Happy New Year 2027 Celebration"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg> New Year 2027</button>
 
-<script src="/static/js/10-ku-ny2027-js.js?v=9"></script>
+<script src="/static/js/10-ku-ny2027-js.js?v=10"></script>
 
 <!-- ============================================================
      GOLDEN BOX — Free NEW YEAR 2027 -> 2028 COMMENT & PHOTO VAULT
@@ -2387,7 +2455,7 @@
   <button type="button" id="ku-gg-bye-close" style="background:rgba(255,255,255,0.12);border:1px solid rgba(253,224,71,0.4);color:#fef3c7;border-radius:8px;padding:4px 9px;cursor:pointer;font-weight:700;">OK</button>
 </div>
 
-<script src="/static/js/11-ku-golden-guard-js.js?v=9"></script>
+<script src="/static/js/11-ku-golden-guard-js.js?v=10"></script>
 
 <!-- ============================================================
      KHATU UNIVERSAL MEGA FIX:
@@ -2410,7 +2478,7 @@
   </div>
 </div>
 
-<script src="/static/js/12-ku-mega-fix-js.js?v=9"></script>
+<script src="/static/js/12-ku-mega-fix-js.js?v=10"></script>
 
 <!-- KHATU SEARCH IN-PAGE SELF-LEARNING TRAINER & THEME POLISH -->
 
@@ -2427,7 +2495,7 @@
   </div>
 </div>
 
-<script src="/static/js/13-ku-inpage-search-js.js?v=9"></script>
+<script src="/static/js/13-ku-inpage-search-js.js?v=10"></script>
 
 <!-- ============================================================
      1. KHATU UNIVERSAL AI TRADE / CUSTOM AI MODEL TRAINER (6-Month Limit)
@@ -2503,11 +2571,11 @@
   </div>
 </div>
 
-<script src="/static/js/14-ku-suite-v3-js.js?v=9"></script>
+<script src="/static/js/14-ku-suite-v3-js.js?v=10"></script>
 
-<script src="/static/js/15-ku-search-only-mode-js.js?v=9"></script>
+<script src="/static/js/15-ku-search-only-mode-js.js?v=10"></script>
 
-<script src="/static/js/16-ku-google-clean-hero-js.js?v=9"></script>
+<script src="/static/js/16-ku-google-clean-hero-js.js?v=10"></script>
 
 <div id="kua-addmodel-modal" role="dialog" aria-modal="true" aria-label="Add Custom AI Model">
   <div class="kua-addmodel-card">
@@ -2524,9 +2592,9 @@
   </div>
 </div>
 
-<script src="/static/js/17-ku-pro-models-and-profile-js.js?v=9"></script>
+<script src="/static/js/17-ku-pro-models-and-profile-js.js?v=10"></script>
 
-<script src="/static/js/18-ku-home-hub-final-js.js?v=9"></script>
+<script src="/static/js/18-ku-home-hub-final-js.js?v=10"></script>
 
 <!-- EDIT PROFILE MODAL -->
 
@@ -2553,7 +2621,7 @@
   </div>
 </div>
 
-<script src="/static/js/19-ku-editprof-js.js?v=9"></script>
+<script src="/static/js/19-ku-editprof-js.js?v=10"></script>
 
 <div id="ku-cmdk-modal" role="dialog" aria-modal="true" aria-label="Quick Jump Command Palette">
   <div class="ku-cmdk-card">
@@ -2562,9 +2630,9 @@
   </div>
 </div>
 
-<script src="/static/js/20-ku-pro-upgrade-js.js?v=9"></script>
+<script src="/static/js/20-ku-pro-upgrade-js.js?v=10"></script>
 
-<script src="/static/js/21-ku-services-filter-js.js?v=9"></script>
+<script src="/static/js/21-ku-services-filter-js.js?v=10"></script>
 
 <div id="ku-mt-drawer-backdrop"></div>
 <aside id="ku-mt-drawer" aria-label="Recent History Drawer">
@@ -2575,13 +2643,13 @@
   <div class="ku-mt-drawer-body" id="ku-mt-hist-list"></div>
 </aside>
 
-<script src="/static/js/22-ku-mini-tools-js.js?v=9"></script>
+<script src="/static/js/22-ku-mini-tools-js.js?v=10"></script>
 
-<script src="/static/js/23-ku-quiz-js.js?v=9"></script>
+<script src="/static/js/23-ku-quiz-js.js?v=10"></script>
 
-<script src="/static/js/24-ku-layerbase-cloud-sync-js.js?v=9"></script>
+<script src="/static/js/24-ku-layerbase-cloud-sync-js.js?v=10"></script>
 
-<script src="/static/js/25-ku-study-lab-js.js?v=9"></script>
+<script src="/static/js/25-ku-study-lab-js.js?v=10"></script>
 
 <a id="ku-wa-float-btn" href="https://chat.whatsapp.com/E94fKoeKMeY4wS5DN8gOFQ?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer" aria-label="Join Official WhatsApp Group" title="Join Official WhatsApp Group">
   <svg class="ku-wa-logo" width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -2604,7 +2672,7 @@
 </div>
 </div>
 
-<script src="/static/js/26-ku-wa-and-nudge-js.js?v=9"></script>
+<script src="/static/js/26-ku-wa-and-nudge-js.js?v=10"></script>
 
 <div id="ku-quick-edit-modal" role="dialog" aria-modal="true" aria-label="Quick Edit Build">
   <div class="ku-sub-modal-card">
@@ -2634,9 +2702,9 @@
   </div>
 </div>
 
-<script src="/static/js/27-ku-agent-guard-and-support-js.js?v=9"></script>
+<script src="/static/js/27-ku-agent-guard-and-support-js.js?v=10"></script>
 
-<script src="/static/js/28-ku-contrast-fix.js?v=9"></script>
+<script src="/static/js/28-ku-contrast-fix.js?v=10"></script>
 
 <!-- KHATU STORE: App Detail Modal -->
 <div id="ks-detail-modal" class="ks-modal hidden" role="dialog" aria-modal="true" aria-labelledby="ks-md-title">
@@ -2706,7 +2774,7 @@
   </div>
 </div>
 
-<script src="/static/js/29-ku-store-js.js?v=9"></script>
+<script src="/static/js/29-ku-store-js.js?v=10"></script>
 
 <!-- 100-Check Automated Website Guardian Pill & Dashboard -->
 <button type="button" id="ku-guardian-pill" title="Open 100-Agent Health & Auto-Repair Monitor" aria-label="100-Agent Guardian">
@@ -2727,10 +2795,31 @@
   </div>
 </div>
 
-<script src="/static/js/kus-boost.js?v=9" defer></script>
-  <script src="/static/js/winter-frost.js?v=9" defer></script>
-  <script src="/static/js/lab-notebook-pro.js?v=9" defer></script>
-  <script src="/static/js/ku-guardian-100.js?v=9" defer></script>
-  <script src="/static/js/mobile-app-studio.js?v=9" defer></script>
+<!-- BUILD / CODING GENERATION POPUP MODAL (body-level for true viewport centering) -->
+<div id="ma-build-modal" role="dialog" aria-modal="true" aria-label="App Code Generation Progress">
+  <div class="ma-build-card">
+    <h3 id="ma-build-title">Creating Your Mobile App...</h3>
+    <p id="ma-build-sub">Generating architecture, screens, permissions, and Android APK project files.</p>
+    <div class="ma-build-track"><div class="ma-build-fill" id="ma-build-fill"></div></div>
+    <div class="ma-build-steps" id="ma-build-steps">
+      <div data-ms="1">1. Analyzing app topic &amp; user flows...</div>
+      <div data-ms="2">2. Designing interactive screens &amp; navigation...</div>
+      <div data-ms="3">3. Generating Kotlin, Manifest, Gradle &amp; Flutter code...</div>
+      <div data-ms="4">4. Applying Android SDK, security &amp; signing checklist...</div>
+      <div data-ms="5">5. App blueprint &amp; build bundle ready!</div>
+    </div>
+    <div id="ma-build-done-actions" style="display:none;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-accent btn-sm" id="ma-modal-dl-btn">Download APK Bundle</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="ma-modal-store-btn" style="color:#fff!important;border-color:rgba(125,211,252,0.45)!important;">Publish to Khatu Store</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="ma-modal-close-btn" style="color:#fff!important;border-color:rgba(148,163,184,0.4)!important;">Done</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/kus-boost.js?v=10" defer></script>
+  <script src="/static/js/winter-frost.js?v=10" defer></script>
+  <script src="/static/js/lab-notebook-pro.js?v=10" defer></script>
+  <script src="/static/js/ku-guardian-100.js?v=10" defer></script>
+  <script src="/static/js/mobile-app-studio.js?v=10" defer></script>
 </body>
 </html>

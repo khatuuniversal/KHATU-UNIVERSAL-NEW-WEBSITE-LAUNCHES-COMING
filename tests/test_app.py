@@ -202,8 +202,8 @@ def test_notebook_pro_google_ai_faq_process_and_support():
     assert "ku-gem-url" in home
     assert "ku-sup-topic-chips" in home
     assert "ku-sup-open-ai" in home
-    assert "/static/js/lab-notebook-pro.js?v=9" in home
-    assert "/static/css/winter-theme.css?v=9" in home
+    assert "/static/js/lab-notebook-pro.js?v=10" in home
+    assert "/static/css/winter-theme.css?v=10" in home
     assert "Christmas Special" not in home
     assert client.get("/static/js/lab-notebook-pro.js").status_code == 200
 
@@ -243,6 +243,24 @@ def test_v9_guardian_appstudio_byok_and_fixes():
     agent_js = client.get("/static/js/06-ku-unified-agent-js.js").text
     assert "kuSyncByokLockUI" in agent_js
     assert "kuHasValidKey" in agent_js
+
+
+def test_v10_profile_circle_hidden_pill_topic_studio_and_os_guide():
+    home = client.get("/").text
+    assert 'id="ma-topic-input"' in home
+    assert 'id="ma-create-app-btn"' in home
+    assert 'id="ma-build-modal"' in home
+    assert 'id="ma-build-apk-btn"' in home
+    assert 'id="ma-publish-store"' in home
+    assert 'id="ku-android-os-guide"' in home
+    assert 'id="ma-code-out"' not in home
+    assert "ku-smart-bridge" in home
+    css = client.get("/static/css/winter-theme.css").text
+    assert "#ku-guardian-pill {\n  display: none !important;" in css
+    assert "#profile-toggle .profile-label" in css
+    assert "#profile-menu.profile-menu" in css
+    assert "border-radius: 50% !important" in css
+
 
 
 

@@ -1,226 +1,290 @@
-/* KHATU UNIVERSAL — Mobile App Development Studio (Live Preview + Kotlin/Flutter/PWA Code Generator) */
+/* KHATU UNIVERSAL — Smart Mobile App Development Studio (Topic-to-App, Build Popup, APK Bundle, Store Bridge & Custom Android OS Guide) */
 (function () {
   "use strict";
 
-  const BP_KEY = "ku_mobile_app_blueprint_v1";
-  let activeCodeTab = "kotlin";
+  const BP_KEY = "ku_mobile_app_blueprint_v2";
+  const OS_KEY = "ku_custom_android_os_steps_v1";
 
-  const TEMPLATES = {
+  let screens = ["Home", "Catalog", "Orders", "Profile"];
+  let activeScreenIdx = 0;
+
+  const PRESETS = {
     store: {
-      label: "Business & Store App",
-      cards: [
-        { title: "Featured Catalog", desc: "Browse verified products & categories with fast search." },
-        { title: "Quick Cart & Order", desc: "Add items, review totals, and track live order status." },
-        { title: "Customer Support", desc: "Direct WhatsApp & in-app ticket support integration." }
-      ],
-      tabs: ["Home", "Catalog", "Orders", "Profile"]
+      cat: "Apps",
+      color: "#0284c7",
+      tagline: "Browse catalog, manage cart & track live orders",
+      screens: ["Home", "Catalog", "Orders", "Profile"],
+      feats: ["offline", "push", "sync"],
+      cards: {
+        Home: [["Featured Deals", "Top offers & categories ready for one-tap shopping."], ["Fast Search", "Instant search across all store products."]],
+        Catalog: [["Categories", "Groceries, Daily Needs, Electronics & more."], ["Smart Filters", "Sort by price, rating, and availability."]],
+        Orders: [["Live Order Status", "Track packed, shipped, and delivered updates."], ["Order History", "One-tap reorder from previous bills."]],
+        Profile: [["Saved Addresses", "Manage delivery locations securely."], ["Support", "Direct WhatsApp & ticket help inside the app."]]
+      }
     },
     study: {
-      label: "Study & Quiz App",
-      cards: [
-        { title: "Daily Quiz Streak", desc: "Earn XP for daily Science, Math & Coding quizzes." },
-        { title: "Saved Study Notes", desc: "Offline notes with NotebookLM & Gemini export ready." },
-        { title: "Formula & Lab Hub", desc: "Quick reference cards & interactive converters." }
-      ],
-      tabs: ["Learn", "Quiz", "Notes", "Rank"]
+      cat: "Education",
+      color: "#0d9488",
+      tagline: "Daily quizzes, notes, streaks & smart revision",
+      screens: ["Learn", "Quiz", "Notes", "Rank"],
+      feats: ["offline", "push", "sync", "dark"],
+      cards: {
+        Learn: [["Today's Lesson", "Structured chapter summaries & key formulas."], ["Subject Hub", "Science, Math, Coding & General Knowledge."]],
+        Quiz: [["Daily 5-Q Challenge", "Earn +10 pts per right answer & build streaks."], ["Instant Review", "See explanations right after submitting."]],
+        Notes: [["My Study Notes", "Create, search & export notes for NotebookLM."], ["Saved Formulas", "Quick offline revision sheets."]],
+        Rank: [["Leaderboard", "Compare weekly streak points safely."], ["Badges", "Unlock milestones every 7 days."]]
+      }
     },
     utility: {
-      label: "Utility & Tools App",
-      cards: [
-        { title: "Smart Counter", desc: "Fast offline tap counter & daily tally logs." },
-        { title: "QR & Unit Tools", desc: "Generate QR codes, resize images & convert units." },
-        { title: "Quick Notes", desc: "Auto-saved checklists & work logs on device." }
-      ],
-      tabs: ["Tools", "Calc", "Notes", "More"]
+      cat: "Utilities",
+      color: "#2563eb",
+      tagline: "Fast offline tools, billing, counter & notes",
+      screens: ["Tools", "Billing", "Notes", "Settings"],
+      feats: ["offline", "sync", "camera"],
+      cards: {
+        Tools: [["Smart Tally Counter", "Track daily stock, items, bags & units offline."], ["QR & Unit Tools", "Instant calculators & QR generation."]],
+        Billing: [["Quick Invoice", "Add items, tax/discount & calculate totals."], ["Daily Summary", "Track cash, UPI & pending balances."]],
+        Notes: [["Work Notes", "Auto-saved checklists & reminders."], ["Export", "Share clean text summaries anytime."]],
+        Settings: [["Cloud Backup", "Sync safely with Layerbase 5GB DB."], ["Theme", "Switch Arctic Light & Midnight Dark."]]
+      }
     },
     portfolio: {
-      label: "Brand & News App",
-      cards: [
-        { title: "Latest Updates", desc: "Announcements, releases & curated highlights." },
-        { title: "Projects Showcase", desc: "Interactive cards with deep links & shares." },
-        { title: "Contact & Links", desc: "One-tap email, WhatsApp & social links." }
-      ],
-      tabs: ["Feed", "Work", "About", "Contact"]
+      cat: "Apps",
+      color: "#0f766e",
+      tagline: "Latest updates, articles, media & community links",
+      screens: ["Feed", "Featured", "Saved", "About"],
+      feats: ["offline", "push", "dark"],
+      cards: {
+        Feed: [["Breaking Updates", "Curated articles and live announcements."], ["Categories", "Tech, Education, India & Tutorials."]],
+        Featured: [["Top Stories", "Highlighted guides & video explainers."], ["Trending", "Most-read posts this week."]],
+        Saved: [["Bookmarks", "Read saved stories even without internet."], ["History", "Resume right where you left off."]],
+        About: [["Official Info", "Verified publisher details & links."], ["Contact", "Reach the team via Support or WhatsApp."]]
+      }
     }
   };
 
+  const OS_STEPS = [
+    {
+      title: "1. Prepare Your Linux Build Machine",
+      desc: "Use Ubuntu 22.04/24.04 LTS (64-bit) with 16–32 GB RAM and 300–400 GB free SSD space. Install essential build packages.",
+      cmd: "sudo apt update && sudo apt install -y git-core gnupg flex bison build-essential zip curl zlib1g-dev libc6-dev-i386 libncurses5 x11proto-core-dev libx11-dev libgl1-mesa-dev libxml2-utils xsltproc unzip fontconfig python3"
+    },
+    {
+      title: "2. Install Google's `repo` Tool",
+      desc: "AOSP spans hundreds of Git repositories. Google's `repo` CLI downloads and syncs them together cleanly.",
+      cmd: "mkdir -p ~/bin && curl https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo && chmod a+x ~/bin/repo && export PATH=~/bin:$PATH"
+    },
+    {
+      title: "3. Initialize & Sync Android Open Source (AOSP)",
+      desc: "Create your workspace folder, pick an Android release branch (e.g., Android 14/15), and sync the source tree.",
+      cmd: "mkdir -p ~/aosp && cd ~/aosp && repo init -u https://android.googlesource.com/platform/manifest -b android-15.0.0_r1 && repo sync -c -j$(nproc --all)"
+    },
+    {
+      title: "4. Choose Target Device & Environment Setup",
+      desc: "Load AOSP build scripts and pick your emulator or supported device target (start with emulator first to stay 100% safe!).",
+      cmd: "source build/envsetup.sh && lunch sdk_phone64_x86_64-trunk_staging-userdebug"
+    },
+    {
+      title: "5. Customize Your OS Branding, UI & Apps",
+      desc: "Edit SystemUI (`frameworks/base/packages/SystemUI`), boot animation (`bootanimation.zip`), default wallpaper, and add your own APK inside `packages/apps/`.",
+      cmd: "mkdir -p packages/apps/MyCustomLauncher && ls frameworks/base/packages/SystemUI"
+    },
+    {
+      title: "6. Compile Your Custom Android OS",
+      desc: "Run the full AOSP build (`m`). First compile takes 1–3 hours depending on CPU cores & SSD speed; later rebuilds are fast.",
+      cmd: "m -j$(nproc --all)"
+    },
+    {
+      title: "7. Test Safely in the Android Emulator",
+      desc: "Launch your freshly built Android OS inside QEMU/Emulator before touching any physical phone.",
+      cmd: "emulator"
+    },
+    {
+      title: "8. Sign Builds & Plan Updates (OTA)",
+      desc: "Before distributing to real phones, generate private release keys (never commit them to Git!), sign images with `sign_target_files_apks`, and set up verified boot.",
+      cmd: "development/tools/make_key releasekey '/CN=MyCustomOS/'"
+    }
+  ];
+
   function slugify(s) {
-    return String(s || "khatuapp").toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 24) || "khatuapp";
+    return String(s || "khatuapp").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32) || "khatu-app";
   }
 
   function escHtml(s) {
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
+  function toast(msg) {
+    if (typeof window.showToast === "function") window.showToast(msg);
+  }
+
   function readCfg() {
-    const name = (document.getElementById("ma-name")?.value || "Khatu Demo App").trim();
-    const tagline = (document.getElementById("ma-tagline")?.value || "Fast, secure & built with KHATU UNIVERSAL").trim();
-    const pkg = (document.getElementById("ma-pkg")?.value || ("in.khatuuniversal." + slugify(name))).trim();
+    const name = (document.getElementById("ma-name")?.value || "Khatu Smart App").trim();
+    const tagline = (document.getElementById("ma-tagline")?.value || "Fast, modern & built with KHATU UNIVERSAL").trim();
+    const pkg = (document.getElementById("ma-pkg")?.value || ("in.khatuuniversal." + slugify(name).replace(/-/g, ""))).trim();
     const tpl = document.getElementById("ma-tpl")?.value || "store";
     const color = document.getElementById("ma-color")?.value || "#0284c7";
     const version = (document.getElementById("ma-ver")?.value || "1.0.0").trim();
+    const vcode = Number(document.getElementById("ma-vcode")?.value || 1) || 1;
+    const minSdk = document.getElementById("ma-minsdk")?.value || "24";
+    const tgtSdk = document.getElementById("ma-tgtsdk")?.value || "35";
+    const signMode = document.getElementById("ma-sign")?.value || "release";
     const feats = Array.from(document.querySelectorAll("[data-ma-feat]:checked")).map((el) => el.getAttribute("data-ma-feat"));
-    return { name, tagline, pkg, tpl, color, version, feats };
+    return { name, tagline, pkg, tpl, color, version, vcode, minSdk, tgtSdk, signMode, feats, screens: [...screens] };
   }
 
-  function genKotlin(c) {
-    const webUrl = "https://www.khatuuniversal.in/";
-    return `package ${c.pkg}
+  function inferFromTopic(topicRaw) {
+    const t = String(topicRaw || "").trim();
+    const low = t.toLowerCase();
+    let tplKey = "store";
+    if (/study|quiz|school|exam|note|learn|edu|class|college|student/.test(low)) tplKey = "study";
+    else if (/bill|tally|calc|tool|shop|invoice|tracker|fitness|water|attendance|util/.test(low)) tplKey = "utility";
+    else if (/news|blog|video|portal|portfolio|media|brand|social/.test(low)) tplKey = "portfolio";
 
-import android.annotation.SuppressLint
+    const preset = PRESETS[tplKey];
+    const words = t.replace(/[^a-zA-Z0-9\s]/g, "").trim().split(/\s+/).filter(Boolean);
+    const shortName = words.slice(0, 3).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ") || "Khatu Smart App";
+
+    let customColor = preset.color;
+    if (/fitness|health|gym|green|eco/.test(low)) customColor = "#059669";
+    else if (/food|restaurant|grocery|kirana|orange/.test(low)) customColor = "#ea580c";
+    else if (/quiz|study|exam|purple|ai/.test(low)) customColor = "#7c3aed";
+    else if (/news|media|red/.test(low)) customColor = "#dc2626";
+
+    return {
+      name: shortName.slice(0, 32),
+      tagline: (t || preset.tagline).slice(0, 88),
+      pkg: "in.khatuuniversal." + slugify(shortName).replace(/-/g, ""),
+      tpl: tplKey,
+      color: customColor,
+      screens: [...preset.screens],
+      feats: [...preset.feats]
+    };
+  }
+
+  function buildFullBundleText(c) {
+    const perms = [
+      '    <uses-permission android:name="android.permission.INTERNET" />',
+      c.feats.includes("push") ? '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />' : "",
+      c.feats.includes("camera") ? '    <uses-permission android:name="android.permission.CAMERA" />' : "",
+      c.feats.includes("location") ? '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />' : "",
+      c.feats.includes("biometric") ? '    <uses-permission android:name="android.permission.USE_BIOMETRIC" />' : ""
+    ].filter(Boolean).join("\n");
+
+    return `# KHATU UNIVERSAL — Android APK-Ready Build Bundle
+App Name: ${c.name}
+Package ID: ${c.pkg}
+Version: ${c.version} (code ${c.vcode})
+SDK: minSdk=${c.minSdk}, targetSdk=${c.tgtSdk}
+Signing Mode: ${c.signMode}
+Screens: ${c.screens.join(", ")}
+Features: ${c.feats.join(", ") || "Core"}
+
+---
+## File 1: app/src/main/AndroidManifest.xml
+\`\`\`xml
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="${c.pkg}">
+${perms}
+  <application android:allowBackup="false" android:usesCleartextTraffic="false" android:label="${c.name}">
+    <activity android:name=".MainActivity" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>
+\`\`\`
+
+## File 2: app/build.gradle.kts
+\`\`\`kotlin
+plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
+android {
+  namespace = "${c.pkg}"
+  compileSdk = ${c.tgtSdk}
+  defaultConfig {
+    applicationId = "${c.pkg}"
+    minSdk = ${c.minSdk}
+    targetSdk = ${c.tgtSdk}
+    versionCode = ${c.vcode}
+    versionName = "${c.version}"
+  }
+}
+\`\`\`
+
+## File 3: app/src/main/java/MainActivity.kt
+\`\`\`kotlin
+package ${c.pkg}
 import android.os.Bundle
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 
-/**
- * Generated by KHATU UNIVERSAL Mobile App Studio
- * App: ${c.name} (v${c.version})
- * Features: ${c.feats.join(", ") || "Core WebView Shell"}
- */
 class MainActivity : AppCompatActivity() {
-    private lateinit var webView: WebView
-
-    @SuppressLint("SetJavaScriptEnabled")
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        webView = WebView(this)
-        setContentView(webView)
-
-        window.statusBarColor = android.graphics.Color.parseColor("${c.color}")
-        webView.settings.apply {
-            javaScriptEnabled = true
-            domStorageEnabled = ${c.feats.includes("offline") ? "true" : "true"}
-            cacheMode = ${c.feats.includes("offline") ? "WebSettings.LOAD_CACHE_ELSE_NETWORK" : "WebSettings.LOAD_DEFAULT"}
-            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            allowFileAccess = false
-        }
-        webView.webViewClient = WebViewClient()
-        webView.loadUrl("${webUrl}")
-
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (webView.canGoBack()) webView.goBack() else finish()
-            }
-        })
-    }
-}`;
-  }
-
-  function genManifest(c) {
-    return `<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="${c.pkg}">
-
-    <uses-permission android:name="android.permission.INTERNET" />
-${c.feats.includes("push") ? '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n' : ""}${c.feats.includes("biometric") ? '    <uses-permission android:name="android.permission.USE_BIOMETRIC" />\n' : ""}
-    <application
-        android:allowBackup="false"
-        android:label="${c.name}"
-        android:usesCleartextTraffic="false"
-        android:supportsRtl="true"
-        android:theme="@style/Theme.Material3.DayNight.NoActionBar">
-        <activity
-            android:name=".MainActivity"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-    </application>
-</manifest>`;
-  }
-
-  function genFlutter(c) {
-    const t = TEMPLATES[c.tpl] || TEMPLATES.store;
-    const hex = c.color.replace("#", "").toUpperCase();
-    return `import 'package:flutter/material.dart';
-
-// Generated by KHATU UNIVERSAL Mobile App Studio
-// Package: ${c.pkg} | Version: ${c.version}
-void main() => runApp(const KhatuGeneratedApp());
-
-class KhatuGeneratedApp extends StatelessWidget {
-  const KhatuGeneratedApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: '${c.name.replace(/'/g, "\\'")}',
-      debugShowCheckedModeBanner: false,
-      themeMode: ${c.feats.includes("dark") ? "ThemeMode.system" : "ThemeMode.light"},
-      theme: ThemeData(
-        colorSchemeSeed: const Color(0xFF${hex}),
-        useMaterial3: true,
-      ),
-      home: const HomeScreen(),
-    );
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    val webView = WebView(this)
+    setContentView(webView)
+    window.statusBarColor = android.graphics.Color.parseColor("${c.color}")
+    webView.settings.javaScriptEnabled = true
+    webView.settings.domStorageEnabled = true
+    webView.settings.allowFileAccess = false
+    webView.settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+    webView.webViewClient = WebViewClient()
+    webView.loadUrl("https://www.khatuuniversal.in/")
   }
 }
+\`\`\`
 
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
-  @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends State<HomeScreen> {
-  int _tab = 0;
-  final _tabs = const [${t.tabs.map((x) => `'${x}'`).join(", ")}];
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('${c.name.replace(/'/g, "\\'")}')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: const [
-${t.cards.map((card) => `          Card(child: ListTile(title: Text('${card.title}'), subtitle: Text('${card.desc}'))),`).join("\n")}
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: _tabs.map((t) => NavigationDestination(icon: const Icon(Icons.apps), label: t)).toList(),
-      ),
-    );
-  }
-}`;
+## How to Compile Final Signed APK
+1. Open the project in Android Studio (or run \`./gradlew assemble${c.signMode === "release" ? "Release" : "Debug"}\`).
+2. Locate the generated \`.apk\` under \`app/build/outputs/apk/\`.
+3. Upload the signed \`.apk\` directly to **KHATU STORE → + Publish APK**!
+`;
   }
 
-  function genPwa(c) {
-    return JSON.stringify(
-      {
-        name: c.name,
-        short_name: c.name.slice(0, 12),
-        description: c.tagline,
-        id: c.pkg,
-        start_url: "/?source=pwa",
-        display: "standalone",
-        background_color: c.feats.includes("dark") ? "#050e1c" : "#f1f7fc",
-        theme_color: c.color,
-        orientation: "portrait",
-        lang: "en-IN",
-        features: c.feats
-      },
-      null,
-      2
-    );
-  }
-
-  function getActiveCode(c) {
-    if (activeCodeTab === "manifest") return { file: "AndroidManifest.xml", code: genManifest(c) };
-    if (activeCodeTab === "flutter") return { file: "main.dart", code: genFlutter(c) };
-    if (activeCodeTab === "pwa") return { file: "manifest.json", code: genPwa(c) };
-    return { file: "MainActivity.kt", code: genKotlin(c) };
-  }
-
-  function render() {
+  function downloadBundle() {
     const c = readCfg();
-    const tpl = TEMPLATES[c.tpl] || TEMPLATES.store;
+    const content = buildFullBundleText(c);
+    const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${slugify(c.name)}-v${c.version}-apk-bundle.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+    toast("Downloaded APK project bundle!");
+  }
+
+  function renderScreensList() {
+    const wrap = document.getElementById("ma-screens-list");
+    if (!wrap) return;
+    wrap.innerHTML = screens
+      .map(
+        (name, idx) =>
+          `<span class="ma-screen-pill">${escHtml(name)}${screens.length > 2 ? `<button type="button" data-ma-del-screen="${idx}" aria-label="Remove ${escHtml(name)}">×</button>` : ""}</span>`
+      )
+      .join("");
+    wrap.querySelectorAll("[data-ma-del-screen]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const i = Number(b.getAttribute("data-ma-del-screen"));
+        screens.splice(i, 1);
+        if (activeScreenIdx >= screens.length) activeScreenIdx = 0;
+        renderScreensList();
+        renderPhone();
+      });
+    });
+  }
+
+  function renderPhone() {
+    const c = readCfg();
+    const preset = PRESETS[c.tpl] || PRESETS.store;
+    const dark = c.feats.includes("dark");
+    const curScreen = screens[activeScreenIdx] || screens[0] || "Home";
 
     const status = document.getElementById("ma-prev-status");
     const head = document.getElementById("ma-prev-header");
@@ -228,48 +292,180 @@ ${t.cards.map((card) => `          Card(child: ListTile(title: Text('${card.titl
     const sub = document.getElementById("ma-prev-sub");
     const body = document.getElementById("ma-prev-body");
     const nav = document.getElementById("ma-prev-nav");
-    const screen = document.getElementById("ma-prev-screen");
+    const screenEl = document.getElementById("ma-prev-screen");
 
     if (status) status.style.background = c.color;
-    if (head) head.style.background = `linear-gradient(135deg, ${c.color} 0%, #0f172a 100%)`;
+    if (head) head.style.background = `linear-gradient(135deg, ${c.color} 0%, #0b1c33 100%)`;
     if (title) title.textContent = c.name;
-    if (sub) sub.textContent = c.tagline;
-    if (screen) {
-      screen.style.background = c.feats.includes("dark") ? "#0b1220" : "#f8fafc";
-    }
+    if (sub) sub.textContent = `${curScreen} · ${c.tagline}`;
+    if (screenEl) screenEl.style.background = dark ? "#071120" : "#f8fafc";
+
+    const cards = preset.cards[curScreen] || [
+      [`${curScreen} Overview`, `Interactive ${curScreen.toLowerCase()} screen ready inside ${c.name}.`],
+      ["Quick Action", `Synced features: ${c.feats.slice(0, 3).join(", ") || "Core Shell"}.`]
+    ];
+
     if (body) {
-      const dark = c.feats.includes("dark");
-      body.innerHTML = tpl.cards
-        .map(
-          (card) =>
-            `<div class="ku-phone-card" style="${dark ? "background:#111c33;border-color:#263759;color:#f1f5f9;" : ""}"><strong style="${dark ? "color:#ffffff!important;" : ""}">${escHtml(card.title)}</strong><span>${escHtml(card.desc)}</span></div>`
-        )
-        .join("") +
-        `<div class="ku-phone-card" style="border-left:3px solid ${c.color};${dark ? "background:#111c33;color:#cbd5e1;border-color:#263759;" : ""}"><strong style="${dark ? "color:#7dd3fc!important;" : ""}">Build Target</strong><span>${escHtml(c.pkg)} · v${escHtml(c.version)}</span></div>`;
-    }
-    if (nav) {
-      const dark = c.feats.includes("dark");
-      nav.style.background = dark ? "#0f172a" : "#ffffff";
-      nav.style.borderTopColor = dark ? "#1e293b" : "#e2e8f0";
-      nav.innerHTML = tpl.tabs.map((t, i) => `<span style="${i === 0 ? "color:" + c.color + ";" : dark ? "color:#cbd5e1;" : ""}">${escHtml(t)}</span>`).join("");
+      body.innerHTML =
+        cards
+          .map(
+            ([t, d]) =>
+              `<div class="ku-phone-card" style="${dark ? "background:#0f2542;border-color:#26456c;color:#f0f9ff;" : ""}"><strong style="${dark ? "color:#ffffff!important;" : ""}">${escHtml(t)}</strong><span>${escHtml(d)}</span></div>`
+          )
+          .join("") +
+        `<div class="ku-phone-card" style="border-left:3px solid ${c.color};${dark ? "background:#0f2542;border-color:#26456c;color:#cbd5e1;" : ""}"><strong style="${dark ? "color:#7dd3fc!important;" : ""}">Android ${c.tgtSdk === "35" ? "15" : "14"} Build</strong><span>${escHtml(c.pkg)} · v${escHtml(c.version)} (${c.signMode})</span></div>`;
     }
 
-    const out = document.getElementById("ma-code-out");
-    if (out) {
-      out.textContent = getActiveCode(c).code;
+    if (nav) {
+      nav.style.background = dark ? "#0b1c33" : "#ffffff";
+      nav.style.borderTopColor = dark ? "#1e3a5f" : "#e2e8f0";
+      nav.innerHTML = screens
+        .slice(0, 5)
+        .map(
+          (t, i) =>
+            `<button type="button" class="ma-phone-nav-btn" data-ma-tab="${i}" style="color:${i === activeScreenIdx ? c.color : dark ? "#cbd5e1" : "#475569"};${i === activeScreenIdx ? "background:rgba(2,132,199,0.12);" : ""}">${escHtml(t)}</button>`
+        )
+        .join("");
+      nav.querySelectorAll("[data-ma-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeScreenIdx = Number(btn.getAttribute("data-ma-tab")) || 0;
+          renderPhone();
+        });
+      });
     }
   }
 
-  function loadSaved() {
+  function runBuildPopup(modeTitle, subText, onComplete) {
+    const modal = document.getElementById("ma-build-modal");
+    const titleEl = document.getElementById("ma-build-title");
+    const subEl = document.getElementById("ma-build-sub");
+    const fill = document.getElementById("ma-build-fill");
+    const steps = Array.from(document.querySelectorAll("#ma-build-steps [data-ms]"));
+    const doneActions = document.getElementById("ma-build-done-actions");
+    if (!modal) { if (onComplete) onComplete(); return; }
+
+    if (titleEl) titleEl.textContent = modeTitle;
+    if (subEl) subEl.textContent = subText;
+    if (fill) fill.style.width = "8%";
+    if (doneActions) doneActions.style.display = "none";
+    steps.forEach((s) => (s.className = ""));
+    modal.classList.add("open");
+
+    const timings = [
+      { ms: 260, pct: 22, idx: 0 },
+      { ms: 580, pct: 46, idx: 1 },
+      { ms: 940, pct: 72, idx: 2 },
+      { ms: 1280, pct: 90, idx: 3 },
+      { ms: 1620, pct: 100, idx: 4 }
+    ];
+    timings.forEach((step) => {
+      setTimeout(() => {
+        if (fill) fill.style.width = step.pct + "%";
+        steps.forEach((el, i) => {
+          if (i < step.idx) el.className = "done";
+          else if (i === step.idx) el.className = step.idx === 4 ? "done" : "active";
+          else el.className = "";
+        });
+        if (step.idx === 4) {
+          if (titleEl) titleEl.textContent = "App Build Ready!";
+          if (doneActions) doneActions.style.display = "flex";
+          const badge = document.getElementById("ma-ready-badge");
+          if (badge) badge.textContent = "Built & Ready ✓";
+          if (onComplete) onComplete();
+        }
+      }, step.ms);
+    });
+  }
+
+  function publishDraftToKhatuStore() {
+    const c = readCfg();
+    const preset = PRESETS[c.tpl] || PRESETS.store;
+    if (typeof window.goToPage === "function") window.goToPage("store");
+    setTimeout(() => {
+      document.getElementById("ks-open-admin-btn")?.click();
+      setTimeout(() => {
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+        set("ks-f-slug", slugify(c.name));
+        set("ks-f-name", c.name);
+        set("ks-f-vname", c.version);
+        set("ks-f-vcode", String(c.vcode));
+        set("ks-f-cat", preset.cat);
+        set("ks-f-pkg", c.pkg);
+        set("ks-f-short", c.tagline);
+        set("ks-f-desc", `${c.name} built with KHATU UNIVERSAL Mobile App Studio.\nScreens: ${c.screens.join(", ")}\nFeatures: ${c.feats.join(", ")}`);
+        toast("Draft loaded into KHATU STORE Publisher!");
+      }, 150);
+    }, 260);
+  }
+
+  function renderOsGuide() {
+    const wrap = document.getElementById("ku-os-steps");
+    const badge = document.getElementById("ku-os-prog-badge");
+    if (!wrap) return;
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(OS_KEY) || "{}"); } catch (_) {}
+
+    const doneCount = OS_STEPS.filter((_, i) => Boolean(saved[i])).length;
+    if (badge) badge.textContent = `${doneCount} / ${OS_STEPS.length} Steps Done`;
+
+    wrap.innerHTML = OS_STEPS.map(
+      (st, i) => `<div class="ku-os-step">
+        <div class="ku-os-step-head">
+          <label><input type="checkbox" data-os-step="${i}" ${saved[i] ? "checked" : ""}><span>${escHtml(st.title)}</span></label>
+        </div>
+        <p>${escHtml(st.desc)}</p>
+        <div class="ku-os-cmd-row"><code>${escHtml(st.cmd)}</code><button type="button" data-os-copy="${i}">Copy</button></div>
+      </div>`
+    ).join("");
+
+    wrap.querySelectorAll("[data-os-step]").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const idx = cb.getAttribute("data-os-step");
+        saved[idx] = cb.checked;
+        const s = JSON.stringify(saved);
+        try { localStorage.setItem(OS_KEY, s); } catch (_) {}
+        try { if (typeof window.kuSyncWorkspaceKey === "function") window.kuSyncWorkspaceKey(OS_KEY, s); } catch (_) {}
+        const cnt = OS_STEPS.filter((_, i) => Boolean(saved[i])).length;
+        if (badge) badge.textContent = `${cnt} / ${OS_STEPS.length} Steps Done`;
+      });
+    });
+
+    wrap.querySelectorAll("[data-os-copy]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const st = OS_STEPS[Number(btn.getAttribute("data-os-copy"))];
+        if (!st) return;
+        try {
+          await navigator.clipboard.writeText(st.cmd);
+          btn.textContent = "Copied!";
+          setTimeout(() => (btn.textContent = "Copy"), 1200);
+        } catch (_) {}
+      });
+    });
+  }
+
+  function saveDraft() {
+    const s = JSON.stringify(readCfg());
+    try { localStorage.setItem(BP_KEY, s); } catch (_) {}
+    try { if (typeof window.kuSyncWorkspaceKey === "function") window.kuSyncWorkspaceKey(BP_KEY, s); } catch (_) {}
+    toast("App draft saved!");
+  }
+
+  function loadDraft() {
     try {
       const d = JSON.parse(localStorage.getItem(BP_KEY) || "null");
       if (!d) return;
-      if (d.name && document.getElementById("ma-name")) document.getElementById("ma-name").value = d.name;
-      if (d.tagline && document.getElementById("ma-tagline")) document.getElementById("ma-tagline").value = d.tagline;
-      if (d.pkg && document.getElementById("ma-pkg")) document.getElementById("ma-pkg").value = d.pkg;
-      if (d.tpl && document.getElementById("ma-tpl")) document.getElementById("ma-tpl").value = d.tpl;
-      if (d.color && document.getElementById("ma-color")) document.getElementById("ma-color").value = d.color;
-      if (d.version && document.getElementById("ma-ver")) document.getElementById("ma-ver").value = d.version;
+      const set = (id, v) => { const el = document.getElementById(id); if (el && v != null) el.value = v; };
+      set("ma-name", d.name);
+      set("ma-tagline", d.tagline);
+      set("ma-pkg", d.pkg);
+      set("ma-tpl", d.tpl);
+      set("ma-color", d.color);
+      set("ma-ver", d.version);
+      set("ma-vcode", d.vcode);
+      set("ma-minsdk", d.minSdk);
+      set("ma-tgtsdk", d.tgtSdk);
+      set("ma-sign", d.signMode);
+      if (Array.isArray(d.screens) && d.screens.length >= 2) screens = d.screens.slice(0, 6);
       if (Array.isArray(d.feats)) {
         document.querySelectorAll("[data-ma-feat]").forEach((cb) => {
           cb.checked = d.feats.includes(cb.getAttribute("data-ma-feat"));
@@ -278,53 +474,92 @@ ${t.cards.map((card) => `          Card(child: ListTile(title: Text('${card.titl
     } catch (_) {}
   }
 
+  function applyTopic(topicText) {
+    const gen = inferFromTopic(topicText);
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    set("ma-name", gen.name);
+    set("ma-tagline", gen.tagline);
+    set("ma-pkg", gen.pkg);
+    set("ma-tpl", gen.tpl);
+    set("ma-color", gen.color);
+    screens = [...gen.screens];
+    activeScreenIdx = 0;
+    document.querySelectorAll("[data-ma-feat]").forEach((cb) => {
+      cb.checked = gen.feats.includes(cb.getAttribute("data-ma-feat"));
+    });
+    runBuildPopup(
+      "Generating App From Your Topic...",
+      `Building "${gen.name}" screens, navigation, permissions & APK blueprint...`,
+      () => {
+        renderScreensList();
+        renderPhone();
+        saveDraft();
+      }
+    );
+  }
+
   function init() {
     if (!document.getElementById("page-mobile-studio")) return;
-    loadSaved();
+    loadDraft();
 
-    ["ma-name", "ma-tagline", "ma-pkg", "ma-tpl", "ma-color", "ma-ver"].forEach((id) => {
-      document.getElementById(id)?.addEventListener("input", render);
-      document.getElementById(id)?.addEventListener("change", render);
+    ["ma-name", "ma-tagline", "ma-pkg", "ma-tpl", "ma-color", "ma-ver", "ma-vcode", "ma-minsdk", "ma-tgtsdk", "ma-sign"].forEach((id) => {
+      document.getElementById(id)?.addEventListener("input", renderPhone);
+      document.getElementById(id)?.addEventListener("change", renderPhone);
     });
-    document.querySelectorAll("[data-ma-feat]").forEach((cb) => cb.addEventListener("change", render));
+    document.querySelectorAll("[data-ma-feat]").forEach((cb) => cb.addEventListener("change", renderPhone));
 
-    document.querySelectorAll("[data-ma-codetab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeCodeTab = btn.getAttribute("data-ma-codetab") || "kotlin";
-        document.querySelectorAll("[data-ma-codetab]").forEach((b) => b.classList.toggle("active", b === btn));
-        render();
+    document.getElementById("ma-create-app-btn")?.addEventListener("click", () => {
+      const val = (document.getElementById("ma-topic-input")?.value || "").trim();
+      if (!val) {
+        toast("Enter an app topic first (e.g., Grocery Store App)!");
+        document.getElementById("ma-topic-input")?.focus();
+        return;
+      }
+      applyTopic(val);
+    });
+
+    document.querySelectorAll("[data-ma-topic]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const topic = chip.getAttribute("data-ma-topic") || "";
+        const inp = document.getElementById("ma-topic-input");
+        if (inp) inp.value = topic;
+        applyTopic(topic);
       });
     });
 
-    document.getElementById("ma-copy-code")?.addEventListener("click", async () => {
-      const { code, file } = getActiveCode(readCfg());
-      try {
-        await navigator.clipboard.writeText(code);
-        if (typeof window.showToast === "function") window.showToast(file + " copied!");
-      } catch (_) {}
+    document.getElementById("ma-add-screen-btn")?.addEventListener("click", () => {
+      const inp = document.getElementById("ma-new-screen");
+      const name = (inp?.value || "").trim().slice(0, 14);
+      if (!name) return;
+      if (screens.length >= 5) {
+        toast("Max 5 bottom-nav screens for clean mobile UX.");
+        return;
+      }
+      screens.push(name);
+      if (inp) inp.value = "";
+      renderScreensList();
+      renderPhone();
     });
 
-    document.getElementById("ma-dl-code")?.addEventListener("click", () => {
-      const { code, file } = getActiveCode(readCfg());
-      const blob = new Blob([code], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = file;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      if (typeof window.showToast === "function") window.showToast("Downloaded " + file);
+    document.getElementById("ma-build-apk-btn")?.addEventListener("click", () => {
+      const c = readCfg();
+      runBuildPopup(
+        "Building APK Project Package...",
+        `Compiling blueprint for ${c.name} (API ${c.tgtSdk}, ${c.signMode})...`,
+        () => saveDraft()
+      );
     });
-
-    document.getElementById("ma-save-bp")?.addEventListener("click", () => {
-      const cfg = readCfg();
-      const s = JSON.stringify(cfg);
-      try { localStorage.setItem(BP_KEY, s); } catch (_) {}
-      try { if (typeof window.kuSyncWorkspaceKey === "function") window.kuSyncWorkspaceKey(BP_KEY, s); } catch (_) {}
-      if (typeof window.showToast === "function") window.showToast("App Blueprint saved!");
+    document.getElementById("ma-dl-bundle-btn")?.addEventListener("click", downloadBundle);
+    document.getElementById("ma-modal-dl-btn")?.addEventListener("click", downloadBundle);
+    document.getElementById("ma-modal-close-btn")?.addEventListener("click", () => {
+      document.getElementById("ma-build-modal")?.classList.remove("open");
     });
+    document.getElementById("ma-modal-store-btn")?.addEventListener("click", () => {
+      document.getElementById("ma-build-modal")?.classList.remove("open");
+      publishDraftToKhatuStore();
+    });
+    document.getElementById("ma-publish-store")?.addEventListener("click", publishDraftToKhatuStore);
+    document.getElementById("ma-save-bp")?.addEventListener("click", saveDraft);
 
     document.getElementById("ma-request-apk")?.addEventListener("click", () => {
       const c = readCfg();
@@ -334,13 +569,15 @@ ${t.cards.map((card) => `          Card(child: ListTile(title: Text('${card.titl
         const msg = document.getElementById("cf-msg");
         if (sel) sel.value = "Mobile App";
         if (msg) {
-          msg.value = `Mobile App Build Request\nApp Name: ${c.name}\nPackage: ${c.pkg}\nVersion: ${c.version}\nTemplate: ${c.tpl}\nTheme Color: ${c.color}\nFeatures: ${c.feats.join(", ") || "Standard"}\nTagline: ${c.tagline}`;
+          msg.value = `Signed APK Build Request\nApp Name: ${c.name}\nPackage: ${c.pkg}\nVersion: ${c.version} (${c.vcode})\nSDK: ${c.minSdk} -> ${c.tgtSdk} (${c.signMode})\nScreens: ${c.screens.join(", ")}\nFeatures: ${c.feats.join(", ")}\nTagline: ${c.tagline}`;
           msg.focus();
         }
       }, 250);
     });
 
-    render();
+    renderScreensList();
+    renderPhone();
+    renderOsGuide();
   }
 
   if (document.readyState === "loading") {

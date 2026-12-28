@@ -1314,4 +1314,308 @@ body.ku-agent-open #ku-scroll-top {
   #ku-guardian-pill { left: 10px; bottom: 14px; padding: 7px 10px; font-size: 0.7rem; }
 }
 
+/* ==========================================================================
+   15. HIDE 100-AGENTS PILL, CIRCULAR PROFILE AVATAR + CRISP DROPDOWN,
+       TOPIC-TO-APP BUILDER, APK MODAL, STORE BRIDGE & CUSTOM ANDROID OS GUIDE
+   ========================================================================== */
+
+/* A. Hide "100 Agents · Active" pill completely from public website */
+#ku-guardian-pill {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* B. Fixed circular profile avatar button (never stretches with long names!) */
+#profile-toggle.profile-chip,
+.profile-chip {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  max-width: 38px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%) !important;
+  border: 2px solid rgba(125, 211, 252, 0.7) !important;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25) !important;
+  cursor: pointer !important;
+}
+#profile-toggle.profile-chip:hover {
+  transform: scale(1.05) !important;
+  border-color: #38bdf8 !important;
+}
+#profile-toggle .profile-label,
+.profile-chip .profile-label {
+  display: none !important;
+}
+#profile-toggle .profile-avatar,
+.profile-chip .profile-avatar {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 50% !important;
+  margin: 0 !important;
+  object-fit: cover !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  font-size: 0.95rem !important;
+}
+
+/* C. Ultra-crisp contrast inside #profile-menu dropdown box (Bright & Dark modes!) */
+#profile-menu.profile-menu,
+html:not(.ku-dark-mode) #profile-menu.profile-menu,
+html.ku-dark-mode #profile-menu.profile-menu {
+  background: #0b1c33 !important;
+  color: #f8fafc !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.42) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 20px 50px rgba(2, 6, 23, 0.55) !important;
+  padding: 12px !important;
+  min-width: 232px !important;
+  z-index: 9990 !important;
+}
+#profile-menu .pm-head {
+  border-bottom: 1px solid rgba(125, 211, 252, 0.22) !important;
+  padding-bottom: 8px !important;
+  margin-bottom: 8px !important;
+}
+#profile-menu .pm-name {
+  color: #ffffff !important;
+  font-size: 0.94rem !important;
+  font-weight: 800 !important;
+}
+#profile-menu .pm-sub {
+  color: #bae6fd !important;
+  font-size: 0.75rem !important;
+}
+#profile-menu .pm-plan-box {
+  background: #132d4f !important;
+  border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  border-radius: 10px !important;
+  padding: 8px 10px !important;
+  margin-bottom: 8px !important;
+}
+#profile-menu .pm-plan-box strong {
+  color: #7dd3fc !important;
+  font-size: 0.78rem !important;
+  display: block !important;
+}
+#profile-menu .pm-plan-box span {
+  color: #e2e8f0 !important;
+  font-size: 0.74rem !important;
+}
+#profile-menu .pm-btn {
+  width: 100% !important;
+  text-align: left !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  border-radius: 10px !important;
+  padding: 8px 11px !important;
+  margin-top: 5px !important;
+  font-weight: 700 !important;
+  font-size: 0.82rem !important;
+  cursor: pointer !important;
+}
+#profile-menu .pm-btn:hover {
+  background: #0284c7 !important;
+  border-color: #38bdf8 !important;
+  color: #ffffff !important;
+}
+#profile-menu #pm-logout,
+#profile-menu #pm-switch {
+  background: rgba(220, 38, 38, 0.16) !important;
+  border-color: rgba(248, 113, 113, 0.42) !important;
+  color: #fecaca !important;
+}
+#profile-menu #pm-logout:hover,
+#profile-menu #pm-switch:hover {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+/* D. Mobile App Studio — Topic Builder, Screen Manager, Build Popup & OS Guide */
+.ma-topic-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.09) 0%, rgba(13, 148, 136, 0.09) 100%);
+  border: 1.5px solid var(--ku-ice-border-strong);
+  margin-bottom: 16px;
+}
+.ma-topic-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ma-topic-row input {
+  flex: 1;
+  min-width: 220px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--ku-ice-border-strong);
+  background: var(--ku-ice-surface);
+  color: var(--ku-ice-ink);
+  font-size: 0.92rem;
+}
+.ma-topic-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ma-topic-chip {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--ku-ice-border-strong);
+  background: var(--ku-ice-surface);
+  color: var(--ku-glacier);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ma-topic-chip:hover { background: var(--ku-glacier); color: #ffffff; }
+.ma-screens-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ma-screen-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--ku-ice-surface-soft);
+  border: 1px solid var(--ku-ice-border-strong);
+  color: var(--ku-ice-ink);
+  font-size: 0.77rem;
+  font-weight: 700;
+}
+.ma-screen-pill button {
+  background: transparent; border: none; color: #ef4444;
+  font-weight: 900; cursor: pointer; padding: 0 2px; line-height: 1;
+}
+.ma-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ku-ice-border);
+}
+.ma-phone-nav-btn {
+  background: transparent; border: none; font-family: inherit;
+  font-size: 0.68rem; font-weight: 700; cursor: pointer;
+  padding: 4px 6px; border-radius: 8px;
+}
+
+/* Coding Generation Popup Modal */
+#ma-build-modal {
+  position: fixed; inset: 0; z-index: 10060;
+  background: rgba(2, 8, 23, 0.76);
+  display: none; align-items: center; justify-content: center;
+  padding: 16px;
+}
+#ma-build-modal.open { display: flex; }
+.ma-build-card {
+  width: min(500px, 100%);
+  border-radius: 22px;
+  padding: 24px;
+  background: #0b1c33 !important;
+  color: #f8fafc !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+}
+.ma-build-card h3 { margin: 0 0 6px; color: #ffffff !important; font-size: 1.18rem; }
+.ma-build-card p { margin: 0 0 14px; color: #cbd5e1 !important; font-size: 0.85rem; }
+.ma-build-track {
+  height: 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden; margin-bottom: 14px;
+}
+.ma-build-fill {
+  height: 100%; width: 0%; border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #14b8a6);
+  transition: width 0.35s ease;
+}
+.ma-build-steps {
+  display: flex; flex-direction: column; gap: 6px;
+  font-size: 0.82rem; color: #94a3b8;
+  margin-bottom: 16px;
+}
+.ma-build-steps .done { color: #4ade80; font-weight: 700; }
+.ma-build-steps .active { color: #38bdf8; font-weight: 700; }
+
+/* Smart Bridge Banner (Store <-> App Studio) */
+.ku-smart-bridge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 13px 16px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.1), rgba(13, 148, 136, 0.1));
+  border: 1px solid var(--ku-ice-border-strong);
+  margin-bottom: 16px;
+}
+.ku-smart-bridge strong { color: var(--ku-ice-ink); }
+.ku-smart-bridge span { font-size: 0.82rem; color: var(--ku-ice-muted); }
+
+/* Custom Android OS Step-by-Step Guide */
+.ku-os-guide {
+  margin-top: 24px;
+  padding: 20px;
+  border-radius: 22px;
+  background: var(--ku-ice-surface);
+  border: 1px solid var(--ku-ice-border-strong);
+  box-shadow: var(--ku-ice-shadow);
+}
+.ku-os-arch {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  margin: 12px 0 18px;
+}
+.ku-os-layer {
+  padding: 7px 13px; border-radius: 10px;
+  background: linear-gradient(135deg, #0b2545, #0369a1);
+  color: #f0f9ff; font-size: 0.78rem; font-weight: 800;
+}
+.ku-os-steps { display: flex; flex-direction: column; gap: 10px; }
+.ku-os-step {
+  border-radius: 14px;
+  border: 1px solid var(--ku-ice-border);
+  background: var(--ku-ice-surface-soft);
+  padding: 12px 14px;
+}
+.ku-os-step-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+}
+.ku-os-step-head label {
+  display: flex; align-items: center; gap: 9px;
+  font-weight: 800; font-size: 0.9rem; color: var(--ku-ice-ink); cursor: pointer;
+}
+.ku-os-step-head input { width: 17px; height: 17px; accent-color: #0d9488; }
+.ku-os-step p { margin: 6px 0 8px; font-size: 0.82rem; color: var(--ku-ice-muted); line-height: 1.48; }
+.ku-os-cmd-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; background: #061224; color: #bae6fd;
+  padding: 8px 11px; border-radius: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.76rem; overflow-x: auto;
+}
+.ku-os-cmd-row button {
+  flex-shrink: 0; background: #0284c7; color: #ffffff;
+  border: none; border-radius: 7px; padding: 4px 9px;
+  font-size: 0.7rem; font-weight: 800; cursor: pointer;
+}
+.ku-os-warn {
+  margin-top: 14px; padding: 11px 14px; border-radius: 12px;
+  background: rgba(245, 158, 11, 0.12);
+  border-left: 3px solid #f59e0b;
+  font-size: 0.79rem; color: var(--ku-ice-ink);
+}
+
+
 
