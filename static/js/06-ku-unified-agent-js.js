@@ -174,9 +174,61 @@
     }catch(_){ return { saved: false }; }
   }
 
+  function kuHasValidKey(model) {
+    if (!model || model === "builtin" || model === "khatu") return true;
+    const keys = getKeys();
+    return String(keys[model] || "").trim().length >= 8;
+  }
+  function kuSyncByokLockUI() {
+    const banner = document.getElementById("ku-byok-lock-banner");
+    const msgEl = document.getElementById("ku-byok-lock-msg");
+    const inp = document.getElementById("kua-input");
+    const sendBtn = document.getElementById("kua-send-btn");
+    const isExt = activeModel !== "builtin";
+    const missingKey = isExt && !kuHasValidKey(activeModel);
+    const barOut = !isExt && typeof window.kuGetBuildRemaining === "function" && window.kuGetBuildRemaining("khatu") <= 0;
+    const locked = missingKey || barOut;
+
+    if (banner) banner.classList.toggle("show", locked);
+    if (msgEl) {
+      if (missingKey) {
+        msgEl.innerHTML = `<strong>${MODEL_NAMES[activeModel] || activeModel.toUpperCase()} Locked:</strong> Enter, connect &amp; save your own API key before chatting. You can also switch back to <strong>KHATU Built-in</strong>.`;
+      } else if (barOut) {
+        msgEl.innerHTML = `<strong>KHATU Build Closed (Green Bar Empty · 0/20):</strong> Build quota is finished for this session. Connect your own <strong>Claude / ChatGPT / Gemini</strong> API key to continue building.`;
+      }
+    }
+    if (inp) {
+      inp.disabled = locked;
+      inp.placeholder = missingKey
+        ? `Connect & save ${MODEL_NAMES[activeModel] || activeModel} API key above to chat...`
+        : (barOut ? "KHATU Build closed (green bar finished)..." : "Build new OR request edits (e.g. 'change background to blue' or 'add login form')...");
+    }
+    if (sendBtn) sendBtn.disabled = locked;
+  }
+  window.kuSyncByokLockUI = kuSyncByokLockUI;
+
   async function runUnifiedBuild(prompt, forcedTpl){
     const stream = document.getElementById("kua-chat-stream");
     if(!stream) return;
+
+    // Strict BYOK Gate: block Claude / ChatGPT / Gemini until API key is connected & saved
+    if (activeModel !== "builtin" && !kuHasValidKey(activeModel)) {
+      kuSyncByokLockUI();
+      document.getElementById("kua-key-drawer")?.classList.add("open");
+      if (typeof window.showToast === "function") {
+        window.showToast(`Connect & save your ${MODEL_NAMES[activeModel] || activeModel} API key first!`);
+      }
+      return;
+    }
+    // KHATU Build Green Bar Gate: close KHATU Build when green bar hits 0
+    if (activeModel === "builtin" && typeof window.kuGetBuildRemaining === "function" && window.kuGetBuildRemaining("khatu") <= 0) {
+      kuSyncByokLockUI();
+      if (typeof window.showToast === "function") {
+        window.showToast("KHATU Build closed — green bar finished!");
+      }
+      return;
+    }
+
     const u = document.createElement("div");
     u.className = "kua-msg user";
     u.textContent = prompt;
@@ -191,7 +243,7 @@
       <span class="kua-step" data-s="4">4. Snapshot</span>
     </div>
     <div style="height:6px;width:100%;background:var(--kua-chip);border-radius:99px;overflow:hidden;margin:6px 0 8px;">
-      <div class="kua-prog-bar" style="height:100%;width:12%;background:var(--kua-text);transition:width 0.6s ease;"></div>
+      <div class="kua-prog-bar" style="height:100%;width:12%;background:linear-gradient(90deg,#0284c7,#0d9488);transition:width 0.35s ease;"></div>
     </div>
     <div class="kua-build-note" style="font-size:0.78rem;color:var(--kua-muted);">Analyzing requirements with <b>${MODEL_NAMES[activeModel]}</b>...</div>`;
     stream.appendChild(b);
@@ -218,7 +270,7 @@
       engineNote = "Live Edit (" + edRes.summary + ")";
     }
 
-    await new Promise(r=>setTimeout(r, 1800));
+    await new Promise(r=>setTimeout(r, 320));
     b.querySelector(".kua-prog-bar").style.width="38%";
     mark(2, "Generating responsive HTML / CSS / JS structure...");
 
@@ -227,40 +279,54 @@
     if(activeModel !== "builtin" && userKey){
       try{
         const sys = editing ? "Modify this existing HTML document according to the user change request and return ONLY the updated complete HTML document (no markdown fences)." : "Return ONLY a single complete self-contained HTML document (no markdown fences) for the user request.";
+        let resp, data, txt = "";
         if(activeModel === "gemini"){
-          const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(userKey), {
+          resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(userKey), {
             method:"POST", headers:{"Content-Type":"application/json"},
             body: JSON.stringify({ contents:[{ parts:[{ text: sys + (editing ? "\n\nCurrent HTML:\n" + lastCode + "\n\nRequested Change: " + prompt : "\n\nRequest: " + prompt) }] }] })
           });
-          const data = await resp.json();
-          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-          if(txt.includes("<html") || txt.includes("<!DOCTYPE")) finalCode = txt.replace(/^```html?|```$/gim,"").trim();
+          data = await resp.json().catch(()=>({}));
+          if (!resp.ok) throw new Error(data?.error?.message || ("Gemini API HTTP " + resp.status));
+          txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
         } else if(activeModel === "chatgpt"){
-          const resp = await fetch("https://api.openai.com/v1/chat/completions", {
+          resp = await fetch("https://api.openai.com/v1/chat/completions", {
             method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+userKey},
             body: JSON.stringify({ model:"gpt-4o-mini", messages:[{role:"system",content:sys},{role:"user",content:prompt}] })
           });
-          const data = await resp.json();
-          const txt = data?.choices?.[0]?.message?.content || "";
-          if(txt.includes("<html") || txt.includes("<!DOCTYPE")) finalCode = txt.replace(/^```html?|```$/gim,"").trim();
+          data = await resp.json().catch(()=>({}));
+          if (!resp.ok) throw new Error(data?.error?.message || ("OpenAI API HTTP " + resp.status));
+          txt = data?.choices?.[0]?.message?.content || "";
         } else if(activeModel === "claude"){
-          const resp = await fetch("https://api.anthropic.com/v1/messages", {
+          resp = await fetch("https://api.anthropic.com/v1/messages", {
             method:"POST", headers:{"Content-Type":"application/json","x-api-key":userKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
             body: JSON.stringify({ model:"claude-3-5-sonnet-latest", max_tokens:2048, system:sys, messages:[{role:"user",content:prompt}] })
           });
-          const data = await resp.json();
-          const txt = data?.content?.[0]?.text || "";
-          if(txt.includes("<html") || txt.includes("<!DOCTYPE")) finalCode = txt.replace(/^```html?|```$/gim,"").trim();
+          data = await resp.json().catch(()=>({}));
+          if (!resp.ok) throw new Error(data?.error?.message || ("Anthropic API HTTP " + resp.status));
+          txt = data?.content?.[0]?.text || "";
         }
-      }catch(_){
-        engineNote = "Built safely with KHATU Built-in Engine";
+        if(txt.includes("<html") || txt.includes("<!DOCTYPE")) {
+          finalCode = txt.replace(/^```html?|```$/gim,"").trim();
+        } else if (txt.trim()) {
+          engineNote = MODEL_NAMES[activeModel] + " (text reply shown)";
+        }
+      }catch(err){
+        const errBox = document.createElement("div");
+        errBox.style.cssText = "padding:10px 12px;border-radius:10px;background:rgba(220,38,38,0.14);border:1px solid rgba(239,68,68,0.5);color:#fca5a5;font-size:0.82rem;margin-top:8px;";
+        errBox.textContent = "API Error (" + MODEL_NAMES[activeModel] + "): " + String((err && err.message) || "Request failed. Check your API key & network.");
+        b.querySelector(".kua-prog-bar").style.width = "100%";
+        b.querySelector(".kua-prog-bar").style.background = "#dc2626";
+        mark(4, "Request blocked — check your API key.");
+        b.appendChild(errBox);
+        stream.scrollTop = stream.scrollHeight;
+        return;
       }
     }
 
-    await new Promise(r=>setTimeout(r, 2100));
+    await new Promise(r=>setTimeout(r, 380));
     b.querySelector(".kua-prog-bar").style.width="72%";
     mark(3, "Running security &amp; layout check...");
-    await new Promise(r=>setTimeout(r, 1600));
+    await new Promise(r=>setTimeout(r, 260));
     b.querySelector(".kua-prog-bar").style.width="92%";
     mark(4, "Rendering live interactive snapshot...");
     runPreviewWithConsole(finalCode);
@@ -366,25 +432,44 @@
         if(activeLbl) activeLbl.textContent = MODEL_NAMES[m] + " Active";
         if(m === "builtin"){
           drawer.classList.remove("open");
-          if(keyStatus) keyStatus.textContent = "Black & White Studio";
+          if(keyStatus) keyStatus.textContent = "KHATU Built-in Studio";
         } else {
           const keys = getKeys();
           if(keyLbl) keyLbl.textContent = MODEL_NAMES[m] + " API Key:";
           if(keyInp) keyInp.value = keys[m] || "";
           drawer.classList.add("open");
-          if(keyStatus) keyStatus.textContent = keys[m] ? "Connected ✓" : "Enter key to connect";
+          if(keyStatus) keyStatus.textContent = kuHasValidKey(m) ? "Connected ✓" : "Enter & save key to chat";
         }
+        kuSyncByokLockUI();
       };
     });
     document.getElementById("kua-key-save")?.addEventListener("click", ()=>{
-      const keys = getKeys(); keys[activeModel] = (keyInp?.value || "").trim(); saveKeys(keys);
-      if(keyStatus) keyStatus.textContent = keys[activeModel] ? "Connected ✓" : "No key entered";
-      drawer.classList.remove("open");
+      const keys = getKeys();
+      const val = (keyInp?.value || "").trim();
+      if (val && val.length < 8) {
+        if(keyStatus) keyStatus.textContent = "Key looks too short (min 8 chars)";
+        return;
+      }
+      keys[activeModel] = val;
+      saveKeys(keys);
+      if(keyStatus) keyStatus.textContent = kuHasValidKey(activeModel) ? "Connected ✓" : "No key entered";
+      if (kuHasValidKey(activeModel)) drawer.classList.remove("open");
+      kuSyncByokLockUI();
     });
     document.getElementById("kua-key-clear")?.addEventListener("click", ()=>{
       const keys = getKeys(); delete keys[activeModel]; saveKeys(keys);
       if(keyInp) keyInp.value = ""; if(keyStatus) keyStatus.textContent = "Disconnected";
+      kuSyncByokLockUI();
     });
+    document.getElementById("ku-byok-connect-btn")?.addEventListener("click", ()=>{
+      drawer?.classList.add("open");
+      keyInp?.focus();
+    });
+    document.getElementById("ku-byok-builtin-btn")?.addEventListener("click", ()=>{
+      const bChip = document.querySelector('.kua-model-chip[data-kua-model="builtin"]');
+      if (bChip) bChip.click();
+    });
+    kuSyncByokLockUI();
 
     // AI Chat Composer
     const inp = document.getElementById("kua-input");

@@ -202,8 +202,8 @@ def test_notebook_pro_google_ai_faq_process_and_support():
     assert "ku-gem-url" in home
     assert "ku-sup-topic-chips" in home
     assert "ku-sup-open-ai" in home
-    assert "/static/js/lab-notebook-pro.js?v=8" in home
-    assert "/static/css/winter-theme.css?v=8" in home
+    assert "/static/js/lab-notebook-pro.js?v=9" in home
+    assert "/static/css/winter-theme.css?v=9" in home
     assert "Christmas Special" not in home
     assert client.get("/static/js/lab-notebook-pro.js").status_code == 200
 
@@ -223,5 +223,26 @@ def test_header_decluttered_services_store_and_session_restore():
     assert 'authMode:"guest"' in chunk3
     assert 'authMode:"skipped"' in chunk3
     assert "/api/auth/me" in chunk3
+
+
+def test_v9_guardian_appstudio_byok_and_fixes():
+    home = client.get("/").text
+    assert 'data-kusvcfilter="ai">AI<' in home
+    assert 'AI &amp; Dev' not in home
+    assert 'id="page-mobile-studio"' in home
+    assert 'data-go="appstudio"' in home
+    assert 'id="ku-byok-lock-banner"' in home
+    assert 'id="ku-guardian-pill"' in home
+    assert 'id="ku-guardian-modal"' in home
+    assert 'id="ku-bug-heal-btn"' in home
+    assert client.get("/static/js/ku-guardian-100.js").status_code == 200
+    assert client.get("/static/js/mobile-app-studio.js").status_code == 200
+    css = client.get("/static/css/winter-theme.css").text
+    assert "body.ku-ai-open #ku-wa-float-btn" in css
+    assert "scrollbar-gutter: stable" in css
+    agent_js = client.get("/static/js/06-ku-unified-agent-js.js").text
+    assert "kuSyncByokLockUI" in agent_js
+    assert "kuHasValidKey" in agent_js
+
 
 

@@ -1034,3 +1034,284 @@ html.ku-dark-mode #ai-panel .ai-msg.bot {
   color: #ffffff !important;
 }
 
+/* ==========================================================================
+   14. ANTI-SHAKE SMOOTH LOAD, WA HIDE, PROFILE MODALS, AGENT, GUARDIAN & APP STUDIO
+   ========================================================================== */
+
+/* A. Eliminate refresh shake, layout shift, and jarring load animations */
+html {
+  overflow-x: clip !important;
+  scrollbar-gutter: stable !important;
+  scroll-behavior: auto !important;
+}
+body {
+  background-attachment: scroll !important;
+  overflow-x: clip !important;
+}
+.ku-new-until-2028,
+.ku-gold-pulse,
+.ku-err-shake,
+.ku-float-orn,
+.ku-splash-bot,
+#svc-golden-guard,
+.ku-gg-card,
+[class*="pulse"],
+[class*="orn"] {
+  animation: none !important;
+}
+.cf-gate-card.shake {
+  animation: none !important;
+}
+
+/* B. Hide WhatsApp floating button smoothly while AI Support Chat is open */
+body.ku-ai-open #ku-wa-float-btn,
+body.ku-ai-open #ku-scroll-top {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(12px) scale(0.92) !important;
+  transition: opacity 0.18s ease, transform 0.18s ease !important;
+}
+body.ku-agent-open #ku-wa-float-btn,
+body.ku-agent-open #ai-fab,
+body.ku-agent-open #ku-scroll-top {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* C. KHATU Build / Coding Agent — bright visible icon badge (never black-on-black!) */
+#ku-agent-window .kua-bot-badge,
+#ku-agent-window.kua-light .kua-bot-badge,
+#ku-agent-window:not(.kua-light) .kua-bot-badge {
+  background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(186, 230, 253, 0.55) !important;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35) !important;
+}
+#ku-agent-window .kua-bot-badge svg,
+#ku-agent-window.kua-light .kua-bot-badge svg {
+  stroke: #ffffff !important;
+  color: #ffffff !important;
+}
+#ku-agent-window .kua-bot-badge circle,
+#ku-agent-window.kua-light .kua-bot-badge circle {
+  fill: #ffffff !important;
+}
+
+/* D. Bullet-proof crisp contrast inside ALL Profile & dark modals */
+#ku-editprof-modal .ku-ep-card,
+#ku-aitrain-modal .ku-v3-card,
+#ku-myagent-modal .ku-v3-card,
+#ku-terms-modal .ku-v3-card,
+#kua-addmodel-modal .kua-addmodel-card,
+#ku-gg-modal .ku-gg-card,
+#ku-live-support-modal .ku-aq-card,
+#ku-quick-edit-modal .ku-aq-card,
+#ku-guardian-modal .ku-g-card {
+  background: #0b1c33 !important;
+  color: #f8fafc !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.38) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55) !important;
+}
+#ku-editprof-modal h3, #ku-editprof-modal label, #ku-editprof-modal strong,
+#ku-aitrain-modal h3, #ku-aitrain-modal label, #ku-aitrain-modal strong,
+#ku-myagent-modal h3, #ku-myagent-modal label, #ku-myagent-modal strong,
+#ku-terms-modal h3, #ku-terms-modal label, #ku-terms-modal strong,
+#kua-addmodel-modal h3, #kua-addmodel-modal label, #kua-addmodel-modal strong,
+#ku-gg-modal h3, #ku-gg-modal label, #ku-gg-modal strong,
+#ku-live-support-modal h3, #ku-live-support-modal h4,
+#ku-quick-edit-modal h3, #ku-quick-edit-modal h4,
+#ku-guardian-modal h3, #ku-guardian-modal strong {
+  color: #ffffff !important;
+}
+#ku-editprof-modal p, #ku-aitrain-modal p, #ku-myagent-modal p,
+#ku-terms-modal .ku-terms-scroll, #kua-addmodel-modal p,
+#ku-gg-modal p, #ku-guardian-modal p {
+  color: #dbeafe !important;
+}
+#ku-editprof-modal input, #ku-editprof-modal textarea,
+#ku-aitrain-modal input, #ku-aitrain-modal select, #ku-aitrain-modal textarea,
+#ku-myagent-modal input, #kua-addmodel-modal input,
+#ku-quick-edit-modal textarea, #ku-live-support-modal input {
+  background: #0f2542 !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(125, 211, 252, 0.38) !important;
+}
+#ku-myagent-log { color: #e2e8f0 !important; background: #061224 !important; }
+#ku-prof-db-bar, #ku-db-sync-bar {
+  background: #0b1c33 !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+}
+#ku-prof-db-bar *, #ku-db-sync-bar * { color: #f8fafc !important; }
+
+/* E. Strict BYOK lock banner inside AI Coding Agent */
+#ku-byok-lock-banner {
+  margin: 10px 12px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: rgba(220, 38, 38, 0.14);
+  border: 1.5px solid rgba(239, 68, 68, 0.55);
+  color: #fecaca;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  display: none;
+}
+#ku-byok-lock-banner.show { display: flex; flex-direction: column; gap: 8px; }
+#ku-agent-window.kua-light #ku-byok-lock-banner {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: #f87171;
+}
+#ku-byok-lock-banner strong { color: inherit !important; }
+#kua-input:disabled, #kua-send-btn:disabled {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+}
+.ku-aq-track {
+  height: 8px !important;
+  min-width: 110px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.18) !important;
+  overflow: hidden !important;
+}
+.ku-aq-fill {
+  height: 100% !important;
+  border-radius: 999px !important;
+  background: #22c55e !important;
+  transition: width 0.25s ease, background 0.25s ease !important;
+}
+
+/* F. 100-Check Auto-Heal Guardian Engine Pill & Modal */
+#ku-guardian-pill {
+  position: fixed;
+  left: 14px;
+  bottom: 18px;
+  z-index: 9940;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  background: #0b1c33;
+  color: #f0f9ff;
+  border: 1.5px solid rgba(52, 211, 153, 0.55);
+  box-shadow: 0 8px 22px rgba(2, 6, 23, 0.28);
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+#ku-guardian-pill .ku-g-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+}
+#ku-guardian-modal {
+  position: fixed; inset: 0; z-index: 10050;
+  background: rgba(2, 8, 23, 0.72);
+  display: none; align-items: center; justify-content: center;
+  padding: 16px;
+}
+#ku-guardian-modal.open { display: flex; }
+.ku-g-card {
+  width: min(760px, 100%);
+  max-height: 86vh;
+  overflow-y: auto;
+  border-radius: 22px;
+  padding: 22px;
+  position: relative;
+}
+.ku-g-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.ku-g-squad {
+  padding: 11px 12px;
+  border-radius: 13px;
+  background: #0f2542;
+  border: 1px solid rgba(125, 211, 252, 0.22);
+  font-size: 0.78rem;
+  color: #dbeafe;
+}
+.ku-g-squad strong { display: block; color: #38bdf8 !important; margin-bottom: 3px; }
+.ku-g-squad .ok { color: #4ade80; font-weight: 800; }
+
+/* G. Mobile App Development Studio (#page-mobile-studio) */
+.ku-app-studio-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 340px);
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .ku-app-studio-grid { grid-template-columns: 1fr; }
+}
+.ku-app-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.ku-app-feat-grid {
+  display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px;
+}
+.ku-app-feat-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border-radius: 999px;
+  border: 1px solid var(--ku-ice-border-strong);
+  background: var(--ku-ice-surface-soft);
+  color: var(--ku-ice-ink);
+  font-size: 0.8rem; font-weight: 700; cursor: pointer;
+}
+.ku-app-feat-chip input { margin: 0; accent-color: #0284c7; }
+.ku-phone-frame {
+  width: 280px; max-width: 100%; margin: 0 auto;
+  border-radius: 36px; padding: 12px;
+  background: #0b1220;
+  border: 3px solid #334155;
+  box-shadow: 0 22px 50px rgba(2, 6, 23, 0.35);
+}
+.ku-phone-screen {
+  border-radius: 26px; overflow: hidden;
+  background: #f8fafc; color: #0f172a;
+  min-height: 490px; display: flex; flex-direction: column;
+}
+.ku-phone-status {
+  padding: 8px 16px 6px; font-size: 0.68rem; font-weight: 800;
+  display: flex; justify-content: space-between;
+  color: #ffffff;
+}
+.ku-phone-header {
+  padding: 12px 16px 18px; color: #ffffff;
+}
+.ku-phone-header h4 { margin: 0; font-size: 1.05rem; color: #ffffff !important; }
+.ku-phone-header p { margin: 3px 0 0; font-size: 0.72rem; color: rgba(255,255,255,0.88) !important; }
+.ku-phone-body {
+  padding: 12px; flex: 1; display: flex; flex-direction: column; gap: 9px;
+}
+.ku-phone-card {
+  padding: 10px 12px; border-radius: 14px;
+  background: #ffffff; border: 1px solid #e2e8f0;
+  font-size: 0.76rem; color: #0f172a;
+}
+.ku-phone-card strong { display: block; font-size: 0.82rem; color: #0f172a !important; }
+.ku-phone-nav {
+  display: flex; justify-content: space-around;
+  padding: 10px 8px; background: #ffffff;
+  border-top: 1px solid #e2e8f0; font-size: 0.68rem; font-weight: 700; color: #475569;
+}
+.ku-code-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.ku-code-out {
+  width: 100%; min-height: 260px; box-sizing: border-box;
+  border-radius: 14px; padding: 14px;
+  background: #061224; color: #bae6fd;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem; line-height: 1.5; white-space: pre; overflow: auto;
+}
+@media (max-width: 640px) {
+  #ku-guardian-pill { left: 10px; bottom: 14px; padding: 7px 10px; font-size: 0.7rem; }
+}
+
+

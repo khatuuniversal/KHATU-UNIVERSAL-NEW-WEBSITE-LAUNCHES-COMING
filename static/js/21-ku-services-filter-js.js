@@ -1,6 +1,6 @@
 (function(){
   const CAT_MAP = {
-    "svc-mobile": ["soon", "platform"],
+    "svc-mobile": ["live", "platform"],
     "svc-ai": ["live", "ai"],
     "svc-lab": ["live", "lab"],
     "svc-tools": ["live", "lab"],

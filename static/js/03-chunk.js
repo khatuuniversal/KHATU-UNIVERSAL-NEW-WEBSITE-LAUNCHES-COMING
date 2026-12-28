@@ -224,15 +224,17 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
       process: "FAQ & Process / KHATU UNIVERSAL OFFICIAL WEBSITE",
       faq: "FAQ & Process / KHATU UNIVERSAL OFFICIAL WEBSITE",
       store: "KHATU STORE — Official Apps / KHATU UNIVERSAL",
+      appstudio: "Mobile App Studio / KHATU UNIVERSAL",
       contact: "Support & Contact / KHATU UNIVERSAL OFFICIAL WEBSITE"
     };
     function goToPage(page, fromHash) {
       if (page === "process") page = "faq";
-      const valid=["home","search","store","profile","services","tools","lab","coder","runner","faq","contact"];
+      const valid=["home","search","store","appstudio","profile","services","tools","lab","coder","runner","faq","contact"];
       const target=valid.includes(page)?page:"home"; state.page=target;
       document.title = PAGE_TITLES[target] || "KHATU UNIVERSAL OFFICIAL WEBSITE";
       if (typeof closeAllDotMenus === "function") closeAllDotMenus();
-      document.querySelectorAll(".page-view").forEach(s=>s.classList.toggle("active",s.id==="page-"+target));
+      const activeDomId = target === "appstudio" ? "page-mobile-studio" : ("page-" + target);
+      document.querySelectorAll(".page-view").forEach(s=>s.classList.toggle("active",s.id===activeDomId));
       document.querySelectorAll("[data-go]").forEach(el=>{ if(el.classList.contains("nav-link")) el.classList.toggle("active",el.getAttribute("data-go")===target); });
       document.getElementById("mobile-drawer").classList.remove("open");
       if(!fromHash && window.location.hash!=="#"+target) history.pushState(null,"","#"+target);
@@ -469,7 +471,7 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
       {title:"Smart Tally Counter",desc:"Count bricks, bags, stock & daily work units",page:"tools",badge:"Counter",tags:"tally counter count bricks bags stock units"},
       {title:"Daily Wage Calculator",desc:"Days × rate + overtime − advance",page:"tools",badge:"Calc",tags:"wage salary overtime advance calculator labour"},
       {title:"E-Commerce Sector",desc:"Dedicated shopping sector (Coming Soon)",page:"services",scroll:"svc-ecommerce",badge:"Soon",tags:"ecommerce shop shopping cart buy order sector"},
-      {title:"Mobile App Development",desc:"Android & iOS builds (Coming Soon)",page:"services",scroll:"svc-mobile",badge:"Soon",tags:"mobile android ios app apk development"},
+      {title:"Mobile App Development Studio",desc:"Live Android phone preview + Kotlin, AndroidManifest, Flutter & PWA code generator",page:"appstudio",badge:"Live",tags:"mobile android ios app apk kotlin flutter pwa studio development"},
       {title:"Timeline Estimator",desc:"Estimate project delivery weeks",page:"services",badge:"Tool",tags:"estimator timeline project weeks cost"},
       {title:"FAQ & Process",desc:"4-step build workflow + common questions & answers",page:"faq",badge:"FAQ & Process",tags:"faq process workflow steps build launch help questions answers support"},
       {title:"Saved Notebook (Study Lab)",desc:"Write, edit, search, export custom study notes & saved reactions",page:"lab",badge:"Notebook",tags:"notebook save notes study lab chemistry observation export markdown"},

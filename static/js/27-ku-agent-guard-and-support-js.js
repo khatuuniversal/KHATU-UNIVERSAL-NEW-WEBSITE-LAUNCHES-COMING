@@ -47,6 +47,7 @@
     if(typeof q[id] !== "number") return DEFAULT_LIMIT;
     return Math.max(0, q[id]);
   }
+  window.kuGetBuildRemaining = getRemaining;
   function consumeOne(id){
     const q = readQuota();
     const cur = (typeof q[id] === "number") ? q[id] : DEFAULT_LIMIT;
@@ -63,19 +64,27 @@
     const rem = getRemaining(id);
     const pct = Math.round((rem / DEFAULT_LIMIT) * 100);
     if(fill){
-      fill.style.width = pct + "%";
-      fill.style.background = rem <= 3 ? "#dc2626" : (rem <= 8 ? "#f97316" : "#22c55e");
+      fill.style.width = (isBuiltIn(id) ? pct : (hasKeyFor(id) ? 100 : 0)) + "%";
+      fill.style.background = isBuiltIn(id)
+        ? (rem <= 3 ? "#dc2626" : (rem <= 8 ? "#f97316" : "#22c55e"))
+        : (hasKeyFor(id) ? "#22c55e" : "#dc2626");
     }
-    if(num) num.textContent = rem + "/" + DEFAULT_LIMIT;
+    if(num) num.textContent = isBuiltIn(id) ? (rem + "/" + DEFAULT_LIMIT) : (hasKeyFor(id) ? "BYOK" : "LOCKED");
     if(lbl){
+      lbl.style.color = "";
       if(isBuiltIn(id)){
-        lbl.textContent = "Locked Model: KHATU Built-in · Verified Session";
+        lbl.textContent = rem > 0
+          ? "KHATU Build Active · Unlimited while green bar lasts"
+          : "KHATU Build Closed · Green bar finished (0/" + DEFAULT_LIMIT + ")";
+        if (rem <= 0) lbl.style.color = "#fca5a5";
       } else if(!hasKeyFor(id)){
-        lbl.textContent = "Locked Model: " + id.toUpperCase() + " · API Key Required (No Cross-Model Bypass)";
+        lbl.textContent = "LOCKED: " + id.toUpperCase() + " · Connect & Save API Key First";
+        lbl.style.color = "#fca5a5";
       } else {
-        lbl.textContent = "Locked Model: " + id.toUpperCase() + " · API Key Active";
+        lbl.textContent = "Connected: " + id.toUpperCase() + " · Own API Key Active";
       }
     }
+    if (typeof window.kuSyncByokLockUI === "function") window.kuSyncByokLockUI();
   }
 
   // Enforce strict model lock + API key check on agent send button
@@ -89,20 +98,18 @@
         e.preventDefault();
         e.stopImmediatePropagation();
         updateQuotaUI();
-        const lbl = document.getElementById("ku-aq-label");
-        if(lbl){ lbl.textContent = "BLOCKED: Add a valid API key for " + id.toUpperCase() + " first (cannot use another model)."; lbl.style.color = "#fca5a5"; }
         return false;
       }
-      const rem = getRemaining(id);
-      if(rem <= 0){
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        const lbl = document.getElementById("ku-aq-label");
-        if(lbl){ lbl.textContent = "LIMIT REACHED (0/20) for " + id.toUpperCase() + ". Switch model or add a new key."; lbl.style.color = "#fca5a5"; }
-        return false;
+      if(isBuiltIn(id)){
+        const rem = getRemaining(id);
+        if(rem <= 0){
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          updateQuotaUI();
+          return false;
+        }
+        consumeOne(id);
       }
-      consumeOne(id);
-      // Save build context so follow-up edits know what user is working on
       const inp = document.getElementById("kua-input") || document.querySelector("#ku-agent-window textarea");
       if(inp && inp.value.trim()){
         window.kuLastBuildContext = { model: id, prompt: inp.value.trim().slice(0, 200), at: Date.now() };
