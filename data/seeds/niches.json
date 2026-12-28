@@ -1,0 +1,6 @@
+[
+  { "id": "student", "name": "Student & Exam" },
+  { "id": "creator", "name": "Creator & Studio" },
+  { "id": "business", "name": "MSME & Business" },
+  { "id": "research", "name": "Pro & Research" }
+]

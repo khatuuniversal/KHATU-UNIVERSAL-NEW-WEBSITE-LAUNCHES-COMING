@@ -226,15 +226,20 @@
     const frag = document.createDocumentFragment();
     slice.forEach((it, idx) => {
       const pinned = favSet.has(it.s);
+      const col = (window.KUFX && window.KUFX.uniqueColor) ? window.KUFX.uniqueColor(it.s, idx) : it.col;
       const ico = el("div", { class: "ksh-c-ico", "aria-hidden": "true" });
       ico.innerHTML = ICONS[it.i] || ICONS.layers;
-      frag.appendChild(el("article", { class: "ksh-card", style: `--cc:${it.col};animation-delay:${Math.min((idx % 24) * 18, 220)}ms;` }, [
+      frag.appendChild(el("article", {
+        class: "ksh-card",
+        style: `--cc:${col};animation-delay:${Math.min((idx % 24) * 20, 320)}ms;cursor:pointer;`,
+        onclick: () => openService(it.s, false, col)
+      }, [
         el("div", { class: "ksh-c-top" }, [ico, el("span", { class: "ksh-c-cat", text: it.cn })]),
         el("h3", { class: "ksh-c-title", text: it.n }),
         el("p", { class: "ksh-c-desc", text: it.d }),
         el("div", { class: "ksh-c-foot" }, [
-          el("button", { type: "button", class: "ksh-open-btn", text: "Open", onclick: () => openService(it.s) }),
-          el("button", { type: "button", class: "ksh-pin-btn" + (pinned ? " on" : ""), text: pinned ? "Pinned" : "Pin", onclick: () => togglePin(it.s) })
+          el("button", { type: "button", class: "ksh-open-btn", text: "Open Page", onclick: (ev) => { ev.stopPropagation(); openService(it.s, false, col); } }),
+          el("button", { type: "button", class: "ksh-pin-btn" + (pinned ? " on" : ""), text: pinned ? "Pinned" : "Pin", onclick: (ev) => { ev.stopPropagation(); togglePin(it.s); } })
         ])
       ]));
     });
@@ -245,12 +250,14 @@
     if (moreMeta && rem > 0) moreMeta.textContent = `${rem} more services ready — zero lag virtual batch loading.`;
   }
 
-  async function openService(slug, fromHash) {
+  async function openService(slug, fromHash, cardCol) {
     const idxEntry = searchIndex.find((x) => x.s === slug);
     if (!idxEntry) return toast("Service not found.");
     if (typeof activeCleanup === "function") { try { activeCleanup(); } catch (_) {} activeCleanup = null; }
     activeSlug = idxEntry.s;
+    const accent = cardCol || ((window.KUFX && window.KUFX.uniqueColor) ? window.KUFX.uniqueColor(idxEntry.s, searchIndex.indexOf(idxEntry)) : idxEntry.col);
 
+    const hubMain = document.getElementById("ksh-hub-main");
     const modal = document.getElementById("ksh-modal");
     const shell = document.getElementById("ksh-modal-shell");
     const body = document.getElementById("kshm-body");
@@ -260,17 +267,19 @@
     const back = document.getElementById("kshm-back");
     if (!modal || !body) return;
 
-    if (shell) shell.style.setProperty("--modal-c", idxEntry.col);
+    if (shell) shell.style.setProperty("--modal-c", accent);
     if (title) title.textContent = idxEntry.n;
-    if (cat) { cat.textContent = idxEntry.cn; cat.style.color = idxEntry.col; }
-    if (ico) { ico.innerHTML = ICONS[idxEntry.i] || ICONS.layers; ico.style.color = idxEntry.col; ico.style.borderColor = idxEntry.col; }
+    if (cat) { cat.textContent = idxEntry.cn; cat.style.color = accent; }
+    if (ico) { ico.innerHTML = ICONS[idxEntry.i] || ICONS.layers; ico.style.color = accent; ico.style.borderColor = accent; }
     if (back) back.textContent = "Back to " + manifest.total + " Services";
     body.innerHTML = "";
-    body.appendChild(el("p", { class: "ke-note", text: "Loading shard & engine..." }));
+    body.appendChild(el("p", { class: "ke-note", text: "Loading dedicated service page..." }));
+    hubMain?.classList.add("hidden");
     modal.classList.remove("hidden");
-    document.body.style.overflow = "hidden";
+    window.scrollTo({ top: 0, behavior: "instant" });
+    document.title = `${idxEntry.n} | KHATU UNIVERSAL`;
     updatePinBtn(); recordRecent(idxEntry.s);
-    if (!fromHash && window.location.hash !== "#" + idxEntry.s) history.replaceState(null, "", "#" + idxEntry.s);
+    if (!fromHash && window.location.hash !== "#" + idxEntry.s) history.pushState({ slug: idxEntry.s }, "", "#" + idxEntry.s);
 
     try {
       const [shard, eng] = await Promise.all([loadShard(idxEntry.c), loadEngine(idxEntry.e)]);
@@ -291,7 +300,7 @@
       if (typeof cleanup === "function") activeCleanup = cleanup;
       // Attach AI Auto-Generate Bar + Dedicated Per-Service AI Agent Panel
       if (window.KUServiceAgent && typeof window.KUServiceAgent.attach === "function") {
-        window.KUServiceAgent.attach(body, fullSv, window.KUHub, idxEntry.col);
+        window.KUServiceAgent.attach(body, fullSv, window.KUHub, accent);
       }
     } catch (err) {
       body.innerHTML = "";
@@ -299,12 +308,14 @@
     }
   }
 
-  function closeModal() {
+  function closeModal(fromPop) {
     if (typeof activeCleanup === "function") { try { activeCleanup(); } catch (_) {} activeCleanup = null; }
     activeSlug = null;
     document.getElementById("ksh-modal")?.classList.add("hidden");
-    document.body.style.overflow = "";
-    if (window.location.hash) history.replaceState(null, "", window.location.pathname + window.location.search);
+    document.getElementById("ksh-hub-main")?.classList.remove("hidden");
+    document.title = "1,200+ Live AI & Digital Services Hub | KHATU UNIVERSAL";
+    if (!fromPop && window.location.hash) history.pushState(null, "", window.location.pathname + window.location.search);
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   function openPalette() {
@@ -318,10 +329,13 @@
     list.innerHTML = "";
     const toks = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const hits = searchIndex.filter((it) => !toks.length || toks.every((t) => it.k.includes(t))).slice(0, 24);
-    hits.forEach((it) => list.appendChild(el("button", { type: "button", class: "ksh-pal-item", onclick: () => { closePalette(); openService(it.s); } }, [
-      el("strong", { style: "color:" + it.col + ";", text: it.n }),
-      el("span", { text: it.cn })
-    ])));
+    hits.forEach((it, idx) => {
+      const col = (window.KUFX && window.KUFX.uniqueColor) ? window.KUFX.uniqueColor(it.s, idx) : it.col;
+      list.appendChild(el("button", { type: "button", class: "ksh-pal-item", onclick: () => { closePalette(); openService(it.s, false, col); } }, [
+        el("strong", { style: "color:" + col + ";", text: it.n }),
+        el("span", { text: it.cn })
+      ]));
+    });
   }
 
   async function init() {
@@ -338,18 +352,25 @@
     document.getElementById("ksh-search-clear")?.addEventListener("click", () => { document.getElementById("ksh-search").value = ""; renderGrid(true); });
     document.getElementById("ksh-reset-btn")?.addEventListener("click", () => { document.getElementById("ksh-search").value = ""; activeCat = "All"; renderPills(); renderGrid(true); });
     document.getElementById("ksh-more-btn")?.addEventListener("click", () => { visibleLimit += PAGE_SIZE; renderGrid(false); });
-    document.getElementById("kshm-back")?.addEventListener("click", closeModal);
+    document.getElementById("kshm-back")?.addEventListener("click", () => closeModal(false));
     document.getElementById("kshm-pin")?.addEventListener("click", () => activeSlug && togglePin(activeSlug));
     document.getElementById("kshm-share")?.addEventListener("click", () => activeSlug && copy(window.location.origin + "/services/#" + activeSlug, "Share link copied!"));
-    document.getElementById("ksh-modal")?.addEventListener("click", (e) => { if (e.target.id === "ksh-modal") closeModal(); });
+    document.getElementById("kshm-qr")?.addEventListener("click", () => {
+      if (!activeSlug || !window.KUFX) return;
+      const entry = searchIndex.find((x) => x.s === activeSlug);
+      const col = window.KUFX.uniqueColor(activeSlug, searchIndex.indexOf(entry));
+      window.KUFX.showQRPreview(window.location.origin + "/services/#" + activeSlug, entry ? entry.n : activeSlug, col);
+    });
     document.getElementById("ksh-cmd-btn")?.addEventListener("click", openPalette);
     document.getElementById("ksh-palette")?.addEventListener("click", (e) => { if (e.target.id === "ksh-palette") closePalette(); });
     document.getElementById("ksh-pal-input")?.addEventListener("input", (e) => renderPalette(e.target.value));
     document.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); }
-      else if (e.key === "Escape") { closePalette(); if (activeSlug) closeModal(); }
+      else if (e.key === "Escape") { closePalette(); if (activeSlug) closeModal(false); }
     });
-    window.addEventListener("hashchange", () => { const h = (window.location.hash || "").slice(1); if (h) openService(h, true); else closeModal(); });
+    const syncRoute = () => { const h = (window.location.hash || "").slice(1); if (h) openService(h, true); else closeModal(true); };
+    window.addEventListener("hashchange", syncRoute);
+    window.addEventListener("popstate", syncRoute);
 
     const initHash = (window.location.hash || "").slice(1);
     if (initHash && searchIndex.some((x) => x.s === initHash)) openService(initHash, true);

@@ -1,0 +1,16 @@
+{
+  "edition": "Century-Ahead Edition (2076–2126)",
+  "formula": "(100 Core Engines + 10 Future Lab Engines) × 50 Domains × 4 Niches × 10 Formats",
+  "labs": [
+    { "id": "quantum-sim", "tag": "Quantum Logic", "runtime": "Complex state-vector math (local JS)", "defaults": { "shots": 1000 } },
+    { "id": "bio-twin", "tag": "Circadian AI", "runtime": "24-hr sinusoidal bio-model (Canvas)", "defaults": { "sleep": 7.5, "wake": 6.5, "water": 2.5 } },
+    { "id": "genetic-evo", "tag": "Evolution", "runtime": "Live generational swarm (Canvas)", "defaults": { "pop": 40, "mut": 0.08 } },
+    { "id": "holo-spatial", "tag": "Spatial 3D", "runtime": "Parallax tilt & CSS export", "defaults": { "depth": 32, "blur": 16 } },
+    { "id": "neural-synth", "tag": "Brain Waves", "runtime": "Stereo Web Audio oscillators", "defaults": { "carrier": 220, "beat": 10 } },
+    { "id": "pq-vault", "tag": "Post-Quantum", "runtime": "Web Crypto AES-256-GCM + SHA-512", "defaults": { "iter": 120000 } },
+    { "id": "exo-orbital", "tag": "Astrodynamics", "runtime": "Kepler/Hohmann solver (Canvas)", "defaults": { "body": "Earth", "alt": 400 } },
+    { "id": "monte-carlo", "tag": "10,000 Futures", "runtime": "Box-Muller Monte Carlo (Canvas)", "defaults": { "trials": 10000 } },
+    { "id": "swarm-nodes", "tag": "Multi-Agent", "runtime": "5-stage local node pipeline", "defaults": { "stages": 5 } },
+    { "id": "dna-helix", "tag": "Bioinformatics", "runtime": "Codon table + helix visualizer", "defaults": { "seq": "ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG" } }
+  ]
+}

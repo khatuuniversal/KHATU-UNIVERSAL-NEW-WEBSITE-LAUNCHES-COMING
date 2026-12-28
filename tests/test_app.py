@@ -508,7 +508,7 @@ def test_v13_204_services_hub_and_6_engines():
     assert client.get("/services/").status_code == 200
     assert client.get("/tools/").status_code == 200
     assert "1,200+ Services Hub" in client.get("/").text
-    assert "50,000+ Universe" in client.get("/").text
+    assert "220,000+ Future Universe" in client.get("/").text
 
     # 3. All 6 engines + hub.js + styles.css served cleanly
     for path in [
@@ -597,3 +597,48 @@ def test_v14_1200_sharded_and_50k_universe():
         assert "eval(" not in txt, f"eval( found in {p}"
         assert "12 2 15.09 8.26" not in txt, f"Star polygon found in {p}"
         assert emoji_re.findall(txt) == [], f"Emoji found in {p}"
+
+
+def test_v15_220k_century_labs_unique_colors_fullpage():
+    import re
+    from pathlib import Path
+
+    emoji_re = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]")
+
+    # 1. Verify all new v15 Century-Ahead seeds & scripts return 200
+    for path in [
+        "/core/fxEngine.js",
+        "/core/centuryLabs.js",
+        "/data/seeds/centuryEngines.json",
+        "/data/seeds/futureLabs.json",
+        "/data/seeds/niches.json",
+    ]:
+        r = client.get(path)
+        assert r.status_code == 200, f"Missing {path}"
+
+    # 2. Verify exact 220,000 combinations: (100 + 10) * 50 * 4 * 10
+    core_eng = client.get("/data/seeds/engines.json").json()["engines"]
+    cent = client.get("/data/seeds/centuryEngines.json").json()
+    domains = client.get("/data/seeds/domains.json").json()
+    niches = client.get("/data/seeds/niches.json").json()
+    formats = client.get("/data/seeds/formats.json").json()
+    flabs = client.get("/data/seeds/futureLabs.json").json()
+    assert len(cent["engines"]) == 10
+    assert len(flabs["labs"]) == 10
+    assert len(niches) == 4
+    total_combos = (len(core_eng) + len(cent["engines"])) * len(domains) * len(niches) * len(formats)
+    assert total_combos == 220000
+
+    # 3. Ensure all 10 Century-Ahead engine IDs are wired in core/centuryLabs.js
+    cl_txt = Path("core/centuryLabs.js").read_text(encoding="utf-8")
+    for eng in cent["engines"]:
+        assert f'"{eng["id"]}"' in cl_txt, f"Engine {eng['id']} not wired in centuryLabs.js"
+
+    # 4. Security & hygiene checks
+    for p in ["core/fxEngine.js", "core/centuryLabs.js", "universe/universe.js"]:
+        txt = Path(p).read_text(encoding="utf-8")
+        assert "eval(" not in txt, f"eval( found in {p}"
+        assert "12 2 15.09 8.26" not in txt, f"Star polygon found in {p}"
+        assert emoji_re.findall(txt) == [], f"Emoji found in {p}"
+    assert "FUTURE LAB READY" in client.get("/universe/").text
+

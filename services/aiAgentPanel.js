@@ -24,7 +24,8 @@
     "finance-msme": ["FinAgent", "MSME, GST & Tax Specialist"],
     "eng-land": ["EngAgent", "Engineering & Land Unit Guide"],
     "audio-brain": ["FocusAgent", "Audio & Brain-Training Coach"],
-    "privacy-sec": ["GuardAgent", "Privacy, Crypto & P2P Guide"]
+    "privacy-sec": ["GuardAgent", "Privacy, Crypto & P2P Guide"],
+    "future-lab": ["FutureAgent", "2076–2126 Century Lab Architect"]
   };
 
   function smartAutoFill(bodyEl, sv, toast) {

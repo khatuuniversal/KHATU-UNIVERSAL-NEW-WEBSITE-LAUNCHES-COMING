@@ -307,10 +307,12 @@
       else if (eng.kind === "biz" || eng.kind === "calc") cleanup = renderBizOrCalc(root, eng, dom, fmt, H);
       else if (eng.kind === "conv") cleanup = renderConv(root, eng, dom, fmt, H);
       else if (eng.kind === "dev" || eng.kind === "sec") cleanup = renderDevOrSec(root, eng, dom, fmt, H);
+      else if (eng.kind === "century" && window.KUCenturyLabs) cleanup = window.KUCenturyLabs.render(root, eng, dom, fmt, H);
       else if (eng.kind === "audio" || eng.kind === "brain") cleanup = renderAudioOrBrain(root, eng, dom, fmt, H);
       else cleanup = renderTutor(root, eng, dom, fmt, H);
 
       // Attach universal AI Auto-Generate + Dedicated Per-Tool AI Agent!
+      const accent = (H && H.accent) || eng.color;
       if (window.KUServiceAgent && typeof window.KUServiceAgent.attach === "function") {
         window.KUServiceAgent.attach(root, {
           slug: `${eng.id}-${dom.id}-${fmt.id}`,
@@ -319,7 +321,7 @@
           categoryId: eng.sectorId || "cat-10",
           category: eng.sector,
           engine: eng.kind
-        }, H, eng.color);
+        }, H, accent);
       }
       return cleanup;
     }

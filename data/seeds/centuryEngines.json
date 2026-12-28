@@ -1,0 +1,19 @@
+{
+  "sector": {
+    "id": "future-lab",
+    "name": "2076–2126 Future Labs",
+    "color": "#38BDF8"
+  },
+  "engines": [
+    { "id": "quantum-sim", "name": "Quantum Circuit Simulator", "desc": "Build 2-qubit gates (H, X, Y, Z, CNOT) with live Bloch sphere & shot probabilities.", "sectorId": "future-lab", "sector": "2076–2126 Future Labs", "color": "#00E5FF", "kind": "century", "era": "2085" },
+    { "id": "bio-twin", "name": "Digital Twin Bio-Rhythm", "desc": "Forecast 24-hour circadian creativity, focus & fatigue curves from sleep and hydration.", "sectorId": "future-lab", "sector": "2076–2126 Future Labs", "color": "#34D399", "kind": "century", "era": "2078" },
+    { "id": "genetic-evo", "name": "Genetic Evolution Playground", "desc": "Watch virtual agents evolve in real time with mutation, crossover & fitness graphs.", "sectorId": "future-lab", "sector": "2076–2126 Future Labs", "color": "#A3E635", "kind": "century", "era": "2082" },
+    { "id": "holo-spatial", "name": "Holographic Spatial UI Studio", "desc": "Compose 3D parallax glass layers reactive to cursor/tilt and export clean CSS/HTML.", "sectorId": "future-lab", "sector": "2076–2126 Future Labs", "color": "#E879F9", "kind": "century", "era": "2076" },
+    { "id": "neural-synth", "name": "Neural Binaural Wave Synth", "desc": "Real-time Web Audio Delta, Theta, Alpha & Gamma binaural beats with live waveform.", "sectorId": "future-lab", "sector": "2076–2126 Future Labs", "color": "#818CF8", "kind": "century", "era": "2080" },
+    { "id": "pq-vault", "name": "Post-Quantum Time Capsule", "desc": "Encrypt with Web Crypto AES-256-GCM + SHA-512 hash & time-locked capsule export.", "sectorId": "future-lab", "sector": "2076–2126 Future Labs", "color": "#F59E0B", "kind": "century", "era": "2095" },
+    { "id": "exo-orbital", "name": "Exoplanet Orbital Simulator", "desc": "Interactive gravity orbits, escape velocity, period & Hohmann transfer delta-v lab.", "sectorId": "future-lab", "sector": "2076–2126 Future Labs", "color": "#FB7185", "kind": "century", "era": "2110" },
+    { "id": "monte-carlo", "name": "Parallel Universe Monte Carlo", "desc": "Simulate 10,000 possible futures with live distribution histogram & P10/P50/P90.", "sectorId": "future-lab", "sector": "2076–2126 Future Labs", "color": "#2DD4BF", "kind": "century", "era": "2090" },
+    { "id": "swarm-nodes", "name": "AI Swarm Node Orchestrator", "desc": "Run a 5-agent local pipeline (Research → Write → Format → Review → Export).", "sectorId": "future-lab", "sector": "2076–2126 Future Labs", "color": "#60A5FA", "kind": "century", "era": "2088" },
+    { "id": "dna-helix", "name": "DNA Helix & Sequence Explorer", "desc": "Transcribe, translate codons, highlight mutations & animate a double helix locally.", "sectorId": "future-lab", "sector": "2076–2126 Future Labs", "color": "#F97316", "kind": "century", "era": "2126" }
+  ]
+}
