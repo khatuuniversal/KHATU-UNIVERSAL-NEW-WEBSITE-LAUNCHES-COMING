@@ -1,0 +1,163 @@
+"""Security & route smoke tests for KHATU UNIVERSAL FastAPI backend."""
+
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+os.environ["ALLOW_DEV_NO_DB"] = "true"
+os.environ["ALLOW_INSECURE_DEV"] = "false"
+os.environ["SESSION_SECRET"] = "test-session-secret-for-unit-tests-only-1234567890"
+os.environ["ADMIN_API_KEY"] = "test-admin-key-1234567890"
+os.environ["TURNSTILE_SECRET_KEY"] = ""
+os.environ["COOKIE_SECURE"] = "false"
+
+from fastapi.testclient import TestClient  # noqa: E402
+import app as app_module  # noqa: E402
+
+client = TestClient(app_module.app)
+
+
+def test_home_serves_html_with_security_headers():
+    res = client.get("/")
+    assert res.status_code == 200
+    assert "text/html" in res.headers["content-type"]
+    assert res.headers["x-content-type-options"] == "nosniff"
+    assert res.headers["x-frame-options"] == "DENY"
+    assert "content-security-policy" in res.headers
+    assert res.headers["cross-origin-opener-policy"] == "same-origin-allow-popups"
+
+
+def test_source_files_are_not_exposed():
+    for path in ["/app.py", "/server.js", "/package.json", "/requirements.txt", "/.env", "/CNAME", "/templates/app.html"]:
+        res = client.get(path)
+        assert res.status_code == 404, f"{path} should not be exposed, got {res.status_code}"
+
+
+def test_health_endpoint():
+    res = client.get("/api/health")
+    assert res.status_code == 200
+    assert res.json()["ok"] is True
+
+
+def test_private_endpoints_require_auth():
+    assert client.get("/api/profile").status_code == 401
+    assert client.post("/api/profile", json={"displayName": "Hacker"}).status_code == 401
+    assert client.get("/api/experiments").status_code == 401
+    assert client.get("/api/agent-builds").status_code == 401
+    assert client.post("/api/agent-builds", json={"title": "X", "code": "<h1>x</h1>"}).status_code == 401
+    assert client.delete("/api/agent-builds/1").status_code == 401
+    assert client.get("/api/workspace").status_code == 401
+    assert client.post("/api/workspace", json={"dataKey": "k", "dataValue": "v"}).status_code == 401
+
+
+def test_admin_endpoints_reject_missing_or_wrong_key():
+    assert client.get("/api/db-stats").status_code == 403
+    assert client.get("/api/db-stats", headers={"X-Admin-Key": "wrong"}).status_code == 403
+    assert client.put("/api/tickets/KU-123456", json={"status": "Done", "note": "x"}).status_code == 403
+
+
+def test_turnstile_fails_closed_when_secret_missing():
+    res = client.post("/api/verify-turnstile", json={"token": "fake-token"})
+    assert res.status_code == 503
+
+
+def test_notify_email_login_success_requires_auth():
+    res = client.post("/api/notify-email", json={"type": "login_success", "email": "victim@example.com"})
+    assert res.status_code == 401
+
+
+def test_session_token_roundtrip_and_tamper_rejection():
+    tok = app_module.create_session_token("user@example.com", "user@example.com", "Test User", "https://example.com/a.png")
+    verified = app_module.verify_session_token(tok)
+    assert verified is not None
+    assert verified["sub"] == "user@example.com"
+    assert app_module.verify_session_token(tok + "x") is None
+
+
+def test_cors_blocks_random_vercel_origin():
+    res = client.options(
+        "/api/health",
+        headers={
+            "Origin": "https://evil-attacker.vercel.app",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert "access-control-allow-origin" not in res.headers
+
+
+def test_auth_me_unauthenticated():
+    res = client.get("/api/auth/me")
+    assert res.status_code == 200
+    assert res.json()["authenticated"] is False
+
+
+def test_input_validation_blocks_xss_and_bad_keys():
+    assert app_module.is_unsafe_text("<script>alert(1)</script>") is True
+    assert app_module.is_unsafe_text("javascript:alert(1)") is True
+    assert app_module.is_unsafe_text("<img onerror=alert(1)>") is True
+    assert app_module.is_unsafe_text("Normal Chemistry Experiment") is False
+
+
+def test_store_catalog_and_github_status_dev_no_db():
+    r1 = client.get("/api/store/apps")
+    assert r1.status_code == 200
+    assert r1.json()["ok"] is True
+    assert isinstance(r1.json()["apps"], list)
+
+    r2 = client.get("/api/github/status")
+    assert r2.status_code == 200
+    assert r2.json()["ok"] is True
+
+
+def test_store_admin_endpoints_protected():
+    r_pub = client.post(
+        "/api/store/apps",
+        data={"slug": "test-app", "name": "Test App"},
+    )
+    assert r_pub.status_code == 403
+
+    r_del = client.delete("/api/store/apps/test-app")
+    assert r_del.status_code == 403
+
+    r_gh = client.post("/api/github/sync")
+    assert r_gh.status_code == 403
+
+
+def test_store_rejects_fake_apk_signature():
+    r = client.post(
+        "/api/store/apps",
+        headers={"X-Admin-Key": "test-admin-key-1234567890"},
+        data={
+            "slug": "fake-app",
+            "name": "Fake App",
+            "version_name": "1.0.0",
+            "version_code": "1",
+        },
+        files={"apk_file": ("fake.apk", b"NOT-A-REAL-APK-FILE-1234567890", "application/vnd.android.package-archive")},
+    )
+    assert r.status_code == 400
+    assert "Invalid APK" in r.json()["detail"]
+
+
+def test_store_review_requires_auth():
+    r = client.post(
+        "/api/store/apps/my-app/reviews",
+        json={"rating": 5, "comment": "Great app!"},
+    )
+    assert r.status_code == 401
+
+
+def test_store_rejects_bad_slug():
+    r = client.get("/api/store/apps/INVALID_SLUG!!")
+    assert r.status_code == 400
+    assert client.get("/api/store/apps/..%2Fetc/download").status_code in (400, 404)
+
+
+def test_home_contains_khatu_store_ui():
+    res = client.get("/")
+    assert res.status_code == 200
+    assert "page-store" in res.text
+    assert "KHATU STORE" in res.text
+    assert "ks-admin-form" in res.text
