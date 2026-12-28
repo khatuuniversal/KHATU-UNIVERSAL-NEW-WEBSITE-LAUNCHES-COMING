@@ -161,3 +161,21 @@ def test_home_contains_khatu_store_ui():
     assert "page-store" in res.text
     assert "KHATU STORE" in res.text
     assert "ks-admin-form" in res.text
+    assert "/static/css/app.css" in res.text
+    assert "/static/js/kus-boost.js" in res.text
+    assert "ku-wa-bubble" not in res.text
+    assert "ku-wa-congrats-modal" not in res.text
+
+
+def test_kus_search_blocks_xss_and_validates_query():
+    assert client.get("/api/search?q=").status_code == 422
+    assert client.get("/api/search?q=<script>alert(1)</script>").status_code == 400
+
+
+def test_static_css_and_js_served():
+    r_css = client.get("/static/css/app.css")
+    assert r_css.status_code == 200
+    assert "ku-floating-dock-fix" in r_css.text
+    r_js = client.get("/static/js/kus-boost.js")
+    assert r_js.status_code == 200
+    assert "KUS INSTANT CONVERTER" in r_js.text

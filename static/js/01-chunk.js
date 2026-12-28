@@ -1,0 +1,1 @@
+try{if(location.protocol==="http:"&&location.hostname&&!/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\d+\.\d+\.\d+\.\d+)$/.test(location.hostname)){location.replace("https://"+location.href.slice(7));}}catch(e){}
