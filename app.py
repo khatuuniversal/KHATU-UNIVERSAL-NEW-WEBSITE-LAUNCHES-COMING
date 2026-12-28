@@ -584,7 +584,7 @@ async def security_headers_and_limits(request: Request, call_next):
     response.headers["Content-Security-Policy"] = CONTENT_SECURITY_POLICY
     if COOKIE_SECURE:
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
-    if request.url.path.startswith("/static/img/") or request.url.path.startswith("/static/store-icons/"):
+    if request.url.path.startswith("/static/img/") or request.url.path.startswith("/static/store-icons/") or request.url.path.startswith("/static/css/") or request.url.path.startswith("/static/js/"):
         response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     return response
 

@@ -1,18 +1,5 @@
 (function(){
-  const snowWrap = document.getElementById("xmas-snow");
-  if(snowWrap){
-    const glyphs = ["❄","❅","•","✻"];
-    let s = "";
-    const __snowCount = (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||"") ? 0 : 10;
-    for(let i=0;i<__snowCount;i++){
-      const left = Math.round(Math.random()*100);
-      const size = 9 + Math.round(Math.random()*11);
-      const dur = 8 + Math.random()*10;
-      const delay = -(Math.random()*12);
-      s += `<span class="xmas-flake" style="left:${left}%;font-size:${size}px;animation-duration:${dur.toFixed(1)}s;animation-delay:${delay.toFixed(1)}s;">${glyphs[i%glyphs.length]}</span>`;
-    }
-    snowWrap.innerHTML = s;
-  }
+
 
   const TPL = {
     xmas: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at top,#1e3a8a,#020617);font-family:system-ui,sans-serif;color:#fff}.card{text-align:center;padding:28px 24px;border-radius:20px;background:rgba(15,23,42,.75);border:1px solid rgba(251,191,36,.5);max-width:340px}h1{margin:6px 0;font-size:1.65rem;color:#fde68a}p{color:#cbd5e1;font-size:.9rem}button{margin-top:12px;padding:9px 20px;border:0;border-radius:999px;background:linear-gradient(90deg,#dc2626,#10b981);color:#fff;font-weight:700;cursor:pointer}</style></head><body><div class="card"><h1>Merry Christmas!</h1><p>Warm winter wishes from <strong>KHATU UNIVERSAL</strong>.</p><button onclick="alert('Happy Holidays!')">Send Wish</button></div>

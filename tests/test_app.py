@@ -179,3 +179,14 @@ def test_static_css_and_js_served():
     r_js = client.get("/static/js/kus-boost.js")
     assert r_js.status_code == 200
     assert "KUS INSTANT CONVERTER" in r_js.text
+
+
+def test_new_winter_theme_and_no_old_xmas():
+    home = client.get("/").text
+    assert "/static/css/winter-theme.css" in home
+    assert "/static/js/winter-frost.js" in home
+    assert "ku-real-santa-track" not in home
+    assert "xmas-lights" not in home
+    assert "ku-santa-hat" not in home
+    assert client.get("/static/css/winter-theme.css").status_code == 200
+    assert client.get("/static/js/winter-frost.js").status_code == 200

@@ -1,0 +1,425 @@
+/* ==========================================================================
+   KHATU UNIVERSAL — Nordic Glacier & Midnight Aurora (Winter 2026-27 Redesign)
+   Ultra-clean, GPU-friendly static CSS design system (zero blur lag)
+   ========================================================================== */
+
+:root {
+  --ku-ice-bg: #f1f7fc;
+  --ku-ice-bg-2: #e6f0f9;
+  --ku-ice-surface: #ffffff;
+  --ku-ice-surface-soft: #f6faff;
+  --ku-ice-border: rgba(14, 64, 110, 0.12);
+  --ku-ice-border-strong: rgba(2, 132, 199, 0.28);
+  --ku-ice-ink: #0b2545;
+  --ku-ice-muted: #425e7d;
+  --ku-glacier: #0284c7;
+  --ku-glacier-dark: #0369a1;
+  --ku-aurora: #0d9488;
+  --ku-aurora-bright: #14b8a6;
+  --ku-ice-shadow: 0 10px 30px rgba(11, 37, 69, 0.07);
+  --ku-ice-shadow-lg: 0 18px 46px rgba(11, 37, 69, 0.12);
+  --ku-radius-lg: 22px;
+  --ku-radius-md: 16px;
+}
+
+html.ku-dark-mode {
+  --ku-ice-bg: #050e1c;
+  --ku-ice-bg-2: #08172b;
+  --ku-ice-surface: #0b1c33;
+  --ku-ice-surface-soft: #0f2542;
+  --ku-ice-border: rgba(125, 211, 252, 0.16);
+  --ku-ice-border-strong: rgba(56, 189, 248, 0.42);
+  --ku-ice-ink: #f0f7ff;
+  --ku-ice-muted: #9eb8d4;
+  --ku-glacier: #38bdf8;
+  --ku-glacier-dark: #0ea5e9;
+  --ku-aurora: #2dd4bf;
+  --ku-aurora-bright: #5eead4;
+  --ku-ice-shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+  --ku-ice-shadow-lg: 0 20px 54px rgba(0, 0, 0, 0.5);
+}
+
+/* 1. Kill every trace of the old Christmas / Santa theme */
+.ku-real-santa-track,
+.ku-real-santa-glide,
+.ku-real-santa-badge,
+.ku-santa-hat,
+.xmas-lights,
+.xmas-bulb,
+#xmas-snow,
+.xmas-snow,
+.xmas-flake {
+  display: none !important;
+  visibility: hidden !important;
+  animation: none !important;
+}
+
+/* 2. Global Arctic Canvas — serene static aurora mist (0 GPU lag) */
+html, body {
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  overflow-x: hidden !important;
+}
+body {
+  background-color: var(--ku-ice-bg) !important;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 10% -5%, rgba(56, 189, 248, 0.22), transparent 60%),
+    radial-gradient(ellipse 70% 45% at 92% 0%, rgba(20, 184, 166, 0.18), transparent 60%),
+    linear-gradient(180deg, #f3f8fd 0%, #ebf3fa 100%) !important;
+  background-attachment: fixed !important;
+  color: var(--ku-ice-ink) !important;
+}
+html.ku-dark-mode body {
+  background-color: var(--ku-ice-bg) !important;
+  background-image:
+    radial-gradient(ellipse 75% 48% at 12% -6%, rgba(14, 165, 233, 0.22), transparent 62%),
+    radial-gradient(ellipse 68% 42% at 90% 2%, rgba(20, 184, 166, 0.16), transparent 58%),
+    linear-gradient(180deg, #050e1c 0%, #071426 100%) !important;
+}
+
+/* Hide legacy heavy 3D canvases in Bright Mode; keep subtle calm stars in Dark Mode desktop */
+html:not(.ku-dark-mode) #solar-canvas,
+html:not(.ku-dark-mode) #starfield-canvas {
+  opacity: 0 !important;
+  display: none !important;
+}
+html.ku-dark-mode #solar-canvas,
+html.ku-dark-mode #starfield-canvas {
+  opacity: 0.48 !important;
+}
+
+/* 3. Delicate Nordic Frost Snow Layer (compositor-only, minimal & calm) */
+.ku-frost-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9000;
+  overflow: hidden;
+  contain: strict;
+}
+.ku-frost-dot {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(186, 230, 253, 0.55) 65%, transparent 100%);
+  will-change: transform, opacity;
+  animation: kuFrostDrift linear infinite;
+}
+html:not(.ku-dark-mode) .ku-frost-dot {
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.55) 0%, rgba(125, 211, 252, 0.28) 65%, transparent 100%);
+}
+@keyframes kuFrostDrift {
+  0% { transform: translate3d(0, -16px, 0); opacity: 0; }
+  12% { opacity: 0.85; }
+  88% { opacity: 0.72; }
+  100% { transform: translate3d(28px, 106vh, 0); opacity: 0; }
+}
+@media (max-width: 900px), (prefers-reduced-motion: reduce) {
+  .ku-frost-layer { display: none !important; }
+}
+
+/* 4. Entry / Login Screen — Crisp Porcelain Glacier Card (NO candy-cane stripe!) */
+#entry-screen {
+  background:
+    radial-gradient(ellipse 75% 55% at 15% 10%, rgba(56, 189, 248, 0.28), transparent 60%),
+    radial-gradient(ellipse 65% 50% at 85% 90%, rgba(20, 184, 166, 0.22), transparent 60%),
+    linear-gradient(160deg, #eff6fd 0%, #e1eef9 100%) !important;
+}
+html.ku-dark-mode #entry-screen {
+  background:
+    radial-gradient(ellipse 75% 55% at 15% 10%, rgba(14, 165, 233, 0.25), transparent 60%),
+    radial-gradient(ellipse 65% 50% at 85% 90%, rgba(20, 184, 166, 0.18), transparent 60%),
+    linear-gradient(160deg, #050e1c 0%, #091d36 100%) !important;
+}
+.entry-card {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 26px !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(14, 116, 144, 0.18) !important;
+  box-shadow: 0 24px 60px rgba(11, 37, 69, 0.14) !important;
+  padding-top: 26px !important;
+}
+.entry-card::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 5px !important;
+  border-radius: 0 !important;
+  background: linear-gradient(90deg, #38bdf8 0%, #0284c7 50%, #0d9488 100%) !important;
+  opacity: 1 !important;
+}
+html.ku-dark-mode .entry-card {
+  background: #0b1c33 !important;
+  border-color: rgba(125, 211, 252, 0.22) !important;
+}
+.entry-card .btn-ghost {
+  border-radius: 12px !important;
+  border: 1px solid var(--ku-ice-border-strong) !important;
+  background: var(--ku-ice-surface-soft) !important;
+  color: var(--ku-ice-ink) !important;
+  font-weight: 700 !important;
+}
+.entry-card .btn-ghost:hover {
+  background: var(--ku-ice-bg-2) !important;
+  border-color: var(--ku-glacier) !important;
+}
+
+/* 5. Header & Navigation — Crisp Frosted Glacier Bar */
+header.header, header.site-header, .navbar {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-bottom: 1px solid var(--ku-ice-border) !important;
+  box-shadow: 0 4px 20px rgba(11, 37, 69, 0.05) !important;
+}
+html.ku-dark-mode header.header,
+html.ku-dark-mode header.site-header,
+html.ku-dark-mode .navbar {
+  background: rgba(7, 19, 36, 0.96) !important;
+  border-bottom: 1px solid var(--ku-ice-border) !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35) !important;
+}
+.brand-name {
+  color: var(--ku-ice-ink) !important;
+  font-family: "Outfit", "Inter", sans-serif !important;
+  letter-spacing: 0.02em !important;
+}
+.nav-link, .nav-links button {
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+  font-size: 0.84rem !important;
+  color: #1e3a5f !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
+}
+.nav-link:hover, .nav-links button:hover {
+  background: #e6f2fc !important;
+  color: #0284c7 !important;
+}
+.nav-link.active, .nav-links button.active,
+html.ku-dark-mode header .nav-link.active,
+html.ku-dark-mode .nav-links button.active {
+  background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%) !important;
+  color: #ffffff !important;
+  border-color: rgba(125, 211, 252, 0.35) !important;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.34) !important;
+}
+html.ku-dark-mode header .nav-link:not(.active),
+html.ku-dark-mode .nav-links button:not(.active) {
+  color: #d6e7f7 !important;
+  background: rgba(15, 37, 66, 0.5) !important;
+  border-color: rgba(125, 211, 252, 0.12) !important;
+}
+html.ku-dark-mode header .nav-link:not(.active):hover,
+html.ku-dark-mode .nav-links button:not(.active):hover {
+  color: #ffffff !important;
+  background: rgba(14, 165, 233, 0.22) !important;
+  border-color: rgba(56, 189, 248, 0.35) !important;
+}
+#ku-theme-sweep-btn {
+  border-radius: 999px !important;
+  background: #0b2545 !important;
+  color: #e0f2fe !important;
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  font-weight: 700 !important;
+}
+html.ku-dark-mode #ku-theme-sweep-btn {
+  background: #e0f2fe !important;
+  color: #0b2545 !important;
+  border-color: #bae6fd !important;
+}
+
+/* 6. Home Hero & Ecosystem Cards — Modern Arctic Aesthetic */
+#page-home .ku-home-banner {
+  background: linear-gradient(135deg, #0b2545 0%, #0c4a6e 50%, #0f766e 100%) !important;
+  border: 1px solid rgba(125, 211, 252, 0.28) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 22px 50px rgba(11, 37, 69, 0.18) !important;
+  color: #f0f9ff !important;
+  padding: 36px 32px !important;
+}
+#page-home .ku-home-banner .ku-hub-h1,
+#page-home .ku-home-banner h1 {
+  font-family: "Outfit", "Plus Jakarta Sans", sans-serif !important;
+  color: #ffffff !important;
+  letter-spacing: -0.025em !important;
+}
+#page-home .ku-home-banner .ku-hub-lead,
+#page-home .ku-home-banner p {
+  color: rgba(224, 242, 254, 0.92) !important;
+}
+#page-home .ku-home-banner .ku-hub-pill {
+  background: rgba(56, 189, 248, 0.22) !important;
+  border: 1px solid rgba(125, 211, 252, 0.45) !important;
+  color: #e0f2fe !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.06em !important;
+}
+#page-home .ku-home-banner .btn-ghost {
+  background: #ffffff !important;
+  color: #0b2545 !important;
+  border: none !important;
+  font-weight: 800 !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16) !important;
+}
+#page-home .ku-home-banner .btn-ghost:hover {
+  background: #e0f2fe !important;
+}
+#page-home .ku-hub-sec-title {
+  font-family: "Outfit", "Inter", sans-serif !important;
+  color: var(--ku-ice-ink) !important;
+  letter-spacing: -0.015em !important;
+}
+.ku-hub-card,
+.ku-news-item,
+.sci-subcard,
+.svc-card,
+.faq-item,
+.serp-item,
+.info-row {
+  background: var(--ku-ice-surface) !important;
+  border: 1px solid var(--ku-ice-border) !important;
+  border-radius: var(--ku-radius-md) !important;
+  box-shadow: var(--ku-ice-shadow) !important;
+  color: var(--ku-ice-ink) !important;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+.ku-hub-card:hover {
+  transform: translateY(-3px) !important;
+  border-color: var(--ku-ice-border-strong) !important;
+  box-shadow: var(--ku-ice-shadow-lg) !important;
+}
+.ku-hub-card .ku-hub-ico {
+  background: var(--ku-ice-bg-2) !important;
+  border-radius: 14px !important;
+}
+.ku-news-tag {
+  background: linear-gradient(135deg, #0284c7, #0d9488) !important;
+  color: #ffffff !important;
+}
+/* Status & Roadmap card top bar */
+.ku-status-box, .ku-roadmap-card, [class*="roadmap"] {
+  border-top-color: #0284c7 !important;
+}
+
+/* 7. Unified Primary Accent Buttons */
+.btn-accent, .btn-primary {
+  background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.24) !important;
+}
+.btn-accent:hover, .btn-primary:hover {
+  background: linear-gradient(135deg, #0369a1 0%, #0f766e 100%) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* 8. Refresh KHATU STORE to match Nordic Glacier palette */
+#page-store .ks-hero {
+  background: linear-gradient(135deg, #0b2545 0%, #0e4a73 50%, #0d7a78 100%) !important;
+  border: 1px solid rgba(125, 211, 252, 0.3) !important;
+  box-shadow: var(--ku-ice-shadow-lg) !important;
+}
+#page-store .ks-btn-primary,
+#page-store .ks-install-btn:hover,
+#page-store .ks-install-btn.upd {
+  background: #38bdf8 !important;
+  color: #041527 !important;
+}
+#page-store .ks-btn-primary:hover {
+  background: #7dd3fc !important;
+}
+#page-store .ks-card {
+  background: var(--ku-ice-surface) !important;
+  border-color: var(--ku-ice-border) !important;
+  color: var(--ku-ice-ink) !important;
+}
+#page-store .ks-card:hover {
+  border-color: var(--ku-glacier) !important;
+}
+#page-store .ks-empty {
+  background: var(--ku-ice-surface) !important;
+  border-color: var(--ku-ice-border-strong) !important;
+  color: var(--ku-ice-ink) !important;
+}
+#page-store .ks-empty-ico {
+  background: rgba(2, 132, 199, 0.12) !important;
+  color: var(--ku-glacier) !important;
+}
+#page-store .ks-ef-card {
+  background: var(--ku-ice-surface-soft) !important;
+  border-color: var(--ku-ice-border) !important;
+}
+#page-store .ks-ef-card strong {
+  color: var(--ku-glacier) !important;
+}
+#page-store .ks-cat.active {
+  background: var(--ku-glacier) !important;
+  border-color: var(--ku-glacier) !important;
+  color: #ffffff !important;
+}
+html.ku-dark-mode #page-store .ks-cat.active {
+  color: #041527 !important;
+}
+#page-store .ks-safe-tag {
+  color: var(--ku-aurora) !important;
+}
+#page-store .ks-gh-bar {
+  background: var(--ku-ice-surface) !important;
+  border-color: var(--ku-ice-border) !important;
+  color: var(--ku-ice-muted) !important;
+}
+#page-store .ks-store-count {
+  color: var(--ku-ice-ink) !important;
+}
+
+/* 9. Floating Dock — Glacier Blue AI Support, Official WhatsApp, Frosted Scroll-Top */
+#ai-fab {
+  background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(186, 230, 253, 0.5) !important;
+  box-shadow: 0 10px 26px rgba(2, 132, 199, 0.34) !important;
+}
+#ku-wa-float-btn {
+  background: #0b2545 !important;
+  color: #f0f9ff !important;
+  border: 1px solid rgba(37, 211, 102, 0.6) !important;
+  box-shadow: 0 10px 24px rgba(11, 37, 69, 0.3) !important;
+}
+#ku-scroll-top {
+  background: var(--ku-ice-surface) !important;
+  color: var(--ku-ice-ink) !important;
+  border: 1.5px solid var(--ku-ice-border-strong) !important;
+  box-shadow: var(--ku-ice-shadow) !important;
+}
+
+/* 10. Footer — Crisp Arctic Base with Prominent Make in India Badge */
+footer.footer {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-top: 1px solid var(--ku-ice-border) !important;
+  color: var(--ku-ice-ink) !important;
+}
+html.ku-dark-mode footer.footer {
+  background: #061121 !important;
+  border-top: 1px solid var(--ku-ice-border) !important;
+  color: #e2eef9 !important;
+}
+footer.footer .ku-mii-bottom {
+  background: linear-gradient(90deg, rgba(255,153,51,0.16) 0%, #ffffff 50%, rgba(19,136,8,0.16) 100%) !important;
+  color: #0b2545 !important;
+  border: 1.5px solid rgba(2, 132, 199, 0.24) !important;
+  box-shadow: 0 6px 18px rgba(11, 37, 69, 0.08) !important;
+}
+html.ku-dark-mode footer.footer .ku-mii-bottom {
+  background: linear-gradient(90deg, rgba(255,153,51,0.22) 0%, #0f2542 50%, rgba(19,136,8,0.22) 100%) !important;
+  color: #f0f9ff !important;
+  border-color: rgba(125, 211, 252, 0.35) !important;
+}
+
+/* 11. Subtle Modern Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(2, 132, 199, 0.28); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(2, 132, 199, 0.48); }

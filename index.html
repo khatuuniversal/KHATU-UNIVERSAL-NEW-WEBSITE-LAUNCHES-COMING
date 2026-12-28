@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <script src="/static/js/01-chunk.js?v=5"></script>
+  <script src="/static/js/01-chunk.js?v=6"></script>
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#05070d">
@@ -40,7 +40,7 @@
   
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
-<script src="/static/js/02-ku-api-config.js?v=5"></script>
+<script src="/static/js/02-ku-api-config.js?v=6"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,20 +48,10 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Outfit:wght@600;700;800&display=swap"></noscript>
   
 
-  <link rel="stylesheet" href="/static/css/app.css?v=5">
+  <link rel="stylesheet" href="/static/css/app.css?v=6">
+  <link rel="stylesheet" href="/static/css/winter-theme.css?v=6">
 </head>
 <body>
-
-<!-- REALISTIC FLYING SANTA CLAUS SLEIGH (Christmas & Winter Edition) -->
-<div class="ku-real-santa-track" aria-hidden="true">
-  <div class="ku-real-santa-glide">
-    <img src="/static/img/ku-asset-30cc9256a0.png" alt="Realistic Santa Claus Flying Sleigh">
-    <span class="ku-real-santa-badge">Merry Christmas</span>
-  </div>
-</div>
-
-  <div class="xmas-lights" aria-hidden="true"><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span></div>
-  <div class="xmas-snow" id="xmas-snow" aria-hidden="true"></div>
   
   <canvas id="starfield-canvas" aria-hidden="true"></canvas>
   <canvas id="solar-canvas" aria-hidden="true"></canvas>
@@ -70,7 +60,7 @@
   <div id="entry-screen" class="entry-screen">
     <div class="entry-card">
       <div class="entry-logo-wrap">
-        <img src="/static/img/ku-asset-00e30b8d66.jpg" alt="KHATU UNIVERSAL">
+        <img decoding="async" src="/static/img/ku-asset-00e30b8d66.jpg" alt="KHATU UNIVERSAL">
       </div>
       <div class="entry-buttons">
         <div id="gsi-entry-slot" style="width:100%;display:flex;justify-content:center;">
@@ -102,7 +92,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
           </button>
           <a href="#home" class="brand" data-go="home">
-          <span class="brand-logo-pill"><img src="/static/img/ku-asset-00e30b8d66.jpg" alt="KHATU UNIVERSAL"></span>
+          <span class="brand-logo-pill"><img decoding="async" src="/static/img/ku-asset-00e30b8d66.jpg" alt="KHATU UNIVERSAL"></span>
           <span class="brand-name">KHATU UNIVERSAL</span>
         </a>
         </div>
@@ -172,7 +162,7 @@
       <section class="page-view active" id="page-home">
         <div class="ku-home-hub">
           <div class="ku-home-banner">
-            <span class="ku-hub-pill">KHATU UNIVERSAL · LIVE</span>
+            <span class="ku-hub-pill">❄ WINTER 2027 EDITION · LIVE</span>
             <h1 class="ku-hub-h1">Welcome to KHATU UNIVERSAL</h1>
             <p class="ku-hub-lead">A modern Indian tech ecosystem built by <strong>Nitin Srivastava</strong> — uniting smart AI tools, coding, study lab simulations, daily worker utilities, and our independent search engine in one place.</p>
             <div class="ku-hub-actions">
@@ -716,22 +706,12 @@
             <strong>E-Commerce</strong>
           </button>
           <button type="button" class="icon-tile" data-go="coder" data-new-until="2026-12-26T23:59:59+05:30">
-            <svg class="ku-santa-hat sm" viewBox="0 0 64 56" fill="none" aria-hidden="true">
-              <path d="M8 40C10 20 26 8 44 10c6 1 11 4 14 9-6-1-10 1-11 6 4 6 5 11 5 15H8z" fill="#dc2626"/>
-              <path d="M6 40c0-3 3-5 6-5h39c3 0 6 2 6 5s-3 5-6 5H12c-3 0-6-2-6-5z" fill="#f8fafc"/>
-              <circle cx="56" cy="21" r="6" fill="#f8fafc"/>
-            </svg>
             <span class="tile-icon" style="color:#34d399;background:rgba(16,185,129,0.16);border-color:rgba(52,211,153,0.45);">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
             </span>
             <strong>Coding Agent</strong>
           </button>
           <button type="button" class="icon-tile" data-go="contact" data-new-until="2026-12-26T23:59:59+05:30">
-            <svg class="ku-santa-hat sm" viewBox="0 0 64 56" fill="none" aria-hidden="true">
-              <path d="M8 40C10 20 26 8 44 10c6 1 11 4 14 9-6-1-10 1-11 6 4 6 5 11 5 15H8z" fill="#dc2626"/>
-              <path d="M6 40c0-3 3-5 6-5h39c3 0 6 2 6 5s-3 5-6 5H12c-3 0-6-2-6-5z" fill="#f8fafc"/>
-              <circle cx="56" cy="21" r="6" fill="#f8fafc"/>
-            </svg>
             <span class="tile-icon" style="color:#f87171;background:rgba(239,68,68,0.16);border-color:rgba(248,113,113,0.45);">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="m9 12 2 2 4-4"/></svg>
             </span>
@@ -1144,7 +1124,7 @@
                 <div class="ku-mt-status" id="ku-mt-img-status"></div>
               </div>
               <div class="ku-mt-img-stage">
-                <img id="ku-mt-img-preview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Compressed image preview">
+                <img decoding="async" id="ku-mt-img-preview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Compressed image preview">
                 <div class="ku-mt-meta" id="ku-mt-img-meta">Choose an image file to resize &amp; compress locally. Raw images are never saved to history.</div>
               </div>
             </div>
@@ -1597,7 +1577,7 @@
           </div>
 
           <div class="ka-chips" id="ka-templates">
-            <button type="button" class="ka-chip" data-tpl="xmas">Christmas Card</button>
+            <button type="button" class="ka-chip" data-tpl="xmas">Winter Card</button>
             <button type="button" class="ka-chip" data-tpl="login">Login Form</button>
             <button type="button" class="ka-chip" data-tpl="calc">Calculator</button>
             <button type="button" class="ka-chip" data-tpl="navbar">Glass Navbar</button>
@@ -1913,7 +1893,7 @@
     </div>
   </div>
 
-  <script src="/static/js/03-chunk.js?v=5"></script>
+  <script src="/static/js/03-chunk.js?v=6"></script>
 <div id="cf-gate-overlay" class="cf-gate-bg hidden" role="dialog" aria-modal="true" aria-labelledby="cf-gate-title">
   <div class="cf-gate-card" id="cf-gate-card">
     <div class="cf-gate-ico">
@@ -1938,8 +1918,8 @@
   </div>
 </div>
 
-<script src="/static/js/04-khatu-cf-turnstile-js.js?v=5"></script>
-<script src="/static/js/05-khatu-xmas-coder-js.js?v=5"></script>
+<script src="/static/js/04-khatu-cf-turnstile-js.js?v=6"></script>
+<script src="/static/js/05-khatu-xmas-coder-js.js?v=6"></script>
 
 <!-- UNIFIED FULL-SCREEN STANDALONE WINDOW: KHATU UNIVERSAL AI AGENT -->
 <div id="ku-agent-window" class="kua-light" role="dialog" aria-modal="true" aria-label="KHATU UNIVERSAL AI AGENT">
@@ -2107,16 +2087,16 @@
   </div>
 </div>
 
-<script src="/static/js/06-ku-unified-agent-js.js?v=5"></script>
+<script src="/static/js/06-ku-unified-agent-js.js?v=6"></script>
 </div>
 
-<script src="/static/js/07-ku-email-notify-js.js?v=5"></script>
+<script src="/static/js/07-ku-email-notify-js.js?v=6"></script>
 
 <div id="ku-theme-sweep-line" aria-hidden="true"></div>
-<script src="/static/js/08-ku-theme-sweep-js.js?v=5"></script>
+<script src="/static/js/08-ku-theme-sweep-js.js?v=6"></script>
 
 <button type="button" id="ku-scroll-top" title="Back to Top" aria-label="Scroll to top">↑</button>
-<script src="/static/js/09-ku-polish-js.js?v=5"></script>
+<script src="/static/js/09-ku-polish-js.js?v=6"></script>
 
 <!-- ============================================================
      KHATU UNIVERSAL — ULTRA-REALISTIC HAPPY NEW YEAR 2027 MODULE
@@ -2153,7 +2133,7 @@
 
 <button type="button" id="ku-ny-reopen" title="Open Happy New Year 2027 Celebration"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg> New Year 2027</button>
 
-<script src="/static/js/10-ku-ny2027-js.js?v=5"></script>
+<script src="/static/js/10-ku-ny2027-js.js?v=6"></script>
 
 <!-- ============================================================
      GOLDEN BOX — Free NEW YEAR 2027 -> 2028 COMMENT & PHOTO VAULT
@@ -2181,7 +2161,7 @@
   <button type="button" id="ku-gg-bye-close" style="background:rgba(255,255,255,0.12);border:1px solid rgba(253,224,71,0.4);color:#fef3c7;border-radius:8px;padding:4px 9px;cursor:pointer;font-weight:700;">OK</button>
 </div>
 
-<script src="/static/js/11-ku-golden-guard-js.js?v=5"></script>
+<script src="/static/js/11-ku-golden-guard-js.js?v=6"></script>
 
 <!-- ============================================================
      KHATU UNIVERSAL MEGA FIX:
@@ -2204,7 +2184,7 @@
   </div>
 </div>
 
-<script src="/static/js/12-ku-mega-fix-js.js?v=5"></script>
+<script src="/static/js/12-ku-mega-fix-js.js?v=6"></script>
 
 <!-- KHATU SEARCH IN-PAGE SELF-LEARNING TRAINER & THEME POLISH -->
 
@@ -2221,7 +2201,7 @@
   </div>
 </div>
 
-<script src="/static/js/13-ku-inpage-search-js.js?v=5"></script>
+<script src="/static/js/13-ku-inpage-search-js.js?v=6"></script>
 
 <!-- ============================================================
      1. KHATU UNIVERSAL AI TRADE / CUSTOM AI MODEL TRAINER (6-Month Limit)
@@ -2297,11 +2277,11 @@
   </div>
 </div>
 
-<script src="/static/js/14-ku-suite-v3-js.js?v=5"></script>
+<script src="/static/js/14-ku-suite-v3-js.js?v=6"></script>
 
-<script src="/static/js/15-ku-search-only-mode-js.js?v=5"></script>
+<script src="/static/js/15-ku-search-only-mode-js.js?v=6"></script>
 
-<script src="/static/js/16-ku-google-clean-hero-js.js?v=5"></script>
+<script src="/static/js/16-ku-google-clean-hero-js.js?v=6"></script>
 
 <div id="kua-addmodel-modal" role="dialog" aria-modal="true" aria-label="Add Custom AI Model">
   <div class="kua-addmodel-card">
@@ -2318,9 +2298,9 @@
   </div>
 </div>
 
-<script src="/static/js/17-ku-pro-models-and-profile-js.js?v=5"></script>
+<script src="/static/js/17-ku-pro-models-and-profile-js.js?v=6"></script>
 
-<script src="/static/js/18-ku-home-hub-final-js.js?v=5"></script>
+<script src="/static/js/18-ku-home-hub-final-js.js?v=6"></script>
 
 <!-- EDIT PROFILE MODAL -->
 
@@ -2347,7 +2327,7 @@
   </div>
 </div>
 
-<script src="/static/js/19-ku-editprof-js.js?v=5"></script>
+<script src="/static/js/19-ku-editprof-js.js?v=6"></script>
 
 <div id="ku-cmdk-modal" role="dialog" aria-modal="true" aria-label="Quick Jump Command Palette">
   <div class="ku-cmdk-card">
@@ -2356,9 +2336,9 @@
   </div>
 </div>
 
-<script src="/static/js/20-ku-pro-upgrade-js.js?v=5"></script>
+<script src="/static/js/20-ku-pro-upgrade-js.js?v=6"></script>
 
-<script src="/static/js/21-ku-services-filter-js.js?v=5"></script>
+<script src="/static/js/21-ku-services-filter-js.js?v=6"></script>
 
 <div id="ku-mt-drawer-backdrop"></div>
 <aside id="ku-mt-drawer" aria-label="Recent History Drawer">
@@ -2369,13 +2349,13 @@
   <div class="ku-mt-drawer-body" id="ku-mt-hist-list"></div>
 </aside>
 
-<script src="/static/js/22-ku-mini-tools-js.js?v=5"></script>
+<script src="/static/js/22-ku-mini-tools-js.js?v=6"></script>
 
-<script src="/static/js/23-ku-quiz-js.js?v=5"></script>
+<script src="/static/js/23-ku-quiz-js.js?v=6"></script>
 
-<script src="/static/js/24-ku-layerbase-cloud-sync-js.js?v=5"></script>
+<script src="/static/js/24-ku-layerbase-cloud-sync-js.js?v=6"></script>
 
-<script src="/static/js/25-ku-study-lab-js.js?v=5"></script>
+<script src="/static/js/25-ku-study-lab-js.js?v=6"></script>
 
 <a id="ku-wa-float-btn" href="https://chat.whatsapp.com/E94fKoeKMeY4wS5DN8gOFQ?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer" aria-label="Join Official WhatsApp Group" title="Join Official WhatsApp Group">
   <svg class="ku-wa-logo" width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -2398,7 +2378,7 @@
 </div>
 </div>
 
-<script src="/static/js/26-ku-wa-and-nudge-js.js?v=5"></script>
+<script src="/static/js/26-ku-wa-and-nudge-js.js?v=6"></script>
 
 <div id="ku-quick-edit-modal" role="dialog" aria-modal="true" aria-label="Quick Edit Build">
   <div class="ku-sub-modal-card">
@@ -2428,9 +2408,9 @@
   </div>
 </div>
 
-<script src="/static/js/27-ku-agent-guard-and-support-js.js?v=5"></script>
+<script src="/static/js/27-ku-agent-guard-and-support-js.js?v=6"></script>
 
-<script src="/static/js/28-ku-contrast-fix.js?v=5"></script>
+<script src="/static/js/28-ku-contrast-fix.js?v=6"></script>
 
 <!-- KHATU STORE: App Detail Modal -->
 <div id="ks-detail-modal" class="ks-modal hidden" role="dialog" aria-modal="true" aria-labelledby="ks-md-title">
@@ -2500,8 +2480,9 @@
   </div>
 </div>
 
-<script src="/static/js/29-ku-store-js.js?v=5"></script>
+<script src="/static/js/29-ku-store-js.js?v=6"></script>
 
-<script src="/static/js/kus-boost.js?v=5" defer></script>
+<script src="/static/js/kus-boost.js?v=6" defer></script>
+  <script src="/static/js/winter-frost.js?v=6" defer></script>
 </body>
 </html>
