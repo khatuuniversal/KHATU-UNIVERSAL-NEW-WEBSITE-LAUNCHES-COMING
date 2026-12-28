@@ -1801,9 +1801,9 @@
   }
 
   /* Main Page Surfaces, Tiles & Cards */
-  .app-shell, .main-area, .page-view { color: #0f172a !important; }
-  .hero-title, h1, h2, h3, h4 { color: #0f172a !important; }
-  .hero-sub, .section-sub, p { color: #334155 !important; }
+  .app-shell, .main-area, .page-view { color: #0f172a; }
+  .hero-title, h1, h2, h3, h4 { color: inherit; }
+  .hero-sub, .section-sub, p { color: #334155; }
   .home-search-wrap, .search-bar-shell {
     background: #ffffff !important;
     border: 2px solid rgba(220, 38, 38, 0.28) !important;
@@ -1999,8 +1999,8 @@
   html.ku-dark-mode .entry-card p, html.ku-dark-mode .entry-sub { color: #cbd5e1 !important; }
   html.ku-dark-mode .entry-card button[data-ku-rec] { color: #fde68a !important; }
   html.ku-dark-mode .app-shell, html.ku-dark-mode .main-area, html.ku-dark-mode .page-view { color: #f8fafc !important; }
-  html.ku-dark-mode .hero-title, html.ku-dark-mode h1, html.ku-dark-mode h2, html.ku-dark-mode h3, html.ku-dark-mode h4 { color: #f8fafc !important; }
-  html.ku-dark-mode .hero-sub, html.ku-dark-mode .section-sub, html.ku-dark-mode p { color: #cbd5e1 !important; }
+  html.ku-dark-mode .hero-title, html.ku-dark-mode h1, html.ku-dark-mode h2, html.ku-dark-mode h3, html.ku-dark-mode h4 { color: #f8fafc; }
+  html.ku-dark-mode .hero-sub, html.ku-dark-mode .section-sub, html.ku-dark-mode p { color: #cbd5e1; }
   html.ku-dark-mode .home-search-wrap, html.ku-dark-mode .search-bar-shell {
     background: rgba(15, 23, 42, 0.9) !important;
     border-color: rgba(255, 255, 255, 0.24) !important;
@@ -4586,7 +4586,7 @@ html.ku-ny2027-active .ku-real-santa-track,
 
   /* === 5. FULL DARK / BRIGHT MODE TEXT CONTRAST & CLEANUP === */
   html:not(.ku-dark-mode) body {
-    color: #0f172a !important;
+    color: #0f172a;
   }
   html:not(.ku-dark-mode) h1,
   html:not(.ku-dark-mode) h2,
@@ -4596,13 +4596,13 @@ html.ku-ny2027-active .ku-real-santa-track,
   html:not(.ku-dark-mode) .meter-box strong,
   html:not(.ku-dark-mode) .eq-box strong,
   html:not(.ku-dark-mode) .serp-item strong {
-    color: #0f172a !important;
+    color: #0f172a;
   }
   html:not(.ku-dark-mode) p,
   html:not(.ku-dark-mode) .meter-box span,
   html:not(.ku-dark-mode) .serp-cite-url,
   html:not(.ku-dark-mode) .page-title-row p {
-    color: #334155 !important;
+    color: #334155;
   }
   html:not(.ku-dark-mode) .meter-box,
   html:not(.ku-dark-mode) .serp-item,
@@ -4664,14 +4664,14 @@ html.ku-ny2027-active .ku-real-santa-track,
   html.ku-dark-mode strong,
   html.ku-dark-mode .info-row strong,
   html.ku-dark-mode .meter-box strong {
-    color: #f8fafc !important;
+    color: #f8fafc;
   }
   html.ku-dark-mode p,
   html.ku-dark-mode .info-row span,
   html.ku-dark-mode .meter-box span,
   html.ku-dark-mode .faq-a,
   html.ku-dark-mode .serp-cite-url {
-    color: #cbd5e1 !important;
+    color: #cbd5e1;
   }
   html.ku-dark-mode .faq-a {
     background: rgba(30,41,59,0.85) !important;

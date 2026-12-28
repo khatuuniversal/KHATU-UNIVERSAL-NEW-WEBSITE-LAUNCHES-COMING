@@ -221,13 +221,14 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
       coder: "Coding Agent / KHATU UNIVERSAL OFFICIAL WEBSITE",
       runner: "Code Run / KHATU UNIVERSAL OFFICIAL WEBSITE",
       profile: "Profile / KHATU UNIVERSAL OFFICIAL WEBSITE",
-      process: "Process / KHATU UNIVERSAL OFFICIAL WEBSITE",
-      faq: "FAQ / KHATU UNIVERSAL OFFICIAL WEBSITE",
+      process: "FAQ & Process / KHATU UNIVERSAL OFFICIAL WEBSITE",
+      faq: "FAQ & Process / KHATU UNIVERSAL OFFICIAL WEBSITE",
       store: "KHATU STORE — Official Apps / KHATU UNIVERSAL",
       contact: "Support & Contact / KHATU UNIVERSAL OFFICIAL WEBSITE"
     };
     function goToPage(page, fromHash) {
-      const valid=["home","search","store","profile","services","tools","lab","coder","runner","process","faq","contact"];
+      if (page === "process") page = "faq";
+      const valid=["home","search","store","profile","services","tools","lab","coder","runner","faq","contact"];
       const target=valid.includes(page)?page:"home"; state.page=target;
       document.title = PAGE_TITLES[target] || "KHATU UNIVERSAL OFFICIAL WEBSITE";
       if (typeof closeAllDotMenus === "function") closeAllDotMenus();
@@ -269,15 +270,23 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
     function enterApp(mode, user=null, autoProfile=false, skipTurnstile=false) {
       const unlockNow = () => {
         state.authMode=mode; state.user=user;
+        const joinedDate = new Date().toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric" });
         if (mode === "google" && user) {
-          const joinedDate = new Date().toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric" });
           state.joined = (savedProfile && savedProfile.user && savedProfile.user.email === user.email && savedProfile.joined) ? savedProfile.joined : joinedDate;
           state.role = (savedProfile && savedProfile.user && savedProfile.user.email === user.email && savedProfile.role) ? savedProfile.role : "Developer";
-          saveJSON(PROF_KEY, { authMode:"google", user, role:state.role, joined:state.joined });
+          saveJSON(PROF_KEY, { authMode:"google", user, role:state.role, joined:state.joined, ts:Date.now() });
+        } else if (mode === "guest") {
+          const guestUser = user || { displayName: "Guest" };
+          state.user = guestUser;
+          state.joined = (savedProfile && savedProfile.joined) ? savedProfile.joined : joinedDate;
+          state.role = (savedProfile && savedProfile.role) ? savedProfile.role : "Guest";
+          saveJSON(PROF_KEY, { authMode:"guest", user:guestUser, role:state.role, joined:state.joined, ts:Date.now() });
+        } else if (mode === "skipped") {
+          saveJSON(PROF_KEY, { authMode:"skipped", user:null, role:"Visitor", joined:joinedDate, ts:Date.now() });
         }
         document.getElementById("entry-screen").classList.add("hidden");
         document.getElementById("app-shell").classList.remove("hidden");
-        if (mode === "google" && user && user.email && typeof window.kuNotifyEmail === "function") {
+        if (mode === "google" && user && user.email && !skipTurnstile && typeof window.kuNotifyEmail === "function") {
           const _em = (state && state.user && state.user.email) ? state.user.email : "";
           const _nm = (state && state.user && (state.user.displayName || state.user.name)) ? (state.user.displayName || state.user.name) : "Visitor";
           const _md = (state && state.user && state.user.mode) ? state.user.mode : "login";
@@ -307,12 +316,45 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
     function decodeJwt(s){try{const p=String(s||"").split(".")[1];return p?JSON.parse(decodeURIComponent(atob(p.replace(/-/g,"+").replace(/_/g,"/")).split("").map(c=>"%"+("00"+c.charCodeAt(0).toString(16)).slice(-2)).join(""))):null;}catch{return null;}}
     function initGsi(){if(state.gsiInit)return true;if(!window.google||!window.google.accounts||!window.google.accounts.id)return false;window.google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:async r=>{const cred=r&&r.credential;if(!cred)return;try{if(typeof window.kuApiUrl==="function"&&/^https?:$/i.test(window.location.protocol)){const authRes=await fetch(window.kuApiUrl("/api/auth/google"),{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",body:JSON.stringify({credential:cred})});if(authRes.ok){const d=await authRes.json();if(d&&d.ok&&d.user){enterApp("google",{name:d.user.displayName||"Account",displayName:d.user.displayName||"Account",email:d.user.email||"",picture:d.user.picture||""},true);return;}}else if(authRes.status===401){if(typeof showToast==="function")showToast("Google sign-in verification failed.");return;}}}catch(_){}const p=decodeJwt(cred);if(p){enterApp("google",{name:p.name||p.given_name||"Account",displayName:p.name||p.given_name||"Account",email:p.email||"",picture:p.picture||""},true);}},auto_select:false});state.gsiInit=true;return true;}
     document.getElementById("entry-google-btn").addEventListener("click",()=>{if(initGsi()&&window.location.protocol.startsWith("http"))window.google.accounts.id.prompt();else showToast("Live Google Sign-In works once hosted on khatuuniversal.in");});
-    window.addEventListener("load",()=>{
-      if (savedProfile && savedProfile.authMode === "google" && savedProfile.user) {
-        state.role = savedProfile.role || "Developer";
-        state.joined = savedProfile.joined || "Today";
-        enterApp("google", savedProfile.user, false, true);
+
+    // Immediate session restore on refresh (prevents login screen flash & auto-logout for Google, Guest, and Skipped sessions)
+    function kuRestoreSavedSession(){
+      const latest = loadJSON(PROF_KEY, savedProfile);
+      if (latest && latest.authMode === "google" && latest.user) {
+        state.role = latest.role || "Developer";
+        state.joined = latest.joined || "Today";
+        enterApp("google", latest.user, false, true);
+        return true;
       }
+      if (latest && latest.authMode === "guest") {
+        state.role = latest.role || "Guest";
+        state.joined = latest.joined || "Today";
+        enterApp("guest", latest.user || { displayName: "Guest" }, false, true);
+        return true;
+      }
+      if (latest && latest.authMode === "skipped") {
+        enterApp("skipped", null, false, true);
+        return true;
+      }
+      return false;
+    }
+    const __kuRestored = kuRestoreSavedSession();
+    // Silent server cookie check in background: restores Google session if cookie exists even when localStorage was wiped
+    if (!__kuRestored && typeof window.kuApiUrl === "function" && /^https?:$/i.test(window.location.protocol)) {
+      fetch(window.kuApiUrl("/api/auth/me"), { credentials: "include" })
+        .then(r => r.ok ? r.json() : null)
+        .then(d => {
+          if (d && d.authenticated && d.user && !state.authMode) {
+            enterApp("google", {
+              name: d.user.displayName || d.user.name || "Account",
+              displayName: d.user.displayName || d.user.name || "Account",
+              email: d.user.email || "",
+              picture: d.user.picture || ""
+            }, false, true);
+          }
+        }).catch(()=>{});
+    }
+    window.addEventListener("load",()=>{
       setTimeout(()=>{if(initGsi()&&window.location.protocol.startsWith("http")){const slot=document.getElementById("gsi-entry-slot");if(slot)window.google.accounts.id.renderButton(slot,{type:"standard",theme:"outline",size:"large",shape:"pill",width:264,text:"signin_with"});}},900);
     });
     
@@ -429,10 +471,12 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
       {title:"E-Commerce Sector",desc:"Dedicated shopping sector (Coming Soon)",page:"services",scroll:"svc-ecommerce",badge:"Soon",tags:"ecommerce shop shopping cart buy order sector"},
       {title:"Mobile App Development",desc:"Android & iOS builds (Coming Soon)",page:"services",scroll:"svc-mobile",badge:"Soon",tags:"mobile android ios app apk development"},
       {title:"Timeline Estimator",desc:"Estimate project delivery weeks",page:"services",badge:"Tool",tags:"estimator timeline project weeks cost"},
-      {title:"Process",desc:"4-step build workflow",page:"process",badge:"Process",tags:"process workflow steps build launch"},
-      {title:"FAQ",desc:"Common questions & answers",page:"faq",badge:"FAQ",tags:"faq help questions answers support"},
+      {title:"FAQ & Process",desc:"4-step build workflow + common questions & answers",page:"faq",badge:"FAQ & Process",tags:"faq process workflow steps build launch help questions answers support"},
+      {title:"Saved Notebook (Study Lab)",desc:"Write, edit, search, export custom study notes & saved reactions",page:"lab",badge:"Notebook",tags:"notebook save notes study lab chemistry observation export markdown"},
+      {title:"Google NotebookLM",desc:"Link your NotebookLM URL & export Study Lab notes as .md sources",page:"lab",badge:"Google AI",tags:"notebooklm google ai study notes audio overview source connect"},
+      {title:"Google Gemini App",desc:"Quick-launch Gemini App, copy notes, or link your favorite Gem URL",page:"lab",badge:"Google AI",tags:"gemini google ai app gem connect api key notes"},
       {title:"Khatu Search",desc:"Search live world knowledge & site tools",page:"search",badge:"Search",tags:"search web engine world find lookup"},
-      {title:"Contact",desc:"Send a direct message via contact form",page:"contact",badge:"Support",tags:"contact support email message ticket help"}
+      {title:"Customer Support & Contact",desc:"Send a direct message, quick topics, WhatsApp & ticket tracker",page:"contact",badge:"Support",tags:"contact support email message ticket help whatsapp customer"}
     ];
     const sm=document.getElementById("search-modal"),si=document.getElementById("global-search-input"),sr=document.getElementById("search-results");
     function kuHi(txt, terms){

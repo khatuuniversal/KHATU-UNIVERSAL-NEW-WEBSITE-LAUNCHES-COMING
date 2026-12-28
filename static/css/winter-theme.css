@@ -423,3 +423,614 @@ html.ku-dark-mode footer.footer .ku-mii-bottom {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(2, 132, 199, 0.28); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(2, 132, 199, 0.48); }
+
+/* ==========================================================================
+   12. GLOBAL CONTRAST GUARANTEES (Zero Invisible Text in Bright & Dark Modes)
+   ========================================================================== */
+
+/* A. Coding Agent — splash screen & dark window ALWAYS crisp white on black (beats #ku-agent-window.kua-light) */
+#ku-agent-splash,
+#ku-agent-window #ku-agent-splash,
+#ku-agent-window.kua-light #ku-agent-splash,
+#ku-agent-window #ku-agent-splash h1,
+#ku-agent-window #ku-agent-splash h2,
+#ku-agent-window #ku-agent-splash h3,
+#ku-agent-window.kua-light #ku-agent-splash h1,
+#ku-agent-window.kua-light #ku-agent-splash h2,
+#ku-agent-window.kua-light #ku-agent-splash h3,
+#ku-agent-window.kua-light #ku-agent-splash .ku-splash-title,
+#ku-agent-splash .ku-splash-title {
+  background: #09090b !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+#ku-agent-window #ku-agent-splash p,
+#ku-agent-window.kua-light #ku-agent-splash p,
+#ku-agent-window.kua-light #ku-agent-splash .ku-splash-sub,
+#ku-agent-splash .ku-splash-sub {
+  color: #e2e8f0 !important;
+  -webkit-text-fill-color: #e2e8f0 !important;
+}
+#ku-agent-window .kua-topbar .kua-title-main { color: #f8fafc !important; }
+#ku-agent-window.kua-light .kua-topbar .kua-title-main { color: #0f172a !important; }
+#ku-agent-window:not(.kua-light) h1,
+#ku-agent-window:not(.kua-light) h2,
+#ku-agent-window:not(.kua-light) h3,
+#ku-agent-window:not(.kua-light) h4,
+#ku-agent-window:not(.kua-light) label,
+#ku-agent-window:not(.kua-light) strong {
+  color: #ffffff !important;
+}
+#ku-agent-window:not(.kua-light) p { color: #e2e8f0 !important; }
+
+/* B. Services — Coming Soon Zone (dark Arctic Slate card with crisp white ink) */
+#ku-coming-soon-zone {
+  background: linear-gradient(145deg, #0b1c33 0%, #0f2542 100%) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.4) !important;
+  color: #f8fafc !important;
+}
+#ku-coming-soon-zone h3,
+#ku-coming-soon-zone .ku-cs-head h3,
+#ku-coming-soon-zone .ku-cs-card strong {
+  color: #ffffff !important;
+}
+#ku-coming-soon-zone .ku-cs-card {
+  background: #132d4f !important;
+  border: 1px solid rgba(125, 211, 252, 0.22) !important;
+  border-left: 4px solid #38bdf8 !important;
+}
+#ku-coming-soon-zone .ku-cs-card p { color: #dcebf9 !important; }
+#ku-coming-soon-zone .ku-cs-eta { color: #7dd3fc !important; font-weight: 800 !important; }
+#ku-coming-soon-zone .ku-cs-badge { background: linear-gradient(135deg, #0284c7, #0d9488) !important; color: #ffffff !important; }
+
+/* C. Service badges, tile badges, method steps, estimator & muted text */
+html:not(.ku-dark-mode) .svc-badge.live {
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
+  border: 1px solid #7dd3fc !important;
+  font-weight: 700 !important;
+}
+html.ku-dark-mode .svc-badge.live {
+  background: rgba(14, 165, 233, 0.2) !important;
+  color: #7dd3fc !important;
+  border: 1px solid rgba(56, 189, 248, 0.45) !important;
+  font-weight: 700 !important;
+}
+html:not(.ku-dark-mode) .svc-badge.soon {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  border: 1px solid #fcd34d !important;
+  font-weight: 700 !important;
+}
+html.ku-dark-mode .svc-badge.soon {
+  background: rgba(245, 158, 11, 0.2) !important;
+  color: #fde68a !important;
+  border: 1px solid rgba(252, 211, 77, 0.42) !important;
+}
+html:not(.ku-dark-mode) .tile-soon-dot {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  border: 1px solid #f59e0b !important;
+}
+html.ku-dark-mode .tile-soon-dot {
+  background: rgba(245, 158, 11, 0.25) !important;
+  color: #fde68a !important;
+  border: 1px solid rgba(252, 211, 77, 0.45) !important;
+}
+html:not(.ku-dark-mode) .svc-method,
+html:not(.ku-dark-mode) .svc-method ol,
+html:not(.ku-dark-mode) .svc-method li,
+html:not(.ku-dark-mode) .svc-what,
+html:not(.ku-dark-mode) .svc-brand-tag,
+html:not(.ku-dark-mode) #est-note {
+  color: #1e3a5f !important;
+}
+html.ku-dark-mode .svc-method,
+html.ku-dark-mode .svc-method ol,
+html.ku-dark-mode .svc-method li,
+html.ku-dark-mode .svc-what,
+html.ku-dark-mode .svc-brand-tag,
+html.ku-dark-mode #est-note {
+  color: #cfe0f2 !important;
+}
+html:not(.ku-dark-mode) #est-weeks { color: #0284c7 !important; font-weight: 800 !important; }
+html.ku-dark-mode #est-weeks { color: #38bdf8 !important; font-weight: 800 !important; }
+html:not(.ku-dark-mode) .make-in-india {
+  background: #ffffff !important;
+  color: #0b2545 !important;
+  border: 1px solid rgba(2, 132, 199, 0.26) !important;
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+}
+html.ku-dark-mode .make-in-india {
+  background: #0f2542 !important;
+  color: #f0f9ff !important;
+  border: 1px solid rgba(125, 211, 252, 0.35) !important;
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+}
+#svc-golden-guard .svc-badge { color: #1c1917 !important; }
+html:not(.ku-dark-mode) #svc-open-gg-btn,
+html.ku-dark-mode #svc-open-gg-btn {
+  background: linear-gradient(135deg, #d97706, #b45309) !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+
+/* D. Study Lab — Account strip, Reagents, Timer, Equation Box, Log, Career Tracks */
+html:not(.ku-dark-mode) .acct-tile {
+  background: #ffffff !important;
+  border: 1px solid rgba(14, 64, 110, 0.14) !important;
+}
+html:not(.ku-dark-mode) .acct-tile span { color: #475569 !important; }
+html:not(.ku-dark-mode) .acct-tile strong,
+html:not(.ku-dark-mode) #lab-acct-name,
+html:not(.ku-dark-mode) #lab-acct-plan { color: #0b2545 !important; }
+html.ku-dark-mode .acct-tile {
+  background: #0f2542 !important;
+  border: 1px solid rgba(125, 211, 252, 0.22) !important;
+}
+html.ku-dark-mode .acct-tile span { color: #9eb8d4 !important; }
+html.ku-dark-mode .acct-tile strong,
+html.ku-dark-mode #lab-acct-name,
+html.ku-dark-mode #lab-acct-plan { color: #f0f9ff !important; }
+html:not(.ku-dark-mode) .reagent-btn {
+  background: #f8fbff !important;
+  border-color: rgba(14, 64, 110, 0.16) !important;
+}
+html:not(.ku-dark-mode) .reagent-btn .r-info strong { color: #0b2545 !important; }
+html:not(.ku-dark-mode) .reagent-btn .r-info span { color: #475569 !important; }
+html.ku-dark-mode .reagent-btn {
+  background: #0f2542 !important;
+  border-color: rgba(125, 211, 252, 0.22) !important;
+}
+html.ku-dark-mode .reagent-btn .r-info strong { color: #f8fafc !important; }
+html.ku-dark-mode .reagent-btn .r-info span { color: #a8c6e2 !important; }
+html:not(.ku-dark-mode) .lab-timer-bar {
+  background: #eef6fc !important;
+  border: 1px solid rgba(2, 132, 199, 0.22) !important;
+  color: #0b2545 !important;
+}
+html:not(.ku-dark-mode) .lab-timer-read { color: #0b2545 !important; }
+html.ku-dark-mode .lab-timer-bar {
+  background: #0f2542 !important;
+  border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  color: #f0f9ff !important;
+}
+html.ku-dark-mode .lab-timer-read { color: #7dd3fc !important; }
+html:not(.ku-dark-mode) #eq-type { color: #0284c7 !important; font-weight: 800 !important; }
+html:not(.ku-dark-mode) #eq-formula { color: #0b2545 !important; background: transparent !important; }
+html:not(.ku-dark-mode) #eq-desc { color: #334155 !important; }
+html.ku-dark-mode #eq-type { color: #38bdf8 !important; font-weight: 800 !important; }
+html.ku-dark-mode #eq-formula { color: #f8fafc !important; background: transparent !important; }
+html.ku-dark-mode #eq-desc { color: #cbd5e1 !important; }
+html:not(.ku-dark-mode) .lab-log,
+html:not(.ku-dark-mode) .log-entry { color: #1e293b !important; }
+html.ku-dark-mode .lab-log,
+html.ku-dark-mode .log-entry { color: #dbeafe !important; }
+.ku-sc-card {
+  background: #0f2542 !important;
+  border: 1px solid rgba(125, 211, 252, 0.25) !important;
+  color: #f0f9ff !important;
+}
+.ku-sc-card h4 { color: #ffffff !important; }
+.ku-sc-card p { color: #cfe0f2 !important; }
+.ku-sc-task,
+.ku-sc-task span { color: #e2eef9 !important; }
+
+/* E. Daily Tools & Mini-Utility Tools (fix white-on-white totals & dark-on-dark headers) */
+html:not(.ku-dark-mode) #wg-total,
+html:not(.ku-dark-mode) #qt-cost-out,
+html:not(.ku-dark-mode) #pc-added { color: #0284c7 !important; }
+html.ku-dark-mode #wg-total,
+html.ku-dark-mode #qt-cost-out,
+html.ku-dark-mode #pc-added { color: #38bdf8 !important; }
+html.ku-dark-mode #wg-breakdown,
+html.ku-dark-mode #qt-weight-out,
+html.ku-dark-mode #notes-status,
+html.ku-dark-mode #pc-part,
+html.ku-dark-mode #tally-history,
+html.ku-dark-mode #tally-history div {
+  color: #cbd5e1 !important;
+}
+#ku-mini-tools-hub,
+#ku-mt-drawer {
+  color: #f8fafc !important;
+}
+#ku-mini-tools-hub h3,
+#ku-mini-tools-hub h4,
+#ku-mt-drawer h4 {
+  color: #ffffff !important;
+}
+#ku-mini-tools-hub .ku-mt-sub,
+#ku-mini-tools-hub .ku-mt-meta,
+#ku-mini-tools-hub .ku-mt-label,
+#ku-mt-drawer .ku-mt-meta,
+#ku-mt-drawer p {
+  color: #cbd5e1 !important;
+}
+
+/* F. Profile Vault Badges & Action Buttons */
+html:not(.ku-dark-mode) #prof-signout-btn.btn-danger {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  border: 1px solid #b91c1c !important;
+}
+html:not(.ku-dark-mode) #ku-pro-export-btn.ku-pro-action-btn.outline {
+  background: #ffffff !important;
+  color: #0b2545 !important;
+  border: 1.5px solid #0284c7 !important;
+}
+html.ku-dark-mode #ku-pro-export-btn.ku-pro-action-btn.outline {
+  background: #0f2542 !important;
+  color: #f0f9ff !important;
+  border: 1.5px solid #38bdf8 !important;
+}
+html.ku-dark-mode .ku-stat-tile {
+  background: rgba(15, 37, 66, 0.9) !important;
+  border-color: rgba(125, 211, 252, 0.25) !important;
+  color: #f0f9ff !important;
+}
+html.ku-dark-mode .ku-stat-tile.ku-stat-amber .ku-st-lbl { color: #fcd34d !important; }
+html.ku-dark-mode .ku-stat-tile.ku-stat-amber .ku-st-val { color: #fef08a !important; }
+html.ku-dark-mode .ku-stat-tile.ku-stat-green .ku-st-lbl { color: #6ee7b7 !important; }
+html.ku-dark-mode .ku-stat-tile.ku-stat-green .ku-st-val { color: #a7f3d0 !important; }
+html.ku-dark-mode .ku-stat-tile.ku-stat-blue .ku-st-lbl { color: #7dd3fc !important; }
+html.ku-dark-mode .ku-stat-tile.ku-stat-blue .ku-st-val { color: #bae6fd !important; }
+
+/* G. Contact & Tickets Dark Mode */
+html.ku-dark-mode #ticket-recent-wrap,
+html.ku-dark-mode #ticket-recent-wrap div,
+html.ku-dark-mode #ticket-result-box,
+html.ku-dark-mode #ticket-result-box div {
+  color: #cbd5e1 !important;
+}
+html:not(.ku-dark-mode) #ticket-search-input {
+  background: #ffffff !important;
+  color: #0b2545 !important;
+  border-color: rgba(14, 64, 110, 0.24) !important;
+}
+html.ku-dark-mode #ticket-search-input {
+  background: #0f2542 !important;
+  color: #f0f9ff !important;
+  border-color: rgba(125, 211, 252, 0.3) !important;
+}
+
+/* H. Footer dark mode buttons & theme toggle crispness */
+html.ku-dark-mode footer.footer .footer-links button {
+  color: #e2eef9 !important;
+  opacity: 0.9 !important;
+}
+html.ku-dark-mode footer.footer .footer-links button:hover {
+  color: #38bdf8 !important;
+  opacity: 1 !important;
+}
+html:not(.ku-dark-mode) footer.footer .footer-links button {
+  color: #1e3a5f !important;
+}
+html:not(.ku-dark-mode) footer.footer .footer-links button:hover {
+  color: #0284c7 !important;
+}
+html.ku-dark-mode #ku-theme-sweep-btn {
+  background: #e0f2fe !important;
+  color: #0b2545 !important;
+  border: 1.5px solid #bae6fd !important;
+}
+html.ku-dark-mode #ku-theme-sweep-btn svg { stroke: #0b2545 !important; }
+
+/* ==========================================================================
+   13. STUDY LAB NOTEBOOK PRO, GOOGLE AI APPS HUB, FAQ & PROCESS, SUPPORT
+   ========================================================================== */
+
+/* Saved Notebook Pro Composer */
+.ku-nb-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  margin-bottom: 16px;
+  border-radius: 16px;
+  background: var(--ku-ice-surface-soft);
+  border: 1px solid var(--ku-ice-border-strong);
+}
+.ku-nb-composer input,
+.ku-nb-composer textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 11px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  border: 1px solid var(--ku-ice-border-strong);
+  background: var(--ku-ice-surface);
+  color: var(--ku-ice-ink);
+}
+.ku-nb-composer textarea { min-height: 92px; resize: vertical; line-height: 1.5; }
+.ku-nb-toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.ku-nb-note-card {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--ku-ice-surface-soft);
+  border: 1px solid var(--ku-ice-border);
+  margin-bottom: 10px;
+}
+.ku-nb-note-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ku-nb-note-title { font-weight: 800; font-size: 0.95rem; color: var(--ku-ice-ink); }
+.ku-nb-note-meta { font-size: 0.74rem; color: var(--ku-ice-muted); margin-top: 2px; }
+.ku-nb-note-body {
+  margin: 8px 0 0;
+  font-size: 0.87rem;
+  line-height: 1.55;
+  color: var(--ku-ice-ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.ku-nb-note-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.ku-nb-subhead {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ku-glacier);
+  margin: 16px 0 8px;
+}
+
+/* Connected Google AI Apps Hub (NotebookLM + Gemini App) */
+.ku-gai-hub {
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.07) 0%, rgba(13, 148, 136, 0.07) 100%);
+  border: 1px solid var(--ku-ice-border-strong);
+}
+html.ku-dark-mode .ku-gai-hub {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.14) 0%, rgba(20, 184, 166, 0.1) 100%);
+}
+.ku-gai-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.ku-gai-head h3 { margin: 0; font-size: 1.05rem; color: var(--ku-ice-ink) !important; }
+.ku-gai-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+.ku-gai-card {
+  padding: 15px;
+  border-radius: 15px;
+  background: var(--ku-ice-surface);
+  border: 1px solid var(--ku-ice-border);
+  box-shadow: var(--ku-ice-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.ku-gai-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ku-gai-title-row strong { font-size: 0.96rem; color: var(--ku-ice-ink); }
+.ku-gai-pill {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(13, 148, 136, 0.14);
+  color: var(--ku-aurora);
+  border: 1px solid rgba(13, 148, 136, 0.32);
+}
+.ku-gai-card p { margin: 0; font-size: 0.82rem; color: var(--ku-ice-muted) !important; line-height: 1.45; }
+.ku-gai-card input {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  border: 1px solid var(--ku-ice-border-strong);
+  background: var(--ku-ice-surface-soft);
+  color: var(--ku-ice-ink);
+}
+.ku-gai-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.ku-gai-note {
+  margin-top: 10px;
+  font-size: 0.76rem;
+  color: var(--ku-ice-muted);
+  line-height: 1.4;
+}
+
+/* Merged FAQ & Process section */
+.ku-faq-proc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.ku-faq-proc-head h3 { margin: 0; font-size: 1.1rem; color: var(--ku-ice-ink) !important; }
+.ku-faq-proc-block { margin-bottom: 24px; }
+#page-faq .process-grid .card {
+  border-top: 3px solid var(--ku-glacier) !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease !important;
+}
+#page-faq .process-grid .card:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: var(--ku-ice-shadow-lg) !important;
+}
+#page-faq .step-num {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #0284c7, #0d9488) !important;
+  background-clip: border-box !important;
+  -webkit-background-clip: border-box !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  font-weight: 800;
+  font-size: 0.84rem;
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+
+/* Final micro-contrast polish across Services, Tools, Lab, Contact & Profile */
+html:not(.ku-dark-mode) .avail-card span { color: #334155 !important; }
+html.ku-dark-mode .avail-card span { color: #cbd5e1 !important; }
+html:not(.ku-dark-mode) #svc-ecommerce,
+html:not(.ku-dark-mode) #svc-ecommerce h3,
+html:not(.ku-dark-mode) #svc-ecommerce p,
+html:not(.ku-dark-mode) #svc-ecommerce .svc-brand-tag,
+html:not(.ku-dark-mode) #svc-ecommerce .svc-method,
+html:not(.ku-dark-mode) #svc-ecommerce .svc-method ol,
+html:not(.ku-dark-mode) #svc-ecommerce .svc-method li {
+  color: #f1f5f9 !important;
+}
+html:not(.ku-dark-mode) #svc-ecommerce .svc-method strong { color: #7dd3fc !important; }
+html:not(.ku-dark-mode) #page-lab .preset-btn {
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
+  border: 1px solid #7dd3fc !important;
+  font-weight: 700 !important;
+}
+html:not(.ku-dark-mode) #page-lab .preset-btn:hover {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+}
+html.ku-dark-mode #page-lab .preset-btn {
+  background: rgba(14, 165, 233, 0.16) !important;
+  color: #bae6fd !important;
+  border: 1px solid rgba(56, 189, 248, 0.4) !important;
+}
+html:not(.ku-dark-mode) #ku-mini-tools-hub label.ku-mt-label,
+html.ku-dark-mode #ku-mini-tools-hub label.ku-mt-label,
+html:not(.ku-dark-mode) #ku-mini-tools-hub .ku-mt-label {
+  color: #e2e8f0 !important;
+}
+html.ku-dark-mode .lab-timer-bar span { color: #dbeafe !important; }
+html.ku-dark-mode #tally-saved-list,
+html.ku-dark-mode #tally-saved-list div,
+html.ku-dark-mode #ticket-checker-card p,
+html.ku-dark-mode #prof-email { color: #cbd5e1 !important; }
+html.ku-dark-mode .ku-sup-chip:hover {
+  background: #0369a1 !important;
+  color: #ffffff !important;
+}
+
+/* Upgraded Customer Support Channels Card & Quick-Help Chips */
+.ku-sup-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 6px;
+}
+.ku-sup-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--ku-ice-surface-soft);
+  color: var(--ku-glacier);
+  border: 1px solid var(--ku-ice-border-strong);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.ku-sup-chip:hover {
+  background: var(--ku-glacier);
+  color: #ffffff;
+}
+.ku-sup-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+.ku-sup-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid var(--ku-ice-border-strong);
+  background: var(--ku-ice-surface-soft);
+  color: var(--ku-ice-ink);
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.ku-sup-link:hover { transform: translateY(-1px); border-color: var(--ku-glacier); }
+.ku-sup-link.wa {
+  background: rgba(37, 211, 102, 0.12);
+  border-color: rgba(37, 211, 102, 0.45);
+  color: #15803d;
+}
+html.ku-dark-mode .ku-sup-link.wa { color: #86efac; }
+.ku-sup-sla {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: var(--ku-ice-surface-soft);
+  border-left: 3px solid var(--ku-aurora);
+  font-size: 0.8rem;
+  color: var(--ku-ice-muted);
+  line-height: 1.48;
+}
+.ku-sup-sla strong { color: var(--ku-ice-ink); }
+
+/* Upgraded AI Support Panel Contrast (Bright & Dark) */
+#ai-panel {
+  border-radius: 20px !important;
+  border: 1.5px solid var(--ku-ice-border-strong) !important;
+  background: var(--ku-ice-surface) !important;
+  box-shadow: var(--ku-ice-shadow-lg) !important;
+}
+#ai-panel .ai-head {
+  background: linear-gradient(135deg, #0b2545 0%, #0369a1 60%, #0d9488 100%) !important;
+  color: #ffffff !important;
+  padding: 12px 14px !important;
+}
+#ai-panel .ai-title,
+#ai-panel .ai-close { color: #ffffff !important; }
+#ai-panel .ai-status { color: #a7f3d0 !important; font-weight: 700 !important; }
+html:not(.ku-dark-mode) #ai-panel .ai-msg.bot {
+  background: #f1f7fc !important;
+  color: #0b2545 !important;
+  border: 1px solid rgba(14, 64, 110, 0.12) !important;
+}
+html.ku-dark-mode #ai-panel .ai-msg.bot {
+  background: #0f2542 !important;
+  color: #f0f9ff !important;
+  border: 1px solid rgba(125, 211, 252, 0.2) !important;
+}
+#ai-panel .ai-msg.user {
+  background: linear-gradient(135deg, #0284c7, #0d9488) !important;
+  color: #ffffff !important;
+}
+#ai-panel .ai-chip {
+  background: var(--ku-ice-surface-soft) !important;
+  color: var(--ku-glacier) !important;
+  border: 1px solid var(--ku-ice-border-strong) !important;
+  font-weight: 700 !important;
+}
+#ai-panel .ai-chip:hover {
+  background: var(--ku-glacier) !important;
+  color: #ffffff !important;
+}
+

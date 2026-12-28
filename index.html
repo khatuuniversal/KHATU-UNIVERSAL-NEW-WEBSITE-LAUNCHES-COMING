@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <script src="/static/js/01-chunk.js?v=6"></script>
+  <script src="/static/js/01-chunk.js?v=8"></script>
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#05070d">
@@ -40,7 +40,7 @@
   
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
-<script src="/static/js/02-ku-api-config.js?v=6"></script>
+<script src="/static/js/02-ku-api-config.js?v=8"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,8 +48,8 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Outfit:wght@600;700;800&display=swap"></noscript>
   
 
-  <link rel="stylesheet" href="/static/css/app.css?v=6">
-  <link rel="stylesheet" href="/static/css/winter-theme.css?v=6">
+  <link rel="stylesheet" href="/static/css/app.css?v=8">
+  <link rel="stylesheet" href="/static/css/winter-theme.css?v=8">
 </head>
 <body>
   
@@ -101,12 +101,7 @@
           <li><button type="button" class="nav-link active" data-go="home">Home</button></li>
           <li><button type="button" class="nav-link" data-go="search">Search</button></li>
           <li><button type="button" class="nav-link" data-go="services">Services</button></li>
-          <li><button type="button" class="nav-link" data-go="tools">Daily Tools</button></li>
-          <li><button type="button" class="nav-link" data-go="store">Khatu Store</button></li>
-          <li><button type="button" class="nav-link" data-go="lab">Study Lab</button></li>
-          <li><button type="button" class="nav-link" id="nav-open-unified-agent" data-new-until="2026-12-26T23:59:59+05:30">Coding Agent</button></li>
-          <li><button type="button" class="nav-link" data-go="process">Process</button></li>
-          <li><button type="button" class="nav-link" data-go="faq">FAQ</button></li>
+          <li><button type="button" class="nav-link" data-go="faq">FAQ &amp; Process</button></li>
           <li><button type="button" class="nav-link" data-go="contact">Contact</button></li>
         </ul>
 
@@ -126,8 +121,7 @@
               <button type="button" class="dot-rail-item" data-go="store"><span>Khatu Store</span><span class="dot-rail-tag">APK</span></button>
               <button type="button" class="dot-rail-item" data-go="lab"><span>Study Lab</span><span class="dot-rail-tag">Free Tier</span></button>
               <button type="button" class="dot-rail-item" data-go="coder" data-new-until="2026-12-26T23:59:59+05:30"><span>Coding Agent</span><span class="dot-rail-tag">All-in-1</span></button>
-                            <button type="button" class="dot-rail-item" data-go="process"><span>Process</span><span class="dot-rail-tag">4 Steps</span></button>
-              <button type="button" class="dot-rail-item" data-go="faq"><span>FAQ</span><span class="dot-rail-tag">Help</span></button>
+              <button type="button" class="dot-rail-item" data-go="faq"><span>FAQ &amp; Process</span><span class="dot-rail-tag">4 Steps</span></button>
               <button type="button" class="dot-rail-item" data-go="contact"><span>Contact</span><span class="dot-rail-tag">Email</span></button>
             </div>
           </div>
@@ -149,8 +143,7 @@
           <button type="button" class="nav-link" data-go="tools">Daily Tools</button>
           <button type="button" class="nav-link" data-go="store">Khatu Store</button>
           <button type="button" class="nav-link" data-go="lab">Study Lab</button>
-          <button type="button" class="nav-link" data-go="process">Process</button>
-          <button type="button" class="nav-link" data-go="faq">FAQ</button>
+          <button type="button" class="nav-link" data-go="faq">FAQ &amp; Process</button>
           <button type="button" class="nav-link" data-go="contact">Contact</button>
           <button type="button" class="nav-link" data-go="profile">Profile</button>
         </div>
@@ -333,21 +326,21 @@
             </div>
 
             <div id="ku-prof-adv-stats" style="margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
-              <div style="padding:10px 12px;border-radius:12px;background:rgba(15,23,42,0.04);border:1px solid rgba(15,23,42,0.1);">
-                <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;opacity:0.7;">Account Tier</div>
+              <div class="ku-stat-tile" style="padding:10px 12px;border-radius:12px;background:rgba(15,23,42,0.04);border:1px solid rgba(15,23,42,0.1);">
+                <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;opacity:0.75;">Account Tier</div>
                 <div id="ku-stat-tier" style="font-size:0.9rem;font-weight:800;margin-top:2px;">Standard</div>
               </div>
-              <div style="padding:10px 12px;border-radius:12px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.35);">
-                <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#b45309;">Golden Box</div>
-                <div id="ku-stat-gg" style="font-size:0.9rem;font-weight:800;margin-top:2px;color:#92400e;">Not Locked</div>
+              <div class="ku-stat-tile ku-stat-amber" style="padding:10px 12px;border-radius:12px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.35);">
+                <div class="ku-st-lbl" style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#b45309;">Golden Box</div>
+                <div id="ku-stat-gg" class="ku-st-val" style="font-size:0.9rem;font-weight:800;margin-top:2px;color:#92400e;">Not Locked</div>
               </div>
-              <div style="padding:10px 12px;border-radius:12px;background:rgba(22,163,74,0.08);border:1px solid rgba(22,163,74,0.28);">
-                <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#15803d;">Security Score</div>
-                <div style="font-size:0.9rem;font-weight:800;margin-top:2px;color:#166534;">98% Shielded</div>
+              <div class="ku-stat-tile ku-stat-green" style="padding:10px 12px;border-radius:12px;background:rgba(22,163,74,0.08);border:1px solid rgba(22,163,74,0.28);">
+                <div class="ku-st-lbl" style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#15803d;">Security Score</div>
+                <div class="ku-st-val" style="font-size:0.9rem;font-weight:800;margin-top:2px;color:#166534;">98% Shielded</div>
               </div>
-              <div style="padding:10px 12px;border-radius:12px;background:rgba(37,99,235,0.08);border:1px solid rgba(37,99,235,0.25);">
-                <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#1d4ed8;">Vault Unlock</div>
-                <div style="font-size:0.9rem;font-weight:800;margin-top:2px;color:#1e40af;">1 Jan 2028</div>
+              <div class="ku-stat-tile ku-stat-blue" style="padding:10px 12px;border-radius:12px;background:rgba(37,99,235,0.08);border:1px solid rgba(37,99,235,0.25);">
+                <div class="ku-st-lbl" style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#1d4ed8;">Vault Unlock</div>
+                <div class="ku-st-val" style="font-size:0.9rem;font-weight:800;margin-top:2px;color:#1e40af;">1 Jan 2028</div>
               </div>
             </div>
 
@@ -544,6 +537,34 @@
         </div>
         <div id="ku-svc-empty">No matching services found. Clear your search or switch back to <strong>All Services</strong>.</div>
         <div class="services-grid">
+          <div class="card svc-card" id="svc-store">
+            <div class="svc-head"><h3>KHATU STORE</h3><span class="svc-badge live">Official Marketplace</span></div>
+            <p class="svc-what">Verified Android APK hub backed by Layerbase 5GB PostgreSQL — download official releases, get version updates, verify SHA-256 hashes, and post reviews.</p>
+            <div class="svc-method">
+              <strong>Method — How to Use</strong>
+              <ol>
+                <li>Open KHATU STORE and search or browse categories.</li>
+                <li>Tap any app to inspect version history, SHA-256 &amp; reviews.</li>
+                <li>Download APKs directly or publish releases via Publisher Console.</li>
+              </ol>
+            </div>
+            <div class="svc-foot"><span class="svc-brand-tag">KHATU UNIVERSAL</span><button type="button" class="btn btn-accent btn-sm" data-go="store">Open Khatu Store</button></div>
+          </div>
+
+          <div class="card svc-card" id="svc-coder">
+            <div class="svc-head"><h3>KHATU Coding Agent</h3><span class="svc-badge live">Available</span></div>
+            <p class="svc-what">All-in-one workspace merging AI Chat, live Code Run preview, BYOK Gemini API keys, and AI Support in one distraction-free studio.</p>
+            <div class="svc-method">
+              <strong>Method — How to Use</strong>
+              <ol>
+                <li>Click Open Coding Agent below to launch the workspace.</li>
+                <li>Switch between AI Chat, Code Run, and AI Support tabs.</li>
+                <li>Optionally add your own Gemini API key for direct AI calls.</li>
+              </ol>
+            </div>
+            <div class="svc-foot"><span class="svc-brand-tag">KHATU UNIVERSAL</span><button type="button" class="btn btn-accent btn-sm" data-go="coder">Open Coding Agent</button></div>
+          </div>
+
           <div class="card svc-card" id="svc-mobile">
             <div class="svc-head"><h3>Mobile App Development</h3><span class="svc-badge soon">Coming Soon</span></div>
             <p class="svc-what">Dedicated Android &amp; iOS app builds with offline support and smooth sync are currently in preparation for an upcoming release.</p>
@@ -671,6 +692,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22 6 12 13 2 6"/></svg>
             <strong>Auto-Mail</strong>
           </button>
+          <button type="button" class="icon-tile" data-go="store">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <strong>Khatu Store</strong>
+          </button>
           <button type="button" class="icon-tile" data-go="profile">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
             <strong>My Profile</strong>
@@ -679,13 +704,13 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
             <strong>All Services</strong>
           </button>
-          <button type="button" class="icon-tile" data-go="process">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            <strong>Process</strong>
-          </button>
           <button type="button" class="icon-tile" data-go="faq">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.4-1.2 1-1.2 1.8"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>
-            <strong>FAQ</strong>
+            <strong>FAQ &amp; Process</strong>
+          </button>
+          <button type="button" class="icon-tile" data-go="lab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+            <strong>NotebookLM</strong>
           </button>
           <button type="button" class="icon-tile" data-go="lab">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15 8.5 22 9.3 17 14 18.4 21 12 17.5 5.6 21 7 14 2 9.3 9 8.5 12 2"/></svg>
@@ -746,7 +771,7 @@
             <div>
               <div style="font-size:1.05rem;font-weight:800;color:#f8fafc;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 KHATU Coding Agent (All-in-One)
-                <span style="font-size:0.66rem;padding:2px 8px;border-radius:999px;background:rgba(239,68,68,0.28);border:1px solid rgba(251,191,36,0.5);color:#fef3c7;">Christmas Special</span>
+                <span style="font-size:0.68rem;font-weight:800;padding:3px 9px;border-radius:999px;background:#0284c7;border:1px solid #7dd3fc;color:#ffffff;">Winter 2027</span>
               </div>
               <p style="margin:3px 0 0;font-size:0.82rem;color:#cbd5e1;">AI Chat, Code Run &amp; AI Support — all merged together inside one single workspace.</p>
             </div>
@@ -1272,12 +1297,79 @@
 
         <div class="lab-pane" id="labpane-notebook">
           <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;margin-bottom:0.75rem;">
-              <div><h3 style="margin:0;">Saved Notebook</h3><p style="margin:0.12rem 0 0;">Saved experiments persist right in your browser.</p></div>
-              <button type="button" class="btn btn-accent btn-sm" id="btn-export-notebook">Export .txt</button>
-              <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-notebook">Clear All</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;margin-bottom:0.85rem;">
+              <div>
+                <h3 style="margin:0;">Saved Notebook</h3>
+                <p style="margin:0.12rem 0 0;">Write custom science notes, observations, and save chemistry experiments. Saved in your browser &amp; synced to Layerbase when signed in with Google.</p>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-accent btn-sm" id="ku-nb-export-md">Export .md</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-export-notebook">Export .txt</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-notebook">Clear Reactions</button>
+              </div>
             </div>
+
+            <div class="ku-nb-composer" id="ku-nb-composer">
+              <input id="ku-nb-title" type="text" maxlength="120" placeholder="Note title (e.g., Acid-Base Observation, Physics Formula Notes)">
+              <textarea id="ku-nb-body" maxlength="8000" placeholder="Write your experiment notes, observations, formulas, questions, or study summary..."></textarea>
+              <div class="ku-nb-toolbar">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <button type="button" class="btn btn-accent btn-sm" id="ku-nb-save-btn">Save Note</button>
+                  <button type="button" class="btn btn-ghost btn-sm hidden" id="ku-nb-cancel-edit">Cancel Edit</button>
+                  <span id="ku-nb-status" style="font-size:0.78rem;color:var(--ku-ice-muted);"></span>
+                </div>
+                <input id="ku-nb-search" type="search" placeholder="Search notes..." style="width:min(220px,100%);padding:7px 10px;border-radius:10px;font-size:0.82rem;">
+              </div>
+            </div>
+
+            <div class="ku-nb-subhead">My Study Notes (<span id="ku-nb-count">0</span>)</div>
+            <div id="ku-nb-notes-list"></div>
+
+            <div class="ku-nb-subhead">Saved Chemistry Reactions</div>
             <div id="notebook-list" class="info-list"></div>
+
+            <div class="ku-gai-hub" id="ku-google-ai-hub">
+              <div class="ku-gai-head">
+                <div>
+                  <h3>Connected Google AI Apps</h3>
+                  <p style="margin:2px 0 0;font-size:0.82rem;color:var(--ku-ice-muted);">Connect your Study Lab notes directly with Google NotebookLM and Google Gemini App.</p>
+                </div>
+                <span class="ku-gai-pill">Google Workspace Ready</span>
+              </div>
+              <div class="ku-gai-grid">
+                <div class="ku-gai-card">
+                  <div class="ku-gai-title-row">
+                    <strong>Google NotebookLM</strong>
+                    <span class="ku-gai-pill" id="ku-nlm-status">Not Linked</span>
+                  </div>
+                  <p>Turn your Study Lab notes and reactions into audio overviews, study guides, and Q&amp;A sources in NotebookLM.</p>
+                  <input id="ku-nlm-url" type="url" maxlength="300" placeholder="https://notebooklm.google.com/notebook/...">
+                  <div class="ku-gai-actions">
+                    <button type="button" class="btn btn-accent btn-sm" id="ku-nlm-save">Save Link</button>
+                    <a class="btn btn-ghost btn-sm" id="ku-nlm-open" href="https://notebooklm.google.com/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Open NotebookLM ↗</a>
+                    <button type="button" class="btn btn-ghost btn-sm" id="ku-nlm-copy">Copy Notes</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="ku-nlm-download">Download .md</button>
+                  </div>
+                </div>
+                <div class="ku-gai-card">
+                  <div class="ku-gai-title-row">
+                    <strong>Google Gemini App</strong>
+                    <span class="ku-gai-pill" id="ku-gem-status">Not Linked</span>
+                  </div>
+                  <p>Copy your saved notes into Gemini App for explanations &amp; quizzes, or link your favorite Gem URL. BYOK Gemini API keys work inside Coding Agent.</p>
+                  <input id="ku-gem-url" type="url" maxlength="300" placeholder="https://gemini.google.com/app">
+                  <div class="ku-gai-actions">
+                    <button type="button" class="btn btn-accent btn-sm" id="ku-gem-save">Save Link</button>
+                    <a class="btn btn-ghost btn-sm" id="ku-gem-open" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Open Gemini ↗</a>
+                    <button type="button" class="btn btn-ghost btn-sm" id="ku-gem-copy-open">Copy &amp; Open Gemini</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="ku-gem-open-agent">Coding Agent Key</button>
+                  </div>
+                </div>
+              </div>
+              <div class="ku-gai-note">
+                Note: Google NotebookLM and Gemini consumer web apps do not expose third-party OAuth embedding inside external sites. Use the one-click <strong>Copy Notes</strong> / <strong>Download .md</strong> actions and save your personal notebook URLs above for fast access. For direct API integration, add your own Gemini API key inside <strong>Coding Agent</strong>.
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1679,36 +1771,76 @@
         </div>
       </section>
 
-      <section class="page-view" id="page-process">
-        <div class="page-title-row"><div><h2>Process</h2><p>Transparent 4-step workflow from idea to launch.</p></div><button type="button" class="btn btn-accent" data-go="contact">Start Project</button></div>
-        <div class="process-grid">
-          <div class="card"><span class="step-num">01</span><h3>Discovery</h3><p>Goals, core features, and delivery milestones mapped out clearly.</p></div>
-          <div class="card"><span class="step-num">02</span><h3>Design</h3><p>Mobile-first prototypes crafted before coding starts.</p></div>
-          <div class="card"><span class="step-num">03</span><h3>Build &amp; QA</h3><p>Clean code tested across phones, tablets, and desktops.</p></div>
-          <div class="card"><span class="step-num">04</span><h3>Launch</h3><p>Smooth rollout, monitoring, and fast ongoing updates.</p></div>
-        </div>
-      </section>
-
-      <!-- FAQ -->
+      <!-- FAQ & PROCESS (MERGED) -->
       <section class="page-view" id="page-faq">
-        <div class="page-title-row"><div><h2>FAQ</h2><p>Quick answers about KHATU UNIVERSAL and Khatu Study Lab.</p></div></div>
+        <div class="page-title-row">
+          <div>
+            <h2>FAQ &amp; Process</h2>
+            <p>Our transparent 4-step workflow and quick answers about KHATU UNIVERSAL, Study Lab, NotebookLM, Gemini, and KHATU STORE.</p>
+          </div>
+          <button type="button" class="btn btn-accent" data-go="contact">Start Project</button>
+        </div>
+
+        <div class="ku-faq-proc-block">
+          <div class="ku-faq-proc-head">
+            <h3>How We Build — 4-Step Process</h3>
+            <span class="svc-badge live">Idea → Launch</span>
+          </div>
+          <div class="process-grid">
+            <div class="card"><span class="step-num">01</span><h3>Discovery</h3><p>Goals, core features, and delivery milestones mapped out clearly.</p></div>
+            <div class="card"><span class="step-num">02</span><h3>Design</h3><p>Mobile-first prototypes crafted before coding starts.</p></div>
+            <div class="card"><span class="step-num">03</span><h3>Build &amp; QA</h3><p>Clean code tested across phones, tablets, and desktops.</p></div>
+            <div class="card"><span class="step-num">04</span><h3>Launch</h3><p>Smooth rollout, monitoring, and fast ongoing updates.</p></div>
+          </div>
+        </div>
+
+        <div class="ku-faq-proc-head">
+          <h3>Frequently Asked Questions</h3>
+          <button type="button" class="btn btn-ghost btn-sm" data-go="contact">Need More Help?</button>
+        </div>
         <div class="faq-list">
-          <div class="faq-item open"><button type="button" class="faq-q"><span>What happens when I Sign in with Google?</span><span class="faq-icon">+</span></button><div class="faq-a">Your profile is created immediately with your Google name and photo, saved in your browser, and opened right away so you can manage your Study Lab plan.</div></div>
+          <div class="faq-item open"><button type="button" class="faq-q"><span>What happens when I Sign in with Google?</span><span class="faq-icon">+</span></button><div class="faq-a">Your profile is created immediately with your Google name and photo, saved securely with a verified session cookie, and synced with Layerbase PostgreSQL for your Study Lab notes and workspace.</div></div>
+          <div class="faq-item"><button type="button" class="faq-q"><span>How do I save notes &amp; connect NotebookLM or Gemini?</span><span class="faq-icon">+</span></button><div class="faq-a">Open Study Lab → Saved Notebook. Write custom notes or save chemistry reactions, then use the Connected Google AI Apps Hub to save your personal NotebookLM or Gemini App links and export/copy notes in one click.</div></div>
           <div class="faq-item"><button type="button" class="faq-q"><span>How do I activate the Study Lab Free Tier?</span><span class="faq-icon">+</span></button><div class="faq-a">Open Study Lab or your Profile and click "Activate Free Tier".</div></div>
-          <div class="faq-item"><button type="button" class="faq-q"><span>Can I add this site to my phone home screen?</span><span class="faq-icon">+</span></button><div class="faq-a">Yes—open this site in Chrome and use the browser menu when prompted over HTTPS.</div></div>
+          <div class="faq-item"><button type="button" class="faq-q"><span>How does KHATU STORE work?</span><span class="faq-icon">+</span></button><div class="faq-a">KHATU STORE is our official Android APK marketplace backed by Layerbase 5GB PostgreSQL. Verified releases support direct download, SHA-256 verification, version updates, and user reviews.</div></div>
+          <div class="faq-item"><button type="button" class="faq-q"><span>Can I add this site to my phone home screen?</span><span class="faq-icon">+</span></button><div class="faq-a">Yes—open this site in Chrome and use the browser menu ("Add to Home Screen") over HTTPS.</div></div>
         </div>
       </section>
 
       <!-- CONTACT -->
       <section class="page-view" id="page-contact">
-        <div class="page-title-row"><div><h2>Auto-Mail Center &amp; Support</h2><p>Report an issue or send feedback—an instant ticket &amp; auto-reply workflow is attached.</p></div></div>
+        <div class="page-title-row"><div><h2>Customer Support &amp; Auto-Mail Center</h2><p>Report an issue, request a feature, or track your support ticket — fast human &amp; AI help in one place.</p></div></div>
         <div class="contact-grid">
           <div class="card">
-            <h3>Channels</h3>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <h3 style="margin:0;">Support Channels</h3>
+              <span class="svc-badge live">Online</span>
+            </div>
             <div class="info-list">
               <div class="info-row"><span>Domain</span><strong>khatuuniversal.in</strong></div>
               <div class="info-row"><span>Auto-Reply</span><strong>Instant Ticket + Confirmation</strong></div>
-              <div class="info-row"><span>Quick Help</span><strong>AI Support Chat</strong></div>
+              <div class="info-row"><span>Response Time</span><strong>Within 24 Hours (IST)</strong></div>
+              <div class="info-row"><span>Quick Help</span><strong>AI Support + WhatsApp Group</strong></div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <div style="font-size:0.76rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--ku-glacier);">Quick Topics (Click to Pre-fill)</div>
+              <div class="ku-sup-chips" id="ku-sup-topic-chips">
+                <button type="button" class="ku-sup-chip" data-sup-topic="Bug Report">Bug Report</button>
+                <button type="button" class="ku-sup-chip" data-sup-topic="Study Lab Feedback">Study Lab Help</button>
+                <button type="button" class="ku-sup-chip" data-sup-topic="Web Platform">KHATU STORE / APK</button>
+                <button type="button" class="ku-sup-chip" data-sup-topic="Mobile App">Build a Project</button>
+              </div>
+            </div>
+
+            <div class="ku-sup-actions">
+              <button type="button" class="ku-sup-link" id="ku-sup-open-ai">Open AI Support</button>
+              <a class="ku-sup-link wa" href="https://chat.whatsapp.com/E94fKoeKMeY4wS5DN8gOFQ?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer">WhatsApp Community ↗</a>
+              <button type="button" class="ku-sup-link" data-go="faq">FAQ &amp; Process</button>
+            </div>
+
+            <div class="ku-sup-sla">
+              <strong>Support Tip:</strong> Include your Ticket ID (<code>KU-XXXXXX</code>), browser/device name, and a short description of what happened so our team can solve it faster.
             </div>
           </div>
           <div class="card">
@@ -1811,7 +1943,7 @@
           <button type="button" data-go="lab">Study Lab</button>
           <button type="button" data-go="coder">Coding Agent</button>
           <button type="button" data-go="profile">Profile</button>
-          <button type="button" data-go="faq">FAQ</button>
+          <button type="button" data-go="faq">FAQ &amp; Process</button>
           <button type="button" data-go="contact">Contact</button>
         </div>
         <div class="footer-meta-row">
@@ -1893,7 +2025,7 @@
     </div>
   </div>
 
-  <script src="/static/js/03-chunk.js?v=6"></script>
+  <script src="/static/js/03-chunk.js?v=8"></script>
 <div id="cf-gate-overlay" class="cf-gate-bg hidden" role="dialog" aria-modal="true" aria-labelledby="cf-gate-title">
   <div class="cf-gate-card" id="cf-gate-card">
     <div class="cf-gate-ico">
@@ -1918,8 +2050,8 @@
   </div>
 </div>
 
-<script src="/static/js/04-khatu-cf-turnstile-js.js?v=6"></script>
-<script src="/static/js/05-khatu-xmas-coder-js.js?v=6"></script>
+<script src="/static/js/04-khatu-cf-turnstile-js.js?v=8"></script>
+<script src="/static/js/05-khatu-xmas-coder-js.js?v=8"></script>
 
 <!-- UNIFIED FULL-SCREEN STANDALONE WINDOW: KHATU UNIVERSAL AI AGENT -->
 <div id="ku-agent-window" class="kua-light" role="dialog" aria-modal="true" aria-label="KHATU UNIVERSAL AI AGENT">
@@ -2087,16 +2219,16 @@
   </div>
 </div>
 
-<script src="/static/js/06-ku-unified-agent-js.js?v=6"></script>
+<script src="/static/js/06-ku-unified-agent-js.js?v=8"></script>
 </div>
 
-<script src="/static/js/07-ku-email-notify-js.js?v=6"></script>
+<script src="/static/js/07-ku-email-notify-js.js?v=8"></script>
 
 <div id="ku-theme-sweep-line" aria-hidden="true"></div>
-<script src="/static/js/08-ku-theme-sweep-js.js?v=6"></script>
+<script src="/static/js/08-ku-theme-sweep-js.js?v=8"></script>
 
 <button type="button" id="ku-scroll-top" title="Back to Top" aria-label="Scroll to top">↑</button>
-<script src="/static/js/09-ku-polish-js.js?v=6"></script>
+<script src="/static/js/09-ku-polish-js.js?v=8"></script>
 
 <!-- ============================================================
      KHATU UNIVERSAL — ULTRA-REALISTIC HAPPY NEW YEAR 2027 MODULE
@@ -2133,7 +2265,7 @@
 
 <button type="button" id="ku-ny-reopen" title="Open Happy New Year 2027 Celebration"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg> New Year 2027</button>
 
-<script src="/static/js/10-ku-ny2027-js.js?v=6"></script>
+<script src="/static/js/10-ku-ny2027-js.js?v=8"></script>
 
 <!-- ============================================================
      GOLDEN BOX — Free NEW YEAR 2027 -> 2028 COMMENT & PHOTO VAULT
@@ -2161,7 +2293,7 @@
   <button type="button" id="ku-gg-bye-close" style="background:rgba(255,255,255,0.12);border:1px solid rgba(253,224,71,0.4);color:#fef3c7;border-radius:8px;padding:4px 9px;cursor:pointer;font-weight:700;">OK</button>
 </div>
 
-<script src="/static/js/11-ku-golden-guard-js.js?v=6"></script>
+<script src="/static/js/11-ku-golden-guard-js.js?v=8"></script>
 
 <!-- ============================================================
      KHATU UNIVERSAL MEGA FIX:
@@ -2184,7 +2316,7 @@
   </div>
 </div>
 
-<script src="/static/js/12-ku-mega-fix-js.js?v=6"></script>
+<script src="/static/js/12-ku-mega-fix-js.js?v=8"></script>
 
 <!-- KHATU SEARCH IN-PAGE SELF-LEARNING TRAINER & THEME POLISH -->
 
@@ -2201,7 +2333,7 @@
   </div>
 </div>
 
-<script src="/static/js/13-ku-inpage-search-js.js?v=6"></script>
+<script src="/static/js/13-ku-inpage-search-js.js?v=8"></script>
 
 <!-- ============================================================
      1. KHATU UNIVERSAL AI TRADE / CUSTOM AI MODEL TRAINER (6-Month Limit)
@@ -2277,11 +2409,11 @@
   </div>
 </div>
 
-<script src="/static/js/14-ku-suite-v3-js.js?v=6"></script>
+<script src="/static/js/14-ku-suite-v3-js.js?v=8"></script>
 
-<script src="/static/js/15-ku-search-only-mode-js.js?v=6"></script>
+<script src="/static/js/15-ku-search-only-mode-js.js?v=8"></script>
 
-<script src="/static/js/16-ku-google-clean-hero-js.js?v=6"></script>
+<script src="/static/js/16-ku-google-clean-hero-js.js?v=8"></script>
 
 <div id="kua-addmodel-modal" role="dialog" aria-modal="true" aria-label="Add Custom AI Model">
   <div class="kua-addmodel-card">
@@ -2298,9 +2430,9 @@
   </div>
 </div>
 
-<script src="/static/js/17-ku-pro-models-and-profile-js.js?v=6"></script>
+<script src="/static/js/17-ku-pro-models-and-profile-js.js?v=8"></script>
 
-<script src="/static/js/18-ku-home-hub-final-js.js?v=6"></script>
+<script src="/static/js/18-ku-home-hub-final-js.js?v=8"></script>
 
 <!-- EDIT PROFILE MODAL -->
 
@@ -2327,7 +2459,7 @@
   </div>
 </div>
 
-<script src="/static/js/19-ku-editprof-js.js?v=6"></script>
+<script src="/static/js/19-ku-editprof-js.js?v=8"></script>
 
 <div id="ku-cmdk-modal" role="dialog" aria-modal="true" aria-label="Quick Jump Command Palette">
   <div class="ku-cmdk-card">
@@ -2336,9 +2468,9 @@
   </div>
 </div>
 
-<script src="/static/js/20-ku-pro-upgrade-js.js?v=6"></script>
+<script src="/static/js/20-ku-pro-upgrade-js.js?v=8"></script>
 
-<script src="/static/js/21-ku-services-filter-js.js?v=6"></script>
+<script src="/static/js/21-ku-services-filter-js.js?v=8"></script>
 
 <div id="ku-mt-drawer-backdrop"></div>
 <aside id="ku-mt-drawer" aria-label="Recent History Drawer">
@@ -2349,13 +2481,13 @@
   <div class="ku-mt-drawer-body" id="ku-mt-hist-list"></div>
 </aside>
 
-<script src="/static/js/22-ku-mini-tools-js.js?v=6"></script>
+<script src="/static/js/22-ku-mini-tools-js.js?v=8"></script>
 
-<script src="/static/js/23-ku-quiz-js.js?v=6"></script>
+<script src="/static/js/23-ku-quiz-js.js?v=8"></script>
 
-<script src="/static/js/24-ku-layerbase-cloud-sync-js.js?v=6"></script>
+<script src="/static/js/24-ku-layerbase-cloud-sync-js.js?v=8"></script>
 
-<script src="/static/js/25-ku-study-lab-js.js?v=6"></script>
+<script src="/static/js/25-ku-study-lab-js.js?v=8"></script>
 
 <a id="ku-wa-float-btn" href="https://chat.whatsapp.com/E94fKoeKMeY4wS5DN8gOFQ?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer" aria-label="Join Official WhatsApp Group" title="Join Official WhatsApp Group">
   <svg class="ku-wa-logo" width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -2378,7 +2510,7 @@
 </div>
 </div>
 
-<script src="/static/js/26-ku-wa-and-nudge-js.js?v=6"></script>
+<script src="/static/js/26-ku-wa-and-nudge-js.js?v=8"></script>
 
 <div id="ku-quick-edit-modal" role="dialog" aria-modal="true" aria-label="Quick Edit Build">
   <div class="ku-sub-modal-card">
@@ -2408,9 +2540,9 @@
   </div>
 </div>
 
-<script src="/static/js/27-ku-agent-guard-and-support-js.js?v=6"></script>
+<script src="/static/js/27-ku-agent-guard-and-support-js.js?v=8"></script>
 
-<script src="/static/js/28-ku-contrast-fix.js?v=6"></script>
+<script src="/static/js/28-ku-contrast-fix.js?v=8"></script>
 
 <!-- KHATU STORE: App Detail Modal -->
 <div id="ks-detail-modal" class="ks-modal hidden" role="dialog" aria-modal="true" aria-labelledby="ks-md-title">
@@ -2480,9 +2612,10 @@
   </div>
 </div>
 
-<script src="/static/js/29-ku-store-js.js?v=6"></script>
+<script src="/static/js/29-ku-store-js.js?v=8"></script>
 
-<script src="/static/js/kus-boost.js?v=6" defer></script>
-  <script src="/static/js/winter-frost.js?v=6" defer></script>
+<script src="/static/js/kus-boost.js?v=8" defer></script>
+  <script src="/static/js/winter-frost.js?v=8" defer></script>
+  <script src="/static/js/lab-notebook-pro.js?v=8" defer></script>
 </body>
 </html>

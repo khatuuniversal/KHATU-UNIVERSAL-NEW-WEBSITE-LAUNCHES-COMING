@@ -10,7 +10,9 @@
     "svc-ai-trainer": ["live", "ai"],
     "svc-mini-tools": ["live", "lab"],
     "svc-daily-quiz": ["live", "lab"],
-    "svc-cmdk-profile": ["live", "platform"]
+    "svc-cmdk-profile": ["live", "platform"],
+    "svc-store": ["live", "platform"],
+    "svc-coder": ["live", "ai"]
   };
 
   let activeFilter = "all";

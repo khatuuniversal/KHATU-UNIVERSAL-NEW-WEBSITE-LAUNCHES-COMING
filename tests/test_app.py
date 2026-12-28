@@ -190,3 +190,38 @@ def test_new_winter_theme_and_no_old_xmas():
     assert "ku-santa-hat" not in home
     assert client.get("/static/css/winter-theme.css").status_code == 200
     assert client.get("/static/js/winter-frost.js").status_code == 200
+
+
+def test_notebook_pro_google_ai_faq_process_and_support():
+    home = client.get("/").text
+    assert 'id="page-process"' not in home
+    assert "FAQ &amp; Process" in home
+    assert "process-grid" in home
+    assert "ku-nb-save-btn" in home
+    assert "ku-nlm-url" in home
+    assert "ku-gem-url" in home
+    assert "ku-sup-topic-chips" in home
+    assert "ku-sup-open-ai" in home
+    assert "/static/js/lab-notebook-pro.js?v=8" in home
+    assert "/static/css/winter-theme.css?v=8" in home
+    assert "Christmas Special" not in home
+    assert client.get("/static/js/lab-notebook-pro.js").status_code == 200
+
+
+def test_header_decluttered_services_store_and_session_restore():
+    home = client.get("/").text
+    nav_start = home.index('class="nav-links"')
+    nav_end = home.index("</ul>", nav_start)
+    nav_html = home[nav_start:nav_end]
+    for removed in ['data-go="tools"', 'data-go="store"', 'data-go="lab"', 'id="nav-open-unified-agent"']:
+        assert removed not in nav_html
+    assert 'data-go="services"' in nav_html
+    assert 'id="svc-store"' in home
+    assert 'id="svc-coder"' in home
+    chunk3 = client.get("/static/js/03-chunk.js").text
+    assert "kuRestoreSavedSession" in chunk3
+    assert 'authMode:"guest"' in chunk3
+    assert 'authMode:"skipped"' in chunk3
+    assert "/api/auth/me" in chunk3
+
+
