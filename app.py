@@ -269,6 +269,87 @@ def require_admin(request: Request) -> None:
 db_pool: Any = None
 
 
+
+def _load_static_catalog() -> list[dict[str, Any]]:
+    cat_path = DOWNLOADS_DIR / "catalog.json"
+    if not cat_path.exists():
+        return []
+    try:
+        items = json.loads(cat_path.read_text(encoding="utf-8"))
+        return items if isinstance(items, list) else []
+    except Exception:
+        logger.exception("Failed reading downloads/catalog.json")
+        return []
+
+
+def _seed_store_apps_into_db() -> None:
+    if db_pool is None:
+        return
+    items = _load_static_catalog()
+    if not items:
+        return
+    with db_pool.connection() as conn:
+        with conn.cursor() as cur:
+            for item in items:
+                slug = str(item.get("slug") or "").strip().lower()
+                filename = Path(str(item.get("filename") or "")).name
+                if not SLUG_RE.match(slug) or not filename.lower().endswith(".apk"):
+                    continue
+                apk_path = DOWNLOADS_DIR / filename
+                apk_bytes = apk_path.read_bytes() if apk_path.exists() else None
+                if not apk_bytes:
+                    continue
+                sha = hashlib.sha256(apk_bytes).hexdigest()
+                size = len(apk_bytes)
+                ver_name = str(item.get("versionName") or "1.0.0")[:40]
+                ver_code = int(item.get("versionCode") or 1)
+                cur.execute(
+                    """
+                    INSERT INTO store_apps (
+                      slug, name, developer, package_name, category, short_desc, description,
+                      icon_url, featured, latest_version_name, latest_version_code, updated_at
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
+                    ON CONFLICT (slug) DO NOTHING
+                    """,
+                    (
+                        slug,
+                        str(item.get("name") or slug)[:100],
+                        str(item.get("developer") or "KHATU UNIVERSAL")[:80],
+                        str(item.get("packageName") or "")[:120],
+                        str(item.get("category") or "Apps")[:40],
+                        str(item.get("shortDesc") or "")[:200],
+                        str(item.get("description") or "")[:5000],
+                        str(item.get("iconUrl") or "")[:500],
+                        bool(item.get("featured", False)),
+                        ver_name,
+                        ver_code,
+                    ),
+                )
+                cur.execute(
+                    """
+                    INSERT INTO store_app_versions (
+                      app_slug, version_name, version_code, changelog, filename,
+                      size_bytes, sha256, apk_bytes, external_url, is_latest
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, '', TRUE)
+                    ON CONFLICT (app_slug, version_code) DO NOTHING
+                    """,
+                    (
+                        slug,
+                        ver_name,
+                        ver_code,
+                        str(item.get("changelog") or "Initial release")[:2000],
+                        filename,
+                        size,
+                        sha,
+                        apk_bytes,
+                    ),
+                )
+        conn.commit()
+    logger.info("Seeded %d default KHATU STORE apps into Layerbase PostgreSQL.", len(items))
+
+
 def init_db_pool() -> None:
     global db_pool
     if not DATABASE_URL:
@@ -420,6 +501,7 @@ def init_db_pool() -> None:
             )
         conn.commit()
     logger.info("PostgreSQL schema initialized (sslmode=%s).", PGSSLMODE)
+    _seed_store_apps_into_db()
 
 
 def require_db() -> Any:
@@ -1279,7 +1361,8 @@ def list_store_apps(
     category: str = Query(default="", max_length=40),
 ):
     if db_pool is None:
-        return {"ok": True, "apps": [], "db": "dev-no-db"}
+        items = _load_static_catalog()
+        return {"ok": True, "apps": items, "db": "dev-no-db"}
 
     search = q.strip().lower()
     cat = category.strip()
@@ -1356,6 +1439,24 @@ def get_store_app(slug: str):
     clean_slug = slug.strip().lower()
     if not SLUG_RE.match(clean_slug):
         raise HTTPException(status_code=400, detail="Invalid app slug.")
+    if db_pool is None:
+        for item in _load_static_catalog():
+            if item.get("slug") == clean_slug:
+                a_copy = dict(item)
+                a_copy["versions"] = [{
+                    "versionName": item.get("versionName", "1.0.0"),
+                    "versionCode": int(item.get("versionCode", 1)),
+                    "changelog": item.get("changelog", "Initial release"),
+                    "filename": item.get("filename", ""),
+                    "sizeBytes": int(item.get("sizeBytes", 0)),
+                    "sizeLabel": item.get("sizeLabel", "APK"),
+                    "sha256": item.get("sha256", ""),
+                    "hasDownload": True,
+                    "isLatest": True,
+                    "createdAt": None,
+                }]
+                return {"ok": True, "app": a_copy}
+        raise HTTPException(status_code=404, detail="App not found.")
     pool = require_db()
     with pool.connection() as conn:
         with conn.cursor() as cur:
@@ -1434,6 +1535,8 @@ def list_store_reviews(slug: str):
     clean_slug = slug.strip().lower()
     if not SLUG_RE.match(clean_slug):
         raise HTTPException(status_code=400, detail="Invalid app slug.")
+    if db_pool is None:
+        return {"ok": True, "reviews": []}
     pool = require_db()
     with pool.connection() as conn:
         with conn.cursor() as cur:

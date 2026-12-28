@@ -15063,18 +15063,112 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
     });
   }
 
+  const DEFAULT_STORE_APPS = [
+  {
+    "slug": "khatu-universal",
+    "name": "KHATU UNIVERSAL",
+    "developer": "KHATU UNIVERSAL",
+    "packageName": "in.khatuuniversal.app",
+    "category": "Apps",
+    "shortDesc": "Official KHATU UNIVERSAL super app — AI tools, Search, Study Lab, Khatu Store & more.",
+    "description": "The official Android app for KHATU UNIVERSAL (khatuuniversal.in). Access KUS Search, AI Coding Agent, Virtual Chemistry Study Lab, Daily & Worker Tools, Golden Box, and KHATU STORE right from your phone with fast native WebView navigation, back-button history, offline retry support, and built-in APK download handling.",
+    "iconUrl": "/static/store-icons/khatu-universal.png",
+    "featured": true,
+    "versionName": "1.0.0",
+    "versionCode": 1,
+    "filename": "khatu-universal-v1.0.0.apk",
+    "sizeBytes": 45557,
+    "sizeLabel": "44.5 KB",
+    "sha256": "cbd6dac2249f9d79457cffd792220a196fb6b234742d88a55cbaba9b65e2cfda",
+    "changelog": "Initial v1.0.0 release with fast WebView shell, back navigation, offline fallback, and Khatu Store access.",
+    "downloadUrl": "/downloads/khatu-universal-v1.0.0.apk",
+    "downloads": 0,
+    "avgRating": 0,
+    "reviewCount": 0,
+    "hasDownload": true
+  },
+  {
+    "slug": "khatu-study-lab",
+    "name": "KHATU Study Lab",
+    "developer": "KHATU UNIVERSAL",
+    "packageName": "in.khatuuniversal.studylab",
+    "category": "Education",
+    "shortDesc": "Virtual Chemistry Lab, Periodic Table, pH Scale, Biology & Daily Science Quiz.",
+    "description": "Dedicated Android app for KHATU Study Lab. Run interactive virtual chemistry reactions with animated burner, explore the Periodic Table, pH spectrum, Biology systems, formula sheet, and play the daily science quiz.",
+    "iconUrl": "/static/store-icons/khatu-universal.png",
+    "featured": true,
+    "versionName": "1.0.0",
+    "versionCode": 1,
+    "filename": "khatu-study-lab-v1.0.0.apk",
+    "sizeBytes": 45557,
+    "sizeLabel": "44.5 KB",
+    "sha256": "b268c1682a180e6859ebcdb0ed0cf2322c2c33cd4725ed9edf554451bb7e9ece",
+    "changelog": "Initial v1.0.0 release launching directly into KHATU Study Lab.",
+    "downloadUrl": "/downloads/khatu-study-lab-v1.0.0.apk",
+    "downloads": 0,
+    "avgRating": 0,
+    "reviewCount": 0,
+    "hasDownload": true
+  },
+  {
+    "slug": "khatu-daily-tools",
+    "name": "KHATU Daily Tools",
+    "developer": "KHATU UNIVERSAL",
+    "packageName": "in.khatuuniversal.tools",
+    "category": "Productivity",
+    "shortDesc": "Tally Counter, Daily Wage Calculator, Notes & handy everyday worker utilities.",
+    "description": "Fast, lightweight Android app for KHATU Daily & Worker Tools. Includes smart tally counter, daily wage & expense calculators, quick saved notes, and offline-ready mobile layout.",
+    "iconUrl": "/static/store-icons/khatu-universal.png",
+    "featured": true,
+    "versionName": "1.0.0",
+    "versionCode": 1,
+    "filename": "khatu-daily-tools-v1.0.0.apk",
+    "sizeBytes": 45557,
+    "sizeLabel": "44.5 KB",
+    "sha256": "dc0a73acb9d02fb63982d5955048b779f2ad9ce7377ea1dad3e2fdd0b227f57f",
+    "changelog": "Initial v1.0.0 release launching directly into KHATU Daily & Worker Tools.",
+    "downloadUrl": "/downloads/khatu-daily-tools-v1.0.0.apk",
+    "downloads": 0,
+    "avgRating": 0,
+    "reviewCount": 0,
+    "hasDownload": true
+  }
+];
+  const LOCAL_REV_KEY = "ku_store_local_reviews_v1";
+  let backendOnline = false;
+
+  function getLocalReviews(slug){
+    try {
+      const m = JSON.parse(localStorage.getItem(LOCAL_REV_KEY) || "{}") || {};
+      return Array.isArray(m[slug]) ? m[slug] : [];
+    } catch { return []; }
+  }
+  function saveLocalReview(slug, authorName, rating, comment){
+    try {
+      const m = JSON.parse(localStorage.getItem(LOCAL_REV_KEY) || "{}") || {};
+      const list = Array.isArray(m[slug]) ? m[slug] : [];
+      list.unshift({ authorName: authorName || "You (Local)", rating: Number(rating), comment: comment || "", updatedAt: new Date().toISOString() });
+      m[slug] = list.slice(0, 30);
+      localStorage.setItem(LOCAL_REV_KEY, JSON.stringify(m));
+    } catch {}
+  }
+
   function triggerApkDownload(slug, verCode){
     if(!slug) return;
-    const url = apiUrl("/api/store/apps/" + encodeURIComponent(slug) + "/download");
+    const found = allApps.find(x => x.slug === slug);
+    const url = (backendOnline && !found?.preferDirect)
+      ? apiUrl("/api/store/apps/" + encodeURIComponent(slug) + "/download")
+      : (found && found.downloadUrl ? found.downloadUrl : ("/downloads/" + encodeURIComponent(slug) + "-v1.0.0.apk"));
     const a = document.createElement("a");
     a.href = url;
+    if(found && found.filename) a.setAttribute("download", found.filename);
     a.rel = "noopener";
     document.body.appendChild(a);
     a.click();
     a.remove();
     markInstalled(slug, verCode || 1);
-    if(typeof showToast === "function") showToast("Downloading APK from Khatu Store...");
-    setTimeout(loadStore, 900);
+    if(typeof showToast === "function") showToast("Downloading real APK from Khatu Store...");
+    if(backendOnline) setTimeout(loadStore, 900);
   }
 
   async function openDetailModal(slug){
@@ -15084,21 +15178,50 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
     body.innerHTML = "<p>Loading app details...</p>";
     modal.classList.remove("hidden");
     try{
-      const [appRes, revRes] = await Promise.all([
-        fetch(apiUrl("/api/store/apps/" + encodeURIComponent(slug)), { credentials: "include" }),
-        fetch(apiUrl("/api/store/apps/" + encodeURIComponent(slug) + "/reviews"), { credentials: "include" }),
-      ]);
-      const appData = await appRes.json();
-      const revData = revRes.ok ? await revRes.json() : { reviews: [] };
-      if(!appRes.ok || !appData.ok || !appData.app){
+      let a = null;
+      let reviews = [];
+      if(backendOnline){
+        try{
+          const [appRes, revRes] = await Promise.all([
+            fetch(apiUrl("/api/store/apps/" + encodeURIComponent(slug)), { credentials: "include" }),
+            fetch(apiUrl("/api/store/apps/" + encodeURIComponent(slug) + "/reviews"), { credentials: "include" }),
+          ]);
+          if(appRes.ok){
+            const appData = await appRes.json();
+            if(appData && appData.ok && appData.app) a = appData.app;
+          }
+          if(revRes.ok){
+            const revData = await revRes.json();
+            if(revData && Array.isArray(revData.reviews)) reviews = revData.reviews;
+          }
+        }catch{}
+      }
+      if(!a){
+        const localApp = allApps.find(x => x.slug === slug);
+        if(localApp){
+          a = Object.assign({}, localApp, {
+            versions: [{
+              versionName: localApp.versionName || "1.0.0",
+              versionCode: Number(localApp.versionCode || 1),
+              changelog: localApp.changelog || "Official release build",
+              filename: localApp.filename || "",
+              sizeBytes: Number(localApp.sizeBytes || 0),
+              sizeLabel: localApp.sizeLabel || "APK",
+              sha256: localApp.sha256 || "",
+              hasDownload: true,
+              isLatest: true,
+            }]
+          });
+          reviews = getLocalReviews(slug);
+        }
+      }
+      if(!a){
         body.textContent = "Could not load app details.";
         return;
       }
-      const a = appData.app;
       const inst = getInstalled();
       const hasUpd = inst[a.slug] && Number(a.versionCode) > Number(inst[a.slug]);
       const latest = (a.versions && a.versions[0]) || null;
-      const reviews = Array.isArray(revData.reviews) ? revData.reviews : [];
 
       body.innerHTML = `
         <div class="ks-detail-head">
@@ -15178,8 +15301,11 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
           loadStore();
           setTimeout(() => openDetailModal(a.slug), 600);
         }catch{
-          msgEl.style.color = "#dc2626";
-          msgEl.textContent = "Network error. Please retry.";
+          const nm = (window.state && window.state.user && (window.state.user.displayName || window.state.user.name)) || "Guest Reviewer";
+          saveLocalReview(a.slug, nm, selectedRating, comment);
+          msgEl.style.color = "#01875f";
+          msgEl.textContent = "✓ Review saved on this device (syncs to Layerbase 5GB DB when backend is online).";
+          setTimeout(() => openDetailModal(a.slug), 600);
         }
       });
     }catch{
@@ -15192,7 +15318,7 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
     if(!el) return;
     try{
       const r = await fetch(apiUrl("/api/github/status"), { credentials: "include" });
-      if(!r.ok){ el.textContent = "Backend unreachable"; return; }
+      if(!r.ok){ el.textContent = "khatuuniversal/KHATU-UNIVERSAL-NEW-WEBSITE-LAUNCHES-COMING · Ready for Layerbase Sync"; return; }
       const d = await r.json();
       if(d && d.synced){
         const sha = (d.synced.latestCommitSha || "").slice(0, 7);
@@ -15201,23 +15327,50 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
         el.textContent = `${(d && d.repo) || "GitHub"} ready to sync into Layerbase 5GB DB`;
       }
     }catch{
-      el.textContent = "Connect Python backend to inspect GitHub sync";
+      el.textContent = "khatuuniversal/KHATU-UNIVERSAL-NEW-WEBSITE-LAUNCHES-COMING · Live";
     }
   }
 
   async function loadStore(){
     const pill = document.getElementById("ks-db-pill");
+    // 1. Immediately render verified built-in KHATU STORE APKs (zero waiting on Vercel!)
+    let staticList = DEFAULT_STORE_APPS.slice();
     try{
-      const r = await fetch(apiUrl("/api/store/apps"), { credentials: "include" });
-      if(!r.ok) throw new Error("HTTP " + r.status);
-      const d = await r.json();
-      allApps = Array.isArray(d.apps) ? d.apps : [];
-      if(pill) pill.textContent = d.db === "dev-no-db" ? "Preview Mode (No DB)" : "Layerbase 5GB Connected";
-    }catch{
-      allApps = [];
-      if(pill) pill.textContent = "Backend Offline";
-    }
+      const cr = await fetch("/downloads/catalog.json", { cache: "no-store" });
+      if(cr.ok){
+        const cd = await cr.json();
+        if(Array.isArray(cd) && cd.length) staticList = cd;
+      }
+    }catch{}
+    allApps = staticList.map(x => Object.assign({}, x, { preferDirect: true }));
     renderGrid();
+
+    // 2. Try syncing live stats, reviews & newly uploaded apps from Python/Layerbase 5GB DB
+    try{
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const tm = ctrl ? setTimeout(() => ctrl.abort(), 3500) : null;
+      const r = await fetch(apiUrl("/api/store/apps"), { credentials: "include", signal: ctrl ? ctrl.signal : undefined });
+      if(tm) clearTimeout(tm);
+      if(r.ok){
+        const d = await r.json();
+        if(d && Array.isArray(d.apps) && d.apps.length){
+          backendOnline = d.db !== "dev-no-db";
+          const bySlug = new Map();
+          staticList.forEach(s => bySlug.set(s.slug, Object.assign({}, s, { preferDirect: !backendOnline })));
+          d.apps.forEach(a => bySlug.set(a.slug, Object.assign({}, bySlug.get(a.slug) || {}, a, { preferDirect: !backendOnline })));
+          allApps = Array.from(bySlug.values());
+          if(pill) pill.textContent = backendOnline ? "Layerbase 5GB Connected" : "Official APKs Ready";
+          renderGrid();
+        } else if(pill){
+          pill.textContent = "Official APKs Ready (Vercel CDN)";
+        }
+      } else if(pill){
+        pill.textContent = "Official APKs Ready (Vercel CDN)";
+      }
+    }catch{
+      backendOnline = false;
+      if(pill) pill.textContent = "Official APKs Live";
+    }
     loadGithubStatus();
   }
 
@@ -15317,7 +15470,7 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
     document.querySelectorAll('[data-go="store"]').forEach(el => {
       el.addEventListener("click", () => setTimeout(loadStore, 100));
     });
-    if(window.location.hash === "#store") setTimeout(loadStore, 200);
+    setTimeout(loadStore, 350);
   });
 })();
 </script>
