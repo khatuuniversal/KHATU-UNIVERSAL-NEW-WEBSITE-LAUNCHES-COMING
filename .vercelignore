@@ -1,0 +1,15 @@
+# Keep backend source code & tests off Vercel's public static CDN
+app.py
+server.js
+package.json
+requirements.txt
+render.yaml
+.env
+.env.*
+README.md
+CNAME
+templates/
+tests/
+.venv/
+__pycache__/
+.pytest_cache/
