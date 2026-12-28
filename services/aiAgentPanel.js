@@ -1,4 +1,4 @@
-/* KHATU UNIVERSAL — Per-Service AI Agent & Universal AI Auto-Generate Toolbar */
+/* KHATU UNIVERSAL — Per-Service AI Agent (English-Only Typing), AI Auto-Generate & Bilingual Info (i) Guide */
 (function () {
   "use strict";
 
@@ -28,6 +28,237 @@
     "future-lab": ["FutureAgent", "2076–2126 Century Lab Architect"]
   };
 
+  // Tailored Hindi & English guides per category / Century-Ahead Lab
+  const GUIDES = {
+    "quantum-sim": {
+      en: {
+        purpose: "Simulate a real 2-qubit quantum circuit in your browser with Hadamard, Pauli-X/Y/Z, and CNOT gates, live Bloch projection, and 1,000-shot measurement collapse.",
+        steps: [
+          "Click H (q0) to place qubit q0 into superposition (50% |0>, 50% |1>).",
+          "Click CNOT (q0->q1) to entangle both qubits into a Bell state.",
+          "Press Measure 1,000x to watch random collapse outcomes match the live probabilities.",
+          "Click Reset anytime to start a fresh quantum experiment."
+        ]
+      },
+      hi: {
+        purpose: "यह टूल आपके ब्राउज़र में असली 2-क्यूबिट क्वांटम सर्किट (H, X, Y, Z, CNOT गेट्स), ब्लॉच स्फीयर और 1,000-शॉट मेजरमेंट सिमुलेट करने के लिए है।",
+        steps: [
+          "q0 को सुपरपोज़िशन (50/50 स्थिति) में लाने के लिए H (q0) बटन पर क्लिक करें।",
+          "दोनों क्यूबिट्स को आपस में जोड़ने (Entangle) के लिए CNOT (q0->q1) पर क्लिक करें।",
+          "असली रैंडम परिणाम देखने के लिए Measure 1,000x दबाएं।",
+          "नया प्रयोग शुरू करने के लिए कभी भी Reset बटन दबाएं।"
+        ]
+      }
+    },
+    "bio-twin": {
+      en: {
+        purpose: "Model your 24-hour circadian readiness, peak creativity window, and afternoon fatigue dip from your sleep, wake time, hydration, focus blocks, and stress level.",
+        steps: [
+          "Enter your sleep hours, wake-up time (24h format), and daily water intake (L).",
+          "Adjust your planned focus blocks and stress slider (1 to 10).",
+          "Read the live 24-hour curve and Peak Creativity / Fatigue Dip cards below.",
+          "Schedule deep study or creative tasks during your peak window."
+        ]
+      },
+      hi: {
+        purpose: "यह टूल आपकी नींद, जागने का समय, पानी की मात्रा, फोकस ब्लॉक और तनाव के आधार पर 24 घंटे का एनर्जी और फोकस ग्राफ दिखाने के लिए है।",
+        steps: [
+          "अपनी नींद के घंटे, जागने का समय (24-घंटे में) और पानी की मात्रा (लीटर में) डालें।",
+          "अपना फोकस ब्लॉक और स्ट्रेस लेवल (1 से 10) सेट करें।",
+          "नीचे 24-घंटे का कर्व, Peak Creativity और Fatigue Dip का समय देखें।",
+          "अपने सबसे कठिन या क्रिएटिव काम पीक समय में प्लान करें।"
+        ]
+      }
+    },
+    "genetic-evo": {
+      en: {
+        purpose: "Watch virtual agents evolve generation-by-generation via elitism, crossover, and mutation to reach a glowing target in real time.",
+        steps: [
+          "Watch the lime target on the right as agents steer across generations.",
+          "Slide Mutation Rate (%) higher for wider exploration or lower for steady convergence.",
+          "Check the Fitness curve and Gen counter to track evolution progress.",
+          "Use Pause / Play or Reset anytime."
+        ]
+      },
+      hi: {
+        purpose: "यह टूल दिखाता है कि कैसे वर्चुअल एजेंट म्यूटेशन और क्रॉसओवर से हर जनरेशन में सीखकर लक्ष्य तक पहुंचते हैं।",
+        steps: [
+          "दाईं ओर के लक्ष्य (हरे घेरे) की तरफ एजेंट्स को बढ़ते हुए देखें।",
+          "नए रास्ते आज़माने के लिए Mutation Rate (%) बढ़ाएं या घटाएं।",
+          "प्रगति देखने के लिए Gen नंबर और Fitness curve ग्राफ को देखें।",
+          "जरूरत होने पर Pause / Play या Reset बटन इस्तेमाल करें।"
+        ]
+      }
+    },
+    "holo-spatial": {
+      en: {
+        purpose: "Design floating 3D holographic glass cards reactive to cursor/touch tilt and export ready-to-paste CSS code.",
+        steps: [
+          "Adjust Glass Blur, 3D Depth, and Neon Light Hue sliders.",
+          "Move your mouse or finger across the preview stage to test 3D tilt.",
+          "Review the auto-generated CSS snippet below the stage.",
+          "Click Copy Spatial CSS to use it in your own website."
+        ]
+      },
+      hi: {
+        purpose: "यह टूल 3D होलोग्राफिक ग्लास कार्ड डिज़ाइन करने और उसका तैयार CSS कोड कॉपी करने के लिए है।",
+        steps: [
+          "Glass Blur, 3D Depth और Neon Light Hue स्लाइडर को अपनी पसंद अनुसार सेट करें।",
+          "3D टिल्ट इफेक्ट देखने के लिए प्रीव्यू बॉक्स पर माउस या उंगली घुमाएं।",
+          "नीचे अपने-आप बना हुआ CSS कोड देखें।",
+          "अपनी वेबसाइट में लगाने के लिए Copy Spatial CSS पर क्लिक करें।"
+        ]
+      }
+    },
+    "neural-synth": {
+      en: {
+        purpose: "Generate real-time stereo binaural beats (Delta, Theta, Alpha, Gamma) with Web Audio oscillators and a live waveform display.",
+        steps: [
+          "Wear headphones for proper left/right stereo binaural separation.",
+          "Pick a preset: Delta (sleep), Theta (creativity), Alpha (focus), or Gamma (alertness).",
+          "Keep volume low and click Start Stereo Synth.",
+          "Click Stop when finished."
+        ]
+      },
+      hi: {
+        purpose: "यह टूल फोकस, क्रिएटिविटी या आराम के लिए असली बाइनॉरल वेव्स (Delta, Theta, Alpha, Gamma) साउंड और वेवफॉर्म बनाने के लिए है।",
+        steps: [
+          "सही स्टीरियो इफेक्ट के लिए हेडफोन या इयरफोन लगाएं।",
+          "Delta (नींद), Theta (क्रिएटिविटी), Alpha (फोकस) या Gamma (अलर्टनेस) में से चुनें।",
+          "आवाज़ कम रखें और Start Stereo Synth पर क्लिक करें।",
+          "बंद करने के लिए Stop बटन दबाएं।"
+        ]
+      }
+    },
+    "pq-vault": {
+      en: {
+        purpose: "Encrypt secret notes into an offline AES-256-GCM capsule derived with PBKDF2-SHA512 (120,000 iterations), SHA-512 fingerprint, and unlock-date metadata.",
+        steps: [
+          "Type your secret message and enter a strong passphrase.",
+          "Choose an optional unlock reminder date and click Encrypt Capsule.",
+          "Download the .capsule.json file or save the encrypted JSON safely.",
+          "To decrypt later, paste the JSON, enter the same passphrase, and click Decrypt."
+        ]
+      },
+      hi: {
+        purpose: "यह टूल आपके निजी मैसेज को आपके ही ब्राउज़र में AES-256-GCM और SHA-512 के साथ सुरक्षित एन्क्रिप्ट करने के लिए है (कोई सर्वर अपलोड नहीं)।",
+        steps: [
+          "अपना गुप्त मैसेज लिखें और एक मजबूत पासवर्ड (Passphrase) डालें।",
+          "जरूरत हो तो Unlock Date चुनें और Encrypt Capsule पर क्लिक करें।",
+          "सुरक्षित रखने के लिए Download .capsule.json दबाएं।",
+          "बाद में खोलने के लिए वही JSON और सही पासवर्ड डालकर Decrypt दबाएं।"
+        ]
+      }
+    },
+    "exo-orbital": {
+      en: {
+        purpose: "Calculate orbital velocity, escape velocity, orbital period, and Hohmann transfer delta-v around Earth, Moon, Mars, Jupiter, or TRAPPIST-1e.",
+        steps: [
+          "Choose a planet or exoplanet from the Celestial Body dropdown.",
+          "Enter an orbit altitude in kilometers (e.g., 400 km for LEO).",
+          "Watch the animated orbit update and read the live velocity/period stats.",
+          "Compare escape velocity and Hohmann delta-v across worlds."
+        ]
+      },
+      hi: {
+        purpose: "यह टूल पृथ्वी, चंद्रमा, मंगल, बृहस्पति और एक्सोप्लैनेट के चारों ओर ऑर्बिटल स्पीड, एस्केप वेलोसिटी और समय निकालने के लिए है।",
+        steps: [
+          "Celestial Body से अपनी पसंद का ग्रह चुनें।",
+          "Orbit Altitude (km) में ऊंचाई डालें (जैसे पृथ्वी के लिए 400 km)।",
+          "एनिमेटेड ऑर्बिट और नीचे दिए गए स्पीड व समय के आंकड़े देखें।",
+          "अलग-अलग ग्रहों के साथ तुलना करके देखें।"
+        ]
+      }
+    },
+    "monte-carlo": {
+      en: {
+        purpose: "Run 10,000 randomized parallel-universe trials to estimate realistic P10 (conservative), P50 (median), and P90 (optimistic) outcomes.",
+        steps: [
+          "Set your starting value, expected mean growth (%), volatility (%), and years.",
+          "Click Simulate 10,000 Futures to run a fresh simulation.",
+          "Inspect the color-coded probability histogram.",
+          "Check P10, P50, P90, and probability of ending above your starting base."
+        ]
+      },
+      hi: {
+        purpose: "यह टूल किसी बजट, बिजनेस या लक्ष्य के 10,000 संभावित भविष्य (Monte Carlo सिमुलेशन) निकालकर जोखिम और अवसर दिखाने के लिए है।",
+        steps: [
+          "शुरुआती राशि, औसत ग्रोथ (%), उतार-चढ़ाव (Volatility %) और साल डालें।",
+          "Simulate 10,000 Futures बटन पर क्लिक करें।",
+          "नीचे बने रंगीन हिस्टोग्राम ग्राफ को देखें।",
+          "P10 (कम), P50 (मध्यम), P90 (बेहतरीन) और सफलता की संभावना समझें।"
+        ]
+      }
+    },
+    "swarm-nodes": {
+      en: {
+        purpose: "Run a 5-stage animated local pipeline (Researcher -> Writer -> Formatter -> Reviewer -> Exporter) to turn any rough idea into a structured brief.",
+        steps: [
+          "Paste your topic, script note, or rough idea into the input box.",
+          "Click Run 5-Agent Swarm and watch each node light up in sequence.",
+          "Review the structured Markdown output generated locally.",
+          "Copy Output or Download .md to save it."
+        ]
+      },
+      hi: {
+        purpose: "यह टूल किसी भी विचार या टॉपिक को 5 स्टेप (Researcher -> Writer -> Formatter -> Reviewer -> Exporter) में तैयार डॉक्यूमेंट बनाने के लिए है।",
+        steps: [
+          "ऊपर बॉक्स में अपना टॉपिक या आइडिया लिखें या पेस्ट करें।",
+          "Run 5-Agent Swarm दबाएं और पांचों नोड्स को क्रम से काम करते देखें।",
+          "नीचे तैयार हुआ Markdown आउटपुट पढ़ें।",
+          "Copy Output या Download .md से इसे तुरंत सेव करें।"
+        ]
+      }
+    },
+    "dna-helix": {
+      en: {
+        purpose: "Visualize an animated DNA double helix, compute the complement strand, transcribe mRNA, translate codons to amino acids, measure GC%, and spot mutations.",
+        steps: [
+          "Enter or paste a reference DNA sequence (A, T, G, C only).",
+          "Optionally paste a mutated DNA sequence in the second box to compare.",
+          "Read the GC%, codon count, and mutation marker (^) below.",
+          "Watch the color-coded double helix animate in real time."
+        ]
+      },
+      hi: {
+        purpose: "यह टूल DNA सीक्वेंस को एनिमेटेड डबल हेलिक्स में देखने, mRNA बनाने, एमिनो एसिड समझने और म्यूटेशन पकड़ने के लिए है।",
+        steps: [
+          "पहले बॉक्स में अपना Reference DNA सीक्वेंस (A, T, G, C) डालें।",
+          "दूसरे बॉक्स में तुलना (Compare) के लिए दूसरा DNA सीक्वेंस डालें।",
+          "नीचे GC%, कोडॉन संख्या और म्यूटेशन निशान (^) देखें।",
+          "ऊपर लाइव रंगीन डबल हेलिक्स एनिमेशन देखें।"
+        ]
+      }
+    }
+  };
+
+  function getBilingualGuide(sv) {
+    const id = sv.engineId || sv.slug || "";
+    if (GUIDES[id]) return GUIDES[id];
+    const cleanName = sv.name || "this tool";
+    const cleanDesc = sv.desc || "Run instant client-side calculations and utilities privately in your browser.";
+    return {
+      en: {
+        purpose: `${cleanName} — ${cleanDesc} Everything runs 100% locally in your browser with no server upload.`,
+        steps: [
+          `Tap "AI Auto-Generate" to auto-fill realistic sample values for ${cleanName} (or enter your own inputs).`,
+          "Adjust any slider, dropdown, number, text box, or upload your local file.",
+          "Inspect the live output, preview, chart, or calculation updated immediately.",
+          "Use Copy, Download, Pin, or QR Share in the header to save or share this exact page."
+        ]
+      },
+      hi: {
+        purpose: `${cleanName} — यह टूल ${sv.category || "डिजिटल कार्य"} से जुड़ा है और तेज़ी से सटीक परिणाम देने के लिए बनाया गया है। आपका सारा डेटा 100% आपके ब्राउज़र में ही सुरक्षित रहता है।`,
+        steps: [
+          `सैंपल डेटा तुरंत भरने के लिए "AI Auto-Generate" बटन दबाएं (या खुद अपना डेटा/फाइल डालें)।`,
+          "अपनी जरूरत के अनुसार वैल्यू, ऑप्शन, टेक्स्ट या स्लाइडर बदलें।",
+          "नीचे तुरंत अपडेट होने वाला लाइव आउटपुट, प्रीव्यू या रिजल्ट देखें।",
+          "ऊपर दिए गए Pin, QR Share, Share या Download बटन से इस पेज को सेव या शेयर करें।"
+        ]
+      }
+    };
+  }
+
   function smartAutoFill(bodyEl, sv, toast) {
     const inputs = bodyEl.querySelectorAll("input, textarea, select");
     let touched = 0;
@@ -43,8 +274,8 @@
       date: [new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10)]
     };
     inputs.forEach((node) => {
-      if (node.closest(".ku-ai-agent-box")) return;
-      if (node.type === "file" || node.type === "hidden" || node.type === "checkbox" || node.type === "color" || node.disabled) return;
+      if (node.closest(".ku-ai-agent-box") || node.closest(".ku-info-drawer")) return;
+      if (node.type === "file" || node.type === "hidden" || node.type === "checkbox" || node.type === "color" || node.type === "password" || node.disabled) return;
       if (node.tagName === "SELECT") {
         if (node.options.length > 1) {
           const next = (node.selectedIndex + 1) % node.options.length;
@@ -77,8 +308,8 @@
       if (node.type === "number") {
         const list = samples.number;
         const val = Number(list[Math.floor(Math.random() * list.length)]);
-        const min = node.min ? Number(node.min) : -Infinity;
-        const max = node.max ? Number(node.max) : Infinity;
+        const min = node.min !== "" ? Number(node.min) : -Infinity;
+        const max = node.max !== "" ? Number(node.max) : Infinity;
         node.value = String(Math.max(min, Math.min(max, val)));
         node.dispatchEvent(new Event("input", { bubbles: true }));
         touched++;
@@ -91,38 +322,72 @@
         return;
       }
       if (node.type === "text" || node.type === "search" || !node.type) {
+        if (node.readOnly) return;
         const pool = samples.text;
         node.value = pool[Math.floor(Math.random() * pool.length)];
         node.dispatchEvent(new Event("input", { bubbles: true }));
         touched++;
       }
     });
-    // Also trigger primary action button if present (like Generate / Run / Render)
     const actionBtn = Array.from(bodyEl.querySelectorAll("button")).find((b) => {
-      if (b.closest(".ku-ai-agent-box")) return false;
-      return /^(generate|run|render|ai auto-generate|spin wheel|calculate|play|convert)/i.test(b.textContent.trim());
+      if (b.closest(".ku-ai-agent-box") || b.closest(".ku-info-drawer") || b.closest(".ku-autogen-bar")) return false;
+      return /^(generate|run|render|simulate|spin wheel|calculate|convert|format|check)/i.test(b.textContent.trim());
     });
-    if (actionBtn && sv.slug !== "tone-freq-generator") {
+    if (actionBtn && sv.slug !== "tone-freq-generator" && sv.slug !== "neural-synth") {
       try { actionBtn.click(); } catch (_) {}
     }
-    toast(touched > 0 ? "AI Auto-Generate filled " + touched + " field(s) & ran " + sv.name : "AI preset refreshed!");
+    if (toast) toast(touched > 0 ? "AI Auto-Generate filled " + touched + " field(s) & ran " + sv.name : "AI preset refreshed!");
   }
 
-  function localAgentReply(sv, query, agentName) {
-    const q = String(query || "").toLowerCase();
-    if (/how|step|use|start|guide/.test(q)) {
-      return `${agentName}: To use "${sv.name}":\n1. Tap "AI Auto-Generate" above to populate realistic inputs.\n2. Edit any value or upload your file (everything runs locally).\n3. Copy or download the live result right away.`;
+  // ALWAYS replies in English (even if the user writes in Hindi or Hinglish!)
+  function localAgentReply(sv, query, agentName, bodyEl) {
+    const q = String(query || "").trim().toLowerCase();
+    const fieldCount = bodyEl ? bodyEl.querySelectorAll("input:not(.ku-ag-input), textarea, select").length : 0;
+    const guide = getBilingualGuide(sv).en;
+
+    if (!q || /brief|summary|overview|intro|start|help|madad|batao/.test(q)) {
+      return `${agentName} (English Briefing for "${sv.name}"):\n- Purpose: ${guide.purpose}\n- Active inputs detected: ${fieldCount}\n- Quick start: Tap "AI Auto-Generate" at the top, edit any value, or ask me about steps, tips, privacy, or formulas.`;
     }
-    if (/tip|best|pro|fast|trick/.test(q)) {
-      return `${agentName} Pro Tip for "${sv.name}":\n- Pin this tool for 1-tap access in your quick bar.\n- Use Ctrl+K anytime to jump across all 1,200+ services.\n- Copy the Share URL to open this exact tool directly on mobile.`;
+    if (/how|step|use|method|kaise|upyog|tarika|chalaye|chala/.test(q)) {
+      return `${agentName} — Step-by-step guide for "${sv.name}":\n` + guide.steps.map((s, i) => `${i + 1}. ${s}`).join("\n");
     }
-    if (/safe|private|secure|upload|data/.test(q)) {
-      return `${agentName}: "${sv.name}" runs 100% inside your browser. Your files, text, and calculations stay private on your device and are never uploaded to external servers.`;
+    if (/what|purpose|why|kya|kis liye|faida|fayda/.test(q)) {
+      return `${agentName}: ${guide.purpose}`;
     }
-    if (/formula|logic|work|math|explain/.test(q)) {
-      return `${agentName}: "${sv.name}" belongs to ${sv.category} (${sv.desc}). Every change updates live via our client-side ${sv.engine} engine with strict input validation and zero dynamic code execution.`;
+    if (/tip|best|pro|fast|trick|sujhav|better/.test(q)) {
+      return `${agentName} Pro Tips for "${sv.name}":\n- Click the top Info (i) button anytime for the bilingual English / Hindi guide.\n- Pin this tool to save it for 1-tap access.\n- Use QR Share or Copy Link to reopen this exact dedicated page on mobile.\n- Everything runs offline in your browser with zero server lag.`;
     }
-    return `${agentName}: Ready to help with "${sv.name}". Tap "Auto-Fill", "How to Use", or "Pro Tips" below — or ask about privacy, steps, or logic.`;
+    if (/safe|private|secure|upload|data|privacy|surakshit/.test(q)) {
+      return `${agentName}: "${sv.name}" runs 100% locally inside your browser. Your inputs, files, text, and calculations stay strictly on your device and are never uploaded to external servers.`;
+    }
+    if (/auto|fill|sample|demo|example|udaharan/.test(q)) {
+      return `${agentName}: Tap the "Auto-Fill" chip below or "AI Auto-Generate" at the top to immediately populate realistic sample values across all ${fieldCount} detected control(s) and refresh the live result.`;
+    }
+    if (/formula|logic|work|math|explain|kaam|kyu|code/.test(q)) {
+      return `${agentName}: "${sv.name}" belongs to ${sv.category}. It executes locally through the ${sv.engine || "client-side"} engine with strict input validation and zero dynamic code execution. Result updates instantaneously as you edit.`;
+    }
+    if (/hindi|bhasha|language|english/.test(q)) {
+      return `${agentName}: I always communicate and type strictly in English so technical instructions stay clear. For a Hindi step-by-step guide, click the Info (i) button at the top of this page and select the Hindi tab!`;
+    }
+    if (/close|back|exit|band/.test(q)) {
+      return `${agentName}: Tap the X close button (or the Back button) in the top-right corner of this page to return to the full directory.`;
+    }
+    return `${agentName}: Here is what I found for "${query}" in "${sv.name}":\n- ${guide.purpose}\n- Try asking: "How to use", "Pro tips", "Privacy check", "Auto-fill", or "Explain logic". (I always reply in English; tap the top (i) icon for Hindi/English guides.)`;
+  }
+
+  function createIconSVG(pathMarkup, size) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", String(size || 17));
+    svg.setAttribute("height", String(size || 17));
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2.2");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = pathMarkup;
+    return svg;
   }
 
   window.KUServiceAgent = {
@@ -131,67 +396,219 @@
       const meta = AGENT_NAMES[sv.categoryId] || ["KhatuAgent", "Service Specialist"];
       const [agentName, agentRole] = meta;
       const accent = accentColor || "#00E5FF";
+      const typingTimers = new Set();
+      const clearTimers = () => { typingTimers.forEach((id) => clearInterval(id)); typingTimers.clear(); };
+      const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // Clean up any previous info drawer & stale click handlers on header buttons
+      const pageSection = bodyEl.closest(".ksh-modal") || document;
+      const headerInfoBtn = pageSection.querySelector("[data-ku-info-btn]");
+      const oldDrawer = pageSection.querySelector(".ku-info-drawer");
+      if (oldDrawer) oldDrawer.remove();
+
+      // Build Bilingual Info (i) Guide Drawer right below the header
+      const guideData = getBilingualGuide(sv);
+      let activeLang = "en";
+      const guideContent = el("div", { class: "ku-info-content" });
+      const btnEn = el("button", { type: "button", class: "ku-lang-btn active", text: "English" });
+      const btnHi = el("button", { type: "button", class: "ku-lang-btn", text: "हिंदी (Hindi)" });
+
+      const renderGuideLang = (lang) => {
+        activeLang = lang;
+        btnEn.classList.toggle("active", lang === "en");
+        btnHi.classList.toggle("active", lang === "hi");
+        btnEn.style.setProperty("--lc", accent);
+        btnHi.style.setProperty("--lc", accent);
+        const g = guideData[lang] || guideData.en;
+        guideContent.innerHTML = "";
+        const headingPurpose = lang === "hi" ? "यह टूल किस लिए है?" : "What is this tool for?";
+        const headingSteps = lang === "hi" ? "इसे कैसे उपयोग करें (स्टेप-बाय-स्टेप):" : "How to use this tool:";
+        const agentNote = lang === "hi"
+          ? "नोट: नीचे दिया गया AI एजेंट हमेशा इंग्लिश में ही जवाब देगा और इंग्लिश में ही टाइप करेगा।"
+          : "Note: The dedicated AI Agent below always replies and types in English.";
+        const ol = el("ol", { class: "ku-info-steps" }, g.steps.map((st) => el("li", { text: st })));
+        guideContent.append(
+          el("div", { class: "ku-info-block" }, [
+            el("strong", { style: "color:" + accent + ";", text: headingPurpose }),
+            el("p", { text: g.purpose })
+          ]),
+          el("div", { class: "ku-info-block" }, [
+            el("strong", { style: "color:" + accent + ";", text: headingSteps }),
+            ol
+          ]),
+          el("p", { class: "ku-info-note", text: agentNote })
+        );
+      };
+      btnEn.addEventListener("click", () => renderGuideLang("en"));
+      btnHi.addEventListener("click", () => renderGuideLang("hi"));
+
+      const infoDrawer = el("div", { class: "ku-info-drawer hidden", style: "border-color:" + accent + "66;" }, [
+        el("div", { class: "ku-info-top" }, [
+          el("div", { class: "ku-info-title" }, [
+            createIconSVG('<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>', 17),
+            el("strong", { text: "How to Use — " + sv.name })
+          ]),
+          el("div", { class: "ku-lang-switch" }, [btnEn, btnHi]),
+          el("button", {
+            type: "button",
+            class: "ksh-icon-btn",
+            "aria-label": "Close info guide",
+            title: "Close guide",
+            onclick: () => infoDrawer.classList.add("hidden")
+          }, [createIconSVG('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>', 15)])
+        ]),
+        guideContent
+      ]);
+      renderGuideLang("en");
+
+      const toggleInfo = () => {
+        infoDrawer.classList.toggle("hidden");
+        if (!infoDrawer.classList.contains("hidden")) {
+          infoDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      };
+
+      // Bind the top header (i) button cleanly (replace onclick so reopening never stacks listeners)
+      if (headerInfoBtn) {
+        headerInfoBtn.style.borderColor = accent + "88";
+        headerInfoBtn.style.color = accent;
+        headerInfoBtn.onclick = toggleInfo;
+      }
 
       // Top AI Auto-Generate Bar
       const topBar = el("div", { class: "ku-autogen-bar", style: "border-color:" + accent + "55;" }, [
         el("div", { class: "ku-ag-info" }, [
           el("span", { class: "ku-ag-dot", style: "background:" + accent + ";box-shadow:0 0 10px " + accent + ";" }),
           el("strong", { text: agentName + " Ready" }),
-          el("span", { class: "ku-ag-sub", text: agentRole + " · " + sv.category })
+          el("span", { class: "ku-ag-sub", text: agentRole + " · English Agent · " + sv.category })
         ]),
-        el("button", {
-          type: "button",
-          class: "ksh-btn-cyan ku-ag-btn",
-          style: "background:" + accent + ";color:#05070E;",
-          text: "AI Auto-Generate",
-          onclick: () => smartAutoFill(bodyEl, sv, toast)
-        })
+        el("div", { class: "ke-row", style: "gap:7px;" }, [
+          !headerInfoBtn ? el("button", {
+            type: "button",
+            class: "ksh-icon-btn",
+            title: "How to use (English / Hindi)",
+            "aria-label": "How to use guide",
+            style: "border-color:" + accent + "77;color:" + accent + ";",
+            onclick: toggleInfo
+          }, [createIconSVG('<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>', 16)]) : null,
+          el("button", {
+            type: "button",
+            class: "ksh-btn-cyan ku-ag-btn",
+            style: "background:" + accent + ";color:#05070E;",
+            text: "AI Auto-Generate",
+            onclick: () => smartAutoFill(bodyEl, sv, toast)
+          })
+        ])
       ]);
+      bodyEl.prepend(infoDrawer);
       bodyEl.prepend(topBar);
 
-      // Dedicated Per-Tool AI Agent Assistant Box (below tool workspace)
-      const log = el("div", { class: "ku-ag-log" });
-      const addMsg = (who, txt) => {
-        log.appendChild(el("div", { class: "ku-ag-msg " + (who === "You" ? "u" : "b") }, [
-          el("span", { class: "ku-ag-who", style: who === "You" ? "" : ("color:" + accent + ";"), text: who }),
-          el("p", { text: txt })
-        ]));
-        log.scrollTop = log.scrollHeight;
-      };
-      addMsg(agentName, `Hi! I'm ${agentName}, your dedicated assistant for "${sv.name}". Tap AI Auto-Generate above or ask me anything about this tool.`);
+      // Dedicated Per-Tool AI Agent Assistant Box (ALWAYS speaks & types in English!)
+      const log = el("div", { class: "ku-ag-log", "aria-live": "polite" });
+      const statusBadge = el("span", {
+        class: "ke-badge",
+        style: "margin-left:auto;color:" + accent + ";border-color:" + accent + "44;background:" + accent + "14;",
+        text: "Online · English AI"
+      });
 
-      const inp = el("input", { class: "ke-in", type: "text", placeholder: "Ask " + agentName + " about " + sv.name + "..." });
-      const send = () => {
-        const q = inp.value.trim();
-        if (!q) return;
-        addMsg("You", q);
-        inp.value = "";
-        setTimeout(() => addMsg(agentName, localAgentReply(sv, q, agentName)), 140);
+      const addMsg = (who, txt, animate) => {
+        const pEl = el("p", { text: animate && !prefersReduced ? "" : txt });
+        const msgEl = el("div", { class: "ku-ag-msg " + (who === "You" ? "u" : "b") }, [
+          el("span", { class: "ku-ag-who", style: who === "You" ? "" : ("color:" + accent + ";"), text: who }),
+          pEl
+        ]);
+        log.appendChild(msgEl);
+        log.scrollTop = log.scrollHeight;
+
+        if (animate && !prefersReduced && txt.length > 0) {
+          statusBadge.textContent = "Typing in English...";
+          let idx = 0;
+          const step = Math.max(2, Math.ceil(txt.length / 42));
+          pEl.classList.add("ku-typing");
+          const timer = setInterval(() => {
+            idx = Math.min(txt.length, idx + step);
+            pEl.textContent = txt.slice(0, idx);
+            log.scrollTop = log.scrollHeight;
+            if (idx >= txt.length) {
+              clearInterval(timer);
+              typingTimers.delete(timer);
+              pEl.classList.remove("ku-typing");
+              statusBadge.textContent = "Online · English AI";
+            }
+          }, 18);
+          typingTimers.add(timer);
+        }
       };
-      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
+
+      addMsg(
+        agentName,
+        `Hello! I am ${agentName}, your dedicated English assistant for "${sv.name}". Tap "Ask Agent" anytime (even with a blank box for a quick briefing), or tap the top (i) button for English & Hindi instructions.`,
+        false
+      );
+
+      const inp = el("input", {
+        class: "ke-in ku-ag-input",
+        type: "text",
+        placeholder: "Ask " + agentName + " anything (I reply in English)...",
+        "aria-label": "Ask " + agentName
+      });
+      const askBtn = el("button", {
+        type: "submit",
+        class: "ksh-btn-cyan ku-ag-submit",
+        style: "background:" + accent + ";color:#05070E;flex-shrink:0;white-space:nowrap;",
+        text: "Ask Agent"
+      });
+
+      const handleSend = (ev) => {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        const raw = inp.value.trim();
+        const userLabel = raw || "Give me a quick English briefing for this tool.";
+        addMsg("You", userLabel, false);
+        inp.value = "";
+        const reply = localAgentReply(sv, raw, agentName, bodyEl);
+        setTimeout(() => addMsg(agentName, reply, true), 90);
+      };
+
+      const form = el("form", { class: "ku-ag-input-row", onsubmit: handleSend }, [inp, askBtn]);
 
       const chips = el("div", { class: "ke-row", style: "margin-bottom:8px;" }, [
-        ["Auto-Fill", () => { smartAutoFill(bodyEl, sv, toast); addMsg(agentName, `Filled "${sv.name}" with fresh sample inputs and refreshed the live result.`); }],
-        ["How to Use", () => { addMsg("You", "How to use this tool?"); addMsg(agentName, localAgentReply(sv, "how to use", agentName)); }],
-        ["Pro Tips", () => { addMsg("You", "Give me pro tips"); addMsg(agentName, localAgentReply(sv, "tips", agentName)); }],
-        ["Privacy Check", () => { addMsg("You", "Is my data private?"); addMsg(agentName, localAgentReply(sv, "privacy safe", agentName)); }]
-      ].map(([lbl, fn]) => el("button", { type: "button", class: "ku-ag-chip", style: "border-color:" + accent + "44;", text: lbl, onclick: fn })));
+        ["Auto-Fill", () => {
+          smartAutoFill(bodyEl, sv, toast);
+          addMsg(agentName, `Done! I filled "${sv.name}" with fresh sample inputs and refreshed the live result.`, true);
+        }],
+        ["How to Use", () => {
+          addMsg("You", "How do I use this tool?", false);
+          addMsg(agentName, localAgentReply(sv, "how to use", agentName, bodyEl), true);
+        }],
+        ["Pro Tips", () => {
+          addMsg("You", "Give me pro tips.", false);
+          addMsg(agentName, localAgentReply(sv, "tips", agentName, bodyEl), true);
+        }],
+        ["Privacy Check", () => {
+          addMsg("You", "Is my data private?", false);
+          addMsg(agentName, localAgentReply(sv, "privacy safe", agentName, bodyEl), true);
+        }],
+        ["Clear Chat", () => {
+          clearTimers();
+          log.innerHTML = "";
+          addMsg(agentName, `Chat cleared. Ready to assist with "${sv.name}" in English.`, false);
+        }]
+      ].map(([lbl, fn]) => el("button", { type: "button", class: "ku-ag-chip", style: "border-color:" + accent + "55;", text: lbl, onclick: fn })));
 
-      const agentBox = el("div", { class: "ku-ai-agent-box", style: "border-color:" + accent + "44;" }, [
+      const agentBox = el("div", { class: "ku-ai-agent-box", style: "border-color:" + accent + "55;" }, [
         el("div", { class: "ku-ag-head" }, [
           el("span", { class: "ku-ag-dot", style: "background:" + accent + ";box-shadow:0 0 8px " + accent + ";" }),
           el("strong", { text: agentName + " — Dedicated Tool Agent" }),
-          el("span", { class: "ke-badge", style: "margin-left:auto;color:" + accent + ";border-color:" + accent + "44;background:" + accent + "14;", text: "Online · Local AI" })
+          statusBadge
         ]),
         chips,
         log,
-        el("div", { class: "ke-row", style: "margin-top:8px;" }, [
-          inp,
-          el("button", { type: "button", class: "ksh-btn-ghost", style: "border-color:" + accent + "66;color:" + accent + ";", text: "Ask Agent", onclick: send })
-        ]),
-        el("p", { class: "ke-note", text: "Instant local specialist assistant powered by built-in contextual logic (works free offline with zero API key needed)." })
+        form,
+        el("p", { class: "ke-note", text: "Always replies and types in English · Works 100% locally offline with zero API key needed." })
       ]);
       bodyEl.appendChild(agentBox);
+
+      return clearTimers;
     }
   };
 })();

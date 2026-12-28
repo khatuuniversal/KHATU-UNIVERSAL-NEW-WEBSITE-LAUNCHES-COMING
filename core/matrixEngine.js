@@ -313,9 +313,11 @@
 
       // Attach universal AI Auto-Generate + Dedicated Per-Tool AI Agent!
       const accent = (H && H.accent) || eng.color;
+      let agentCleanup = null;
       if (window.KUServiceAgent && typeof window.KUServiceAgent.attach === "function") {
-        window.KUServiceAgent.attach(root, {
+        agentCleanup = window.KUServiceAgent.attach(root, {
           slug: `${eng.id}-${dom.id}-${fmt.id}`,
+          engineId: eng.id,
           name: `${eng.name} · ${dom.name}`,
           desc: eng.desc,
           categoryId: eng.sectorId || "cat-10",
@@ -323,7 +325,10 @@
           engine: eng.kind
         }, H, accent);
       }
-      return cleanup;
+      return () => {
+        if (typeof cleanup === "function") try { cleanup(); } catch (_) {}
+        if (typeof agentCleanup === "function") try { agentCleanup(); } catch (_) {}
+      };
     }
   };
 })();

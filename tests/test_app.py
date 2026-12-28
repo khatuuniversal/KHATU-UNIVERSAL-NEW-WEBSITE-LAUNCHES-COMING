@@ -642,3 +642,26 @@ def test_v15_220k_century_labs_unique_colors_fullpage():
         assert emoji_re.findall(txt) == [], f"Emoji found in {p}"
     assert "FUTURE LAB READY" in client.get("/universe/").text
 
+
+def test_v16_agent_button_english_typing_info_guide_and_x_close():
+    import re
+    from pathlib import Path
+
+    # 1. Both /services/ and /universe/ headers expose Info (i) & Close (X) buttons
+    svc_html = client.get("/services/").text
+    uni_html = client.get("/universe/").text
+    assert 'id="kshm-info"' in svc_html and 'id="kshm-x"' in svc_html
+    assert 'id="kuum-info"' in uni_html and 'id="kuum-x"' in uni_html
+    assert "aiAgentPanel.js?v=3" in svc_html
+    assert "aiAgentPanel.js?v=3" in uni_html
+
+    # 2. aiAgentPanel.js includes English + Hindi guide tabs, Ask Agent submit form, and English-only reply note
+    ag = Path("services/aiAgentPanel.js").read_text(encoding="utf-8")
+    assert "हिंदी (Hindi)" in ag
+    assert "English" in ag
+    assert "Ask Agent" in ag
+    assert "ku-ag-input-row" in ag
+    assert "Always replies and types in English" in ag
+    assert "eval(" not in ag
+    emoji_re = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]")
+    assert emoji_re.findall(ag) == []

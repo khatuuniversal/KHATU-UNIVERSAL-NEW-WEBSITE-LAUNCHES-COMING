@@ -313,6 +313,7 @@
     document.getElementById("ku-uni-search")?.addEventListener("input", () => renderBatch(true));
     document.getElementById("ku-uni-more")?.addEventListener("click", () => renderBatch(false));
     document.getElementById("kuum-close")?.addEventListener("click", () => closeCombo(false));
+    document.getElementById("kuum-x")?.addEventListener("click", () => closeCombo(false));
     document.getElementById("kuum-pin")?.addEventListener("click", () => togglePin(activeDeepLink, activeTitle));
     document.getElementById("kuum-share")?.addEventListener("click", () => copy(window.location.origin + "/universe/" + activeDeepLink));
     document.getElementById("kuum-qr")?.addEventListener("click", () => {

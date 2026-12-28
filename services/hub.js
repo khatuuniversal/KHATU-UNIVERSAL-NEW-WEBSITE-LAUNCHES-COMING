@@ -298,9 +298,17 @@
       body.innerHTML = "";
       const cleanup = eng.render(body, renderSv, window.KUHub);
       if (typeof cleanup === "function") activeCleanup = cleanup;
-      // Attach AI Auto-Generate Bar + Dedicated Per-Service AI Agent Panel
+      // Attach AI Auto-Generate Bar + Bilingual Info (i) Guide + Dedicated Per-Service AI Agent Panel
+      let agentCleanup = null;
       if (window.KUServiceAgent && typeof window.KUServiceAgent.attach === "function") {
-        window.KUServiceAgent.attach(body, fullSv, window.KUHub, accent);
+        agentCleanup = window.KUServiceAgent.attach(body, fullSv, window.KUHub, accent);
+      }
+      if (typeof agentCleanup === "function") {
+        const prev = activeCleanup;
+        activeCleanup = () => {
+          if (typeof prev === "function") try { prev(); } catch (_) {}
+          try { agentCleanup(); } catch (_) {}
+        };
       }
     } catch (err) {
       body.innerHTML = "";
@@ -353,6 +361,7 @@
     document.getElementById("ksh-reset-btn")?.addEventListener("click", () => { document.getElementById("ksh-search").value = ""; activeCat = "All"; renderPills(); renderGrid(true); });
     document.getElementById("ksh-more-btn")?.addEventListener("click", () => { visibleLimit += PAGE_SIZE; renderGrid(false); });
     document.getElementById("kshm-back")?.addEventListener("click", () => closeModal(false));
+    document.getElementById("kshm-x")?.addEventListener("click", () => closeModal(false));
     document.getElementById("kshm-pin")?.addEventListener("click", () => activeSlug && togglePin(activeSlug));
     document.getElementById("kshm-share")?.addEventListener("click", () => activeSlug && copy(window.location.origin + "/services/#" + activeSlug, "Share link copied!"));
     document.getElementById("kshm-qr")?.addEventListener("click", () => {
