@@ -286,14 +286,18 @@
       }
 
       // Universal Interactive Canvas Image Studio (Resizer, Compressor, Passport Photo India, Color Picker, Palette, Filters, Watermark, Blur, Corners, Cropper, Aspect Frame, Thumbnail Safe-Zone, Meme, Favicon, Base64, DPI, Flip, Brightness/Contrast)
-      let source = makeDemoCanvas(800, 500, sv.name.slice(0, 22));
+      const pr = sv.preset || {};
+      const pw = Math.max(16, Math.min(4000, Number(pr.w) || 800));
+      const ph = Math.max(16, Math.min(4000, Number(pr.h) || 500));
+      let source = makeDemoCanvas(pw, ph, pr.label || sv.name.slice(0, 22));
       let origBytes = 0;
 
       const fileIn = el("input", { class: "ke-in", type: "file", accept: "image/*" });
       const fmtSel = el("select", { class: "ke-sel" }, [["image/jpeg","JPG"],["image/png","PNG"],["image/webp","WebP"]].map(([v,t]) => el("option", { value: v, text: t })));
+      if (pr.fmt) fmtSel.value = pr.fmt;
       const qualIn = el("input", { type: "range", min: 10, max: 100, value: 82, style: "width:100%;" });
-      const wIn = el("input", { class: "ke-in", type: "number", value: 800, min: 16, max: 4000 });
-      const hIn = el("input", { class: "ke-in", type: "number", value: 500, min: 16, max: 4000 });
+      const wIn = el("input", { class: "ke-in", type: "number", value: pw, min: 16, max: 4000 });
+      const hIn = el("input", { class: "ke-in", type: "number", value: ph, min: 16, max: 4000 });
       const extraIn = el("input", { class: "ke-in", type: "text", value: s === "meme-caption-maker" ? "TOP TEXT | BOTTOM TEXT" : "@khatuuniversal" });
       const bgCol = el("input", { type: "color", value: "#DBEAFE", style: "width:100%;height:38px;border:none;background:transparent;" });
       const filterSel = el("select", { class: "ke-sel" }, [["none","Normal"],["grayscale(100%)","Grayscale"],["sepia(100%)","Sepia"],["invert(100%)","Invert"],["blur(5px)","Soft Blur"],["contrast(1.35) brightness(1.1)","Vibrant"]].map(([v,t]) => el("option", { value: v, text: t })));

@@ -124,7 +124,18 @@
   window.KUServiceEngines.calculatorEngine = window.KUServiceEngines.calc = {
     render(root, sv, H) {
       const inr = (x) => "₹" + H.formatINR(x);
-      const s = sv.slug;
+      const ALIAS = {
+        "bmi": "bmi-calculator",
+        "bmr": "bmr-calorie-calc",
+        "ideal-weight": "bmi-calculator",
+        "paint": "paint-estimator",
+        "protein": "protein-intake-calc",
+        "sleep": "sleep-cycle-calc",
+        "tile": "tile-estimator",
+        "trip": "trip-budget-india",
+        "water": "water-intake-calc"
+      };
+      const s = ALIAS[sv.slug] || sv.slug;
 
       if (s === "gst-calculator") {
         return makeForm(root, H, [
@@ -456,6 +467,48 @@
         return makeForm(root, H, [{ id: "w", label: "Width (px)", value: 1920 }, { id: "h", label: "Height (px)", value: 1080 }, { id: "nw", label: "Target Width", value: 1280 }], (v) => {
           const w = Math.max(1, Math.round(safeNum(v.w, 1))), h = Math.max(1, Math.round(safeNum(v.h, 1))), g = gcd(w, h);
           return { stats: [["Aspect Ratio", (w/g) + " : " + (h/g)], ["Target Height", Math.round((safeNum(v.nw) * h) / w) + " px"], ["Megapixels", ((w * h) / 1e6).toFixed(2) + " MP"]] };
+        });
+      }
+      if (s === "bmi-calculator") {
+        return makeForm(root, H, [{ id: "kg", label: "Weight (kg)", value: 68 }, { id: "cm", label: "Height (cm)", value: 170 }], (v) => {
+          const m = Math.max(0.5, safeNum(v.cm, 170) / 100), bmi = safeNum(v.kg, 68) / (m * m);
+          const cat = bmi < 18.5 ? "Underweight" : bmi < 25 ? "Normal" : bmi < 30 ? "Overweight" : "Obese";
+          return { stats: [["BMI", bmi.toFixed(1)], ["Category", cat], ["Healthy kg", (18.5*m*m).toFixed(0) + "-" + (24.9*m*m).toFixed(0)]] };
+        });
+      }
+      if (s === "bmr-calorie-calc") {
+        return makeForm(root, H, [{ id: "kg", label: "Weight (kg)", value: 70 }, { id: "cm", label: "Height (cm)", value: 172 }, { id: "age", label: "Age", value: 24 }, { id: "act", label: "Activity Multiplier", type: "select", value: "1.55", options: [["1.2","Sedentary (1.2x)"],["1.375","Light (1.375x)"],["1.55","Moderate (1.55x)"],["1.725","Active (1.725x)"]] }], (v) => {
+          const bmr = 10 * safeNum(v.kg) + 6.25 * safeNum(v.cm) - 5 * safeNum(v.age) + 5, tdee = bmr * safeNum(v.act, 1.55);
+          return { stats: [["BMR", Math.round(bmr) + " kcal"], ["Maintain", Math.round(tdee) + " kcal"], ["Cut (-400)", Math.round(tdee - 400) + " kcal"]] };
+        });
+      }
+      if (s === "water-intake-calc" || s === "protein-intake-calc") {
+        return makeForm(root, H, [{ id: "kg", label: "Body Weight (kg)", value: 65 }, { id: "ex", label: "Exercise (min/day)", value: 30 }], (v) => {
+          if (s === "water-intake-calc") {
+            const liters = safeNum(v.kg) * 0.033 + (safeNum(v.ex) / 30) * 0.35;
+            return { stats: [["Daily Water", liters.toFixed(2) + " L"], ["Glasses (250ml)", Math.ceil(liters * 4)], ["Bottle (1L)", liters.toFixed(1)]] };
+          }
+          return { stats: [["Normal (0.8g/kg)", Math.round(safeNum(v.kg) * 0.8) + " g"], ["Active (1.4g/kg)", Math.round(safeNum(v.kg) * 1.4) + " g"], ["Muscle (1.8g/kg)", Math.round(safeNum(v.kg) * 1.8) + " g"]] };
+        });
+      }
+      if (s === "sleep-cycle-calc") {
+        return makeForm(root, H, [{ id: "bed", label: "Bedtime Hour (0-23)", value: 23 }], (v) => {
+          const h = Math.floor(safeNum(v.bed, 23)) % 24;
+          const fmt = (hrs) => String(Math.floor(hrs) % 24).padStart(2, "0") + ":" + String(Math.round((hrs % 1) * 60)).padStart(2, "0");
+          return { stats: [["4 Cycles (6h)", fmt(h + 6.25)], ["5 Cycles (7.5h)", fmt(h + 7.75)], ["6 Cycles (9h)", fmt(h + 9.25)]], note: "Includes ~15 minutes to fall asleep (90-min sleep cycles)." };
+        });
+      }
+      if (s === "paint-estimator" || s === "tile-estimator") {
+        return makeForm(root, H, [{ id: "l", label: "Length (ft)", value: 12 }, { id: "w", label: "Width / Height (ft)", value: 10 }, { id: "u", label: s === "paint-estimator" ? "Coverage sq.ft / L" : "Tile sq.ft each", value: s === "paint-estimator" ? 110 : 4 }], (v) => {
+          const area = Math.max(0, safeNum(v.l) * safeNum(v.w)), cov = Math.max(0.1, safeNum(v.u, 1));
+          return { stats: [["Total Area", area.toFixed(1) + " sq.ft"], [s === "paint-estimator" ? "Paint (2 coats)" : "Tiles (+10% extra)", s === "paint-estimator" ? (area * 2 / cov).toFixed(1) + " L" : Math.ceil((area / cov) * 1.1) + " pcs"], ["Est. Cost", inr(s === "paint-estimator" ? (area * 2 / cov) * 320 : Math.ceil((area / cov) * 1.1) * 65)]] };
+        });
+      }
+      if (s === "trip-budget-india") {
+        return makeForm(root, H, [{ id: "days", label: "Days", value: 4 }, { id: "ppl", label: "Travelers", value: 2 }, { id: "stay", label: "Stay / night (₹)", value: 2200 }, { id: "food", label: "Food / person / day (₹)", value: 700 }, { id: "tr", label: "Transport total (₹)", value: 6000 }], (v) => {
+          const d = Math.max(1, safeNum(v.days)), p = Math.max(1, safeNum(v.ppl));
+          const total = d * safeNum(v.stay) + d * p * safeNum(v.food) + safeNum(v.tr);
+          return { stats: [["Total Budget", inr(total)], ["Per Person", inr(total / p)], ["Per Day", inr(total / d)]] };
         });
       }
       // screen-ppi-dpi fallback
