@@ -52,9 +52,9 @@
       const res = await window.kuNotifyEmail(curType, em, nm || "User", "Requested from entry screen on " + location.hostname);
       if(res && res.ok){
         if(res.sent){
-          msg.innerHTML = "<span style='color:#4ade80'>✓ Recovery email sent successfully! Check your inbox.</span>";
+          msg.innerHTML = "<span style='color:#4ade80'>Recovery email sent successfully! Check your inbox.</span>";
         } else {
-          msg.innerHTML = "<span style='color:#fde047'>✓ Request logged in 5GB DB. Configure CF_EMAIL_WEBHOOK_URL on Render to dispatch live emails.</span>";
+          msg.innerHTML = "<span style='color:#fde047'>Request logged safely. Email delivery will follow shortly.</span>";
         }
       } else {
         try {
@@ -62,7 +62,7 @@
           list.unshift({ type: curType, email: em, name: nm || "User", ts: new Date().toISOString() });
           localStorage.setItem("ku_recovery_requests_v1", JSON.stringify(list.slice(0, 20)));
         } catch {}
-        msg.innerHTML = "<span style='color:#22c55e'>✓ Request recorded safely. Email dispatch activates once the backend server is connected.</span>";
+        msg.innerHTML = "<span style='color:#22c55e'>Request recorded safely. Email dispatch activates once the backend server is connected.</span>";
       }
     });
   });

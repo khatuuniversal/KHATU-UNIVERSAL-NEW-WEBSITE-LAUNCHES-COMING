@@ -130,7 +130,7 @@
     box.innerHTML = `
       <div style="padding:14px;border-radius:16px;border:1px solid rgba(148,163,184,0.28);background:rgba(37,99,235,0.06);">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-          <strong style="font-size:0.88rem;">⚡ Connected AI Models</strong>
+          <strong style="font-size:0.88rem;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:4px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Connected AI Models</strong>
           <span style="font-size:0.7rem;font-weight:700;opacity:0.75;">Total Prompts: ${totalUsed}</span>
         </div>
         <div style="font-size:0.76rem;line-height:1.55;opacity:0.88;">

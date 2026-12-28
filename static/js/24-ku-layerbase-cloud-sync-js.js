@@ -33,14 +33,14 @@
   async function hydrateFromLayerbase(force){
     const acct = getAcct();
     if(!acct || acct === "guest" || acct === "skipped" || !(window.state && window.state.authMode === "google")){
-      setStatus("Cloud DB: Sign in on main page to sync with Layerbase PostgreSQL.", null);
+      setStatus("Cloud Sync: Sign in to back up and sync your data.", null);
       return;
     }
     if(typeof window.kuApiUrl !== "function"){
-      setStatus("Cloud DB: API helper unavailable (using temporary cache).", false);
+      setStatus("Cloud Sync: Using local browser cache right now.", false);
       return;
     }
-    setStatus("Cloud DB: Restoring from Layerbase PostgreSQL...", null);
+    setStatus("Cloud Sync: Restoring your saved data...", null);
     try {
       const url = window.kuApiUrl("/api/workspace?key=" + encodeURIComponent(acct));
       const res = await fetch(url, { method: "GET", credentials: "include", headers: { "Accept": "application/json" } });
@@ -57,20 +57,20 @@
         }
       });
       if(typeof window.kuSyncProProfile === "function") window.kuSyncProProfile();
-      setStatus("Cloud DB: Connected to Layerbase PostgreSQL (" + restored + " keys synced).", true);
+      setStatus("Cloud Sync: Connected & synced (" + restored + " keys synced).", true);
     } catch(e){
-      setStatus("Cloud DB: Render server waking up or unreachable (cached locally).", false);
+      setStatus("Cloud Sync: Server waking up — data cached safely locally.", false);
     }
   }
 
   async function pushAllToLayerbase(){
     const acct = getAcct();
     if(!acct || acct === "guest"){
-      setStatus("Cloud DB: Sign in first to back up your data.", false);
+      setStatus("Cloud Sync: Sign in first to back up your data.", false);
       return;
     }
     if(typeof window.kuSyncWorkspaceKey !== "function") return;
-    setStatus("Cloud DB: Backing up local keys to Layerbase...", null);
+    setStatus("Cloud Sync: Backing up your data...", null);
     let pushed = 0;
     try {
       for(let i = 0; i < localStorage.length; i++){
@@ -80,7 +80,7 @@
           if(v){ window.kuSyncWorkspaceKey(k, v); pushed++; }
         }
       }
-      setStatus("Cloud DB: Queued " + pushed + " keys to Layerbase PostgreSQL.", true);
+      setStatus("Cloud Sync: Queued " + pushed + " items to Khatu Cloud.", true);
     } catch(e){
       setStatus("Cloud DB: Backup failed (will retry next action).", false);
     }

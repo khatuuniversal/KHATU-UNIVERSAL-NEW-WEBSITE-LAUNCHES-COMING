@@ -79,7 +79,7 @@
           Write your permanent New Year comment &amp; attach your favorite photo for <strong>Free</strong>. Once locked, it stays shining here as a read-only <strong>Golden Box</strong> until <strong>1 Jan 2028</strong>.
         </p>
         <button type="button" id="ku-prof-open-gg-btn" style="border:none;border-radius:999px;padding:9px 16px;font-size:0.8rem;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#fde047,#f59e0b);color:#1c1917;">
-          ${isWindowActive() ? "Create & Lock Golden Box (Free)" : "Opens on 30 Dec 🔒"}
+          ${isWindowActive() ? "Create & Lock Golden Box (Free)" : "Opens on 30 Dec"}
         </button>
       `;
       const btn = document.getElementById("ku-prof-open-gg-btn");
@@ -102,7 +102,7 @@
       rib.classList.add("show");
       rib.innerHTML = `
         <div class="ku-gg-showcase" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;cursor:pointer;" id="ku-home-gg-click">
-          ${g.photo ? `<img src="${g.photo}" alt="Golden Box" style="width:48px;height:48px;border-radius:10px;object-fit:cover;border:2px solid #d97706;flex-shrink:0;">` : `<div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#fde047,#f59e0b);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;">🔒</div>`}
+          ${g.photo ? `<img src="${g.photo}" alt="Golden Box" style="width:48px;height:48px;border-radius:10px;object-fit:cover;border:2px solid #d97706;flex-shrink:0;">` : `<div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#fde047,#f59e0b);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;"></div>`}
           <div style="flex:1;min-width:180px;">
             <span class="ku-gg-badge">GOLDEN BOX · READ-ONLY</span>
             <div style="font-size:0.84rem;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(g.comment)}</div>
@@ -137,7 +137,7 @@
     if(!isWindowActive()){
       body.innerHTML = `
         <div class="ku-gg-pay-box" style="text-align:center;padding:22px 16px;border-style:solid;border-color:#fde047;">
-          <div style="font-size:2.4rem;line-height:1;margin-bottom:8px;">⏳🔒</div>
+          <div style="font-size:2.4rem;line-height:1;margin-bottom:8px;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-3px;margin-right:6px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-3px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
           <div style="font-size:1.25rem;font-weight:900;color:#fef08a;margin-bottom:6px;">Opens on 30 December!</div>
           <p style="margin:0 0 10px;font-size:0.88rem;line-height:1.6;color:#fef3c7;">
             This vault opens on <strong>30 December morning</strong>. You can then write your permanent comment, attach your favorite photo, and lock it until <strong>1 Jan 2028</strong>.

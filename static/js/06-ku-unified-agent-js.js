@@ -85,7 +85,7 @@
     } else if(!looksLikeHtml && !looksLikeJs){
       // Auto-convert plain text / simple word (e.g. "hello") into stylish live HTML card!
       const safeTxt = codeToRun.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-      codeToRun = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f172a,#1e3a8a,#312e81);font-family:system-ui,sans-serif;color:#fff;padding:20px;box-sizing:border-box}.card{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.28);backdrop-filter:blur(12px);border-radius:22px;padding:34px 28px;text-align:center;max-width:420px;box-shadow:0 20px 50px rgba(0,0,0,0.45)}h1{margin:0 0 10px;font-size:2rem;background:linear-gradient(90deg,#fde047,#38bdf8);-webkit-background-clip:text;color:transparent}p{margin:0 0 16px;opacity:0.9;line-height:1.5}button{border:none;border-radius:999px;padding:10px 22px;background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff;font-weight:800;cursor:pointer}</style></head><body><div class="card"><h1>${safeTxt}</h1><p>Auto-converted to live HTML by <strong>KHATU Coding AI</strong> ✨</p><button id="ku-card-btn">Click Me</button><script>document.getElementById("ku-card-btn").addEventListener("click",function(){alert(document.querySelector("h1").textContent);});<\/script></div></body></html>`;
+      codeToRun = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f172a,#1e3a8a,#312e81);font-family:system-ui,sans-serif;color:#fff;padding:20px;box-sizing:border-box}.card{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.28);backdrop-filter:blur(12px);border-radius:22px;padding:34px 28px;text-align:center;max-width:420px;box-shadow:0 20px 50px rgba(0,0,0,0.45)}h1{margin:0 0 10px;font-size:2rem;background:linear-gradient(90deg,#fde047,#38bdf8);-webkit-background-clip:text;color:transparent}p{margin:0 0 16px;opacity:0.9;line-height:1.5}button{border:none;border-radius:999px;padding:10px 22px;background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff;font-weight:800;cursor:pointer}</style></head><body><div class="card"><h1>${safeTxt}</h1><p>Auto-converted to live HTML by <strong>KHATU Coding AI</strong> </p><button id="ku-card-btn">Click Me</button><script>document.getElementById("ku-card-btn").addEventListener("click",function(){alert(document.querySelector("h1").textContent);});<\/script></div></body></html>`;
       if(ed) ed.value = codeToRun;
       lastCode = codeToRun;
     }
@@ -336,7 +336,7 @@
     b.querySelectorAll(".kua-step").forEach(el=>{ el.classList.remove("active"); el.classList.add("done"); });
 
     const badge = saveRes.saved
-      ? `<div class="kua-saved-badge ok">✓ Saved (#${saveRes.id})</div>`
+      ? `<div class="kua-saved-badge ok">Saved (#${saveRes.id})</div>`
       : `<div class="kua-saved-badge">Built Ready</div>`;
 
     const out = document.createElement("div");
@@ -403,7 +403,7 @@
     document.getElementById("kua-theme-toggle")?.addEventListener("click", e=>{
       const win = document.getElementById("ku-agent-window");
       const isLight = win.classList.toggle("kua-light");
-      e.currentTarget.textContent = isLight ? "◐ Black" : "☀ White";
+      e.currentTarget.textContent = isLight ? "Dark" : "Light";
     });
 
     // Tabs
@@ -438,7 +438,7 @@
           if(keyLbl) keyLbl.textContent = MODEL_NAMES[m] + " API Key:";
           if(keyInp) keyInp.value = keys[m] || "";
           drawer.classList.add("open");
-          if(keyStatus) keyStatus.textContent = kuHasValidKey(m) ? "Connected ✓" : "Enter & save key to chat";
+          if(keyStatus) keyStatus.textContent = kuHasValidKey(m) ? "Connected" : "Enter & save key to chat";
         }
         kuSyncByokLockUI();
       };
@@ -452,7 +452,7 @@
       }
       keys[activeModel] = val;
       saveKeys(keys);
-      if(keyStatus) keyStatus.textContent = kuHasValidKey(activeModel) ? "Connected ✓" : "No key entered";
+      if(keyStatus) keyStatus.textContent = kuHasValidKey(activeModel) ? "Connected" : "No key entered";
       if (kuHasValidKey(activeModel)) drawer.classList.remove("open");
       kuSyncByokLockUI();
     });

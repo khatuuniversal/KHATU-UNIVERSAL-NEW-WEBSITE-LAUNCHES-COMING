@@ -84,7 +84,7 @@
           </div>
         </div>
         <div class="ks-card-stats">
-          <span>★ ${a.avgRating > 0 ? a.avgRating.toFixed(1) : "New"} (${a.reviewCount})</span>
+          <span><svg width="14" height="14" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="1.6" style="display:inline-block;vertical-align:-2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> ${a.avgRating > 0 ? a.avgRating.toFixed(1) : "New"} (${a.reviewCount})</span>
           <span>↓ ${fmtDownloads(a.downloads)}</span>
           <span>${esc(a.sizeLabel || "APK")}</span>
         </div>
@@ -205,12 +205,12 @@
           <div class="ks-icon">${iconHtml(a)}</div>
           <div>
             <h3 id="ks-md-title" style="margin:0;font-size:1.35rem;">${esc(a.name)}</h3>
-            <div style="font-size:0.84rem;color:#01875f;font-weight:700;">${esc(a.developer)} · ✓ Verified APK</div>
+            <div style="font-size:0.84rem;color:#01875f;font-weight:700;">${esc(a.developer)} · <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:3px;"><polyline points="20 6 9 17 4 12"/></svg>Verified App</div>
             <div style="font-size:0.78rem;color:#475569;margin-top:2px;">${esc(a.category)}${a.packageName ? " · " + esc(a.packageName) : ""}</div>
           </div>
         </div>
         <div class="ks-stat-strip">
-          <div><strong>★ ${a.avgRating > 0 ? a.avgRating.toFixed(1) : "New"}</strong><span>${a.reviewCount} reviews</span></div>
+          <div><strong><svg width="14" height="14" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="1.6" style="display:inline-block;vertical-align:-2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> ${a.avgRating > 0 ? a.avgRating.toFixed(1) : "New"}</strong><span>${a.reviewCount} reviews</span></div>
           <div><strong>${latest ? esc(latest.sizeLabel) : "APK"}</strong><span>v${esc(a.versionName)}</span></div>
           <div><strong>${fmtDownloads(a.downloads)}</strong><span>Downloads</span></div>
         </div>
@@ -230,13 +230,13 @@
           <h4 style="margin:0 0 4px;">Rate &amp; Review</h4>
           <p style="margin:0 0 6px;font-size:0.78rem;color:#64748b;">Sign in with Google to submit or update your review.</p>
           <div class="ks-stars" id="ks-stars">
-            ${[1,2,3,4,5].map(n => `<button type="button" class="ks-star-btn on" data-ks-star="${n}" aria-label="${n} stars">★</button>`).join("")}
+            ${[1,2,3,4,5].map(n => `<button type="button" class="ks-star-btn on" data-ks-star="${n}" aria-label="${n} stars"><svg width="14" height="14" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="1.6" style="display:inline-block;vertical-align:-2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>`).join("")}
           </div>
           <textarea id="ks-rev-text" rows="2" maxlength="1000" placeholder="Share your experience with this app..." style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;font-size:0.88rem;"></textarea>
           <div id="ks-rev-msg" class="ks-msg" style="margin:6px 0;"></div>
           <button type="button" class="ks-btn-primary" id="ks-rev-submit">Submit Review</button>
           <div id="ks-rev-list" style="margin-top:12px;">
-            ${reviews.map(r => `<div class="ks-rev-card"><div style="display:flex;justify-content:space-between;font-size:0.8rem;"><strong>${esc(r.authorName)}</strong><span style="color:#d97706;">${"★".repeat(Number(r.rating||0))}${"☆".repeat(Math.max(0,5-Number(r.rating||0)))}</span></div><p style="margin:4px 0 0;font-size:0.86rem;color:#334155;">${esc(r.comment || "")}</p></div>`).join("") || "<p style='font-size:0.83rem;color:#64748b;'>No reviews yet. Be the first to review!</p>"}
+            ${reviews.map(r => `<div class="ks-rev-card"><div style="display:flex;justify-content:space-between;font-size:0.8rem;"><strong>${esc(r.authorName)}</strong><span style="color:#d97706;display:inline-flex;gap:1px;">${'<svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'.repeat(Math.max(1, Math.min(5, Number(r.rating||0))))}</span></div><p style="margin:4px 0 0;font-size:0.86rem;color:#334155;">${esc(r.comment || "")}</p></div>`).join("") || "<p style='font-size:0.83rem;color:#64748b;'>No reviews yet. Be the first to review!</p>"}
           </div>
         </div>
       `;
@@ -274,14 +274,14 @@
             return;
           }
           msgEl.style.color = "#01875f";
-          msgEl.textContent = "✓ Review saved to Layerbase 5GB DB!";
+          msgEl.textContent = "Review saved to Khatu Cloud!";
           loadStore();
           setTimeout(() => openDetailModal(a.slug), 600);
         }catch{
           const nm = (window.state && window.state.user && (window.state.user.displayName || window.state.user.name)) || "Guest Reviewer";
           saveLocalReview(a.slug, nm, selectedRating, comment);
           msgEl.style.color = "#01875f";
-          msgEl.textContent = "✓ Review saved on this device (syncs to Layerbase 5GB DB when backend is online).";
+          msgEl.textContent = "Review saved on this device (syncs to cloud when online).";
           setTimeout(() => openDetailModal(a.slug), 600);
         }
       });
@@ -295,16 +295,16 @@
     if(!el) return;
     try{
       const r = await fetch(apiUrl("/api/github/status"), { credentials: "include" });
-      if(!r.ok){ el.textContent = "khatuuniversal/KHATU-UNIVERSAL-NEW-WEBSITE-LAUNCHES-COMING · Ready for Layerbase Sync"; return; }
+      if(!r.ok){ el.textContent = "Khatu Store Cloud · Ready for APK & AAB submissions"; return; }
       const d = await r.json();
       if(d && d.synced){
         const sha = (d.synced.latestCommitSha || "").slice(0, 7);
-        el.textContent = `${d.synced.repo} @ ${sha || "synced"} · ${(d.synced.files||[]).length} files stored`;
+        el.textContent = "Khatu Store Cloud · Active & Verified";
       } else {
-        el.textContent = `${(d && d.repo) || "GitHub"} ready to sync into Layerbase 5GB DB`;
+        el.textContent = "Khatu Store Cloud · Ready for APK & AAB submissions";
       }
     }catch{
-      el.textContent = "khatuuniversal/KHATU-UNIVERSAL-NEW-WEBSITE-LAUNCHES-COMING · Live";
+      el.textContent = "Khatu Store · Live";
     }
   }
 
@@ -336,17 +336,17 @@
           staticList.forEach(s => bySlug.set(s.slug, Object.assign({}, s, { preferDirect: !backendOnline })));
           d.apps.forEach(a => bySlug.set(a.slug, Object.assign({}, bySlug.get(a.slug) || {}, a, { preferDirect: !backendOnline })));
           allApps = Array.from(bySlug.values());
-          if(pill) pill.textContent = backendOnline ? "Layerbase 5GB Connected" : "Ready for APK Upload";
+          if(pill) pill.textContent = backendOnline ? "Cloud Connected" : "APK & AAB Ready";
           renderGrid();
         } else if(pill){
-          pill.textContent = "Ready for APK Upload";
+          pill.textContent = "APK & AAB Ready";
         }
       } else if(pill){
-        pill.textContent = "Ready for APK Upload";
+        pill.textContent = "APK & AAB Ready";
       }
     }catch{
       backendOnline = false;
-      if(pill) pill.textContent = "Ready for APK Upload";
+      if(pill) pill.textContent = "APK & AAB Ready";
     }
     loadGithubStatus();
   }
@@ -368,81 +368,6 @@
     const detailModal = document.getElementById("ks-detail-modal");
     document.getElementById("ks-md-close")?.addEventListener("click", () => detailModal?.classList.add("hidden"));
     detailModal?.addEventListener("click", e => { if(e.target === detailModal) detailModal.classList.add("hidden"); });
-
-    const admModal = document.getElementById("ks-admin-modal");
-    document.getElementById("ks-open-admin-btn")?.addEventListener("click", () => admModal?.classList.remove("hidden"));
-    document.getElementById("ks-adm-close")?.addEventListener("click", () => admModal?.classList.add("hidden"));
-    admModal?.addEventListener("click", e => { if(e.target === admModal) admModal.classList.add("hidden"); });
-
-    document.getElementById("ks-admin-form")?.addEventListener("submit", async e => {
-      e.preventDefault();
-      const msg = document.getElementById("ks-adm-msg");
-      const key = (document.getElementById("ks-f-key")?.value || "").trim();
-      const fd = new FormData();
-      fd.append("slug", (document.getElementById("ks-f-slug")?.value || "").trim().toLowerCase());
-      fd.append("name", (document.getElementById("ks-f-name")?.value || "").trim());
-      fd.append("version_name", (document.getElementById("ks-f-vname")?.value || "1.0.0").trim());
-      fd.append("version_code", String(Number(document.getElementById("ks-f-vcode")?.value || 1)));
-      fd.append("category", document.getElementById("ks-f-cat")?.value || "Apps");
-      fd.append("package_name", (document.getElementById("ks-f-pkg")?.value || "").trim());
-      fd.append("developer", (document.getElementById("ks-f-dev")?.value || "KHATU UNIVERSAL").trim());
-      fd.append("icon_url", (document.getElementById("ks-f-icon")?.value || "").trim());
-      fd.append("short_desc", (document.getElementById("ks-f-short")?.value || "").trim());
-      fd.append("description", (document.getElementById("ks-f-desc")?.value || "").trim());
-      fd.append("changelog", (document.getElementById("ks-f-changelog")?.value || "").trim());
-      fd.append("external_url", (document.getElementById("ks-f-ext")?.value || "").trim());
-      fd.append("featured", document.getElementById("ks-f-feat")?.checked ? "true" : "false");
-      const apkFile = document.getElementById("ks-f-apk")?.files?.[0];
-      if(apkFile) fd.append("apk_file", apkFile);
-
-      msg.style.color = "#334155";
-      msg.textContent = "Uploading & verifying APK signature...";
-      try{
-        const r = await fetch(apiUrl("/api/store/apps"), {
-          method: "POST",
-          headers: { "X-Admin-Key": key },
-          body: fd,
-        });
-        const d = await r.json().catch(()=>({}));
-        if(!r.ok || !d.ok){
-          msg.style.color = "#dc2626";
-          msg.textContent = d.detail || d.error || ("Upload failed (HTTP " + r.status + ")");
-          return;
-        }
-        msg.style.color = "#01875f";
-        msg.textContent = `✓ Published ${d.slug} v${d.versionName}! Real download ready.`;
-        loadStore();
-      }catch{
-        msg.style.color = "#dc2626";
-        msg.textContent = "Network error uploading APK.";
-      }
-    });
-
-    document.getElementById("ks-gh-sync-btn")?.addEventListener("click", async () => {
-      const msg = document.getElementById("ks-adm-msg");
-      const key = (document.getElementById("ks-f-key")?.value || "").trim();
-      if(!key){ msg.style.color = "#dc2626"; msg.textContent = "Enter Admin API Key first."; return; }
-      msg.style.color = "#334155";
-      msg.textContent = "Syncing GitHub repository metadata to Layerbase 5GB DB...";
-      try{
-        const r = await fetch(apiUrl("/api/github/sync"), {
-          method: "POST",
-          headers: { "X-Admin-Key": key },
-        });
-        const d = await r.json().catch(()=>({}));
-        if(!r.ok || !d.ok){
-          msg.style.color = "#dc2626";
-          msg.textContent = d.detail || d.error || "Sync failed.";
-          return;
-        }
-        msg.style.color = "#01875f";
-        msg.textContent = `✓ Synced ${d.repo} (${d.fileCount} files) into Layerbase 5GB DB!`;
-        loadGithubStatus();
-      }catch{
-        msg.style.color = "#dc2626";
-        msg.textContent = "Network error during GitHub sync.";
-      }
-    });
 
     document.querySelectorAll('[data-go="store"]').forEach(el => {
       el.addEventListener("click", () => setTimeout(loadStore, 100));

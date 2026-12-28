@@ -283,18 +283,18 @@
     if(now < NY_MIDNIGHT_MS){
       targetMs = NY_MIDNIGHT_MS;
       labelText = "Countdown to 2027 Midnight (1 Jan, 12:00 AM IST)";
-      kickerText = "NEW YEAR'S EVE CELEBRATION ✨";
+      kickerText = "NEW YEAR'S EVE CELEBRATION";
       titleText = "COUNTDOWN TO";
     } else if(now < END_MS){
       targetMs = END_MS;
       labelText = "New Year 2027 Celebration Ends In (4 Jan Midnight)";
-      kickerText = "WELCOME 2027 · CELEBRATION LIVE 🎉";
+      kickerText = "WELCOME 2027 · CELEBRATION LIVE";
       titleText = "HAPPY NEW YEAR";
     } else {
       // Preview mode after Jan 5
       targetMs = now + 86400000;
       labelText = "Preview Mode · Celebration Schedule: 31 Dec – 4 Jan Midnight";
-      kickerText = "PREVIEW · HAPPY NEW YEAR 2027 ✨";
+      kickerText = "PREVIEW · HAPPY NEW YEAR 2027";
       titleText = "HAPPY NEW YEAR";
     }
 

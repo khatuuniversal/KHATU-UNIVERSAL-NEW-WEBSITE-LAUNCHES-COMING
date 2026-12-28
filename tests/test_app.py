@@ -160,7 +160,8 @@ def test_home_contains_khatu_store_ui():
     assert res.status_code == 200
     assert "page-store" in res.text
     assert "KHATU STORE" in res.text
-    assert "ks-admin-form" in res.text
+    assert "ks-easy-form" in res.text
+    assert "ks-admin-form" not in res.text
     assert "/static/css/app.css" in res.text
     assert "/static/js/kus-boost.js" in res.text
     assert "ku-wa-bubble" not in res.text
@@ -202,8 +203,8 @@ def test_notebook_pro_google_ai_faq_process_and_support():
     assert "ku-gem-url" in home
     assert "ku-sup-topic-chips" in home
     assert "ku-sup-open-ai" in home
-    assert "/static/js/lab-notebook-pro.js?v=11" in home
-    assert "/static/css/winter-theme.css?v=11" in home
+    assert "/static/js/lab-notebook-pro.js?v=12" in home
+    assert "/static/css/winter-theme.css?v=12" in home
     assert "Christmas Special" not in home
     assert client.get("/static/js/lab-notebook-pro.js").status_code == 200
 
@@ -430,8 +431,56 @@ def test_v11_ui_elements_present():
         'id="ma-greeting"',
         'id="ma-publish-web-btn"',
         'id="ma-web-slug"',
-        "/static/js/store-easy-submit.js?v=11",
-        "/static/js/mobile-app-studio.js?v=11",
+        "/static/js/store-easy-submit.js?v=12",
+        "/static/js/mobile-app-studio.js?v=12",
     ]:
         assert needle in home, f"Missing {needle} in index.html"
     assert client.get("/static/js/store-easy-submit.js").status_code == 200
+
+
+def test_v12_hidden_infra_no_contact_turnstile_no_admin_modal_icons_and_history():
+    import re
+    home = client.get("/").text
+    # No Layerbase / 5GB / GitHub mentions visible in HTML (except internal JS filename)
+    home_no_scripts = re.sub(r"24-ku-layerbase-cloud-sync-js\.js", "", home)
+    assert "layerbase" not in home_no_scripts.lower()
+    assert "5gb" not in home_no_scripts.lower()
+    assert "github" not in home_no_scripts.lower()
+    # No Cloudflare Turnstile on Customer Support / Contact form
+    assert "cf-contact-turnstile" not in home
+    # Public Admin API key modal & button removed from Store UI
+    assert 'id="ks-open-admin-btn"' not in home
+    assert 'id="ks-admin-modal"' not in home
+    assert "X-Admin-Key" not in home
+    # Profile App Upload & Update History + Switch Gmail present
+    assert 'id="ku-prof-app-history"' in home
+    assert 'id="ku-ph-total"' in home
+    assert 'id="ku-ph-updates"' in home
+    assert 'id="prof-switch-gmail-btn"' in home
+    # Zero emojis in HTML
+    emoji_re = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]")
+    assert emoji_re.findall(home) == []
+    # Live web app renders SVG icon instead of emoji
+    r_pub = client.post(
+        "/api/web-apps",
+        json={"slug": "svg-icon-demo", "appName": "SVG Icon Demo", "logoEmoji": "bolt"},
+    )
+    assert r_pub.status_code == 200
+    html_page = client.get("/apps/svg-icon-demo").text
+    assert "<svg " in html_page
+    assert emoji_re.findall(html_page) == []
+    # Instant pre-paint session restore + explicit logout guard + animations
+    c1 = client.get("/static/js/01-chunk.js").text
+    assert "ku-has-session" in c1
+    c3 = client.get("/static/js/03-chunk.js").text
+    assert "ku_explicit_logout_v1" in c3
+    assert "disableAutoSelect" in c3
+    assert "window.goToPage = goToPage" in c3
+    css = client.get("/static/css/winter-theme.css").text
+    assert "@keyframes kuPageIn" in css
+    assert "prefers-reduced-motion" in css
+    # Mobile Studio publishes through easy APK/AAB modal (no admin key)
+    ms = client.get("/static/js/mobile-app-studio.js").text
+    assert "ks-open-easy-btn" in ms
+    assert "ks-open-admin-btn" not in ms
+

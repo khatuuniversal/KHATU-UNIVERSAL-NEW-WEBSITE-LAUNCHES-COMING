@@ -1751,3 +1751,130 @@ html.ku-dark-mode .ks-rpill.wait { color: #7dd3fc; }
   font-weight: 600;
 }
 
+/* ==========================================================================
+   17. INSTANT SESSION RESTORE, PROFILE APP HISTORY & SMOOTH SITE ANIMATIONS
+   ========================================================================== */
+html.ku-has-session #entry-screen { display: none !important; }
+html.ku-has-session #app-shell { display: block !important; }
+
+/* Profile App Upload & Update History */
+.ku-ph-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+.ku-ph-stat {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--ku-ice-surface-soft);
+  border: 1px solid var(--ku-ice-border);
+  text-align: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.ku-ph-stat:hover {
+  transform: translateY(-2px);
+  border-color: var(--ku-glacier);
+  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.14);
+}
+.ku-ph-stat strong {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--ku-glacier);
+  line-height: 1.2;
+}
+.ku-ph-stat span {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ku-ice-muted);
+  margin-top: 2px;
+}
+.ku-ph-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: var(--ku-ice-surface-soft);
+  border: 1px solid var(--ku-ice-border);
+  margin-bottom: 8px;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.ku-ph-row:hover {
+  transform: translateY(-1px);
+  border-color: var(--ku-ice-border-strong);
+  box-shadow: 0 6px 16px rgba(2, 6, 23, 0.08);
+}
+.ku-ph-main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 200px; }
+
+/* Smooth, tasteful site-wide animations (zero jarring shake) */
+@keyframes kuPageIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes kuModalPop {
+  from { opacity: 0; transform: scale(0.95) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes kuHeroGlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes kuFloatSoft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.page-view.active {
+  animation: kuPageIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ks-modal:not(.hidden) .ks-modal-card,
+#ma-build-modal.open .ma-build-card {
+  animation: kuModalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ks-hero {
+  background-size: 180% 180%;
+  animation: kuHeroGlow 14s ease infinite;
+}
+.ku-phone-frame {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+.ku-phone-frame:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 22px 48px rgba(2, 6, 23, 0.32);
+}
+.card, .svc-card, .ks-card, .ku-gai-card, .ku-ef-card, .ks-sub-row {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.svc-card:hover, .ks-card:hover, .ku-gai-card:hover, .ku-ef-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--ku-ice-shadow-lg);
+}
+.btn, .ks-btn-primary, .ks-btn-outline, .nav-link, .ks-cat {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+.btn:hover, .ks-btn-primary:hover, .ks-btn-outline:hover {
+  transform: translateY(-1px);
+}
+.btn:active, .ks-btn-primary:active, .ks-btn-outline:active {
+  transform: translateY(0) scale(0.98);
+}
+.entry-logo-wrap img {
+  animation: kuFloatSoft 4.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-view.active,
+  .ks-modal:not(.hidden) .ks-modal-card,
+  #ma-build-modal.open .ma-build-card,
+  .ks-hero,
+  .entry-logo-wrap img {
+    animation: none !important;
+  }
+  .card, .svc-card, .ks-card, .btn, .ku-phone-frame, .ku-ph-stat, .ku-ph-row {
+    transition: none !important;
+  }
+}

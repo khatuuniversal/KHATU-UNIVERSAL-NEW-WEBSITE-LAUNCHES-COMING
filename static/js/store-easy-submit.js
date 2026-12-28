@@ -119,6 +119,56 @@
       </div>`).join("");
   }
 
+  function renderProfileHistory(items) {
+    const listEl = document.getElementById("ku-prof-history-list");
+    const cTotal = document.getElementById("ku-ph-total");
+    const cReady = document.getElementById("ku-ph-ready");
+    const cUpd = document.getElementById("ku-ph-updates");
+    const cRej = document.getElementById("ku-ph-rejected");
+    const arr = Array.isArray(items) ? items : [];
+    const seenSlugs = new Map();
+    let updatesCount = 0;
+    arr.forEach((x) => {
+      const k = String(x.slug || x.appName || "").toLowerCase();
+      if (!k) return;
+      seenSlugs.set(k, (seenSlugs.get(k) || 0) + 1);
+    });
+    seenSlugs.forEach((cnt) => { if (cnt > 1) updatesCount += (cnt - 1); });
+
+    const readyCount = arr.filter((x) => x.status === "approved_live").length;
+    const rejCount = arr.filter((x) => x.status === "rejected").length;
+    if (cTotal) cTotal.textContent = String(arr.length);
+    if (cReady) cReady.textContent = String(readyCount);
+    if (cUpd) cUpd.textContent = String(updatesCount);
+    if (cRej) cRej.textContent = String(rejCount);
+
+    if (!listEl) return;
+    if (!arr.length) {
+      listEl.innerHTML = `<div style="padding:12px 14px;border-radius:12px;border:1px dashed var(--ku-ice-border-strong);font-size:0.84rem;color:var(--ku-ice-muted);">You haven't uploaded or updated any apps yet. Submit your first <code>.apk</code> or <code>.aab</code> from KHATU STORE to see it tracked here.</div>`;
+      return;
+    }
+    const slugSeenOrder = new Map();
+    listEl.innerHTML = arr.slice(0, 15).map((sub) => {
+      const k = String(sub.slug || sub.appName || "").toLowerCase();
+      const totalForSlug = seenSlugs.get(k) || 1;
+      const seenSoFar = (slugSeenOrder.get(k) || 0) + 1;
+      slugSeenOrder.set(k, seenSoFar);
+      const isUpdate = totalForSlug > 1 && seenSoFar < totalForSlug;
+      const when = sub.createdAt ? new Date(sub.createdAt).toLocaleString("en-IN") : "Recently";
+      return `<div class="ku-ph-row">
+        <div class="ku-ph-main">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <strong>${esc(sub.appName)}</strong>
+            <span class="ks-rpill ${isUpdate ? "wait" : "ok"}" style="font-size:0.64rem;">${isUpdate ? "UPDATE" : "UPLOAD"}</span>
+          </div>
+          <span class="ks-sub-meta">${esc(sub.submissionId)} · ${esc(String(sub.fileType || "").toUpperCase())} · ${esc(sub.category || "Apps")} · ${esc(when)}</span>
+          <span class="ks-sub-meta">${esc(sub.etaText || "1–2 hours review window")}</span>
+        </div>
+        <span class="${pillClass(sub.status)}">${esc(statusLabel(sub.status))}</span>
+      </div>`;
+    }).join("");
+  }
+
   async function refreshTracker(filterId) {
     const q = filterId ? "?id=" + encodeURIComponent(filterId.trim().toUpperCase()) : "";
     try {
@@ -126,16 +176,21 @@
       if (r.ok) {
         const d = await r.json();
         if (d && Array.isArray(d.submissions)) {
-          if (!filterId) saveLocalSubs(d.submissions);
+          if (!filterId) {
+            saveLocalSubs(d.submissions);
+            renderProfileHistory(d.submissions);
+          }
           renderTracker(d.submissions);
           return;
         }
       }
     } catch (_) {}
     let local = loadLocalSubs();
+    if (!filterId) renderProfileHistory(local);
     if (filterId) local = local.filter((x) => x.submissionId === filterId.trim().toUpperCase());
     renderTracker(local);
   }
+  window.kuRefreshProfileAppHistory = function () { refreshTracker(""); };
 
   function init() {
     const modal = document.getElementById("ks-easy-modal");
@@ -216,6 +271,7 @@
         saveLocalSubs(prev);
         renderReceipt(sub);
         renderTracker(prev);
+        renderProfileHistory(prev);
         toast(sub.status === "approved_live" ? "Passed both agents! ETA: 1–2 hrs." : "Submission rejected — check Agent notes.");
       } catch (_) {
         toast("Network error sending submission. Try again.");
@@ -227,6 +283,13 @@
     document.getElementById("ks-track-refresh")?.addEventListener("click", () => {
       const id = (document.getElementById("ks-track-id")?.value || "").trim();
       refreshTracker(id);
+    });
+    document.getElementById("ku-ph-refresh-btn")?.addEventListener("click", () => refreshTracker(""));
+    document.getElementById("ku-ph-submit-btn")?.addEventListener("click", () => {
+      modal.classList.remove("hidden");
+    });
+    document.querySelectorAll('[data-go="profile"]').forEach((el) => {
+      el.addEventListener("click", () => setTimeout(() => refreshTracker(""), 180));
     });
 
     refreshTracker("");

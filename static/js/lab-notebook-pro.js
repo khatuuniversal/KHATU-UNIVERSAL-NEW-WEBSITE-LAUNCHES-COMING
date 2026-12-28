@@ -265,11 +265,11 @@
 
     if (nlmInput) nlmInput.value = nlmUrl;
     if (nlmOpen) nlmOpen.href = nlmUrl || DEFAULT_NLM;
-    if (nlmStatus) nlmStatus.textContent = nlmUrl ? "Linked ✓" : "Not Linked";
+    if (nlmStatus) nlmStatus.textContent = nlmUrl ? "Linked" : "Not Linked";
 
     if (gemInput) gemInput.value = gemUrl;
     if (gemOpen) gemOpen.href = gemUrl || DEFAULT_GEM;
-    if (gemStatus) gemStatus.textContent = gemUrl ? "Linked ✓" : "Not Linked";
+    if (gemStatus) gemStatus.textContent = gemUrl ? "Linked" : "Not Linked";
   }
 
   function init() {

@@ -45,7 +45,7 @@
         Tools: [["Smart Tally Counter", "Track daily stock, items, bags & units offline."], ["QR & Unit Tools", "Instant calculators & QR generation."]],
         Billing: [["Quick Invoice", "Add items, tax/discount & calculate totals."], ["Daily Summary", "Track cash, UPI & pending balances."]],
         Notes: [["Work Notes", "Auto-saved checklists & reminders."], ["Export", "Share clean text summaries anytime."]],
-        Settings: [["Cloud Backup", "Sync safely with Layerbase 5GB DB."], ["Theme", "Switch Arctic Light & Midnight Dark."]]
+        Settings: [["Cloud Backup", "Sync safely with Khatu Cloud."], ["Theme", "Switch Arctic Light & Midnight Dark."]]
       }
     },
     portfolio: {
@@ -118,6 +118,22 @@
     if (typeof window.showToast === "function") window.showToast(msg);
   }
 
+
+  const APP_ICONS = {
+    rocket: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>',
+    bolt: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+    smartphone: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>',
+    book: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    bag: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+    shield: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    globe: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+    layers: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>'
+  };
+  function renderAppIcon(key) {
+    const k = String(key || "rocket").toLowerCase();
+    return APP_ICONS[k] || APP_ICONS.smartphone;
+  }
+
   function apiUrl(p) {
     return typeof window.kuApiUrl === "function" ? window.kuApiUrl(p) : p;
   }
@@ -129,7 +145,7 @@
     const tpl = document.getElementById("ma-tpl")?.value || "store";
     const color = document.getElementById("ma-color")?.value || "#0284c7";
     const color2 = document.getElementById("ma-color2")?.value || "#0d9488";
-    const logoEmoji = (document.getElementById("ma-logo-emoji")?.value || "🚀").trim().slice(0, 6) || "🚀";
+    const logoEmoji = (document.getElementById("ma-logo-emoji")?.value || "rocket").trim().toLowerCase().slice(0, 16) || "rocket";
     const bannerStyle = document.getElementById("ma-banner-style")?.value || "gradient";
     const headerStyle = document.getElementById("ma-header-style")?.value || "hero";
     const font = document.getElementById("ma-font")?.value || "Inter";
@@ -327,7 +343,7 @@ class MainActivity : AppCompatActivity() {
       head.style.textAlign = c.headerStyle === "centered" ? "center" : "left";
       head.style.padding = c.headerStyle === "compact" ? "10px 14px" : "16px 14px";
     }
-    if (title) title.textContent = `${c.logoEmoji} ${c.name}`;
+    if (title) title.innerHTML = `<span style="display:inline-flex;align-items:center;gap:7px;vertical-align:middle;">${renderAppIcon(c.logoEmoji)}<span>${escHtml(c.name)}</span></span>`;
     if (sub) sub.textContent = `${curScreen} · ${c.tagline}`;
     if (screenEl) {
       screenEl.style.background = dark ? "#071120" : "#f8fafc";
@@ -416,7 +432,7 @@ class MainActivity : AppCompatActivity() {
           if (titleEl) titleEl.textContent = "App Build Ready!";
           if (doneActions) doneActions.style.display = "flex";
           const badge = document.getElementById("ma-ready-badge");
-          if (badge) badge.textContent = "Built & Ready ✓";
+          if (badge) badge.textContent = "Built & Ready";
           if (onComplete) onComplete();
         }
       }, step.ms);
@@ -428,20 +444,16 @@ class MainActivity : AppCompatActivity() {
     const preset = PRESETS[c.tpl] || PRESETS.store;
     if (typeof window.goToPage === "function") window.goToPage("store");
     setTimeout(() => {
-      document.getElementById("ks-open-admin-btn")?.click();
+      document.getElementById("ks-open-easy-btn")?.click();
       setTimeout(() => {
         const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-        set("ks-f-slug", slugify(c.name));
-        set("ks-f-name", c.name);
-        set("ks-f-vname", c.version);
-        set("ks-f-vcode", String(c.vcode));
-        set("ks-f-cat", preset.cat);
-        set("ks-f-pkg", c.pkg);
-        set("ks-f-short", c.tagline);
-        set("ks-f-desc", `${c.name} built with KHATU UNIVERSAL Mobile App Studio.\nScreens: ${c.screens.join(", ")}\nFeatures: ${c.feats.join(", ")}`);
-        toast("Draft loaded into KHATU STORE Publisher!");
-      }, 150);
-    }, 260);
+        set("kse-name", c.name);
+        set("kse-cat", preset.cat);
+        set("kse-desc", `${c.name} — ${c.tagline}. Screens: ${c.screens.join(", ")}.`);
+        set("kse-disclaimer", `Official ${c.name} release built with KHATU UNIVERSAL Mobile App Studio. Safe for users.`);
+        toast("Draft ready — select your .apk or .aab file to submit!");
+      }, 140);
+    }, 240);
   }
 
   function renderOsGuide() {
@@ -543,7 +555,7 @@ class MainActivity : AppCompatActivity() {
       .map((a) => {
         const href = apiUrl("/apps/" + encodeURIComponent(a.slug));
         return `<div class="ma-pub-item">
-          <span><strong>${escHtml(a.logoEmoji || "📱")} ${escHtml(a.appName)}</strong> · <code>khatuuniversal.in/apps/${escHtml(a.slug)}</code></span>
+          <span style="display:inline-flex;align-items:center;gap:6px;">${renderAppIcon(a.logoEmoji)}<strong>${escHtml(a.appName)}</strong> · <code>khatuuniversal.in/apps/${escHtml(a.slug)}</code></span>
           <a href="${escHtml(href)}" target="_blank" rel="noopener noreferrer" style="color:var(--ku-glacier);font-weight:800;text-decoration:none;">Open ↗</a>
         </div>`;
       })

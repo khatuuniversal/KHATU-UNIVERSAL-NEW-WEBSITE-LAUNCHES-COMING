@@ -29,7 +29,7 @@
     { keys: ["lab", "chemistry", "science", "periodic", "ph", "biology", "quiz", "experiment"], title: "KHATU Study Lab", desc: "Virtual chemistry burner, periodic table, pH scale, biology, and daily quiz.", page: "lab" },
     { keys: ["tool", "tools", "calculator", "tally", "wage", "note", "notes", "qr"], title: "Daily & Worker Tools", desc: "Tally counter, daily wage calculator, notes, and quick utilities.", page: "tools" },
     { keys: ["code", "coding", "agent", "ai", "html", "python", "builder"], title: "AI Coding Agent", desc: "Build, edit, and preview websites and code live with AI.", page: "coder" },
-    { keys: ["profile", "account", "login", "sign in", "cloud", "layerbase"], title: "Your Profile & Cloud Sync", desc: "Manage your account, saved notes, and Layerbase 5GB sync.", page: "profile" },
+    { keys: ["profile", "account", "login", "sign in", "cloud", "history"], title: "Your Profile & App History", desc: "Manage your account, saved notes, cloud sync, and app upload history.", page: "profile" },
     { keys: ["contact", "support", "help", "ticket", "email"], title: "Support & Contact", desc: "Submit a support ticket or check existing ticket status.", page: "contact" },
     { keys: ["faq", "question", "about", "khatu universal"], title: "FAQ — Frequently Asked Questions", desc: "Quick answers about KHATU UNIVERSAL services and security.", page: "faq" },
   ];

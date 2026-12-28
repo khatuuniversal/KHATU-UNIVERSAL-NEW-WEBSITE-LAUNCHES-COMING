@@ -534,7 +534,7 @@ def init_db_pool() -> None:
                   card_radius INTEGER DEFAULT 14,
                   font_family TEXT DEFAULT 'Inter',
                   layout_mode TEXT DEFAULT 'stack',
-                  logo_emoji TEXT DEFAULT '📱',
+                  logo_emoji TEXT DEFAULT 'rocket',
                   greeting TEXT DEFAULT 'Welcome to our official app!',
                   screens_json TEXT DEFAULT '["Home","About","Updates","Contact"]',
                   features_json TEXT DEFAULT '[]',
@@ -2520,7 +2520,7 @@ class PublishWebAppBody(BaseModel):
     cardRadius: int = Field(14, ge=4, le=28)
     fontFamily: str = Field("Inter", max_length=40)
     layoutMode: str = Field("stack", max_length=16)
-    logoEmoji: str = Field("📱", max_length=8)
+    logoEmoji: str = Field("rocket", max_length=16)
     greeting: str = Field("Welcome to our official app!", max_length=140)
     screens: list[str] = Field(default_factory=lambda: ["Home", "About", "Updates", "Contact"])
     features: list[str] = Field(default_factory=list)
@@ -2561,7 +2561,7 @@ def publish_web_app(request: Request, body: PublishWebAppBody):
         "cardRadius": int(body.cardRadius),
         "fontFamily": safe_font,
         "layoutMode": safe_layout,
-        "logoEmoji": (body.logoEmoji or "📱")[:6],
+        "logoEmoji": (re.sub(r"[^a-zA-Z0-9_-]", "", (body.logoEmoji or "rocket"))[:16] or "rocket"),
         "greeting": body.greeting.strip(),
         "screens": safe_screens,
         "features": safe_feats,
@@ -2684,6 +2684,23 @@ def get_web_app_json(slug: str):
     return {"ok": True, "app": rec}
 
 
+_KU_APP_ICON_SVGS = {
+    "rocket": '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>',
+    "bolt": '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+    "smartphone": '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>',
+    "book": '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    "bag": '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+    "shield": '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    "globe": '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+    "layers": '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+}
+
+
+def _safe_app_icon_svg(val: str) -> str:
+    k = str(val or "rocket").strip().lower()
+    return _KU_APP_ICON_SVGS.get(k, _KU_APP_ICON_SVGS["smartphone"])
+
+
 @app.get("/apps/{slug}", response_class=HTMLResponse)
 def render_live_web_app(slug: str):
     rec = _load_web_app_record(slug)
@@ -2696,7 +2713,7 @@ def render_live_web_app(slug: str):
     name = e(rec["appName"])
     tag = e(rec["tagline"])
     greet = e(rec["greeting"])
-    logo = e(rec["logoEmoji"])
+    logo = _safe_app_icon_svg(rec.get("logoEmoji", "rocket"))
     c1 = _safe_hex(rec["themeColor"], "#0284c7")
     c2 = _safe_hex(rec["accentColor"], "#0d9488")
     rad = int(rec.get("cardRadius", 14))

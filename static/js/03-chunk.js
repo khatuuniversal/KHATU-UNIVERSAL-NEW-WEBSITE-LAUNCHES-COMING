@@ -140,7 +140,7 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
       const ln=document.getElementById("lab-acct-name"), lp=document.getElementById("lab-acct-plan"), lr=document.getElementById("lab-stat-runs"), ls=document.getElementById("lab-stat-saved");
       if(ln) ln.textContent=dName; if(lp){lp.textContent=planLabel;lp.classList.toggle("plan-active",isFreeTierActive());} if(lr) lr.textContent=String(store.runs); if(ls) ls.textContent=String(store.saved.length);
       const h1=document.getElementById("btn-activate-free-header"), h2=document.getElementById("btn-activate-free-tier"), pf=document.getElementById("prof-activate-free");
-      const btnText = isFreeTierActive() ? "Free Tier Active ✓" : "Activate Free Tier";
+      const btnText = isFreeTierActive() ? "Free Tier Active" : "Activate Free Tier";
       if(h1) h1.textContent=btnText; if(h2) h2.textContent=btnText; if(pf) pf.textContent=btnText;
 
       /* Dedicated Profile Page Sync */
@@ -287,6 +287,8 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
         } else if (mode === "skipped") {
           saveJSON(PROF_KEY, { authMode:"skipped", user:null, role:"Visitor", joined:joinedDate, ts:Date.now() });
         }
+        localStorage.removeItem("ku_explicit_logout_v1");
+        document.documentElement.classList.add("ku-has-session");
         document.getElementById("entry-screen").classList.add("hidden");
         document.getElementById("app-shell").classList.remove("hidden");
         if (mode === "google" && user && user.email && !skipTurnstile && typeof window.kuNotifyEmail === "function") {
@@ -306,7 +308,17 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
     }
     function returnToEntry() {
       state.authMode=null; state.user=null;
-      try { localStorage.removeItem(PROF_KEY); } catch {}
+      try {
+        localStorage.removeItem(PROF_KEY);
+        localStorage.setItem("ku_explicit_logout_v1", "1");
+      } catch {}
+      document.documentElement.classList.remove("ku-has-session");
+      try {
+        if (window.google && window.google.accounts && window.google.accounts.id) {
+          window.google.accounts.id.disableAutoSelect();
+          if (typeof window.google.accounts.id.cancel === "function") window.google.accounts.id.cancel();
+        }
+      } catch {}
       document.getElementById("app-shell").classList.add("hidden");
       document.getElementById("ai-fab").classList.add("hidden");
       document.getElementById("ai-panel").classList.add("hidden");
@@ -317,11 +329,60 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
     }
 
     function decodeJwt(s){try{const p=String(s||"").split(".")[1];return p?JSON.parse(decodeURIComponent(atob(p.replace(/-/g,"+").replace(/_/g,"/")).split("").map(c=>"%"+("00"+c.charCodeAt(0).toString(16)).slice(-2)).join(""))):null;}catch{return null;}}
-    function initGsi(){if(state.gsiInit)return true;if(!window.google||!window.google.accounts||!window.google.accounts.id)return false;window.google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:async r=>{const cred=r&&r.credential;if(!cred)return;try{if(typeof window.kuApiUrl==="function"&&/^https?:$/i.test(window.location.protocol)){const authRes=await fetch(window.kuApiUrl("/api/auth/google"),{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",body:JSON.stringify({credential:cred})});if(authRes.ok){const d=await authRes.json();if(d&&d.ok&&d.user){enterApp("google",{name:d.user.displayName||"Account",displayName:d.user.displayName||"Account",email:d.user.email||"",picture:d.user.picture||""},true);return;}}else if(authRes.status===401){if(typeof showToast==="function")showToast("Google sign-in verification failed.");return;}}}catch(_){}const p=decodeJwt(cred);if(p){enterApp("google",{name:p.name||p.given_name||"Account",displayName:p.name||p.given_name||"Account",email:p.email||"",picture:p.picture||""},true);}},auto_select:false});state.gsiInit=true;return true;}
-    document.getElementById("entry-google-btn").addEventListener("click",()=>{if(initGsi()&&window.location.protocol.startsWith("http"))window.google.accounts.id.prompt();else showToast("Live Google Sign-In works once hosted on khatuuniversal.in");});
+    function initGsi(){
+      if(state.gsiInit) return true;
+      if(!window.google||!window.google.accounts||!window.google.accounts.id) return false;
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        auto_select: false,
+        cancel_on_tap_outside: true,
+        use_fedcm_for_prompt: false,
+        callback: async r=>{
+          const cred=r&&r.credential;
+          if(!cred) return;
+          try { localStorage.removeItem("ku_explicit_logout_v1"); } catch {}
+          try{
+            if(typeof window.kuApiUrl==="function"&&/^https?:$/i.test(window.location.protocol)){
+              const authRes=await fetch(window.kuApiUrl("/api/auth/google"),{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",body:JSON.stringify({credential:cred})});
+              if(authRes.ok){
+                const d=await authRes.json();
+                if(d&&d.ok&&d.user){
+                  enterApp("google",{name:d.user.displayName||"Account",displayName:d.user.displayName||"Account",email:d.user.email||"",picture:d.user.picture||""},true);
+                  return;
+                }
+              } else if(authRes.status===401){
+                if(typeof showToast==="function") showToast("Google sign-in verification failed.");
+                return;
+              }
+            }
+          }catch(_){}
+          const p=decodeJwt(cred);
+          if(p){
+            enterApp("google",{name:p.name||p.given_name||"Account",displayName:p.name||p.given_name||"Account",email:p.email||"",picture:p.picture||""},true);
+          }
+        }
+      });
+      try { window.google.accounts.id.disableAutoSelect(); } catch {}
+      state.gsiInit=true;
+      return true;
+    }
+    document.getElementById("entry-google-btn").addEventListener("click",()=>{
+      if(initGsi()&&window.location.protocol.startsWith("http")){
+        try { window.google.accounts.id.disableAutoSelect(); } catch {}
+        window.google.accounts.id.prompt();
+      } else {
+        showToast("Live Google Sign-In works once hosted on khatuuniversal.in");
+      }
+    });
 
     // Immediate session restore on refresh (prevents login screen flash & auto-logout for Google, Guest, and Skipped sessions)
     function kuRestoreSavedSession(){
+      let explicitlyLoggedOut = false;
+      try { explicitlyLoggedOut = localStorage.getItem("ku_explicit_logout_v1") === "1"; } catch {}
+      if (explicitlyLoggedOut) {
+        document.documentElement.classList.remove("ku-has-session");
+        return false;
+      }
       const latest = loadJSON(PROF_KEY, savedProfile);
       if (latest && latest.authMode === "google" && latest.user) {
         state.role = latest.role || "Developer";
@@ -342,8 +403,10 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
       return false;
     }
     const __kuRestored = kuRestoreSavedSession();
-    // Silent server cookie check in background: restores Google session if cookie exists even when localStorage was wiped
-    if (!__kuRestored && typeof window.kuApiUrl === "function" && /^https?:$/i.test(window.location.protocol)) {
+    // Silent server cookie check ONLY if user did not explicitly sign out (prevents unwanted auto-login!)
+    let __kuLoggedOutFlag = false;
+    try { __kuLoggedOutFlag = localStorage.getItem("ku_explicit_logout_v1") === "1"; } catch {}
+    if (!__kuRestored && !__kuLoggedOutFlag && typeof window.kuApiUrl === "function" && /^https?:$/i.test(window.location.protocol)) {
       fetch(window.kuApiUrl("/api/auth/me"), { credentials: "include" })
         .then(r => r.ok ? r.json() : null)
         .then(d => {
@@ -358,9 +421,13 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
         }).catch(()=>{});
     }
     window.addEventListener("load",()=>{
-      setTimeout(()=>{if(initGsi()&&window.location.protocol.startsWith("http")){const slot=document.getElementById("gsi-entry-slot");if(slot)window.google.accounts.id.renderButton(slot,{type:"standard",theme:"outline",size:"large",shape:"pill",width:264,text:"signin_with"});}},900);
+      setTimeout(()=>{if(initGsi()&&window.location.protocol.startsWith("http")){const slot=document.getElementById("gsi-entry-slot");if(slot)window.google.accounts.id.renderButton(slot,{type:"standard",theme:"outline",size:"large",shape:"pill",width:264,text:"continue_with"});}},900);
     });
-    
+
+    document.getElementById("prof-switch-gmail-btn")?.addEventListener("click", () => {
+      returnToEntry();
+      showToast("Signed out — select any Gmail account to sign in.");
+    });
     document.getElementById("prof-clear-cache-btn")?.addEventListener("click", () => {
       try { localStorage.removeItem("ku_agent_keys_v1"); localStorage.removeItem("ku_api_base_url"); } catch {}
       if (typeof showToast === "function") showToast("Local browser cache cleared safely.");
@@ -379,7 +446,7 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
       if (!pop) return showToast("Mail sent! Ticket #" + tid);
       const tEl = document.getElementById("ku-train-title");
       const sEl = document.getElementById("ku-train-sub");
-      if (tEl) tEl.textContent = "✓ Successfully Mail Sent!";
+      if (tEl) tEl.textContent = "Successfully Mail Sent!";
       if (sEl) sEl.textContent = `Ticket #${tid} · Delivered in ${elapsedSec}s`;
       pop.classList.remove("show");
       void pop.offsetWidth;
@@ -429,7 +496,7 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
         const msgStr = String((data && data.message) || "");
         if (res.ok && (data.success === true || data.success === "true")) {
           saveSupportTicket({ id: tid, name: n, topic: tp, msg: ms, status: "Sent", note: `Delivered successfully in ${elapsed}s.`, createdAt: new Date().toLocaleString("en-IN") });
-          st.textContent = `✓ Done! Ticket #${tid} sent in ${elapsed}s.`;
+          st.textContent = `Done! Ticket #${tid} sent in ${elapsed}s.`;
           showTrainMailSuccess(tid, elapsed);
           e.target.reset();
         } else if (/activat/i.test(msgStr)) {
@@ -607,7 +674,7 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
             const roadKm = Math.round(_aiHaversineKm(c1, c2) * 1.26);
             const hrs = Math.floor(roadKm / 55), mins = Math.round(((roadKm / 55) - hrs) * 60);
             return {
-              text: `📍 ${oRaw} → ${dRaw}: लगभग ${roadKm.toLocaleString("en-IN")} किमी (सड़क मार्ग का अनुमानित समय: ${hrs} घंटे ${mins} मिनट)। सटीक लाइव रूट देखने के लिए नीचे Google Maps खोलें:`,
+              text: `${oRaw} → ${dRaw}: लगभग ${roadKm.toLocaleString("en-IN")} किमी (सड़क मार्ग का अनुमानित समय: ${hrs} घंटे ${mins} मिनट)। सटीक लाइव रूट देखने के लिए नीचे Google Maps खोलें:`,
               actions: [
                 { label: "Open Google Maps →", href: gDir },
                 { label: "Full Route in KUS", onClick: () => { goToPage("search"); if (typeof runKhatuSearch === "function") { const inp = document.getElementById("kus-search-input") || document.getElementById("se-input"); if (inp) inp.value = text; runKhatuSearch(text); } aiPanel.classList.add("hidden"); } }
@@ -615,7 +682,7 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
             };
           }
           return {
-            text: `📍 ${oRaw} → ${dRaw} का लाइव रास्ता और सटीक दूरी सीधे Google Maps पर देखें:`,
+            text: `${oRaw} → ${dRaw} का लाइव रास्ता और सटीक दूरी सीधे Google Maps पर देखें:`,
             actions: [{ label: "Open Google Maps →", href: gDir }]
           };
         }
@@ -630,7 +697,7 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
         const gPlace = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(placeLabel)}`;
         const gDir = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(placeLabel)}`;
         return {
-          text: `📍 ${placeLabel} की सटीक लोकेशन, फ़ोटो और रास्ता आप सीधे Google Maps पर देख सकते हैं:`,
+          text: `${placeLabel} की सटीक लोकेशन, फ़ोटो और रास्ता आप सीधे Google Maps पर देख सकते हैं:`,
           actions: [
             { label: "Open Google Maps →", href: gPlace },
             { label: "Get Directions", href: gDir }
@@ -641,7 +708,7 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
       // 4. Instant Math inside Chat
       if (/^[0-9+\-*/().\s]+$/.test(text) && /[+\-*/]/.test(text) && typeof safeCalc === "function") {
         const val = safeCalc(text);
-        if (isFinite(val)) return { text: `🧮 Answer: ${text} = ${val}` };
+        if (isFinite(val)) return { text: `Answer: ${text} = ${val}` };
       }
 
       // 5. Direct Knowledge Base match (51 India + Science + Tech + Daily topics)
@@ -768,7 +835,7 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
     const rGrid=document.getElementById("reagent-grid");REAGENTS.forEach(r=>{const b=document.createElement("button");b.type="button";b.className="reagent-btn";b.innerHTML=`<span class="r-dot" style="background:${r.color};"></span><span class="r-info"><strong>${r.name}</strong><span>${r.formula}</span></span>`;b.addEventListener("click",()=>{if(labState.items.includes(r.id))return showToast("Already added!");if(labState.items.length>=4)return showToast("Beaker full! Click Reset.");labState.items.push(r.id);logLab("Added",r.name);evaluateLab();});rGrid.appendChild(b);});
     const PRESETS={fizz:["nahco3","ch3cooh"],copper:["cuso4","fe"],zinc:["zn","hcl"],neutral:["hcl","naoh"],silver:["agno3","nacl"],starch:["i2","starch"],pink:["phph","naoh"]};
     document.querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>{labState.items=[...PRESETS[b.getAttribute("data-preset")]];evaluateLab();}));
-    document.getElementById("btn-burner").addEventListener("click",()=>{labState.burner=!labState.burner;document.getElementById("btn-burner").textContent=labState.burner?"Burner: ON 🔥":"Burner: Off";document.getElementById("burner-base").classList.toggle("on",labState.burner);evaluateLab();});
+    document.getElementById("btn-burner").addEventListener("click",()=>{labState.burner=!labState.burner;document.getElementById("btn-burner").textContent=labState.burner?"Burner: ON ":"Burner: Off";document.getElementById("burner-base").classList.toggle("on",labState.burner);evaluateLab();});
     document.getElementById("btn-stir").addEventListener("click",()=>{const l=document.getElementById("beaker-liquid");l.classList.remove("stirring");void l.offsetWidth;l.classList.add("stirring");logLab("Stir","Mixed thoroughly.");});
     document.getElementById("btn-reset-lab").addEventListener("click",()=>{labState.items=[];labState.burner=false;document.getElementById("btn-burner").textContent="Burner: Off";document.getElementById("burner-base").classList.remove("on");evaluateLab();logLab("Reset","Beaker cleaned.");});
     document.querySelectorAll("[data-labtab]").forEach(btn=>btn.addEventListener("click",()=>{const id=btn.getAttribute("data-labtab");document.querySelectorAll("[data-labtab]").forEach(b=>b.classList.toggle("active",b===btn));document.querySelectorAll(".lab-pane").forEach(p=>p.classList.toggle("active",p.id==="labpane-"+id));if(id==="notebook")renderNotebook();}));
@@ -926,8 +993,8 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
     notesInput.addEventListener("input", () => {
       try { localStorage.setItem(NOTES_KEY, notesInput.value); } catch {}
         if (typeof kuSyncWorkspaceKey === "function") kuSyncWorkspaceKey("daily_notes", notesInput.value);
-        notesStatus.textContent = "Saving to 5GB Database...";
-        setTimeout(() => { notesStatus.textContent = "Synced to 5GB Database"; }, 650);
+        notesStatus.textContent = "Saving to Cloud...";
+        setTimeout(() => { notesStatus.textContent = "Synced to Cloud"; }, 650);
     });
     document.getElementById("notes-clear").addEventListener("click", () => {
       notesInput.value = "";
@@ -955,7 +1022,7 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
       {keys:["solar system","सौर मंडल","planets","ग्रह","sun","सूर्य","earth","पृथ्वी","mars","मंगल"],title:"Solar System (सौर मंडल)",tag:"Astronomy",body:"हमारे सौर मंडल में सूर्य के चारों ओर 8 ग्रह परिक्रमा करते हैं: बुध, शुक्र, पृथ्वी, मंगल, बृहस्पति, शनि, अरुण (यूरेनस) और वरुण (नेप्च्यून)।",points:["सबसे बड़ा ग्रह: बृहस्पति (Jupiter) · सबसे छोटा: बुध (Mercury)।","पृथ्वी एकमात्र ज्ञात ग्रह है जहाँ जीवन मौजूद है।"],go:null},
       {keys:["water","h2o","पानी","जल","oxygen","ऑक्सीजन","dna","photosynthesis","प्रकाश संश्लेषण"],title:"Water (H₂O) & Life Science",tag:"Chemistry & Biology",body:"पानी का रासायनिक सूत्र H₂O है — इसमें 2 हाइड्रोजन और 1 ऑक्सीजन परमाणु होते हैं। पौधे प्रकाश संश्लेषण (Photosynthesis) से सूर्य के प्रकाश में भोजन और ऑक्सीजन बनाते हैं।",points:["शुद्ध पानी का pH मान 7 (तटस्थ/Neutral) होता है।","उबलने का बिंदु: 100°C · जमने का बिंदु: 0°C।"],go:null},
       {keys:["speed of light","प्रकाश की गति","e=mc2","einstein","आइंस्टीन","black hole","ब्लैक होल"],title:"Speed of Light & Relativity",tag:"Physics",body:"निर्वात (vacuum) में प्रकाश की गति लगभग 2,99,792 किमी प्रति सेकंड (3×10⁸ m/s) होती है। अल्बर्ट आइंस्टीन का प्रसिद्ध सूत्र E = mc² ऊर्जा और द्रव्यमान के संबंध को दर्शाता है।",points:["सूर्य का प्रकाश पृथ्वी तक पहुँचने में लगभग 8 मिनट 20 सेकंड लेता है।","ब्लैक होल का गुरुत्वाकर्षण इतना अधिक होता है कि प्रकाश भी बाहर नहीं निकल सकता।"],go:null},
-      {keys:["python","javascript","html","css","coding","programming","कोडिंग","node js","nodejs","java"],title:"Coding & Web Languages Guide",tag:"Programming",body:"वेबसाइट बनाने के लिए HTML (ढाँचा), CSS (डिज़ाइन) और JavaScript (लॉजिक) मुख्य भाषाएँ हैं। बैकएंड सर्वर के लिए Python, Node.js, Java, Go और डेटाबेस के लिए SQL का उपयोग होता है।",points:["शुरुआत करने के लिए सबसे आसान क्रम: HTML → CSS → JavaScript → Python।","GitHub Pages केवल स्टैटिक फाइलें (HTML/CSS/JS) चलाता है; Python/Node.js के लिए अलग सर्वर चाहिए।"],go:null},
+      {keys:["python","javascript","html","css","coding","programming","कोडिंग","node js","nodejs","java"],title:"Coding & Web Languages Guide",tag:"Programming",body:"वेबसाइट बनाने के लिए HTML (ढाँचा), CSS (डिज़ाइन) और JavaScript (लॉजिक) मुख्य भाषाएँ हैं। बैकएंड सर्वर के लिए Python, Node.js, Java, Go और डेटाबेस के लिए SQL का उपयोग होता है।",points:["शुरुआत करने के लिए सबसे आसान क्रम: HTML → CSS → JavaScript → Python।","स्टैटिक होस्टिंग केवल HTML/CSS/JS चलाती है; Python/Node.js के लिए बैकएंड सर्वर चाहिए।"],go:null},
       {keys:["yoga","योग","pranayam","प्राणायाम","health","स्वास्थ्य","fitness","फिटनेस"],title:"Yoga & Daily Health (योग)",tag:"Wellness",body:"योग भारत की प्राचीन शारीरिक और मानसिक स्वास्थ्य पद्धति है। नियमित प्राणायाम, सूर्य नमस्कार और हल्का व्यायाम तनाव कम करके एकाग्रता और शरीर की ऊर्जा बढ़ाते हैं।",points:["अंतर्राष्ट्रीय योग दिवस: हर वर्ष 21 जून।","सुबह खाली पेट 15–20 मिनट का अभ्यास सबसे उपयोगी माना जाता है।"],go:null},
       {keys:["cricket","क्रिकेट","ipl","world cup","virat","rohit","dhoni"],title:"Cricket in India (क्रिकेट)",tag:"Sports",body:"क्रिकेट भारत का सबसे लोकप्रिय खेल है। भारत ने 1983 व 2011 में ODI विश्व कप और 2007 व 2024 में T20 विश्व कप जीता है। IPL दुनिया की सबसे बड़ी T20 लीग है।",points:["टेस्ट क्रिकेट: 5 दिन · ODI: 50 ओवर · T20: 20 ओवर।","भारत में क्रिकेट संचालन संस्था: BCCI।"],go:null},
       {keys:["gst","जीएसटी","income tax","pan card","aadhaar","आधार"],title:"GST & Basic Tax Info (India)",tag:"Finance · India",body:"GST (Goods and Services Tax) भारत में 1 जुलाई 2017 को लागू अप्रत्यक्ष कर प्रणाली है। इसकी सामान्य दरें 0%, 5%, 12%, 18% और 28% होती हैं।",points:["आधिकारिक पोर्टल: gst.gov.in (रजिस्ट्रेशन और रिटर्न फाइलिंग)।","सलाह: बड़े टैक्स या कानूनी निर्णय के लिए हमेशा रजिस्टर्ड CA से परामर्श लें।"],go:null},
@@ -1018,7 +1085,7 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
         pts = ["Try asking math (e.g. 25 * 14), units (37 c to f), science, India, or 'pehle anda aaya ya murgi'."];
       }
       const ptsHtml = pts.length ? `<ul class="kus-ai-points">${pts.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>` : "";
-      return `<div class="kus-ai-overview"><div class="kus-ai-badge">✦ KUS AI Overview · Quick Summary</div><p class="kus-ai-summary">${escapeHtml(summary)}</p>${ptsHtml}</div>`;
+      return `<div class="kus-ai-overview"><div class="kus-ai-badge">KUS AI Overview · Quick Summary</div><p class="kus-ai-summary">${escapeHtml(summary)}</p>${ptsHtml}</div>`;
     }
 
 
@@ -1163,7 +1230,7 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
             const el = document.getElementById("kus-live-route");
             if (el) {
               el.outerHTML = `<div class="kus-route-card" id="kus-live-route">
-                <span class="kus-route-badge">📍 KUS Live Road Route · Verified</span>
+                <span class="kus-route-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:4px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>KUS Live Road Route · Verified</span>
                 <div class="kus-route-path">${escapeHtml(oLabel)} → ${escapeHtml(dLabel)}</div>
                 <div class="kus-route-stats">
                   <div class="kus-route-stat"><strong>${km.toLocaleString("en-IN")} km</strong><span>Live road distance</span></div>
@@ -1193,7 +1260,7 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
       const oLabel = origin.charAt(0).toUpperCase() + origin.slice(1);
       const dLabel = dest.charAt(0).toUpperCase() + dest.slice(1);
       return `<div class="kus-route-card" id="kus-live-route">
-        <span class="kus-route-badge">📍 KUS Route &amp; Distance</span>
+        <span class="kus-route-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:4px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>KUS Route &amp; Distance</span>
         <div class="kus-route-path">${escapeHtml(oLabel)} → ${escapeHtml(dLabel)}</div>
         <div class="kus-route-stats">${statsHtml}</div>
         <a class="btn-gmaps" href="${gmapsUrl}" target="_blank" rel="noopener noreferrer">Open Google Maps →</a>
@@ -1296,7 +1363,7 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
         <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q)}">Google Images</a>
         <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}">YouTube</a>
         
-        <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" href="https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(q)}">📖 Wikipedia (EN)</a>
+        <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" href="https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(q)}"> Wikipedia (EN)</a>
       `;
 
       // Direct media/news tab shortcuts
@@ -1387,7 +1454,7 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
         const cleanPlace = q.replace(/\b(location|google map|map of|maps|where is|in india|ki doori|kaise jaye)\b|मैप|नक्शा|लोकेशन|कहां है|कहाँ है|की दूरी/gi, "").trim() || q;
         const gPlaceUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cleanPlace)}`;
         const gDirUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(cleanPlace)}`;
-        blocks.push(`<div class="kus-map-quick"><div class="kus-map-quick-info"><span class="kus-route-badge">📍 Google Maps · Instant Location</span><strong>${escapeHtml(cleanPlace)}</strong><span>View live map, photos, reviews &amp; turn-by-turn route directly on Google Maps.</span></div><div class="kus-map-quick-actions"><a class="btn-gmaps" href="${gPlaceUrl}" target="_blank" rel="noopener noreferrer">Open Google Maps →</a><a class="btn btn-ghost btn-sm" href="${gDirUrl}" target="_blank" rel="noopener noreferrer">Get Directions</a></div></div>`);
+        blocks.push(`<div class="kus-map-quick"><div class="kus-map-quick-info"><span class="kus-route-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:4px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Google Maps · Instant Location</span><strong>${escapeHtml(cleanPlace)}</strong><span>View live map, photos, reviews &amp; turn-by-turn route directly on Google Maps.</span></div><div class="kus-map-quick-actions"><a class="btn-gmaps" href="${gPlaceUrl}" target="_blank" rel="noopener noreferrer">Open Google Maps →</a><a class="btn btn-ghost btn-sm" href="${gDirUrl}" target="_blank" rel="noopener noreferrer">Get Directions</a></div></div>`);
       }
 
       // 1. AI Overview ALWAYS first on All / AI tabs

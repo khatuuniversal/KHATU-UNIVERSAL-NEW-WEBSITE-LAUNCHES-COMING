@@ -135,8 +135,8 @@
     ["study", "Khatu Study Lab now includes the Live Chemical Drop & Glass Shatter Bench, Doctor/Engineer/Dev/Scientist Career Tracks, and the Daily Quiz & Top-10 Leaderboard."],
     ["quiz", "Earn +10 pts per correct answer and +20 completion bonus daily. Streaks increment automatically if you completed yesterday's quiz."],
     ["tool", "Daily Free Mini-Utility Tools include Offline QR Code Generator, local Canvas Image Resizer & Compressor, Quick Notes & Checklist, and Recent History drawer."],
-    ["db", "All persistent data syncs securely from index.html -> Render API (/api/workspace) -> 5GB Layerbase PostgreSQL."],
-    ["layerbase", "All persistent data syncs securely from index.html -> Render API (/api/workspace) -> 5GB Layerbase PostgreSQL."],
+    ["db", "All persistent data syncs securely to Khatu Cloud when signed in."],
+    ["cloud", "All persistent data syncs securely to Khatu Cloud when signed in."],
     ["whatsapp", "Click the green circular WhatsApp button in the bottom-right corner after signing in to join the official KHATU UNIVERSAL group."],
     ["apk", "Khatu Build (Web-to-APK) is listed in the Services Coming Soon Zone for 2027."],
     ["default", "KHATU UNIVERSAL Support is online. Ask about Golden Box (Free), Study Lab, Mini-Tools, Quiz, API Keys, or click 'Send Live Ticket' to reach our team directly."]
@@ -244,7 +244,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ subject: "Live Chat Support", message: msg, source: "ai-agent" })
         }).then(function(){
-          appendSupportMsg("Support", "Live ticket sent to KHATU UNIVERSAL team (Render + Layerbase DB).");
+          appendSupportMsg("Support", "Live ticket sent to the KHATU UNIVERSAL support team.");
         }).catch(function(){
           appendSupportMsg("Support", "Ticket queued locally (Render server waking up).");
         });
