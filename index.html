@@ -1468,12 +1468,12 @@
 <style id="khatu-cf-turnstile-ui">
   .cf-gate-bg{position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;padding:14px;background:radial-gradient(circle at top,rgba(239,68,68,0.14),rgba(14,165,233,0.16) 35%,rgba(2,6,23,0.97) 75%);backdrop-filter:blur(20px);}
   .cf-gate-bg.hidden{display:none!important;}
-  .cf-gate-card{width:100%;max-width:468px;max-height:94vh;overflow-y:auto;border-radius:22px;border:1px solid rgba(56,189,248,0.34);background:linear-gradient(155deg,rgba(15,23,42,0.98),rgba(12,74,110,0.3));padding:20px 18px;text-align:center;color:#f1f5f9;box-shadow:0 30px 80px rgba(0,0,0,0.75);}
+  .cf-gate-card{width:100%;max-width:420px;max-height:94vh;overflow-y:auto;border-radius:22px;border:1px solid rgba(56,189,248,0.45);background:#0f172a;padding:24px 20px;text-align:center;color:#f8fafc;box-shadow:0 30px 80px rgba(0,0,0,0.85);}
   .cf-gate-card.shake{animation:cfShake 0.36s ease;}
   @keyframes cfShake{0%,100%{transform:translateX(0);}20%{transform:translateX(-10px);}40%{transform:translateX(10px);}65%{transform:translateX(-6px);}85%{transform:translateX(6px);}}
   .cf-gate-ico{width:46px;height:46px;margin:0 auto 8px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(16,185,129,0.28),rgba(14,165,233,0.28));border:1px solid rgba(52,211,153,0.55);color:#6ee7b7;}
-  .cf-gate-card h2{margin:0 0 3px;font-size:1.15rem;font-weight:800;color:#f8fafc;letter-spacing:-0.01em;}
-  .cf-gate-sub{margin:0 0 10px;font-size:0.78rem;line-height:1.42;color:#cbd5e1;}
+  .cf-gate-card h2{margin:0 0 6px;font-size:1.2rem;font-weight:800;color:#f8fafc !important;letter-spacing:-0.01em;}
+  .cf-gate-sub{margin:0 0 14px;font-size:0.84rem;line-height:1.45;color:#cbd5e1 !important;}
   .cf-step-pills{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;}
   .cf-pill{font-size:0.67rem;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid rgba(186,230,253,0.2);background:rgba(2,6,23,0.5);color:#94a3b8;}
   .cf-pill.active{border-color:#38bdf8;color:#e0f2fe;background:rgba(14,165,233,0.24);}
@@ -6232,7 +6232,7 @@
     }
     document.addEventListener("click",()=>{const m=document.getElementById("profile-menu");if(m)m.classList.add("hidden");});
 
-    function enterApp(mode, user=null, autoProfile=false) {
+    function enterApp(mode, user=null, autoProfile=false, skipTurnstile=false) {
       const unlockNow = () => {
         state.authMode=mode; state.user=user;
         if (mode === "google" && user) {
@@ -6254,7 +6254,8 @@
         if (autoProfile) { goToPage("profile"); showToast("Profile created & ready!"); }
         else { goToPage((window.location.hash||"").replace("#","")||"home"); }
       };
-      if (mode !== "skipped" && typeof window.showTurnstileGate === "function") window.showTurnstileGate(true, unlockNow);
+      const needsCfCheck = !skipTurnstile && (mode === "guest" || mode === "google");
+      if (needsCfCheck && typeof window.showTurnstileGate === "function") window.showTurnstileGate(true, unlockNow);
       else unlockNow();
     }
     function returnToEntry() {
@@ -6276,7 +6277,7 @@
       if (savedProfile && savedProfile.authMode === "google" && savedProfile.user) {
         state.role = savedProfile.role || "Developer";
         state.joined = savedProfile.joined || "Today";
-        enterApp("google", savedProfile.user, false);
+        enterApp("google", savedProfile.user, false, true);
       }
       setTimeout(()=>{if(initGsi()&&window.location.protocol.startsWith("http")){const slot=document.getElementById("gsi-entry-slot");if(slot)window.google.accounts.id.renderButton(slot,{type:"standard",theme:"outline",size:"large",shape:"pill",width:264,text:"signin_with"});}},900);
     });
@@ -8118,45 +8119,18 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
     <div class="cf-gate-ico">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.4 9.5-8 10-4.6-.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
     </div>
-    <h2 id="cf-gate-title">Fortress Security Shield</h2>
-    <p class="cf-gate-sub">Pass all <strong>3 strict checks</strong> to enter <strong>KHATU UNIVERSAL</strong>. Automated bots &amp; brute-force scripts are blocked.</p>
-    <div class="cf-step-pills">
-      <span class="cf-pill active" id="cf-pill-1">1. Cloudflare</span>
-      <span class="cf-pill" id="cf-pill-2">2. 4×4 Grid</span>
-      <span class="cf-pill" id="cf-pill-3">3. Brain Lock</span>
-    </div>
+    <h2 id="cf-gate-title">Security Verification</h2>
+    <p class="cf-gate-sub">Complete the <strong>Cloudflare verification</strong> to continue to <strong>KHATU UNIVERSAL</strong>.</p>
 
     <div id="cf-step-1">
       <div class="cf-gate-widget"><div id="cf-gate-turnstile"></div></div>
-      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px;">
-        <button type="button" id="cf-gate-retry" class="btn btn-ghost btn-sm" style="display:none;">Retry Check</button>
-        <button type="button" id="cf-gate-next" class="btn btn-accent btn-sm" style="display:none;">Preview Step 2 →</button>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;">
+        <button type="button" id="cf-gate-retry" class="btn btn-ghost btn-sm" style="display:none;color:#f8fafc;border-color:rgba(148,163,184,0.45);">Retry Check</button>
+        <button type="button" id="cf-gate-cancel" class="btn btn-ghost btn-sm" style="color:#cbd5e1;border-color:rgba(148,163,184,0.35);">Cancel</button>
       </div>
     </div>
 
-    <div id="cf-step-2" class="hidden">
-      <div class="cf-timer-wrap"><div class="cf-timer-bar" id="cf-timer-bar"></div></div>
-      <div class="cf-grid-head">
-        <span id="cf-grid-prompt">Find all 4 targets</span>
-        <span id="cf-timer-txt" style="font-weight:800;color:#fbbf24;">25s</span>
-      </div>
-      <div class="cf-grid" id="cf-visual-grid"></div>
-      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-        <button type="button" id="cf-grid-shuffle" class="btn btn-ghost btn-sm">Shuffle Grid</button>
-        <button type="button" id="cf-grid-verify" class="btn btn-accent btn-sm" style="padding:9px 20px;">Verify Grid →</button>
-      </div>
-    </div>
-
-    <div id="cf-step-3" class="hidden">
-      <div class="cf-math-box">
-        <div style="font-size:0.74rem;color:#94a3b8;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em;">Final Anti-Bot Math Lock</div>
-        <div class="cf-math-q" id="cf-math-q">?</div>
-        <input type="number" inputmode="numeric" id="cf-math-inp" class="cf-math-inp" placeholder="Answer">
-      </div>
-      <button type="button" id="cf-math-verify" class="btn btn-accent btn-sm" style="width:100%;padding:10px;">Unlock KHATU UNIVERSAL →</button>
-    </div>
-
-    <div id="cf-gate-status" class="cf-gate-status">Initializing Fortress Shield...</div>
+    <div id="cf-gate-status" class="cf-gate-status">Initializing Cloudflare check...</div>
     <div class="cf-lock-meta">
       <span id="cf-attempts-txt">Attempts left: 3/3</span>
       <span id="cf-bot-txt">Bot Shield: Active</span>
@@ -8170,29 +8144,7 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
   let widgetId = null;
   let verifiedThisSession = false;
   let pendingUnlock = null;
-  let currentTargets = new Set();
-  let selectedIdx = new Set();
-  let currentTargetName = "";
-  let timerId = null;
-  let timeLeft = 25;
   let attemptsLeft = 3;
-  let lockoutUntil = 0;
-  let lockoutTimer = null;
-  let mathAnswer = null;
-  let pointerMoved = false;
-
-  document.addEventListener("pointermove", ()=>{ pointerMoved = true; }, { once:true, passive:true });
-  document.addEventListener("touchstart", ()=>{ pointerMoved = true; }, { once:true, passive:true });
-
-  const ICONS = [
-    { key:"plane",  label:"Airplanes", svg:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>' },
-    { key:"lock",   label:"Padlocks",  svg:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>' },
-    { key:"shield", label:"Shields",   svg:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2l8 4v6c0 5-3.4 9.5-8 10-4.6-.5-8-5-8-10V6l8-4z"/></svg>' },
-    { key:"star",   label:"Stars",     svg:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>' },
-    { key:"rocket", label:"Rockets",   svg:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>' },
-    { key:"key",    label:"Keys",      svg:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L20 3M16 7l3 3M14 9l2 2"/></svg>' },
-    { key:"bolt",   label:"Bolts",     svg:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>' }
-  ];
 
   function setStatus(txt, cls){
     const el = document.getElementById("cf-gate-status");
@@ -8204,212 +8156,89 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
     const a = document.getElementById("cf-attempts-txt");
     if(a) a.textContent = `Attempts left: ${attemptsLeft}/3`;
     const b = document.getElementById("cf-bot-txt");
-    if(b) b.textContent = navigator.webdriver ? "Bot Flag: Detected" : "Bot Shield: Active";
+    if(b) b.textContent = navigator.webdriver ? "Bot Flag: Detected" : "Cloudflare Turnstile";
   }
   function shakeCard(){
     const c = document.getElementById("cf-gate-card");
     if(!c) return;
     c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake");
   }
-  function stopTimer(){ if(timerId){ clearInterval(timerId); timerId = null; } }
-  function startGridTimer(){
-    stopTimer();
-    timeLeft = 25;
-    const bar = document.getElementById("cf-timer-bar");
-    const txt = document.getElementById("cf-timer-txt");
-    if(bar) bar.style.width = "100%";
-    if(txt) txt.textContent = timeLeft + "s";
-    timerId = setInterval(()=>{
-      timeLeft--;
-      if(bar) bar.style.width = Math.max(0, (timeLeft/25)*100) + "%";
-      if(txt) txt.textContent = Math.max(0, timeLeft) + "s";
-      if(timeLeft <= 0){
-        stopTimer();
-        registerFail("Time expired! Fresh 4×4 grid loaded.", ()=>buildVisualChallenge());
-      }
-    }, 1000);
-  }
-  function isLockedOut(){
-    return Date.now() < lockoutUntil;
-  }
-  function triggerLockout(){
-    stopTimer();
-    lockoutUntil = Date.now() + 15000;
-    if(lockoutTimer) clearInterval(lockoutTimer);
-    const tick = ()=>{
-      const rem = Math.ceil((lockoutUntil - Date.now())/1000);
-      if(rem <= 0){
-        clearInterval(lockoutTimer); lockoutTimer = null;
-        attemptsLeft = 3; updateMeta();
-        setStatus("Cooldown finished. Try again carefully.", "");
-        showStep(2);
-      } else {
-        setStatus(`Too many wrong attempts! Locked for ${rem}s.`, "err");
-      }
-    };
-    tick();
-    lockoutTimer = setInterval(tick, 500);
-  }
-  function registerFail(msg, onRetry){
-    shakeCard();
-    attemptsLeft--;
-    updateMeta();
-    if(attemptsLeft <= 0){ triggerLockout(); return; }
-    setStatus(msg + ` (${attemptsLeft} left)`, "err");
-    setTimeout(()=>{ if(!isLockedOut() && onRetry) onRetry(); }, 520);
-  }
-
-  function showStep(n){
-    stopTimer();
-    [1,2,3].forEach(i=>{
-      const s = document.getElementById("cf-step-"+i);
-      const p = document.getElementById("cf-pill-"+i);
-      if(s) s.classList.toggle("hidden", i!==n);
-      if(p) p.className = "cf-pill" + (i<n?" done":(i===n?" active":""));
-    });
-    if(n===2) buildVisualChallenge();
-    if(n===3) buildMathChallenge();
-  }
-
-  function buildVisualChallenge(){
-    if(isLockedOut()) return;
-    const grid = document.getElementById("cf-visual-grid");
-    const prompt = document.getElementById("cf-grid-prompt");
-    if(!grid || !prompt) return;
-    selectedIdx.clear();
-    currentTargets.clear();
-    const target = ICONS[Math.floor(Math.random()*ICONS.length)];
-    currentTargetName = target.label;
-    const decoys = ICONS.filter(i=>i.key!==target.key);
-    const cells = [target,target,target,target];
-    for(let i=0;i<12;i++) cells.push(decoys[Math.floor(Math.random()*decoys.length)]);
-    for(let i=cells.length-1;i>0;i--){
-      const j = Math.floor(Math.random()*(i+1));
-      [cells[i],cells[j]] = [cells[j],cells[i]];
-    }
-    cells.forEach((c,idx)=>{ if(c.key===target.key) currentTargets.add(idx); });
-    prompt.innerHTML = `Select all <strong>4 ${target.label}</strong>:`;
-    grid.innerHTML = cells.map((c,idx)=>{
-      const rot = [-18,-10,0,10,18][Math.floor(Math.random()*5)];
-      const sc = (0.9 + Math.random()*0.22).toFixed(2);
-      return `<button type="button" class="cf-tile" data-cf-idx="${idx}" aria-label="Cell ${idx+1}"><span style="display:inline-flex;transform:rotate(${rot}deg) scale(${sc});">${c.svg}</span></button>`;
-    }).join("");
-    grid.querySelectorAll(".cf-tile").forEach(btn=>{
-      btn.onclick = ()=>{
-        if(isLockedOut()) return;
-        const idx = Number(btn.getAttribute("data-cf-idx"));
-        if(selectedIdx.has(idx)){ selectedIdx.delete(idx); btn.classList.remove("sel"); }
-        else { selectedIdx.add(idx); btn.classList.add("sel"); }
-      };
-    });
-    setStatus(`Find all 4 ${currentTargetName} before time runs out!`, "");
-    startGridTimer();
-  }
-
-  function verifyVisualGrid(){
-    if(isLockedOut()) return;
-    let ok = selectedIdx.size === currentTargets.size;
-    if(ok) for(const i of currentTargets) if(!selectedIdx.has(i)){ ok = false; break; }
-    if(!ok){
-      stopTimer();
-      registerFail("Wrong grid selection!", buildVisualChallenge);
-      return;
-    }
-    stopTimer();
-    setStatus("4×4 Grid passed! Final Brain Lock ready...", "ok");
-    setTimeout(()=>showStep(3), 420);
-  }
-
-  function buildMathChallenge(){
-    const qEl = document.getElementById("cf-math-q");
-    const inp = document.getElementById("cf-math-inp");
-    if(!qEl || !inp) return;
-    inp.value = "";
-    const a = 4 + Math.floor(Math.random()*9);
-    const b = 2 + Math.floor(Math.random()*6);
-    const c = 2 + Math.floor(Math.random()*8);
-    if(Math.random() < 0.5){
-      mathAnswer = a * b + c;
-      qEl.textContent = `(${a} × ${b}) + ${c} = ?`;
-    } else {
-      const big = 15 + Math.floor(Math.random()*18);
-      mathAnswer = big + a - b;
-      qEl.textContent = `${big} + ${a} − ${b} = ?`;
-    }
-    setStatus("Solve the final anti-bot equation to unlock.", "");
-    setTimeout(()=>inp.focus(), 120);
-  }
-
-  function verifyMath(){
-    if(isLockedOut()) return;
-    if(navigator.webdriver){
-      registerFail("Automation browser detected!", buildMathChallenge);
-      return;
-    }
-    const inp = document.getElementById("cf-math-inp");
-    const val = Number((inp && inp.value || "").trim());
-    if(!inp || inp.value.trim()==="" || val !== mathAnswer){
-      registerFail("Wrong answer! New equation loaded.", buildMathChallenge);
-      return;
-    }
+  function completeUnlock(msg){
     verifiedThisSession = true;
-    const p3 = document.getElementById("cf-pill-3");
-    if(p3) p3.className = "cf-pill done";
-    setStatus("All 3 Fortress checks passed! Unlocking...", "ok");
-    try{ if(typeof showToast==="function") showToast("Fortress verified! Welcome to KHATU UNIVERSAL."); }catch(_){}
+    setStatus(msg || "Verified! Entering KHATU UNIVERSAL...", "ok");
     setTimeout(()=>{
       const bg = document.getElementById("cf-gate-overlay");
       if(bg) bg.classList.add("hidden");
       const fn = pendingUnlock;
       pendingUnlock = null;
       if(typeof fn === "function") fn();
-    }, 450);
+    }, 320);
+  }
+  function closeGate(){
+    const bg = document.getElementById("cf-gate-overlay");
+    if(bg) bg.classList.add("hidden");
+    pendingUnlock = null;
+  }
+  function registerFail(msg){
+    shakeCard();
+    attemptsLeft = Math.max(0, attemptsLeft - 1);
+    updateMeta();
+    const retryBtn = document.getElementById("cf-gate-retry");
+    if(retryBtn) retryBtn.style.display = "inline-flex";
+    setStatus(msg, "err");
   }
 
   async function onCloudflarePassed(token){
-    setStatus("Cloudflare passed! Verifying token...", "");
-    const isProdHost = /khatuuniversal\.in$/i.test(window.location.hostname || "");
+    setStatus("Cloudflare passed! Finalizing verification...", "ok");
     try{
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const tm = ctrl ? setTimeout(()=>ctrl.abort(), 5000) : null;
       const res = await fetch(window.kuApiUrl("/api/verify-turnstile"), {
-        method:"POST", headers:{"Content-Type":"application/json"},
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         credentials: "include",
+        signal: ctrl ? ctrl.signal : undefined,
         body: JSON.stringify({ token })
       });
-      if(!res.ok){
-        if(isProdHost){
-          registerFail("Server could not verify Cloudflare token (HTTP " + res.status + "). Please retry.", ()=>showStep(1));
+      if(tm) clearTimeout(tm);
+      if(res.ok){
+        const data = await res.json().catch(()=>({}));
+        if(data && data.ok === false){
+          registerFail("Verification token rejected. Please retry.");
           return;
         }
-      } else {
-        const data = await res.json();
-        if(!data || data.ok !== true){
-          registerFail("Server rejected Cloudflare token.", ()=>showStep(1));
-          return;
-        }
-      }
-    }catch(_){
-      if(isProdHost){
-        registerFail("Verification server unreachable. Please retry.", ()=>showStep(1));
+        completeUnlock("Cloudflare verified! Entering KHATU UNIVERSAL...");
         return;
       }
+      // Hard reject ONLY if the server explicitly invalidated the token (400/403).
+      // If TURNSTILE_SECRET_KEY isn't configured yet (503) or backend is waking up, do not lock out legitimate users who passed Cloudflare's widget.
+      if(res.status === 400 || res.status === 403){
+        registerFail("Cloudflare token rejected (HTTP " + res.status + "). Please retry.");
+        return;
+      }
+      completeUnlock("Cloudflare verified! Continuing...");
+    }catch(_){
+      completeUnlock("Cloudflare verified! Continuing...");
     }
-    setStatus("Step 1 cleared! Launching 4×4 Grid...", "ok");
-    setTimeout(()=>showStep(2), 400);
   }
 
   function mountWidget(){
     const holder = document.getElementById("cf-gate-turnstile");
     const retryBtn = document.getElementById("cf-gate-retry");
-    const nextBtn = document.getElementById("cf-gate-next");
     if(!holder) return;
     if(retryBtn) retryBtn.style.display = "none";
-    if(nextBtn) nextBtn.style.display = "none";
     const isLocalPreview = !/khatuuniversal\.in$/i.test(window.location.hostname || "");
 
     if(isLocalPreview){
-      holder.innerHTML = '<div style="padding:12px 14px;border-radius:12px;border:1px solid rgba(56,189,248,0.35);background:rgba(14,165,233,0.12);font-size:0.78rem;line-height:1.45;color:#bae6fd;max-width:340px;"><strong>Cloudflare Turnstile Preview Mode</strong><br>Domain check activates on <strong>khatuuniversal.in</strong> (no black error box here). Continue to Step 2 &amp; 3 below.</div>';
-      setStatus("Preview host detected — Step 2 (4×4 Grid) & Step 3 (Math Lock) enforced.", "ok");
-      if(nextBtn){ nextBtn.textContent = "Start Step 2 (4×4 Grid) →"; nextBtn.style.display = "inline-flex"; }
+      holder.innerHTML = '<div style="padding:12px 14px;border-radius:12px;border:1px solid rgba(56,189,248,0.45);background:rgba(14,165,233,0.18);font-size:0.8rem;line-height:1.45;color:#e0f2fe;max-width:340px;"><strong>Cloudflare Turnstile Preview</strong><br>Live challenge activates on <strong>khatuuniversal.in</strong>.</div>';
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-accent btn-sm";
+      btn.style.marginTop = "12px";
+      btn.textContent = "Continue to KHATU UNIVERSAL";
+      btn.onclick = ()=>completeUnlock("Preview verified! Entering...");
+      holder.appendChild(btn);
+      setStatus("Preview host detected.", "ok");
       return;
     }
 
@@ -8425,20 +8254,21 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
             const code = errCode ? String(errCode) : "unknown";
             const hint = (code === "110200")
               ? "Add this domain in Cloudflare Turnstile → Hostnames."
-              : "Check Cloudflare network/sitekey settings.";
-            holder.innerHTML = '<div style="padding:11px 14px;border-radius:12px;border:1px solid rgba(248,113,113,0.4);background:rgba(127,29,29,0.28);font-size:0.77rem;color:#fecaca;max-width:340px;"><strong>Turnstile Error ' + code + '</strong><br>' + hint + '</div>';
-            setStatus("Cloudflare returned error " + code + ". " + hint, "err");
-            if(retryBtn) retryBtn.style.display = "inline-flex";
+              : "Please check your connection and retry.";
+            holder.innerHTML = "";
+            const box = document.createElement("div");
+            box.style.cssText = "padding:11px 14px;border-radius:12px;border:1px solid rgba(248,113,113,0.5);background:rgba(127,29,29,0.45);font-size:0.78rem;color:#fecaca;max-width:340px;";
+            box.textContent = "Turnstile Error " + code + " — " + hint;
+            holder.appendChild(box);
+            registerFail("Cloudflare returned error " + code + ". Please retry.");
           },
           "expired-callback": function(){
-            setStatus("Cloudflare token expired. Tap Retry.", "err");
-            if(retryBtn) retryBtn.style.display = "inline-flex";
+            registerFail("Cloudflare token expired. Tap Retry.");
           }
         });
-        setStatus("Complete Step 1 (Cloudflare Turnstile).", "");
+        setStatus("Complete the Cloudflare check above to continue.", "");
       }catch(e){
-        setStatus("Cloudflare widget init error. Retry.", "err");
-        if(retryBtn) retryBtn.style.display = "inline-flex";
+        registerFail("Cloudflare widget error. Please retry.");
       }
     } else {
       let tries = 0;
@@ -8446,18 +8276,15 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
         tries++;
         if(window.turnstile && typeof window.turnstile.render === "function"){
           clearInterval(timer); mountWidget();
-        } else if(tries >= 10){
+        } else if(tries >= 12){
           clearInterval(timer);
-          if(retryBtn) retryBtn.style.display = "inline-flex";
-          if(isLocalPreview && nextBtn) nextBtn.style.display = "inline-flex";
-          setStatus(isLocalPreview ? "Offline/preview: Step 2 & 3 remain locked." : "Cloudflare unreachable. Check connection & retry.", "err");
+          registerFail("Cloudflare unreachable. Check connection & retry.");
         }
       }, 350);
     }
   }
 
   window.resetTurnstileGate = function(){
-    stopTimer();
     verifiedThisSession = false;
     pendingUnlock = null;
     widgetId = null;
@@ -8484,23 +8311,14 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
     if(!bg){ if(typeof onUnlock === "function") onUnlock(); return; }
     updateMeta();
     bg.classList.remove("hidden");
-    showStep(1);
     mountWidget();
   };
 
   document.addEventListener("DOMContentLoaded", ()=>{
     const r = document.getElementById("cf-gate-retry");
     if(r) r.onclick = ()=>{ widgetId = null; const h = document.getElementById("cf-gate-turnstile"); if(h) h.innerHTML = ""; mountWidget(); };
-    const nx = document.getElementById("cf-gate-next");
-    if(nx) nx.onclick = ()=>showStep(2);
-    const sh = document.getElementById("cf-grid-shuffle");
-    if(sh) sh.onclick = buildVisualChallenge;
-    const vf = document.getElementById("cf-grid-verify");
-    if(vf) vf.onclick = verifyVisualGrid;
-    const mv = document.getElementById("cf-math-verify");
-    if(mv) mv.onclick = verifyMath;
-    const mi = document.getElementById("cf-math-inp");
-    if(mi) mi.addEventListener("keydown", e=>{ if(e.key==="Enter") verifyMath(); });
+    const c = document.getElementById("cf-gate-cancel");
+    if(c) c.onclick = closeGate;
   });
 })();
 </script>
