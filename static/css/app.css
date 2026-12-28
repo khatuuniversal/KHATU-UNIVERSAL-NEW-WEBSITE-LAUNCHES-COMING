@@ -5652,3 +5652,213 @@ html body:has(.ku-v3-modal.open) :is(#ai-fab,a.ku-wa-float-btn,.ku-wa-bubble,#ku
   .ks-star-btn { font-size: 1.5rem; background: none; border: none; cursor: pointer; color: #cbd5e1; padding: 0; }
   .ks-star-btn.on { color: #f59e0b; }
   .ks-rev-card { padding: 10px 12px; border-radius: 12px; background: rgba(148,163,184,0.1); margin-top: 8px; }
+
+
+/* === style: ku-qa-final-polish === */
+/* 1. Fix login entry card top stripe overhang & right-edge shadow */
+.entry-card { overflow: hidden !important; }
+html, body { overflow-x: hidden !important; }
+
+/* 2. Fix mobile header logo clipping & clean spacing */
+@media (max-width: 768px) {
+  .navbar, .site-header, header.header {
+    height: auto !important;
+    min-height: 58px !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+    overflow: visible !important;
+  }
+  .nav-inner, .header-inner {
+    padding: 4px 10px !important;
+    gap: 6px !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+  }
+  .brand-logo-pill img {
+    max-height: 30px !important;
+    width: auto !important;
+  }
+  .brand-name {
+    font-size: 0.62rem !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+  .nav-actions {
+    gap: 5px !important;
+  }
+  #ku-theme-sweep-btn {
+    padding: 6px 9px !important;
+    font-size: 0.72rem !important;
+  }
+  .skipped-btn, .profile-chip {
+    padding: 6px 9px !important;
+    font-size: 0.72rem !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* 3. Fix KHATU STORE hero text contrast (Bright Mode) & search input (Dark Mode) */
+html:not(.ku-dark-mode) #page-store .ks-hero .ks-title,
+html.ku-dark-mode #page-store .ks-hero .ks-title,
+#page-store .ks-hero h2.ks-title {
+  color: #ffffff !important;
+}
+html:not(.ku-dark-mode) #page-store .ks-hero .ks-sub,
+html.ku-dark-mode #page-store .ks-hero .ks-sub,
+#page-store .ks-hero p.ks-sub {
+  color: rgba(241, 245, 249, 0.94) !important;
+}
+html:not(.ku-dark-mode) #page-store .ks-hero .ks-pill,
+#page-store .ks-hero .ks-pill {
+  color: #f8fafc !important;
+}
+html:not(.ku-dark-mode) #page-store .ks-hero .ks-pill.db,
+#page-store .ks-hero .ks-pill.db {
+  color: #a7f3d0 !important;
+}
+html:not(.ku-dark-mode) #page-store .ks-hero .ks-btn-outline,
+#page-store .ks-hero .ks-btn-outline {
+  color: #ffffff !important;
+}
+html:not(.ku-dark-mode) #page-store .ks-hero .ks-btn-primary,
+#page-store .ks-hero .ks-btn-primary {
+  color: #022c22 !important;
+}
+#page-store .ks-search-row,
+html.ku-dark-mode #page-store .ks-search-row {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+#page-store .ks-search-row input,
+html.ku-dark-mode #page-store .ks-search-row input {
+  background: transparent !important;
+  color: #0f172a !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 2px 4px !important;
+}
+#page-store .ks-search-row input::placeholder,
+html.ku-dark-mode #page-store .ks-search-row input::placeholder {
+  color: #64748b !important;
+}
+
+/* 4. Generous spacing between bottom-right floating dock buttons (zero overlap or crowding!) */
+#ai-fab {
+  right: 16px !important;
+  bottom: 18px !important;
+}
+#ku-wa-float-btn {
+  right: 16px !important;
+  bottom: 72px !important;
+  width: auto !important;
+  height: 44px !important;
+  padding: 0 14px !important;
+}
+#ku-scroll-top {
+  right: 16px !important;
+  bottom: 128px !important;
+  width: 42px !important;
+  height: 42px !important;
+}
+@media (max-width: 640px) {
+  #ai-fab { right: 12px !important; bottom: 14px !important; width: 44px !important; height: 44px !important; padding: 0 !important; justify-content: center !important; }
+  #ku-wa-float-btn { right: 12px !important; bottom: 68px !important; width: 44px !important; height: 44px !important; padding: 0 !important; justify-content: center !important; border-radius: 50% !important; }
+  #ku-wa-float-btn span { display: none !important; }
+  #ku-scroll-top { right: 12px !important; bottom: 124px !important; width: 42px !important; height: 42px !important; }
+}
+
+/* 5. Premium Footer with prominent bottom Make in India badge — clear of floating buttons! */
+footer.footer {
+  position: relative !important;
+  padding: 28px 20px 84px !important;
+  background: #f8fafc !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.1) !important;
+  color: #0f172a !important;
+}
+html.ku-dark-mode footer.footer {
+  background: #0b1120 !important;
+  border-top: 1px solid rgba(148, 163, 184, 0.2) !important;
+  color: #e2e8f0 !important;
+}
+footer.footer .footer-inner {
+  max-width: 1120px !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  text-align: center !important;
+  padding-right: 0 !important;
+}
+footer.footer .footer-links {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 8px 16px !important;
+  order: 1 !important;
+}
+footer.footer .footer-links button {
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  opacity: 0.86 !important;
+}
+footer.footer .footer-links button:hover {
+  opacity: 1 !important;
+  color: #10b981 !important;
+}
+footer.footer .footer-meta-row {
+  order: 2 !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+}
+footer.footer .ku-mii-bottom {
+  order: 3 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 8px 20px !important;
+  border-radius: 999px !important;
+  font-size: 0.88rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
+  background: linear-gradient(90deg, rgba(255,153,51,0.16) 0%, rgba(255,255,255,0.95) 50%, rgba(19,136,8,0.16) 100%) !important;
+  color: #0f172a !important;
+  border: 1.5px solid rgba(15, 23, 42, 0.14) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+}
+html.ku-dark-mode footer.footer .ku-mii-bottom {
+  background: linear-gradient(90deg, rgba(255,153,51,0.22) 0%, rgba(30,41,59,0.95) 50%, rgba(19,136,8,0.22) 100%) !important;
+  color: #f8fafc !important;
+  border-color: rgba(148, 163, 184, 0.35) !important;
+}
+@media (max-width: 640px) {
+  footer.footer {
+    padding: 24px 14px 104px !important;
+  }
+}
+
+
+/* 6. Crisp Dark Mode navbar links & roomy mobile header */
+html.ku-dark-mode header .nav-link:not(.active),
+html.ku-dark-mode .navbar .nav-link:not(.active),
+html.ku-dark-mode .nav-links button:not(.active) {
+  color: #e2e8f0 !important;
+  background: rgba(30, 41, 59, 0.72) !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+}
+html.ku-dark-mode header .nav-link:not(.active):hover,
+html.ku-dark-mode .nav-links button:not(.active):hover {
+  color: #ffffff !important;
+  background: rgba(51, 65, 85, 0.92) !important;
+}
+@media (max-width: 480px) {
+  .brand-name { display: none !important; }
+  .skipped-btn { max-width: 88px !important; overflow: hidden !important; text-overflow: ellipsis !important; font-size: 0.68rem !important; padding: 6px 8px !important; }
+  #ku-theme-sweep-btn { padding: 6px 8px !important; font-size: 0.7rem !important; }
+  .nav-inner, .header-inner { padding: 4px 8px !important; gap: 4px !important; }
+  .icon-btn, .menu-toggle { width: 34px !important; height: 34px !important; }
+}

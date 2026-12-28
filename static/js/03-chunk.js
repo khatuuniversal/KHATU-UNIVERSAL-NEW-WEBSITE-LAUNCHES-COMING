@@ -29,11 +29,13 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
     const _kuSyncTimers = {};
     function kuSyncWorkspaceKey(k, valStr) {
       if (!k || k === "ku_agent_keys_v1") return;
+      if (typeof state === "undefined" || state.authMode !== "google") return;
       clearTimeout(_kuSyncTimers[k]);
       _kuSyncTimers[k] = setTimeout(() => {
         fetch(window.kuApiUrl("/api/workspace"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          credentials: "include",
           body: JSON.stringify({ accountKey: getKuAccountKey(), dataKey: String(k), dataValue: String(valStr || "") })
         }).catch(() => {});
       }, 450);
@@ -275,7 +277,7 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
         }
         document.getElementById("entry-screen").classList.add("hidden");
         document.getElementById("app-shell").classList.remove("hidden");
-        if (typeof window.kuNotifyEmail === "function") {
+        if (mode === "google" && user && user.email && typeof window.kuNotifyEmail === "function") {
           const _em = (state && state.user && state.user.email) ? state.user.email : "";
           const _nm = (state && state.user && (state.user.displayName || state.user.name)) ? (state.user.displayName || state.user.name) : "Visitor";
           const _md = (state && state.user && state.user.mode) ? state.user.mode : "login";
@@ -1045,6 +1047,7 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
       return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
     }
     function parseDistanceQuery(raw) {
+      if (/^\s*-?\d+(?:\.\d+)?\s*(?:km|m|cm|mm|mi|ft|in|kg|g|lb|oz|c|f)\s+(?:to|in|into)\s+(?:km|m|cm|mm|mi|ft|in|kg|g|lb|oz|c|f)\s*$/i.test(String(raw || ""))) return null;
       const q = raw.trim().replace(/[?!.]+$/g, "");
       const low = q.toLowerCase();
       // Remove filler tail words (Hindi/Hinglish/English)

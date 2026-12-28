@@ -32,7 +32,7 @@
 
   async function hydrateFromLayerbase(force){
     const acct = getAcct();
-    if(!acct || acct === "guest"){
+    if(!acct || acct === "guest" || acct === "skipped" || !(window.state && window.state.authMode === "google")){
       setStatus("Cloud DB: Sign in on main page to sync with Layerbase PostgreSQL.", null);
       return;
     }
