@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: khatu-universal-python
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_API_KEY
+        generateValue: true
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        value: 898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.googleusercontent.com
+      - key: ALLOWED_ORIGINS
+        value: https://khatuuniversal.in,https://www.khatuuniversal.in
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: PGSSLMODE
+        value: require
+      - key: ALLOW_INSECURE_DEV
+        value: "false"
+      - key: ALLOW_DEV_NO_DB
+        value: "false"

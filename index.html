@@ -1762,14 +1762,33 @@
 </style>
 
 <script id="ku-api-config">
-  /* Central Backend URL Helper (same-origin on Render, or saved Render URL on Vercel/custom domain) */
+  /* Central Backend URL Helper (same-origin on Python/Node server, or Render URL on static hosts) */
   (function(){
     window.KU_DEFAULT_RENDER_API = "https://khatu-universal-new-website-launches.onrender.com";
+    window.kuEscapeHtml = function(val){
+      return String(val == null ? "" : val)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    };
+    function isSameOriginHost(){
+      const h = (window.location.hostname || "").toLowerCase();
+      return (
+        h === "localhost" ||
+        h === "127.0.0.1" ||
+        h.endsWith(".onrender.com")
+      );
+    }
     window.kuGetApiBase = function(){
       try{
         const saved = (localStorage.getItem("ku_api_base_url") || "").trim().replace(/\/+$/, "");
-        if(saved && /^https?:\/\//i.test(saved)) return saved;
+        if(saved && (/^https:\/\//i.test(saved) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(saved))){
+          return saved;
+        }
       }catch(_){}
+      if(isSameOriginHost() && /^https?:$/i.test(window.location.protocol)) return "";
       return (window.KU_DEFAULT_RENDER_API || "").trim().replace(/\/+$/, "");
     };
     window.kuApiUrl = function(path){
@@ -6176,11 +6195,12 @@
       document.getElementById("ai-panel").classList.add("hidden");
       if (typeof window.stopScienceLabOnLogout === "function") window.stopScienceLabOnLogout();
       document.getElementById("entry-screen").classList.remove("hidden");
+      try { if (typeof window.kuApiUrl === "function" && /^https?:$/i.test(window.location.protocol)) { fetch(window.kuApiUrl("/api/auth/logout"), { method: "POST", credentials: "include" }).catch(()=>{}); } } catch {}
       if (typeof window.resetTurnstileGate === "function") window.resetTurnstileGate();
     }
 
     function decodeJwt(s){try{const p=String(s||"").split(".")[1];return p?JSON.parse(decodeURIComponent(atob(p.replace(/-/g,"+").replace(/_/g,"/")).split("").map(c=>"%"+("00"+c.charCodeAt(0).toString(16)).slice(-2)).join(""))):null;}catch{return null;}}
-    function initGsi(){if(state.gsiInit)return true;if(!window.google||!window.google.accounts||!window.google.accounts.id)return false;window.google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:r=>{const p=decodeJwt(r&&r.credential);if(p){enterApp("google",{name:p.name||p.given_name||"Account",displayName:p.name||p.given_name||"Account",email:p.email||"",picture:p.picture||""},true);}},auto_select:false});state.gsiInit=true;return true;}
+    function initGsi(){if(state.gsiInit)return true;if(!window.google||!window.google.accounts||!window.google.accounts.id)return false;window.google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:async r=>{const cred=r&&r.credential;if(!cred)return;try{if(typeof window.kuApiUrl==="function"&&/^https?:$/i.test(window.location.protocol)){const authRes=await fetch(window.kuApiUrl("/api/auth/google"),{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",body:JSON.stringify({credential:cred})});if(authRes.ok){const d=await authRes.json();if(d&&d.ok&&d.user){enterApp("google",{name:d.user.displayName||"Account",displayName:d.user.displayName||"Account",email:d.user.email||"",picture:d.user.picture||""},true);return;}}else if(authRes.status===401){if(typeof showToast==="function")showToast("Google sign-in verification failed.");return;}}}catch(_){}const p=decodeJwt(cred);if(p){enterApp("google",{name:p.name||p.given_name||"Account",displayName:p.name||p.given_name||"Account",email:p.email||"",picture:p.picture||""},true);}},auto_select:false});state.gsiInit=true;return true;}
     document.getElementById("entry-google-btn").addEventListener("click",()=>{if(initGsi()&&window.location.protocol.startsWith("http"))window.google.accounts.id.prompt();else showToast("Live Google Sign-In works once hosted on khatuuniversal.in");});
     window.addEventListener("load",()=>{
       if (savedProfile && savedProfile.authMode === "google" && savedProfile.user) {
@@ -7979,6 +7999,7 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
         const res = await fetch(window.kuApiUrl(path), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          credentials: "include",
           signal: ctrl ? ctrl.signal : undefined,
           body: JSON.stringify(payload)
         });
@@ -7992,7 +8013,7 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
       const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
       const tm = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
       try {
-        const res = await fetch(window.kuApiUrl(path), { signal: ctrl ? ctrl.signal : undefined });
+        const res = await fetch(window.kuApiUrl(path), { credentials: "include", signal: ctrl ? ctrl.signal : undefined });
         if (!res.ok) return null;
         return await res.json().catch(() => null);
       } catch { return null; }
@@ -8277,19 +8298,31 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
 
   async function onCloudflarePassed(token){
     setStatus("Cloudflare passed! Verifying token...", "");
+    const isProdHost = /khatuuniversal\.in$/i.test(window.location.hostname || "");
     try{
       const res = await fetch(window.kuApiUrl("/api/verify-turnstile"), {
         method:"POST", headers:{"Content-Type":"application/json"},
+        credentials: "include",
         body: JSON.stringify({ token })
       });
-      if(res.ok){
+      if(!res.ok){
+        if(isProdHost){
+          registerFail("Server could not verify Cloudflare token (HTTP " + res.status + "). Please retry.", ()=>showStep(1));
+          return;
+        }
+      } else {
         const data = await res.json();
-        if(data && data.ok === false){
+        if(!data || data.ok !== true){
           registerFail("Server rejected Cloudflare token.", ()=>showStep(1));
           return;
         }
       }
-    }catch(_){}
+    }catch(_){
+      if(isProdHost){
+        registerFail("Verification server unreachable. Please retry.", ()=>showStep(1));
+        return;
+      }
+    }
     setStatus("Step 1 cleared! Launching 4×4 Grid...", "ok");
     setTimeout(()=>showStep(2), 400);
   }
@@ -8566,6 +8599,8 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
     frame.srcdoc = hook + (code || "");
   }
   window.addEventListener("message", ev => {
+    const krFrame = document.getElementById("kr-preview");
+    if(!krFrame || ev.source !== krFrame.contentWindow) return;
     if(!ev.data || !ev.data.kuLog) return;
     const con = document.getElementById("kr-console");
     if(!con) return;
@@ -8598,7 +8633,8 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
       const saved = JSON.parse(localStorage.getItem("khatu_universal_tickets_v1") || "[]");
       const hit = saved.find(t => String(t.id||"").toUpperCase() === id);
       if(hit){
-        outEl.innerHTML = `<div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(52,211,153,0.45);background:rgba(6,78,59,0.22);"><strong>${hit.id}</strong> &middot; <span style="color:#6ee7b7;">${hit.status||"Recorded"}</span><div style="margin-top:4px;font-size:0.78rem;color:#cbd5e1;">${String(hit.msg||"").slice(0,180)}</div></div>`;
+        const _e = window.kuEscapeHtml || (s => String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"));
+        outEl.innerHTML = `<div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(52,211,153,0.45);background:rgba(6,78,59,0.22);"><strong>${_e(hit.id)}</strong> &middot; <span style="color:#6ee7b7;">${_e(hit.status||"Recorded")}</span><div style="margin-top:4px;font-size:0.78rem;color:#cbd5e1;">${_e(String(hit.msg||"").slice(0,180))}</div></div>`;
         return;
       }
     }catch(_){}
@@ -8621,7 +8657,8 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
     function runBuildStream(label, key){
       if(!kaLog) return;
       const b = document.createElement("div"); b.className = "ka-bubble bot";
-      b.innerHTML = `<div class="ka-step-line">1. Planning ${label}...</div>`;
+      const safeLbl = (window.kuEscapeHtml ? window.kuEscapeHtml(label) : String(label||""));
+      b.innerHTML = `<div class="ka-step-line">1. Planning ${safeLbl}...</div>`;
       kaLog.appendChild(b); kaLog.scrollTop = kaLog.scrollHeight;
       setTimeout(()=>{ b.innerHTML += `<div class="ka-step-line">2. Writing HTML / CSS / JS...</div>`; kaLog.scrollTop = kaLog.scrollHeight; }, 320);
       setTimeout(()=>{
@@ -8631,7 +8668,7 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
       }, 700);
       setTimeout(()=>{
         const shot = document.createElement("div"); shot.className = "ka-shot-card";
-        shot.innerHTML = `<div class="ka-shot-bar"><span>LIVE SNAPSHOT &middot; ${label}</span><span>READY</span></div>`;
+        shot.innerHTML = `<div class="ka-shot-bar"><span>LIVE SNAPSHOT &middot; ${safeLbl}</span><span>READY</span></div>`;
         const ifr = document.createElement("iframe");
         ifr.className = "ka-shot-frame"; ifr.setAttribute("sandbox","allow-scripts"); ifr.srcdoc = TPL[key];
         shot.appendChild(ifr); b.appendChild(shot);
@@ -8946,15 +8983,16 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
       try { new Function(codeToRun); } catch(err){
         if(winEl){ winEl.classList.remove("ku-err-shake"); void winEl.offsetWidth; winEl.classList.add("ku-err-shake"); }
         if(edEl) edEl.style.borderColor = "#ef4444";
-        if(con) con.innerHTML = `<div class="err" style="font-weight:800;">JS Syntax Error: ${String(err.message||err)}</div>`;
-        if(fr) fr.srcdoc = `<style>body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#450a0a;color:#fecaca;font-family:system-ui,sans-serif;text-align:center;padding:16px;}</style><div><h2>Code Error</h2><pre style="white-space:pre-wrap;background:rgba(0,0,0,0.4);padding:12px;border-radius:10px;">${String(err.message||err).replace(/</g,"&lt;")}</pre></div>`;
+        const safeErr = (window.kuEscapeHtml ? window.kuEscapeHtml(err.message||err) : String(err.message||err).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"));
+        if(con) con.innerHTML = `<div class="err" style="font-weight:800;">JS Syntax Error: ${safeErr}</div>`;
+        if(fr) fr.srcdoc = `<style>body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#450a0a;color:#fecaca;font-family:system-ui,sans-serif;text-align:center;padding:16px;}</style><div><h2>Code Error</h2><pre style="white-space:pre-wrap;background:rgba(0,0,0,0.4);padding:12px;border-radius:10px;">${safeErr}</pre></div>`;
         return;
       }
       codeToRun = `<!DOCTYPE html><html><body style="margin:0;padding:24px;background:#0f172a;color:#f8fafc;font-family:system-ui,sans-serif;"><h3>JS Output</h3><p style="opacity:0.75;font-size:0.85rem;">Check console below for logs.</p><script>${codeToRun}<\/script></body></html>`;
     } else if(!looksLikeHtml && !looksLikeJs){
       // Auto-convert plain text / simple word (e.g. "hello") into stylish live HTML card!
       const safeTxt = codeToRun.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-      codeToRun = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f172a,#1e3a8a,#312e81);font-family:system-ui,sans-serif;color:#fff;padding:20px;box-sizing:border-box}.card{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.28);backdrop-filter:blur(12px);border-radius:22px;padding:34px 28px;text-align:center;max-width:420px;box-shadow:0 20px 50px rgba(0,0,0,0.45)}h1{margin:0 0 10px;font-size:2rem;background:linear-gradient(90deg,#fde047,#38bdf8);-webkit-background-clip:text;color:transparent}p{margin:0 0 16px;opacity:0.9;line-height:1.5}button{border:none;border-radius:999px;padding:10px 22px;background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff;font-weight:800;cursor:pointer}</style></head><body><div class="card"><h1>${safeTxt}</h1><p>Auto-converted to live HTML by <strong>KHATU Coding AI</strong> ✨</p><button onclick="alert('${safeTxt.replace(/'/g,"")}')">Click Me</button></div></body></html>`;
+      codeToRun = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f172a,#1e3a8a,#312e81);font-family:system-ui,sans-serif;color:#fff;padding:20px;box-sizing:border-box}.card{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.28);backdrop-filter:blur(12px);border-radius:22px;padding:34px 28px;text-align:center;max-width:420px;box-shadow:0 20px 50px rgba(0,0,0,0.45)}h1{margin:0 0 10px;font-size:2rem;background:linear-gradient(90deg,#fde047,#38bdf8);-webkit-background-clip:text;color:transparent}p{margin:0 0 16px;opacity:0.9;line-height:1.5}button{border:none;border-radius:999px;padding:10px 22px;background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff;font-weight:800;cursor:pointer}</style></head><body><div class="card"><h1>${safeTxt}</h1><p>Auto-converted to live HTML by <strong>KHATU Coding AI</strong> ✨</p><button id="ku-card-btn">Click Me</button><script>document.getElementById("ku-card-btn").addEventListener("click",function(){alert(document.querySelector("h1").textContent);});<\/script></div></body></html>`;
       if(ed) ed.value = codeToRun;
       lastCode = codeToRun;
     }
@@ -8963,6 +9001,8 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
   }
 
   window.addEventListener("message", ev => {
+    const kuaFrame = document.getElementById("kua-live-iframe");
+    if(!kuaFrame || ev.source !== kuaFrame.contentWindow) return;
     if(!ev.data || !ev.data.kuaLog) return;
     const con = document.getElementById("kua-run-console");
     if(!con) return;
@@ -9030,6 +9070,7 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
       const resp = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ accountKey: acct, title, prompt: prompt || title, model: activeModel, code: String(code || "") })
       });
       if(resp.ok){
@@ -9141,7 +9182,7 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
 
     const out = document.createElement("div");
     out.innerHTML = `${badge}
-      <div style="font-size:0.78rem;color:var(--kua-muted);margin-bottom:4px;"><b style="color:var(--kua-text);">${label}</b> &bull; ${engineNote}</div>
+      <div style="font-size:0.78rem;color:var(--kua-muted);margin-bottom:4px;"><b style="color:var(--kua-text);">${(window.kuEscapeHtml?window.kuEscapeHtml(label):String(label||""))}</b> &bull; ${(window.kuEscapeHtml?window.kuEscapeHtml(engineNote):String(engineNote||""))}</div>
       <iframe class="kua-snap-frame" sandbox="allow-scripts" title="Build Snapshot"></iframe>
       <div class="kua-card-btns">
         <button type="button" class="kua-act-btn" data-kua-watch>▶ Watch</button>
@@ -9321,6 +9362,7 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
         const resp = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          credentials: "include",
           body: payload
         });
         if(resp.ok) return await resp.json().catch(()=>({ ok: true }));
@@ -10888,7 +10930,13 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
     const modal = document.getElementById("ku-lab-boom-modal");
     const msg = document.getElementById("ku-lab-boom-msg");
     if(msg){
-      msg.innerHTML = `<strong>${sig}</strong> is an invalid combination!<br>Please try a valid pair such as Baking Soda + Vinegar or Zinc + HCl.`;
+      msg.textContent = "";
+      const st = document.createElement("strong");
+      st.textContent = sig;
+      msg.appendChild(st);
+      msg.appendChild(document.createTextNode(" is an invalid combination!"));
+      msg.appendChild(document.createElement("br"));
+      msg.appendChild(document.createTextNode("Please try a valid pair such as Baking Soda + Vinegar or Zinc + HCl."));
     }
     if(modal) modal.classList.add("open");
   };
@@ -13960,7 +14008,7 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
     setStatus("Cloud DB: Restoring from Layerbase PostgreSQL...", null);
     try {
       const url = window.kuApiUrl("/api/workspace?key=" + encodeURIComponent(acct));
-      const res = await fetch(url, { method: "GET", headers: { "Accept": "application/json" } });
+      const res = await fetch(url, { method: "GET", credentials: "include", headers: { "Accept": "application/json" } });
       if(!res.ok) throw new Error("HTTP " + res.status);
       const json = await res.json();
       if(!json || !json.ok || !json.data) throw new Error("Bad response");
