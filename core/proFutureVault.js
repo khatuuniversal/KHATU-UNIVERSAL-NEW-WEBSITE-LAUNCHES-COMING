@@ -348,6 +348,56 @@
     return { overlay, modal, close };
   }
 
+  function uniqueProColor(slug, idx) {
+    let h = 2166136261;
+    const s = String(slug || idx || 0);
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const hue = ((h >>> 0) + (idx || 0) * 137.508) % 360;
+    return `hsl(${hue.toFixed(0)}, 90%, 62%)`;
+  }
+
+  // Dedicated Full-Page Workspace View (edge-to-edge new page — NO floating modal box!)
+  function makeFullPage(accent, metaLabel, titleText, onCloseExtra, onInfoClick, slug) {
+    document.querySelectorAll(".pv-fullpage").forEach((n) => n.remove());
+    const prevOverflow = document.body.style.overflow;
+    const savedY = window.scrollY || 0;
+    const page = el("section", { class: "pv-fullpage", id: "pv-tool-page", style: `--pv-pc:${accent || "#00E5FF"};`, "aria-label": titleText });
+    const body = el("div", { class: "pv-fp-body" });
+    const close = (fromPop) => {
+      if (typeof onCloseExtra === "function") try { onCloseExtra(); } catch (_) {}
+      page.remove();
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("popstate", onPop);
+      if (!fromPop && slug && window.location.hash === slug) {
+        try { history.pushState(null, "", window.location.pathname); } catch (_) {}
+      }
+      window.scrollTo({ top: savedY, behavior: "instant" });
+    };
+    const onKey = (ev) => { if (ev.key === "Escape") close(false); };
+    const onPop = () => { if (!window.location.hash.startsWith("#/p/")) close(true); };
+    const head = el("header", { class: "pv-fp-head" }, [
+      el("div", {}, [
+        el("span", { class: "pv-open-tag", text: metaLabel }),
+        el("h2", { text: titleText })
+      ]),
+      el("div", { class: "pv-m-actions" }, [
+        onInfoClick ? el("button", { type: "button", class: "pv-icon-btn", "aria-label": "Info", onclick: onInfoClick }, [svg("info", 15)]) : null,
+        el("button", { type: "button", class: "pv-btn-ghost", text: "Back to Pro Vault", onclick: () => close(false) }),
+        el("button", { type: "button", class: "pv-icon-btn pv-x-btn", "aria-label": "Close tool page", onclick: () => close(false) }, [svg("close", 16)])
+      ])
+    ]);
+    page.append(head, body);
+    document.body.appendChild(page);
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("popstate", onPop);
+    if (slug && window.location.hash !== slug) {
+      try { history.pushState({ pvSlug: slug }, "", slug); } catch (_) {}
+    }
+    return { page, body, close };
+  }
+
   function triggerGoogleSignIn() {
     try { sessionStorage.setItem("ku_return_after_google", window.location.pathname + window.location.hash); } catch (_) {}
     const auth = getAuthState();
@@ -900,22 +950,18 @@
       }
 
       let wsClean = null;
-      const { modal, close } = makeModal(col, true, () => { if (typeof wsClean === "function") wsClean(); });
-      const body = el("div");
-      modal.append(
-        el("div", { class: "pv-m-head" }, [
-          el("div", {}, [
-            el("span", { class: "pv-open-tag", text: `${catMap[e.cat]?.name || "Pro Lab"} · Unlocked` }),
-            el("h3", { style: "margin-top:6px;", text: `${e.name} · ${d.name} (${m.name} · ${f.name})` })
-          ]),
-          el("div", { class: "pv-m-actions" }, [
-            el("button", { type: "button", class: "pv-icon-btn", "aria-label": "Info", onclick: () => showToolInfoModal(e.name, e.desc, catMap[e.cat]?.name || "Pro Lab", d.name, m.name, f.name, col) }, [svg("info", 15)]),
-            el("button", { type: "button", class: "pv-icon-btn pv-x-btn", "aria-label": "Close tool", onclick: close }, [svg("close", 16)])
-          ])
-        ]),
-        body
+      const metaLbl = `${catMap[e.cat]?.name || "Pro Lab"} · Unlocked`;
+      const fullTitle = `${e.name} · ${d.name} (${m.name} · ${f.name})`;
+      const { body } = makeFullPage(
+        col,
+        metaLbl,
+        fullTitle,
+        () => { if (typeof wsClean === "function") wsClean(); },
+        () => showToolInfoModal(e.name, e.desc, catMap[e.cat]?.name || "Pro Lab", d.name, m.name, f.name, col),
+        slug
       );
       wsClean = renderProWorkspace(body, e, d, m, f, col);
+      if (window.KUCounters) window.KUCounters.animateAll(body, true);
     };
 
     const renderCats = () => {
@@ -940,7 +986,7 @@
         const [e, d, m, f, flatIdx] = t;
         const slug = `#/p/${e.id}--${d.id}--${m.id}--${f.id}`;
         const unlocked = flatIdx < lim || isSingleToolUnlocked(slug);
-        const col = catMap[e.cat]?.color || "#00E5FF";
+        const col = uniqueProColor(slug, i);
         const titleTxt = `${e.name} — ${d.name}`;
         frag.appendChild(el("article", { class: "pv-card" + (unlocked ? "" : " locked"), style: `--pv-pc:${col};` }, [
           el("div", { class: "pv-c-top" }, [
@@ -953,7 +999,7 @@
           el("h4", { class: "pv-c-title", text: titleTxt }),
           el("p", { class: "pv-c-desc", text: `${e.desc} · ${m.name} (${f.name})` }),
           el("div", { class: "pv-c-foot" }, [
-            el("button", { type: "button", class: "pv-btn", style: `--pv-pc:${unlocked ? col : "#FFD700"};padding:6px 12px;font-size:0.75rem;`, text: unlocked ? "Open Pro Tool" : "Unlock · ₹29", onclick: () => openTool(e, d, m, f, flatIdx, col) }),
+            el("button", { type: "button", class: "pv-btn", style: `--pv-pc:${unlocked ? col : "#FFD700"};padding:6px 12px;font-size:0.75rem;`, text: unlocked ? "Open Page" : "Unlock · ₹29", onclick: () => openTool(e, d, m, f, flatIdx, col) }),
             el("button", { type: "button", class: "pv-btn-ghost", style: "padding:5px 9px;font-size:0.7rem;", text: pins.has(slug) ? "Pinned" : "Pin", onclick: (ev) => {
               const list = getPins();
               const k = list.indexOf(slug);
@@ -968,6 +1014,7 @@
       cursor = end;
       countSpan.textContent = `Showing ${cursor} of ${current.total.toLocaleString("en-IN")} Pro tools (${lim.toLocaleString("en-IN")} bundle unlocked · ₹29 one-time per single tool)`;
       moreWrap.classList.toggle("pv-hidden", cursor >= current.total);
+      if (window.KUCounters) window.KUCounters.animateAll(metaRow, false);
     };
 
     let tm = null;

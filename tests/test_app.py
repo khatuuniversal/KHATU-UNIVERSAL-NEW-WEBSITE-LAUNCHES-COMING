@@ -716,7 +716,7 @@ def test_v18_services_3cr_showcase_and_real_winter_snow():
 
     home = client.get("/").text
     assert 'id="ku-3cr-showcase"' in home
-    assert "services-3cr-embed.js?v=2" in home
+    assert "services-3cr-embed.js?v=3" in home
     assert "winter-theme.css?v=13" in home
     assert "winter-frost.js?v=13" in home
     assert client.get("/static/js/services-3cr-embed.js").status_code == 200
@@ -763,8 +763,8 @@ def test_v19_pro_future_vault_1m_upi_utr_google_gate():
     # 4. Verify Profile Dashboard mount on main site
     home = client.get("/").text
     assert 'id="ku-prof-pro-vault-mount"' in home
-    assert "/core/proFutureVault.js?v=2" in home
-    assert "/static/css/pro-vault.css?v=2" in home
+    assert "/core/proFutureVault.js?v=3" in home
+    assert "/static/css/pro-vault.css?v=3" in home
 
     # 5. Security & hygiene checks
     pfv = Path("core/proFutureVault.js").read_text(encoding="utf-8")
@@ -863,8 +863,44 @@ def test_v21_auth_fix_real_upi_qr_and_onetime_pricing():
     assert "ku_pro_single_tools_v1" in pfv
     assert "ONE-TIME PAYMENT (NO MONTHLY FEE)" in pro_html
     assert "₹29 per single tool" in pro_html
-    assert "proFutureVault.js?v=2" in pro_html
-    assert "pro-vault.css?v=2" in pro_html
+    assert "proFutureVault.js?v=3" in pro_html
+    assert "pro-vault.css?v=3" in pro_html
+
+
+def test_v22_recounting_animations_colors_and_fullpage_tools():
+    from pathlib import Path
+
+    # 1. Universal recounting number engine served and loaded across ALL 4 hubs
+    r_kc = client.get("/core/kuCounters.js")
+    assert r_kc.status_code == 200
+    kc = r_kc.text
+    assert "window.KUCounters" in kc
+    assert "IntersectionObserver" in kc
+    assert "requestAnimationFrame" in kc
+    assert "eval(" not in kc
+
+    for route in ("/", "/services/", "/universe/", "/pro/"):
+        html = client.get(route).text
+        assert "/core/kuCounters.js?v=1" in html, route
+
+    # 2. Pro Vault opens unlocked tools in dedicated full-page view (NO modal box) + unique color per card
+    pfv = Path("core/proFutureVault.js").read_text(encoding="utf-8")
+    assert "function makeFullPage(" in pfv
+    assert "function uniqueProColor(" in pfv
+    assert "pv-fullpage" in pfv
+    pv_css = Path("static/css/pro-vault.css").read_text(encoding="utf-8")
+    assert ".pv-fullpage" in pv_css and "inset: 0" in pv_css
+
+    # 3. /services and /universe workspaces render edge-to-edge full-screen (border-radius: 0)
+    svc_css = Path("services/styles.css").read_text(encoding="utf-8")
+    assert "kshPageEnter" in svc_css
+    assert "border-radius: 0" in svc_css
+
+    # 4. Distinct multi-color stat tiles in main showcase
+    wt = Path("static/css/winter-theme.css").read_text(encoding="utf-8")
+    for idx in (1, 2, 3, 4):
+        assert f".ku-3cr-stat:nth-child({idx})" in wt
+
 
 
 

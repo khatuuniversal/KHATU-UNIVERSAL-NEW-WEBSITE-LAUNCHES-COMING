@@ -173,6 +173,28 @@
 .pv-modal-wide { width: min(920px, 100%); }
 .pv-m-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .pv-m-head h3 { margin: 0; font-size: 1.12rem; color: #FFFFFF; }
+/* Dedicated Full-Page Tool View (NO floating modal box!) */
+.pv-fullpage {
+  position: fixed; inset: 0; z-index: 9500; overflow-y: auto;
+  display: flex; flex-direction: column;
+  background: radial-gradient(ellipse 85% 45% at 15% 0%, color-mix(in srgb, var(--pv-pc, #00E5FF) 20%, transparent), transparent 62%),
+              radial-gradient(ellipse 70% 45% at 85% 100%, rgba(168, 85, 247, 0.16), transparent 60%),
+              #05070E;
+  color: #F1F5F9;
+  animation: pvPageSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes pvPageSlideIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+.pv-fp-head {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  padding: 13px 20px;
+  background: rgba(5, 7, 14, 0.92); backdrop-filter: blur(18px);
+  border-bottom: 2px solid color-mix(in srgb, var(--pv-pc, #00E5FF) 62%, transparent);
+}
+.pv-fp-head h2 { margin: 4px 0 0; font-family: "Outfit", system-ui, sans-serif; font-size: clamp(1.05rem, 2.5vw, 1.38rem); color: #FFFFFF; }
+.pv-fp-body {
+  width: min(1160px, 100%); margin: 0 auto; padding: 22px 18px 64px; flex: 1;
+}
 .pv-m-actions { display: inline-flex; gap: 6px; flex-shrink: 0; }
 .pv-qr-wrap { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 14px; border-radius: 14px; background: #05070E; border: 1.5px solid rgba(0, 229, 255, 0.36); margin: 10px 0; }
 .pv-qr-frame { background: #FFFFFF; padding: 12px; border-radius: 14px; display: inline-flex; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }

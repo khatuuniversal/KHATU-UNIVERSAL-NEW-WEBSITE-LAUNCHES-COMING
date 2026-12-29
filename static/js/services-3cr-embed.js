@@ -63,11 +63,12 @@
     if (statsEl) {
       statsEl.innerHTML = "";
       statsEl.append(
-        el("div", { class: "ku-3cr-stat" }, [el("strong", { text: total.toLocaleString("en-IN") + "+" }), el("span", { text: "Free Futuristic Tools" })]),
-        el("div", { class: "ku-3cr-stat ku-3cr-stat-gold" }, [el("strong", { text: proTotal.toLocaleString("en-IN") + "+" }), el("span", { text: "Pro Future Vault (10L+)" })]),
-        el("div", { class: "ku-3cr-stat" }, [el("strong", { text: "1,200+" }), el("span", { text: "Curated Services Hub" })]),
-        el("div", { class: "ku-3cr-stat" }, [el("strong", { text: String(engines.length + (proSeeds ? proSeeds.engines.length : 50)) }), el("span", { text: "Free + Pro Live Engines" })])
+        el("div", { class: "ku-3cr-stat" }, [el("strong", { "data-ku-count": "1", text: total.toLocaleString("en-IN") + "+" }), el("span", { text: "Free Futuristic Tools" })]),
+        el("div", { class: "ku-3cr-stat ku-3cr-stat-gold" }, [el("strong", { "data-ku-count": "1", text: proTotal.toLocaleString("en-IN") + "+" }), el("span", { text: "Pro Future Vault (10L+)" })]),
+        el("div", { class: "ku-3cr-stat" }, [el("strong", { "data-ku-count": "1", text: "1,200+" }), el("span", { text: "Curated Services Hub" })]),
+        el("div", { class: "ku-3cr-stat" }, [el("strong", { "data-ku-count": "1", text: String(engines.length + (proSeeds ? proSeeds.engines.length : 50)) }), el("span", { text: "Free + Pro Live Engines" })])
       );
+      if (window.KUCounters) window.KUCounters.animateAll(statsEl, true);
     }
 
     const renderGrid = (sectorId) => {
