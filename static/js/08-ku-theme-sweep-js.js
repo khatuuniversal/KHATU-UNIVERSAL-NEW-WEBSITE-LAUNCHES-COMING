@@ -30,9 +30,9 @@
   }
 
   document.addEventListener("DOMContentLoaded", ()=>{
-    let saved = "bright";
-    try{ saved = localStorage.getItem(KEY) || "bright"; }catch(_){}
-    applyTheme(saved === "dark");
+    let saved = "dark";
+    try{ saved = localStorage.getItem(KEY) || "dark"; }catch(_){}
+    applyTheme(saved !== "bright");
     const btn = document.getElementById("ku-theme-sweep-btn");
     if(btn) btn.addEventListener("click", triggerSweepToggle);
   });

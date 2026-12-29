@@ -669,6 +669,13 @@ async def serve_software_hub(slug: str = ""):
     return HTMLResponse(content=shell.read_text(encoding="utf-8"))
 
 
+try:
+    from core.ecosystem_api import router as ecosystem_router
+    app.include_router(ecosystem_router)
+except Exception as _eco_err:  # pragma: no cover
+    logger.warning("Could not mount ecosystem_api router: %s", _eco_err)
+
+
 # --- Pydantic Request Schemas ---
 class GoogleAuthRequest(BaseModel):
     credential: str = Field(..., min_length=20, max_length=4096)

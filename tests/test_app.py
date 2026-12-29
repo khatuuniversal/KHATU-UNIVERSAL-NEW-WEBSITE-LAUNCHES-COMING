@@ -1080,6 +1080,52 @@ def test_v26_intense_software_hub_3m_gemini_activation():
     assert emoji_re.findall(sh) == []
 
 
+def test_v29_ai_ecosystem_redesign():
+    # 1. Python FastAPI /api/ecosystem endpoint returns clean extensionless catalog
+    r_eco = client.get("/api/ecosystem")
+    assert r_eco.status_code == 200
+    eco = r_eco.json()
+    assert eco["ok"] is True
+    assert eco["theme"] == "AI-Powered Digital Ecosystem"
+    assert eco["requiresUserApiKeys"] is False
+    assert eco["metrics"]["flagshipApps"] == 6
+    assert len(eco["flagshipApps"]) == 6
+    for route in eco["routes"]:
+        assert ".html" not in route["route"].lower()
+    for app_item in eco["flagshipApps"]:
+        assert app_item["route"].startswith("/software/")
+        assert ".html" not in app_item["route"].lower()
+
+    # 2. Redesign assets served cleanly
+    r_css = client.get("/static/css/ku-ecosystem.css")
+    r_js = client.get("/static/js/ku-ecosystem.js")
+    assert r_css.status_code == 200
+    assert r_js.status_code == 200
+    assert "#05070E" in r_css.text
+    assert "#00E5FF" in r_css.text
+    assert "eval(" not in r_js.text
+
+    # 3. Home Page Hero & default dark ecosystem theme
+    home = client.get("/").text
+    assert 'id="ku-ecosystem-hero"' in home
+    assert "AI-Powered Digital Ecosystem" in home
+    assert 'id="ku-hero-search-form"' in home
+    assert 'id="ku-hero-instant-pill"' in home
+    assert "/static/css/ku-ecosystem.css?v=1" in home
+    assert "/static/js/ku-ecosystem.js?v=1" in home
+    assert "/static/js/01-chunk.js?v=13" in home
+    assert "/static/js/08-ku-theme-sweep-js.js?v=13" in home
+    assert 'href="/software"' in home or "data-open-software-hub" in home
+    assert 'href="/universe"' in home
+    assert 'href="/services"' in home
+    assert 'href="' in home and '.html"' not in home.lower()
+
+    # 4. Default dark theme wired in boot scripts
+    assert "ku-dark-mode" in client.get("/static/js/01-chunk.js").text
+    assert 'saved = "dark"' in client.get("/static/js/08-ku-theme-sweep-js.js").text
+
+
+
 
 
 
