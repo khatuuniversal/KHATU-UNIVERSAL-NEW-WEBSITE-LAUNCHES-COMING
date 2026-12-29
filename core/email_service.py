@@ -9,6 +9,7 @@ Zero hardcoded secrets: reads credentials exclusively from environment variables
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 import re
@@ -18,6 +19,7 @@ import time
 from collections import defaultdict
 from email.message import EmailMessage
 from typing import Any, Literal
+from urllib.parse import urlparse
 
 import httpx
 from fastapi import APIRouter, HTTPException, Request
@@ -75,8 +77,8 @@ def _check_origin(request: Request) -> None:
     candidate = origin or referer
     if not candidate:
         return  # Server-to-server / test client calls
-    low = candidate.lower()
-    if any(f"://{host}" in low for host in ALLOWED_ORIGIN_HOSTS):
+    host = (urlparse(candidate).hostname or "").lower()
+    if host in ALLOWED_ORIGIN_HOSTS:
         return
     raise HTTPException(status_code=403, detail="Origin not permitted to trigger email.")
 
@@ -249,7 +251,7 @@ async def send_email_endpoint(payload: SendEmailRequest, request: Request) -> di
     )
 
     try:
-        result = send_via_gmail_smtp(to_email, subject, body)
+        result = await asyncio.to_thread(send_via_gmail_smtp, to_email, subject, body)
     except smtplib.SMTPAuthenticationError as exc:
         logger.warning("Gmail SMTP auth failed: %s", type(exc).__name__)
         raise HTTPException(

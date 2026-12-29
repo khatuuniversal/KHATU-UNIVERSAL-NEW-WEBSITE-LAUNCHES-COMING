@@ -32,3 +32,11 @@ services:
         value: khatuuniversal/KHATU-UNIVERSAL-NEW-WEBSITE-LAUNCHES-COMING
       - key: GITHUB_TOKEN
         sync: false
+      - key: GMAIL_SENDER_EMAIL
+        sync: false
+      - key: GMAIL_APP_PASSWORD
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: FIREBASE_API_KEY
+        sync: false
