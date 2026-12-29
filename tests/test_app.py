@@ -763,7 +763,7 @@ def test_v19_pro_future_vault_1m_upi_utr_google_gate():
     # 4. Verify Profile Dashboard mount on main site
     home = client.get("/").text
     assert 'id="ku-prof-pro-vault-mount"' in home
-    assert "/core/proFutureVault.js?v=4" in home
+    assert "/core/proFutureVault.js?v=5" in home
     assert "/static/css/pro-vault.css?v=4" in home
 
     # 5. Security & hygiene checks
@@ -863,7 +863,7 @@ def test_v21_auth_fix_real_upi_qr_and_onetime_pricing():
     assert "ku_pro_single_tools_v1" in pfv
     assert "ONE-TIME PAYMENT (NO MONTHLY FEE)" in pro_html
     assert "₹29 per single tool" in pro_html
-    assert "proFutureVault.js?v=4" in pro_html
+    assert "proFutureVault.js?v=5" in pro_html
     assert "pro-vault.css?v=4" in pro_html
 
 
@@ -913,7 +913,7 @@ def test_v23_payment_app_chooser_and_deeplinks():
     assert "Choose Your Payment App" in pfv
     assert pfv.index("pv-qr-wrap") < pfv.index("pv-choose-app-box")
 
-    # 2. All major Indian UPI apps present with official schemes / Android packages
+    # 2. All major Indian UPI apps use DIRECT native schemes (NEVER intent://...package=... or Play Store!)
     for token in (
         "Google Pay",
         "PhonePe",
@@ -925,14 +925,13 @@ def test_v23_payment_app_chooser_and_deeplinks():
         "phonepe://pay?",
         "paytmmp://pay?",
         "bhim://upi/pay?",
-        "com.google.android.apps.nbu.paisa.user",
-        "com.phonepe.app",
-        "net.one97.paytm",
-        "in.org.npci.upiapp",
-        "in.amazon.mShop.android.shopping",
-        "S.browser_fallback_url=",
+        "pv-open-installed-upi",
+        "Open Installed UPI App",
     ):
         assert token in pfv, f"Missing {token}"
+    assert "intent://pay?" not in pfv
+    assert "market://" not in pfv
+    assert "play.google.com" not in pfv
 
     # 3. Styles present and no eval
     assert ".pv-apps-box" in pv_css and ".pv-apps-grid" in pv_css and ".pv-app-btn" in pv_css

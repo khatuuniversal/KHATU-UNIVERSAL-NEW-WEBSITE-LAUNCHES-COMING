@@ -606,24 +606,24 @@
     };
 
     const qs = upiUri.slice("upi://pay?".length);
-    const isAndroid = /Android/i.test(navigator.userAgent || "");
+    // Use DIRECT native UPI schemes (NOT intent://...package=... which forces Play Store on Android Chrome!)
     const UPI_APPS = [
-      { id: "gpay", name: "Google Pay", short: "G", bg: "#1A73E8", fg: "#FFFFFF", accent: "#4285F4", pkg: "com.google.android.apps.nbu.paisa.user", scheme: "tez://upi/pay?" },
-      { id: "phonepe", name: "PhonePe", short: "Pe", bg: "#5F259F", fg: "#FFFFFF", accent: "#A855F7", pkg: "com.phonepe.app", scheme: "phonepe://pay?" },
-      { id: "paytm", name: "Paytm", short: "P", bg: "#00BAF2", fg: "#05070E", accent: "#00BAF2", pkg: "net.one97.paytm", scheme: "paytmmp://pay?" },
-      { id: "bhim", name: "BHIM UPI", short: "B", bg: "#F57C00", fg: "#FFFFFF", accent: "#FB923C", pkg: "in.org.npci.upiapp", scheme: "bhim://upi/pay?" },
-      { id: "amazonpay", name: "Amazon Pay", short: "A", bg: "#FF9900", fg: "#05070E", accent: "#FBBF24", pkg: "in.amazon.mShop.android.shopping", scheme: "upi://pay?" },
-      { id: "other", name: "Other UPI App", short: "UPI", bg: "#14B8A6", fg: "#05070E", accent: "#2DD4BF", pkg: "", scheme: "upi://pay?" }
+      { id: "gpay", name: "Google Pay", short: "G", bg: "#1A73E8", fg: "#FFFFFF", accent: "#4285F4", scheme: "tez://upi/pay?" },
+      { id: "phonepe", name: "PhonePe", short: "Pe", bg: "#5F259F", fg: "#FFFFFF", accent: "#A855F7", scheme: "phonepe://pay?" },
+      { id: "paytm", name: "Paytm", short: "P", bg: "#00BAF2", fg: "#05070E", accent: "#00BAF2", scheme: "paytmmp://pay?" },
+      { id: "bhim", name: "BHIM UPI", short: "B", bg: "#F57C00", fg: "#FFFFFF", accent: "#FB923C", scheme: "bhim://upi/pay?" },
+      { id: "amazonpay", name: "Amazon Pay", short: "A", bg: "#FF9900", fg: "#05070E", accent: "#FBBF24", scheme: "upi://pay?" },
+      { id: "other", name: "Other UPI App", short: "UPI", bg: "#14B8A6", fg: "#05070E", accent: "#2DD4BF", scheme: "upi://pay?" }
     ];
-    const buildAppHref = (app) => {
-      if (isAndroid && app.pkg) {
-        return `intent://pay?${qs}#Intent;scheme=upi;package=${app.pkg};S.browser_fallback_url=${encodeURIComponent(upiUri)};end;`;
-      }
-      return app.scheme + qs;
-    };
+    const openStatus = el("div", {
+      class: "pv-note",
+      id: "pv-upi-open-status",
+      style: "text-align:center;color:#7DD3FC;margin-top:8px;font-weight:600;",
+      text: "Tap your installed app above, or tap 'Open' below to launch your phone's UPI chooser (never Play Store)."
+    });
     const appsGrid = el("div", { class: "pv-apps-grid", id: "pv-upi-apps-grid" });
     UPI_APPS.forEach((app) => {
-      const appHref = buildAppHref(app);
+      const appHref = app.scheme + qs;
       const btn = el("a", {
         href: appHref,
         class: "pv-app-btn",
@@ -631,18 +631,34 @@
         "data-upi-app": app.id,
         "data-upi-id": MERCHANT.upiId,
         "data-upi-amount": exactAmt,
-        "aria-label": `Pay ₹${exactAmt} with ${app.name}`,
+        "aria-label": `Open ${app.name} to pay ₹${exactAmt}`,
         onclick: () => {
-          toast(`Opening ${app.name} for ₹${exactAmt} -> ${MERCHANT.upiId}`);
+          openStatus.textContent = `Transferring to ${app.name} (₹${exactAmt} -> ${MERCHANT.upiId}). If it didn't open, tap the 'Open' button below.`;
+          toast(`Opening ${app.name} for ₹${exactAmt}...`);
         }
       }, [
         el("span", { class: "pv-app-ico", style: `background:${app.bg};color:${app.fg};`, text: app.short }),
         el("span", { class: "pv-app-meta" }, [
           el("span", { text: app.name }),
-          el("small", { text: `Pay ₹${exactAmt}` })
+          el("small", { text: `Open · ₹${exactAmt}` })
         ])
       ]);
       appsGrid.appendChild(btn);
+    });
+
+    const openAnyBtn = el("a", {
+      href: upiUri,
+      id: "pv-open-installed-upi",
+      class: "pv-btn",
+      style: "--pv-pc:#00E676;width:100%;margin-top:10px;padding:11px 14px;font-size:0.86rem;",
+      "data-upi-app": "system-open",
+      "data-upi-id": MERCHANT.upiId,
+      "data-upi-amount": exactAmt,
+      text: `Open Installed UPI App — Pay ₹${exactAmt}`,
+      onclick: () => {
+        openStatus.textContent = `Opening your phone's UPI app selector for ₹${exactAmt} -> ${MERCHANT.upiId}...`;
+        toast(`Launching installed UPI app for ₹${exactAmt}...`);
+      }
     });
 
     modal.append(
@@ -675,7 +691,9 @@
           el("strong", { text: "Choose Your Payment App" }),
           el("span", { text: `Direct ₹${exactAmt} -> ${MERCHANT.upiId}` })
         ]),
-        appsGrid
+        appsGrid,
+        openAnyBtn,
+        openStatus
       ]),
       el("div", { class: "pv-ws-field" }, [
         el("label", { for: "pv-utr-input", text: "Enter 12-Digit Payment UTR / Reference Number (Mandatory)" }),
@@ -683,7 +701,7 @@
       ]),
       errEl,
       verifyBtn,
-      el("p", { class: "pv-note", text: `Tap GPay, PhonePe, Paytm, BHIM, Amazon Pay, or scan the QR above — every option opens directly to ${MERCHANT.upiId} locked at ₹${exactAmt}. After paying, enter your 12-digit UTR above. One-time payment, zero monthly fee.` })
+      el("p", { class: "pv-note", text: `Direct app transfer only — uses native UPI links (no Play Store redirect). After paying ₹${exactAmt} to ${MERCHANT.upiId}, enter your 12-digit UTR above. One-time payment, zero monthly fee.` })
     );
   }
 
