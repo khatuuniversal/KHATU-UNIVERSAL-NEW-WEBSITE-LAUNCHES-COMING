@@ -297,6 +297,16 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
           const _md = (state && state.user && state.user.mode) ? state.user.mode : "login";
           window.kuNotifyEmail("login_success", _em, _nm, "Login successful via " + _md + " on " + location.hostname);
         }
+        if (mode === "google" && user && user.email) {
+          try {
+            const ret = sessionStorage.getItem("ku_return_after_google");
+            if (ret && /^\/(pro|universe|services)(\/.*|#.*|\?.*)?$/i.test(ret)) {
+              sessionStorage.removeItem("ku_return_after_google");
+              setTimeout(() => { window.location.href = ret; }, 200);
+              return;
+            }
+          } catch {}
+        }
         document.getElementById("ai-fab").classList.remove("hidden");
         renderAuthSlot();
         if (autoProfile) { goToPage("profile"); showToast("Profile created & ready!"); }
@@ -403,6 +413,34 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
       return false;
     }
     const __kuRestored = kuRestoreSavedSession();
+    // Handle ?signin=google redirect from Pro Vault: take non-Google users directly to Google Sign-In
+    let __kuForceGoogleSignIn = false;
+    try {
+      const __sp = new URLSearchParams(window.location.search || "");
+      __kuForceGoogleSignIn = __sp.get("signin") === "google";
+    } catch {}
+    if (__kuForceGoogleSignIn) {
+      if (state.authMode === "google" && state.user && state.user.email) {
+        try {
+          const ret = sessionStorage.getItem("ku_return_after_google");
+          if (ret && /^\/(pro|universe|services)(\/.*|#.*|\?.*)?$/i.test(ret)) {
+            sessionStorage.removeItem("ku_return_after_google");
+            window.location.replace(ret);
+          }
+        } catch {}
+      } else {
+        returnToEntry();
+        setTimeout(() => {
+          const gBtn = document.getElementById("entry-google-btn");
+          if (gBtn) {
+            gBtn.scrollIntoView({ behavior: "smooth", block: "center" });
+            gBtn.focus();
+            gBtn.style.boxShadow = "0 0 0 4px rgba(0,229,255,0.45), 0 10px 28px rgba(0,229,255,0.35)";
+          }
+          if (typeof showToast === "function") showToast("Please click Sign in with Google to continue to checkout.");
+        }, 250);
+      }
+    }
     // Silent server cookie check ONLY if user did not explicitly sign out (prevents unwanted auto-login!)
     let __kuLoggedOutFlag = false;
     try { __kuLoggedOutFlag = localStorage.getItem("ku_explicit_logout_v1") === "1"; } catch {}

@@ -174,9 +174,11 @@
 .pv-m-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .pv-m-head h3 { margin: 0; font-size: 1.12rem; color: #FFFFFF; }
 .pv-m-actions { display: inline-flex; gap: 6px; flex-shrink: 0; }
-.pv-qr-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px; border-radius: 14px; background: #05070E; border: 1px dashed rgba(0, 229, 255, 0.36); margin: 10px 0; }
-.pv-qr-frame { background: #FFFFFF; padding: 10px; border-radius: 12px; display: inline-flex; }
-.pv-qr-frame img, .pv-qr-frame canvas { width: 190px; height: 190px; display: block; }
+.pv-qr-wrap { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 14px; border-radius: 14px; background: #05070E; border: 1.5px solid rgba(0, 229, 255, 0.36); margin: 10px 0; }
+.pv-qr-frame { background: #FFFFFF; padding: 12px; border-radius: 14px; display: inline-flex; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+.pv-qr-frame img, .pv-qr-frame canvas { width: 224px; height: 224px; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+.pv-qr-amt-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; color: #05070E; background: #FFD700; }
+.pv-qr-uri-hint { font-size: 0.68rem; color: #94A3B8; font-family: ui-monospace, "JetBrains Mono", monospace; word-break: break-all; text-align: center; max-width: 100%; }
 .pv-utr-in {
   width: 100%; padding: 11px 12px; border-radius: 10px; background: #05070E;
   color: #FFFFFF; border: 1.5px solid rgba(0, 229, 255, 0.35);

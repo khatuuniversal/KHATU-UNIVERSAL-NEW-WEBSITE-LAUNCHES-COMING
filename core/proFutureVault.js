@@ -12,6 +12,7 @@
   const LOGOUT_KEY = "ku_explicit_logout_v1";
   const RECEIPTS_KEY = "ku_pro_receipts_v1";
   const USED_UTRS_KEY = "ku_pro_used_utrs_v1";
+  const SINGLE_TOOLS_KEY = "ku_pro_single_tools_v1";
   const PINS_KEY = "ku_pro_pins_v1";
   const PAGE_SIZE = 24;
 
@@ -79,28 +80,34 @@
   }
   function writeJSON(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {} }
 
-  function hashStr(s) {
-    let h = 2166136261;
-    const str = String(s || "");
-    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return h >>> 0;
-  }
-
-  // Strict Auth Helper: ONLY verified Google Sign-In passes! Guest/Skipped/Signed-out are blocked.
+  // Strict Auth Helper: Reads BOTH nested p.user.email (saved by 03-chunk.js) AND flat p.email!
+  // ONLY verified Google Sign-In passes; Guest / Skipped / Signed-Out are blocked.
+  let serverGoogleUser = null;
   function getAuthState() {
     try {
       if (localStorage.getItem(LOGOUT_KEY) === "1") return { authType: "signed_out", isGoogle: false, email: "", name: "Guest" };
       const p = readJSON(PROF_KEY, null);
-      if (!p) return { authType: "signed_out", isGoogle: false, email: "", name: "Guest" };
-      const rawMode = String(p.authMode || p.authType || "").toLowerCase();
-      const email = String(p.email || "").trim().toLowerCase();
-      const isGoogle = rawMode === "google" && email.includes("@") && email.includes(".");
-      return {
-        authType: isGoogle ? "google" : (rawMode === "guest" ? "guest" : rawMode === "skipped" ? "skipped" : "signed_out"),
-        isGoogle,
-        email: isGoogle ? email : "",
-        name: p.displayName || p.name || (isGoogle ? email.split("@")[0] : "Guest")
-      };
+      if (p) {
+        const rawMode = String(p.authMode || p.authType || "").toLowerCase();
+        const nested = (p.user && typeof p.user === "object") ? p.user : {};
+        const email = String(nested.email || p.email || "").trim().toLowerCase();
+        const displayName = String(nested.displayName || nested.name || p.displayName || p.name || (email ? email.split("@")[0] : "Guest"));
+        const isGoogle = rawMode === "google" && email.includes("@") && email.includes(".");
+        if (isGoogle) {
+          return { authType: "google", isGoogle: true, email, name: displayName };
+        }
+        if (rawMode === "guest") return { authType: "guest", isGoogle: false, email: "", name: displayName || "Guest" };
+        if (rawMode === "skipped") return { authType: "skipped", isGoogle: false, email: "", name: "Guest" };
+      }
+      if (serverGoogleUser && serverGoogleUser.email) {
+        return {
+          authType: "google",
+          isGoogle: true,
+          email: String(serverGoogleUser.email).trim().toLowerCase(),
+          name: serverGoogleUser.displayName || serverGoogleUser.name || String(serverGoogleUser.email).split("@")[0]
+        };
+      }
+      return { authType: "signed_out", isGoogle: false, email: "", name: "Guest" };
     } catch (_) {
       return { authType: "signed_out", isGoogle: false, email: "", name: "Guest" };
     }
@@ -108,14 +115,19 @@
 
   function getReceipts() { const a = readJSON(RECEIPTS_KEY, []); return Array.isArray(a) ? a : []; }
   function getUsedUtrs() { const a = readJSON(USED_UTRS_KEY, []); return Array.isArray(a) ? a : []; }
+  function getSingleTools() { const a = readJSON(SINGLE_TOOLS_KEY, []); return Array.isArray(a) ? a : []; }
+  function isSingleToolUnlocked(slug) {
+    const auth = getAuthState();
+    if (!auth.isGoogle) return false;
+    return getSingleTools().some((x) => x && x.slug === slug && String(x.email || "").toLowerCase() === auth.email);
+  }
   function getPins() { const a = readJSON(PINS_KEY, []); return Array.isArray(a) ? a : []; }
 
   function getActiveReceiptForUser(seeds) {
     const auth = getAuthState();
     if (!auth.isGoogle) return null;
-    const recs = getReceipts().filter((r) => String(r.email || "").toLowerCase() === auth.email);
+    const recs = getReceipts().filter((r) => String(r.email || "").toLowerCase() === auth.email && !r.singleSlug);
     if (!recs.length) return null;
-    // Highest unlocked tier wins
     let best = recs[0];
     let bestLim = 0;
     recs.forEach((r) => {
@@ -165,26 +177,157 @@
     if (navSlot) navSlot.appendChild(makeBadgeEl(rec, "ku-pv-live-badge"));
   }
 
-  // Fallback offline QR matrix canvas (only if external QR image is unreachable)
-  function buildFallbackQRCanvas(text) {
-    const c = document.createElement("canvas");
-    c.width = 190; c.height = 190;
-    const ctx = c.getContext("2d");
-    const N = 29, cell = Math.floor(190 / N);
-    ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, 190, 190);
-    const finder = (r0, c0) => {
-      for (let r = 0; r < 7; r++) for (let k = 0; k < 7; k++) {
-        ctx.fillStyle = (r === 0 || r === 6 || k === 0 || k === 6 || (r >= 2 && r <= 4 && k >= 2 && k <= 4)) ? "#05070E" : "#FFFFFF";
-        ctx.fillRect((c0 + k) * cell, (r0 + r) * cell, cell, cell);
+  // Build exact NPCI UPI payment URI encoding MERCHANT UPI ID + exact amount (.00)
+  function buildUpiUri(amount, noteCode) {
+    const amt = Number(amount || 29).toFixed(2);
+    const tn = String(noteCode || `KU${Math.round(Number(amount || 29))}`).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 18);
+    return `upi://pay?pa=${MERCHANT.upiId}&pn=${encodeURIComponent(MERCHANT.name)}&am=${amt}&cu=${MERCHANT.currency}&tn=${tn}`;
+  }
+
+  // REAL, 100% OFFLINE ISO/IEC 18004 QR GENERATOR (Byte mode, EC Level L, versions 1–6, up to 134 bytes)
+  // Generates a genuine scannable QR code for GPay / PhonePe / Paytm / BHIM with zero external API calls.
+  function createQRMatrix(text) {
+    const utf8 = Array.from(new TextEncoder().encode(String(text || "")));
+    const SPECS = [
+      [1, 26, 7, 19, []],
+      [2, 44, 10, 34, [6, 18]],
+      [3, 70, 15, 55, [6, 22]],
+      [4, 100, 20, 80, [6, 26]],
+      [5, 134, 26, 108, [6, 30]],
+      [6, 172, 18, 136, [6, 34]]
+    ];
+    const needBytes = Math.ceil((12 + utf8.length * 8) / 8);
+    const spec = SPECS.find((s) => s[3] >= needBytes);
+    if (!spec) throw new Error("UPI URI exceeds offline QR limit (134 bytes).");
+    const ver = spec[0], ecCW = spec[2], dataCW = spec[3], align = spec[4];
+    const size = 17 + ver * 4;
+
+    const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+    let x = 1;
+    for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+    const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+    const rsGenPoly = (deg) => {
+      let p = [1];
+      for (let i = 0; i < deg; i++) {
+        const next = new Array(p.length + 1).fill(0);
+        for (let j = 0; j < p.length; j++) { next[j] ^= p[j]; next[j + 1] ^= gfMul(p[j], EXP[i]); }
+        p = next;
+      }
+      return p;
+    };
+    const rsEncode = (data, nsym) => {
+      const gen = rsGenPoly(nsym);
+      const out = new Uint8Array(data.length + nsym);
+      out.set(data, 0);
+      for (let i = 0; i < data.length; i++) {
+        const coef = out[i];
+        if (coef !== 0) for (let j = 0; j < gen.length; j++) out[i + j] ^= gfMul(gen[j], coef);
+      }
+      return out.slice(data.length);
+    };
+
+    const bits = [];
+    const pushBits = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+    pushBits(4, 4); // Byte mode indicator
+    pushBits(utf8.length, 8);
+    utf8.forEach((b) => pushBits(b, 8));
+    pushBits(0, Math.min(4, dataCW * 8 - bits.length));
+    while (bits.length % 8 !== 0) bits.push(0);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+      data.push(b);
+    }
+    const pads = [0xEC, 0x11];
+    for (let p = 0; data.length < dataCW; p++) data.push(pads[p & 1]);
+
+    let finalBytes = [];
+    if (ver === 6) {
+      const b1 = data.slice(0, 68), b2 = data.slice(68, 136);
+      const e1 = rsEncode(b1, ecCW), e2 = rsEncode(b2, ecCW);
+      for (let i = 0; i < 68; i++) finalBytes.push(b1[i], b2[i]);
+      for (let i = 0; i < ecCW; i++) finalBytes.push(e1[i], e2[i]);
+    } else {
+      finalBytes = data.concat(Array.from(rsEncode(data, ecCW)));
+    }
+
+    const mat = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+    const isFree = (r, c) => mat[r][c] === -1;
+    const placeFinder = (r0, c0) => {
+      for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+        const rr = r0 + r, cc = c0 + c;
+        if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+        if (r === -1 || r === 7 || c === -1 || c === 7) mat[rr][cc] = 0;
+        else if (r === 0 || r === 6 || c === 0 || c === 6) mat[rr][cc] = 1;
+        else if (r >= 2 && r <= 4 && c >= 2 && c <= 4) mat[rr][cc] = 1;
+        else mat[rr][cc] = 0;
       }
     };
-    finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
-    let seed = hashStr(text);
-    ctx.fillStyle = "#05070E";
-    for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) {
-      if ((r < 8 && k < 8) || (r < 8 && k >= N - 8) || (r >= N - 8 && k < 8)) continue;
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      if ((seed >>> 24) & 1) ctx.fillRect(k * cell, r * cell, cell, cell);
+    placeFinder(0, 0); placeFinder(0, size - 7); placeFinder(size - 7, 0);
+    if (align.length) {
+      align.forEach((r0) => align.forEach((c0) => {
+        if (!isFree(r0, c0)) return;
+        for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+          mat[r0 + dr][c0 + dc] = Math.max(Math.abs(dr), Math.abs(dc)) !== 1 ? 1 : 0;
+        }
+      }));
+    }
+    for (let i = 8; i < size - 8; i++) {
+      if (isFree(6, i)) mat[6][i] = (i % 2 === 0) ? 1 : 0;
+      if (isFree(i, 6)) mat[i][6] = (i % 2 === 0) ? 1 : 0;
+    }
+    mat[size - 8][8] = 1;
+    for (let i = 0; i < 9; i++) { if (isFree(8, i)) mat[8][i] = 0; if (isFree(i, 8)) mat[i][8] = 0; }
+    for (let i = 0; i < 8; i++) { if (isFree(8, size - 1 - i)) mat[8][size - 1 - i] = 0; if (isFree(size - 1 - i, 8)) mat[size - 1 - i][8] = 0; }
+
+    const bitStream = [];
+    finalBytes.forEach((b) => { for (let i = 7; i >= 0; i--) bitStream.push((b >> i) & 1); });
+    let bi = 0, dir = -1;
+    for (let c = size - 1; c > 0; c -= 2) {
+      if (c === 6) c--;
+      for (let k = 0; k < size; k++) {
+        const r = dir === -1 ? (size - 1 - k) : k;
+        for (let dc = 0; dc < 2; dc++) {
+          const cc = c - dc;
+          if (mat[r][cc] === -1) {
+            const bit = bi < bitStream.length ? bitStream[bi++] : 0;
+            mat[r][cc] = (bit ^ ((r + cc) % 2 === 0 ? 1 : 0));
+          }
+        }
+      }
+      dir = -dir;
+    }
+    // Format info for EC Level L (01) + Mask 0 (000) -> 0x77C4
+    const fmt = 0x77C4;
+    for (let i = 0; i < 15; i++) {
+      const bit = (fmt >> i) & 1;
+      if (i < 6) mat[i][8] = bit; else if (i < 8) mat[i + 1][8] = bit; else mat[size - 15 + i][8] = bit;
+      if (i < 8) mat[8][size - 1 - i] = bit; else if (i < 9) mat[8][15 - i] = bit; else mat[8][14 - i] = bit;
+    }
+    return { size, version: ver, matrix: mat };
+  }
+
+  function renderRealQRCanvas(upiUri, pxSize) {
+    const qr = createQRMatrix(upiUri);
+    const quiet = 4;
+    const totalMods = qr.size + quiet * 2;
+    const cell = Math.max(4, Math.floor((pxSize || 240) / totalMods));
+    const dim = cell * totalMods;
+    const c = document.createElement("canvas");
+    c.width = dim;
+    c.height = dim;
+    c.setAttribute("data-upi-uri", upiUri);
+    c.setAttribute("data-qr-version", String(qr.version));
+    c.setAttribute("aria-label", "Scannable UPI QR Code for " + MERCHANT.upiId);
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, dim, dim);
+    ctx.fillStyle = "#000000";
+    for (let r = 0; r < qr.size; r++) {
+      for (let k = 0; k < qr.size; k++) {
+        if (qr.matrix[r][k] === 1) ctx.fillRect((k + quiet) * cell, (r + quiet) * cell, cell, cell);
+      }
     }
     return c;
   }
@@ -206,8 +349,19 @@
   }
 
   function triggerGoogleSignIn() {
+    try { sessionStorage.setItem("ku_return_after_google", window.location.pathname + window.location.hash); } catch (_) {}
+    const auth = getAuthState();
+    if (auth.isGoogle) {
+      toast("Already signed in as " + auth.email);
+      return;
+    }
+    // On main site, open the entry screen Google Sign-In directly without clearing return target
     const switchBtn = document.getElementById("prof-switch-gmail-btn");
-    if (switchBtn) { switchBtn.click(); return; }
+    const entryScreen = document.getElementById("entry-screen");
+    if (switchBtn && entryScreen) {
+      switchBtn.click();
+      return;
+    }
     window.location.href = "/?signin=google";
   }
 
@@ -215,6 +369,7 @@
   function openGoogleGateModal(plan) {
     const col = plan.badgeColor || "#00E5FF";
     const { modal, close } = makeModal(col, false);
+    const subLabel = plan.singleSlug ? `₹${plan.price} One-Time · Single Tool` : `₹${plan.price} One-Time · ${plan.limit.toLocaleString("en-IN")} Tools`;
     modal.append(
       el("div", { class: "pv-m-head" }, [
         el("div", {}, [
@@ -226,8 +381,8 @@
       el("p", { style: "margin:0 0 14px;color:#E2E8F0;font-size:0.9rem;line-height:1.55;", text: "Sign in with Google first to unlock this plan and attach the badge permanently to your profile." }),
       el("div", { style: "padding:14px;border-radius:14px;background:#05070E;border:1px solid " + col + "55;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;" }, [
         el("div", {}, [
-          el("div", { style: "font-size:0.72rem;color:#94A3B8;font-weight:700;", text: "LIVE BADGE PREVIEW" }),
-          el("div", { style: "font-size:0.95rem;color:#FFFFFF;font-weight:800;margin-top:2px;", text: `₹${plan.price}/mo · ${plan.limit.toLocaleString("en-IN")} Tools` })
+          el("div", { style: "font-size:0.72rem;color:#94A3B8;font-weight:700;", text: "ONE-TIME UNLOCK PREVIEW (NO MONTHLY FEE)" }),
+          el("div", { style: "font-size:0.95rem;color:#FFFFFF;font-weight:800;margin-top:2px;", text: subLabel })
         ]),
         makeBadgeEl(plan)
       ]),
@@ -235,7 +390,7 @@
         el("button", { type: "button", class: "pv-btn", style: `--pv-pc:${col};flex:1;min-width:200px;`, text: "Sign in with Google to Continue", onclick: () => { close(); triggerGoogleSignIn(); } }),
         el("button", { type: "button", class: "pv-btn-ghost", text: "Close", onclick: close })
       ]),
-      el("p", { class: "pv-note", text: "Guest and skipped sessions are strictly blocked from UPI checkout, UTR submission, and Pro Vault activation." })
+      el("p", { class: "pv-note", text: "Guest and skipped sessions cannot access UPI QR checkout. Once signed in with Google, you will land right back here." })
     );
   }
 
@@ -278,20 +433,20 @@
     );
   }
 
-  // Direct UPI Checkout (7839363405@ptyes) + Mandatory 12-Digit UTR Gate
+  // Direct UPI Checkout (7839363405@ptyes) + Real Scannable Offline QR + Mandatory 12-Digit UTR Gate
   function openUpiCheckoutModal(plan, seeds, onActivated) {
     const auth = getAuthState();
     if (!auth.isGoogle) return openGoogleGateModal(plan);
 
     const col = plan.badgeColor || "#00E5FF";
-    const upiUri = `upi://pay?pa=${MERCHANT.upiId}&pn=${encodeURIComponent(MERCHANT.name)}&am=${plan.price}&cu=${MERCHANT.currency}&tn=KU-${plan.code}`;
-    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=4&data=${encodeURIComponent(upiUri)}`;
+    const exactAmt = Number(plan.price).toFixed(2);
+    const noteCode = plan.singleSlug ? "KU-T29" : ("KU-" + String(plan.code || "PRO"));
+    const upiUri = buildUpiUri(plan.price, noteCode);
     const { modal, close } = makeModal(col, false);
 
     const qrFrame = el("div", { class: "pv-qr-frame" });
-    const qrImg = el("img", { src: qrUrl, alt: `UPI QR for ₹${plan.price}` });
-    qrImg.onerror = () => { qrFrame.innerHTML = ""; qrFrame.appendChild(buildFallbackQRCanvas(upiUri)); };
-    qrFrame.appendChild(qrImg);
+    const qrCanvas = renderRealQRCanvas(upiUri, 240);
+    qrFrame.appendChild(qrCanvas);
 
     const utrIn = el("input", {
       type: "text",
@@ -308,7 +463,7 @@
       class: "pv-btn",
       id: "pv-utr-verify-btn",
       style: `--pv-pc:${col};width:100%;margin-top:8px;`,
-      text: "Verify & Activate Plan",
+      text: plan.singleSlug ? `Verify UTR & Unlock Tool (₹${plan.price})` : `Verify UTR & Unlock (₹${plan.price} One-Time)`,
       disabled: "disabled"
     });
 
@@ -326,20 +481,28 @@
       const used = getUsedUtrs();
       if (used.includes(utr)) { errEl.textContent = "Duplicate UTR rejected — this reference number was already submitted on this device."; return; }
 
-      // Record UTR & receipt tied to verified Google email.
-      // Server-side reconciliation against merchant UPI ledger (7839363405@ptyes) is recommended in production.
       used.push(utr);
       writeJSON(USED_UTRS_KEY, used);
+
+      if (plan.singleSlug) {
+        const list = getSingleTools();
+        list.unshift({ email: auth.email, slug: plan.singleSlug, name: plan.name, amount: plan.price, utr, timestamp: new Date().toISOString() });
+        writeJSON(SINGLE_TOOLS_KEY, list);
+      }
+
       const receipt = {
         email: auth.email,
-        planId: plan.id,
+        planId: plan.singleSlug ? "single-tool" : plan.id,
         plan: plan.name,
+        singleSlug: plan.singleSlug || "",
         amount: plan.price,
-        limit: plan.limit,
+        billingType: "ONE-TIME (NO MONTHLY FEE)",
+        limit: plan.singleSlug ? 1 : plan.limit,
         badgeColor: plan.badgeColor,
         badgeLabel: plan.badgeLabel,
         icon: plan.icon,
         upiId: MERCHANT.upiId,
+        upiUri,
         utr,
         timestamp: new Date().toISOString(),
         status: "ACTIVATED (PENDING LEDGER AUDIT)"
@@ -350,12 +513,11 @@
       syncGlobalProfileBadges(seeds);
       if (typeof onActivated === "function") onActivated(receipt);
 
-      // Show clean Success Receipt Card
       modal.innerHTML = "";
       modal.append(
         el("div", { class: "pv-m-head" }, [
           el("div", {}, [
-            el("span", { class: "pv-open-tag", text: "Plan Activated" }),
+            el("span", { class: "pv-open-tag", text: "One-Time Unlock Activated" }),
             el("h3", { style: "margin-top:6px;", text: plan.name + " Unlocked!" })
           ]),
           el("button", { type: "button", class: "pv-icon-btn pv-x-btn", "aria-label": "Close receipt", onclick: close }, [svg("close", 16)])
@@ -363,27 +525,41 @@
         el("div", { style: "display:flex;justify-content:center;margin-bottom:12px;" }, [makeBadgeEl(plan)]),
         el("div", { class: "pv-receipt", id: "pv-receipt-card" }, [
           el("div", { class: "pv-receipt-row" }, [el("span", { text: "Account" }), el("strong", { text: receipt.email })]),
-          el("div", { class: "pv-receipt-row" }, [el("span", { text: "Plan" }), el("strong", { text: receipt.plan })]),
-          el("div", { class: "pv-receipt-row" }, [el("span", { text: "Amount Paid" }), el("strong", { text: "₹" + receipt.amount + " / mo" })]),
+          el("div", { class: "pv-receipt-row" }, [el("span", { text: plan.singleSlug ? "Unlocked Tool" : "Bundle" }), el("strong", { text: receipt.plan })]),
+          el("div", { class: "pv-receipt-row" }, [el("span", { text: "Amount Paid" }), el("strong", { text: `₹${exactAmt} (One-Time)` })]),
           el("div", { class: "pv-receipt-row" }, [el("span", { text: "UPI ID" }), el("strong", { text: receipt.upiId })]),
           el("div", { class: "pv-receipt-row" }, [el("span", { text: "12-Digit UTR" }), el("strong", { text: receipt.utr })]),
-          el("div", { class: "pv-receipt-row" }, [el("span", { text: "Tools Unlocked" }), el("strong", { text: receipt.limit.toLocaleString("en-IN") + " Pro Tools" })]),
+          el("div", { class: "pv-receipt-row" }, [el("span", { text: "Unlocked" }), el("strong", { text: plan.singleSlug ? "1 Pro Tool (Permanent)" : `${receipt.limit.toLocaleString("en-IN")} Pro Tools` })]),
           el("div", { class: "pv-receipt-row", style: "border:none;" }, [el("span", { text: "Status" }), el("strong", { style: "color:#00E676;", text: receipt.status })])
         ]),
-        el("p", { class: "pv-note", text: "Your glowing badge is now attached to your profile & header. Keep this UTR for merchant ledger verification." }),
+        el("p", { class: "pv-note", text: "One-time payment — zero monthly renewals. Keep this UTR for merchant UPI ledger verification." }),
         el("div", { style: "display:flex;gap:8px;justify-content:flex-end;margin-top:12px;" }, [
           el("button", { type: "button", class: "pv-btn-ghost", text: "Copy Receipt", onclick: () => copy(JSON.stringify(receipt, null, 2), "Receipt copied!") }),
-          el("button", { type: "button", class: "pv-btn", style: `--pv-pc:${col};`, text: "Explore Unlocked Tools", onclick: close })
+          el("button", { type: "button", class: "pv-btn", style: `--pv-pc:${col};`, text: plan.singleSlug ? "Open Tool Now" : "Explore Unlocked Tools", onclick: close })
         ])
       );
-      toast(`${plan.name} activated for ${auth.email}!`);
+      toast(`${plan.name} unlocked for ${auth.email}!`);
     });
+
+    const downloadQr = () => {
+      try {
+        const a = document.createElement("a");
+        a.href = qrCanvas.toDataURL("image/png");
+        a.download = `khatu-upi-${exactAmt}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        toast("UPI QR downloaded!");
+      } catch (_) {
+        toast("Could not download QR image.");
+      }
+    };
 
     modal.append(
       el("div", { class: "pv-m-head" }, [
         el("div", {}, [
-          el("span", { class: "pv-open-tag", text: "Verified Google Account" }),
-          el("h3", { style: "margin-top:6px;", text: `UPI Checkout — ${plan.name} (₹${plan.price})` })
+          el("span", { class: "pv-open-tag", text: "Verified Google Account · One-Time Payment" }),
+          el("h3", { style: "margin-top:6px;", text: `Scan & Pay ₹${exactAmt} — ${plan.name}` })
         ]),
         el("div", { class: "pv-m-actions" }, [
           el("button", { type: "button", class: "pv-icon-btn", title: "Where to find 12-digit UTR", "aria-label": "UTR Help", onclick: () => showUtrInfoModal(col) }, [svg("info", 15)]),
@@ -395,11 +571,14 @@
         makeBadgeEl(plan)
       ]),
       el("div", { class: "pv-qr-wrap" }, [
+        el("div", { class: "pv-qr-amt-pill", text: `EXACT AMOUNT LOCKED: ₹${exactAmt} (ONE-TIME)` }),
         qrFrame,
-        el("div", { style: "font-weight:800;font-size:0.86rem;color:#FFFFFF;", text: `${MERCHANT.name} · ${MERCHANT.upiId}` }),
+        el("div", { style: "font-weight:800;font-size:0.88rem;color:#FFFFFF;", text: `${MERCHANT.name} · ${MERCHANT.upiId}` }),
+        el("div", { class: "pv-qr-uri-hint", text: `UPI QR encodes: ${MERCHANT.upiId} · ₹${exactAmt} INR · No Monthly Fee` }),
         el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;justify-content:center;" }, [
           el("button", { type: "button", class: "pv-btn-ghost", text: "Copy UPI ID", onclick: () => copy(MERCHANT.upiId, "UPI ID copied: " + MERCHANT.upiId) }),
-          el("a", { href: upiUri, class: "pv-btn", style: `--pv-pc:${col};`, text: "Pay via UPI App" })
+          el("button", { type: "button", class: "pv-btn-ghost", text: "Download QR", onclick: downloadQr }),
+          el("a", { href: upiUri, class: "pv-btn", style: `--pv-pc:${col};`, text: `Pay ₹${exactAmt} via UPI App` })
         ])
       ]),
       el("div", { class: "pv-ws-field" }, [
@@ -408,7 +587,7 @@
       ]),
       errEl,
       verifyBtn,
-      el("p", { class: "pv-note", text: "After paying ₹" + plan.price + " to 7839363405@ptyes, paste your 12-digit UTR above. Duplicate UTRs are automatically blocked. Receipts are kept for merchant UPI ledger reconciliation." })
+      el("p", { class: "pv-note", text: `Scan with GPay, PhonePe, Paytm, or BHIM — the QR is locked to ₹${exactAmt} for ${MERCHANT.upiId}. After paying, enter your 12-digit UTR above. One-time payment, zero monthly fee.` })
     );
   }
 
@@ -602,15 +781,15 @@
         grid.appendChild(el("article", { class: "pv-plan" + (isCur ? " pv-plan-active" : ""), style: `--pv-pc:${p.badgeColor};` }, [
           flagTxt ? el("span", { class: "pv-plan-flag", text: flagTxt }) : null,
           el("h3", { text: p.name }),
-          el("div", { class: "pv-plan-price" }, ["₹" + p.price, el("small", { text: " / mo" })]),
-          el("div", { class: "pv-plan-limit", text: `Unlocks ${p.limit.toLocaleString("en-IN")} Pro Tools` }),
+          el("div", { class: "pv-plan-price" }, ["₹" + p.price, el("small", { text: " one-time" })]),
+          el("div", { class: "pv-plan-limit", text: `Unlocks ${p.limit.toLocaleString("en-IN")} Pro Tools (No Monthly Fee)` }),
           el("div", {}, [makeBadgeEl(p)]),
           el("ul", {}, p.perks.map((pk) => el("li", { text: pk }))),
           el("button", {
             type: "button",
             class: "pv-btn",
             style: `--pv-pc:${p.badgeColor};width:100%;`,
-            text: isCur ? "Active Plan" : "Subscribe · ₹" + p.price,
+            text: isCur ? "Active Bundle" : `Pay ₹${p.price} (QR · One-Time)`,
             onclick: () => {
               const auth = getAuthState();
               if (!auth.isGoogle) return openGoogleGateModal(p);
@@ -619,14 +798,14 @@
           })
         ]));
       });
-      viewPlans.append(grid, el("p", { class: "pv-note", style: "text-align:center;", text: `Direct UPI Checkout: ${MERCHANT.upiId} (${MERCHANT.name}) · Mandatory 12-digit UTR verification · Strictly Google Sign-In accounts only.` }));
+      viewPlans.append(grid, el("p", { class: "pv-note", style: "text-align:center;", text: `Direct Scannable UPI QR: ${MERCHANT.upiId} (${MERCHANT.name}) · One-time payment (₹29 single tool or one-time bundles, NO monthly fee) · Google Sign-In accounts only.` }));
     };
 
     const renderReceipts = () => {
       viewReceipts.innerHTML = "";
       const recs = getReceipts();
       if (!recs.length) {
-        viewReceipts.appendChild(el("div", { class: "pv-ws-panel", text: "No subscription receipts recorded on this device yet." }));
+        viewReceipts.appendChild(el("div", { class: "pv-ws-panel", text: "No one-time unlock receipts recorded on this device yet." }));
         return;
       }
       recs.forEach((r) => {
@@ -701,11 +880,24 @@
     };
 
     const openTool = (e, d, m, f, flatIdx, col) => {
+      const slug = `#/p/${e.id}--${d.id}--${m.id}--${f.id}`;
       const lim = getUserLimit(seeds);
-      const reqPlan = requiredPlanForIdx(flatIdx);
       const auth = getAuthState();
-      if (!auth.isGoogle) return openGoogleGateModal(reqPlan);
-      if (flatIdx >= lim) return openUpiCheckoutModal(reqPlan, seeds, () => { refreshStatus(); renderPlans(); renderReceipts(); renderGrid(true); });
+      const singleToolOffer = {
+        id: "single-tool",
+        code: "T29",
+        singleSlug: slug,
+        name: `${e.name} (${d.name})`,
+        price: 29,
+        limit: 1,
+        badgeColor: col || "#00E5FF",
+        badgeLabel: "Single Tool · ₹29",
+        icon: "bolt"
+      };
+      if (!auth.isGoogle) return openGoogleGateModal(singleToolOffer);
+      if (flatIdx >= lim && !isSingleToolUnlocked(slug)) {
+        return openUpiCheckoutModal(singleToolOffer, seeds, () => { refreshStatus(); renderPlans(); renderReceipts(); renderGrid(true); });
+      }
 
       let wsClean = null;
       const { modal, close } = makeModal(col, true, () => { if (typeof wsClean === "function") wsClean(); });
@@ -746,23 +938,22 @@
       for (let i = cursor; i < end; i++) {
         const t = tupleAt(current, i); if (!t) break;
         const [e, d, m, f, flatIdx] = t;
-        const unlocked = flatIdx < lim;
-        const reqPlan = requiredPlanForIdx(flatIdx);
-        const col = catMap[e.cat]?.color || "#00E5FF";
         const slug = `#/p/${e.id}--${d.id}--${m.id}--${f.id}`;
+        const unlocked = flatIdx < lim || isSingleToolUnlocked(slug);
+        const col = catMap[e.cat]?.color || "#00E5FF";
         const titleTxt = `${e.name} — ${d.name}`;
         frag.appendChild(el("article", { class: "pv-card" + (unlocked ? "" : " locked"), style: `--pv-pc:${col};` }, [
           el("div", { class: "pv-c-top" }, [
             el("span", { class: "pv-c-cat", text: catMap[e.cat]?.name || "Pro" }),
             el("div", { style: "display:inline-flex;gap:5px;align-items:center;" }, [
-              el("span", { class: unlocked ? "pv-open-tag" : "pv-lock-tag", text: unlocked ? "OPEN" : `₹${reqPlan.price}` }),
+              el("span", { class: unlocked ? "pv-open-tag" : "pv-lock-tag", text: unlocked ? "OPEN" : "₹29 Once" }),
               el("button", { type: "button", class: "pv-icon-btn", style: "width:24px;height:24px;", "aria-label": "Info for " + titleTxt, onclick: () => showToolInfoModal(titleTxt, e.desc, catMap[e.cat]?.name || "Pro", d.name, m.name, f.name, col, () => openTool(e, d, m, f, flatIdx, col)) }, [svg("info", 13)])
             ])
           ]),
           el("h4", { class: "pv-c-title", text: titleTxt }),
           el("p", { class: "pv-c-desc", text: `${e.desc} · ${m.name} (${f.name})` }),
           el("div", { class: "pv-c-foot" }, [
-            el("button", { type: "button", class: "pv-btn", style: `--pv-pc:${unlocked ? col : reqPlan.badgeColor};padding:6px 12px;font-size:0.75rem;`, text: unlocked ? "Open Pro Tool" : "Unlock", onclick: () => openTool(e, d, m, f, flatIdx, col) }),
+            el("button", { type: "button", class: "pv-btn", style: `--pv-pc:${unlocked ? col : "#FFD700"};padding:6px 12px;font-size:0.75rem;`, text: unlocked ? "Open Pro Tool" : "Unlock · ₹29", onclick: () => openTool(e, d, m, f, flatIdx, col) }),
             el("button", { type: "button", class: "pv-btn-ghost", style: "padding:5px 9px;font-size:0.7rem;", text: pins.has(slug) ? "Pinned" : "Pin", onclick: (ev) => {
               const list = getPins();
               const k = list.indexOf(slug);
@@ -775,7 +966,7 @@
       }
       gridEl.appendChild(frag);
       cursor = end;
-      countSpan.textContent = `Showing ${cursor} of ${current.total.toLocaleString("en-IN")} Pro tools (${lim.toLocaleString("en-IN")} unlocked on your account)`;
+      countSpan.textContent = `Showing ${cursor} of ${current.total.toLocaleString("en-IN")} Pro tools (${lim.toLocaleString("en-IN")} bundle unlocked · ₹29 one-time per single tool)`;
       moreWrap.classList.toggle("pv-hidden", cursor >= current.total);
     };
 
@@ -785,7 +976,7 @@
     modeSel.addEventListener("change", () => { activeMode = modeSel.value; renderGrid(true); });
     moreBtn.addEventListener("click", () => renderGrid(false));
 
-    metaRow.append(countSpan, el("span", { class: "pv-open-tag", text: "Virtualized · Max 24 Cards" }));
+    metaRow.append(countSpan, el("span", { class: "pv-open-tag", text: "One-Time QR · No Monthly Fee" }));
     viewVault.append(el("div", { class: "pv-toolbar" }, [searchIn, domSel, modeSel]), catWrap, metaRow, gridEl, moreWrap);
 
     const switchTab = (tab) => {
@@ -796,13 +987,13 @@
       viewReceipts.classList.toggle("pv-hidden", tab !== "receipts");
     };
 
-    [["plans", "5-Tier Pricing (₹29–₹299)"], ["vault", `Pro Vault (${total.toLocaleString("en-IN")}+)`], ["receipts", "My Receipts"]].forEach(([id, lbl]) => {
+    [["plans", "One-Time Bundles (₹29–₹299)"], ["vault", `Pro Vault (${total.toLocaleString("en-IN")}+ · ₹29/Tool)`], ["receipts", "My Receipts"]].forEach(([id, lbl]) => {
       tabRow.appendChild(el("button", { type: "button", class: "pv-tab", "data-tab": id, text: lbl, onclick: () => switchTab(id) }));
     });
 
     const header = el("div", { style: "text-align:center;margin-bottom:10px;" }, [
       el("h2", { class: "pv-h", text: "Pro Future Vault — 1,000,000+ (10 Lakh) Tools" }),
-      el("p", { class: "pv-note", text: "50 Next-Gen Engines × 50 Deep-Tech Domains × 20 Autonomous Modes × 20 Formats · Isolated from the 3 Crore+ free tools." })
+      el("p", { class: "pv-note", text: "One-Time Payment Only (No Monthly Fee): ₹29 per single tool or one-time bundle packs · Scannable UPI QR for 7839363405@ptyes." })
     ]);
 
     rootEl.append(header, statusBar, tabRow, viewPlans, viewVault, viewReceipts);
@@ -812,6 +1003,9 @@
     renderReceipts();
     renderGrid(true);
     switchTab(compactMode ? "plans" : "vault");
+
+    // Expose live refresh so /api/auth/me sync updates status bar immediately without re-login prompt
+    rootEl._pvRefreshAll = () => { refreshStatus(); renderPlans(); renderReceipts(); renderGrid(true); };
   }
 
   async function init() {
@@ -824,6 +1018,8 @@
     window.KUProVault = {
       MERCHANT,
       getAuthState,
+      buildUpiUri,
+      createQRMatrix,
       getActiveReceipt: () => getActiveReceiptForUser(seeds),
       syncBadges: () => syncGlobalProfileBadges(seeds),
       openGoogleGate: (planId) => openGoogleGateModal((seeds.plans || []).find((p) => p.id === planId) || seeds.plans[0]),
@@ -840,7 +1036,29 @@
     if (profAnchor) mountVaultUI(profAnchor, seeds, true);
 
     // Refresh badges if user logs in / switches Gmail dynamically
-    window.addEventListener("storage", () => syncGlobalProfileBadges(seeds));
+    const refreshAllMounts = () => {
+      syncGlobalProfileBadges(seeds);
+      if (standalone && typeof standalone._pvRefreshAll === "function") standalone._pvRefreshAll();
+      if (profAnchor && typeof profAnchor._pvRefreshAll === "function") profAnchor._pvRefreshAll();
+    };
+    window.addEventListener("storage", refreshAllMounts);
+
+    // Silent server session check if localStorage doesn't yet show Google Sign-In
+    const curAuth = getAuthState();
+    let loggedOut = false;
+    try { loggedOut = localStorage.getItem(LOGOUT_KEY) === "1"; } catch (_) {}
+    if (!curAuth.isGoogle && !loggedOut && /^https?:$/i.test(window.location.protocol)) {
+      const meUrl = typeof window.kuApiUrl === "function" ? window.kuApiUrl("/api/auth/me") : "/api/auth/me";
+      fetch(meUrl, { credentials: "include" })
+        .then((res) => res.ok ? res.json() : null)
+        .then((d) => {
+          if (d && d.authenticated && d.user && d.user.email) {
+            serverGoogleUser = d.user;
+            refreshAllMounts();
+          }
+        })
+        .catch(() => {});
+    }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });

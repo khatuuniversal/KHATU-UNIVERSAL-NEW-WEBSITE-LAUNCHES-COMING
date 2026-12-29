@@ -763,8 +763,8 @@ def test_v19_pro_future_vault_1m_upi_utr_google_gate():
     # 4. Verify Profile Dashboard mount on main site
     home = client.get("/").text
     assert 'id="ku-prof-pro-vault-mount"' in home
-    assert "/core/proFutureVault.js?v=1" in home
-    assert "/static/css/pro-vault.css?v=1" in home
+    assert "/core/proFutureVault.js?v=2" in home
+    assert "/static/css/pro-vault.css?v=2" in home
 
     # 5. Security & hygiene checks
     pfv = Path("core/proFutureVault.js").read_text(encoding="utf-8")
@@ -830,5 +830,41 @@ def test_v20_10l_visible_search_and_ai_support():
     assert emoji_re.findall(embed) == []
     assert emoji_re.findall(kus) == []
     assert emoji_re.findall(Path("static/js/27-ku-agent-guard-and-support-js.js").read_text(encoding="utf-8")) == []
+
+
+def test_v21_auth_fix_real_upi_qr_and_onetime_pricing():
+    from pathlib import Path
+
+    pfv = Path("core/proFutureVault.js").read_text(encoding="utf-8")
+    c3 = Path("static/js/03-chunk.js").read_text(encoding="utf-8")
+    pro_html = client.get("/pro/").text
+
+    # 1. Nested Google profile read fix + /api/auth/me fallback + ?signin=google redirect
+    assert "nested.email || p.email" in pfv
+    assert "serverGoogleUser" in pfv
+    assert "ku_return_after_google" in pfv
+    assert "ku_return_after_google" in c3
+    assert 'get("signin") === "google"' in c3
+
+    # 2. Real offline ISO/IEC 18004 QR encoder (NO external flaky api.qrserver.com or fake hash fallback!)
+    assert "createQRMatrix" in pfv
+    assert "renderRealQRCanvas" in pfv
+    assert "0x77C4" in pfv
+    assert "api.qrserver.com" not in pfv
+    assert "buildFallbackQRCanvas" not in pfv
+    assert "buildUpiUri" in pfv
+    assert ".toFixed(2)" in pfv
+    assert "7839363405@ptyes" in pfv
+
+    # 3. One-time payment (NO /mo or Subscribe wording on Pro Vault checkout/cards) + ₹29 single-tool unlock
+    assert '" / mo"' not in pfv
+    assert "Subscribe · ₹" not in pfv
+    assert "Unlock · ₹29" in pfv
+    assert "ku_pro_single_tools_v1" in pfv
+    assert "ONE-TIME PAYMENT (NO MONTHLY FEE)" in pro_html
+    assert "₹29 per single tool" in pro_html
+    assert "proFutureVault.js?v=2" in pro_html
+    assert "pro-vault.css?v=2" in pro_html
+
 
 
