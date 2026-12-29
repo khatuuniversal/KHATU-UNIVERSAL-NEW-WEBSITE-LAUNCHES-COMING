@@ -966,32 +966,73 @@ def test_v25_pro_maintenance_jan2_countdown():
 
 def test_v26_intense_software_hub_3m_gemini_activation():
     import re
-    from pathlib import Path
 
     emoji_re = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]")
 
-    # 1. Static files served cleanly
+    # 1. Static files & clean extensionless /software routes served properly
     r_js = client.get("/core/softwareHub.js")
     r_css = client.get("/static/css/software-hub.css")
+    r_sw_root = client.get("/software")
+    r_sw_slug = client.get("/software/ai-video-studio-lite")
+    r_sw_html = client.get("/software/ai-video-studio-lite.html")
     assert r_js.status_code == 200
     assert r_css.status_code == 200
+    assert r_sw_root.status_code == 200
+    assert r_sw_slug.status_code == 200
+    assert r_sw_html.status_code == 404
 
-    # 2. Mounted inside Services and Profile on main site
+    # 2. Mounted inside Services and Profile on main site with direct button (no hash redirect)
     home = client.get("/").text
     assert 'id="ku-software-hub-mount"' in home
     assert 'id="ku-prof-software-vault-mount"' in home
-    assert "/core/softwareHub.js?v=1" in home
-    assert "/static/css/software-hub.css?v=3" in home
+    assert 'data-open-software-hub' in home
+    assert 'href="#ku-software-hub-mount"' not in home
+    assert "/core/softwareHub.js?v=3" in home
+    assert "/static/css/software-hub.css?v=5" in home
+    assert "/static/js/03-chunk.js?v=14" in home
 
-    # 3. Exact 3,000,000 (30 Lakh) math from existing seeds (100 x 100 x 60 x 5)
+    # 3. Vercel rewrites expose clean /software and /software/:slug routes
+    import json
+    from pathlib import Path
+    vc = json.loads(Path("vercel.json").read_text(encoding="utf-8"))
+    sources = [r["source"] for r in vc.get("rewrites", [])]
+    assert "/software" in sources
+    assert "/software/:slug" in sources
+
+    # 4. Login redirect glitch fix in router (03-chunk.js)
+    c3 = client.get("/static/js/03-chunk.js").text
+    assert "window.openSoftwareHub" in c3
+    assert "ku-software-hub-mount" in c3
+    assert "data-open-software-hub" in c3
+
+    # 5. Existing 3 Crore+ matrix seeds remain intact (nothing deleted!)
     engines = client.get("/data/seeds/engines.json").json()["engines"]
     domains = client.get("/data/seeds/domains.json").json()
     niches = client.get("/data/seeds/niches.json").json()
     assert len(engines) * len(domains) * len(niches) * 5 == 3_000_000
 
-    # 4. Exact required copy, Gemini API placeholder, Activation Key format & Profile management
+    # 6. Zero .html references, URLs, or exports inside Software Hub module & shell
     sh = r_js.text
+    assert ".html" not in sh.lower(), "Software Hub JS must not contain .html"
+    assert ".html" not in r_sw_root.text.lower(), "/software shell must not expose .html"
+    assert "-launcher.json" in sh
+
+    # 7. Curated Top 6 flagship software packages + directory routing + Activation Key gate + Gemini API
+    for pkg in (
+        "AI Video Studio Lite",
+        "Script & Storyboard Generator",
+        "Legacy PC Booster",
+        "Document & PDF Master",
+        "Audio & Voice Studio",
+        "Code Assistant",
+    ):
+        assert pkg in sh, f"Missing curated flagship package: {pkg}"
+    assert "const FLAGSHIP_SOFTWARE = [" in sh
+    assert sh.count('slug: "') == 6
     for req in (
+        "/software/",
+        "/universe",
+        "/services",
         "Download Complete!",
         "Your Activation Key:",
         "This software is saved in your Profile. You can view your key anytime from there.",
@@ -1011,7 +1052,7 @@ def test_v26_intense_software_hub_3m_gemini_activation():
     ):
         assert req in sh, f"Missing {req}"
 
-    # 5. Security & hygiene: zero eval, zero star polygons, zero emojis, no hardcoded Gemini keys
+    # 8. Security & hygiene: zero eval, zero star polygons, zero emojis, no hardcoded Gemini keys
     assert "eval(" not in sh
     assert "12 2 15.09 8.26" not in sh
     assert "AIza" not in sh

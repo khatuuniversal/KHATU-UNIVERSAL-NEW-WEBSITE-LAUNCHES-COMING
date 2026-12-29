@@ -29,6 +29,8 @@
     }
   ],
   "rewrites": [
+    { "source": "/software", "destination": "/software/index.html" },
+    { "source": "/software/:slug", "destination": "/software/index.html" },
     { "source": "/apps/:slug", "destination": "https://khatu-universal-new-website-launches.onrender.com/apps/:slug" },
     { "source": "/(app\\.py|server\\.js|package\\.json|requirements\\.txt|render\\.yaml|\\.env\\.example|README\\.md|CNAME)", "destination": "/404" },
     { "source": "/(tests|templates)/(.*)", "destination": "/404" }

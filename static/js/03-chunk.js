@@ -229,6 +229,8 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
     };
     function goToPage(page, fromHash) {
       if (page === "process") page = "faq";
+      const scrollToSwHub = (page === "software-hub" || page === "ku-software-hub-mount");
+      if (scrollToSwHub) page = "services";
       const valid=["home","search","store","appstudio","profile","services","tools","lab","coder","runner","faq","contact"];
       const target=valid.includes(page)?page:"home"; state.page=target;
       document.title = PAGE_TITLES[target] || "KHATU UNIVERSAL OFFICIAL WEBSITE";
@@ -238,9 +240,24 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
       document.querySelectorAll("[data-go]").forEach(el=>{ if(el.classList.contains("nav-link")) el.classList.toggle("active",el.getAttribute("data-go")===target); });
       document.getElementById("mobile-drawer").classList.remove("open");
       if(!fromHash && window.location.hash!=="#"+target) history.pushState(null,"","#"+target);
-      window.scrollTo({top:0,behavior:"smooth"}); syncAccountUI();
+      if (scrollToSwHub) {
+        setTimeout(() => document.getElementById("ku-software-hub-mount")?.scrollIntoView({ behavior: "smooth", block: "start" }), 90);
+      } else {
+        window.scrollTo({top:0,behavior:"smooth"});
+      }
+      syncAccountUI();
     }
     window.goToPage = goToPage;
+    window.openSoftwareHub = function() {
+      const es = document.getElementById("entry-screen");
+      const sh = document.getElementById("app-shell");
+      if (es) es.classList.add("hidden");
+      if (sh) sh.classList.remove("hidden");
+      const fab = document.getElementById("ai-fab");
+      if (fab) fab.classList.remove("hidden");
+      goToPage("services");
+      setTimeout(() => document.getElementById("ku-software-hub-mount")?.scrollIntoView({ behavior: "smooth", block: "start" }), 90);
+    };
     window.addEventListener("hashchange", () => {
       const h = (window.location.hash || "#home").slice(1);
       goToPage(h, true);
@@ -474,6 +491,8 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
     document.getElementById("entry-skip-btn").addEventListener("click",()=>enterApp("skipped",null,false));
 
     document.querySelectorAll("[data-go]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();goToPage(el.getAttribute("data-go"));}));
+    document.querySelectorAll("[data-open-software-hub]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();if(typeof window.openSoftwareHub==="function")window.openSoftwareHub();}));
+    try{const _swH=(window.location.hash||"").replace("#","");if(!__kuForceGoogleSignIn&&(_swH==="software-hub"||_swH==="ku-software-hub-mount")&&typeof window.openSoftwareHub==="function")window.openSoftwareHub();}catch(_){}
     document.getElementById("menu-toggle").addEventListener("click",()=>document.getElementById("mobile-drawer").classList.toggle("open"));
     document.querySelectorAll(".faq-q").forEach(b=>b.addEventListener("click",()=>b.closest(".faq-item").classList.toggle("open")));
     /* Hidden recipient email (never shown in UI, headers, or preview) */
