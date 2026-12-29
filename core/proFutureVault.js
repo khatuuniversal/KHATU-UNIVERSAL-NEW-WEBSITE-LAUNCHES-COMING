@@ -605,6 +605,46 @@
       }
     };
 
+    const qs = upiUri.slice("upi://pay?".length);
+    const isAndroid = /Android/i.test(navigator.userAgent || "");
+    const UPI_APPS = [
+      { id: "gpay", name: "Google Pay", short: "G", bg: "#1A73E8", fg: "#FFFFFF", accent: "#4285F4", pkg: "com.google.android.apps.nbu.paisa.user", scheme: "tez://upi/pay?" },
+      { id: "phonepe", name: "PhonePe", short: "Pe", bg: "#5F259F", fg: "#FFFFFF", accent: "#A855F7", pkg: "com.phonepe.app", scheme: "phonepe://pay?" },
+      { id: "paytm", name: "Paytm", short: "P", bg: "#00BAF2", fg: "#05070E", accent: "#00BAF2", pkg: "net.one97.paytm", scheme: "paytmmp://pay?" },
+      { id: "bhim", name: "BHIM UPI", short: "B", bg: "#F57C00", fg: "#FFFFFF", accent: "#FB923C", pkg: "in.org.npci.upiapp", scheme: "bhim://upi/pay?" },
+      { id: "amazonpay", name: "Amazon Pay", short: "A", bg: "#FF9900", fg: "#05070E", accent: "#FBBF24", pkg: "in.amazon.mShop.android.shopping", scheme: "upi://pay?" },
+      { id: "other", name: "Other UPI App", short: "UPI", bg: "#14B8A6", fg: "#05070E", accent: "#2DD4BF", pkg: "", scheme: "upi://pay?" }
+    ];
+    const buildAppHref = (app) => {
+      if (isAndroid && app.pkg) {
+        return `intent://pay?${qs}#Intent;scheme=upi;package=${app.pkg};S.browser_fallback_url=${encodeURIComponent(upiUri)};end;`;
+      }
+      return app.scheme + qs;
+    };
+    const appsGrid = el("div", { class: "pv-apps-grid", id: "pv-upi-apps-grid" });
+    UPI_APPS.forEach((app) => {
+      const appHref = buildAppHref(app);
+      const btn = el("a", {
+        href: appHref,
+        class: "pv-app-btn",
+        style: `--app-c:${app.accent};`,
+        "data-upi-app": app.id,
+        "data-upi-id": MERCHANT.upiId,
+        "data-upi-amount": exactAmt,
+        "aria-label": `Pay ₹${exactAmt} with ${app.name}`,
+        onclick: () => {
+          toast(`Opening ${app.name} for ₹${exactAmt} -> ${MERCHANT.upiId}`);
+        }
+      }, [
+        el("span", { class: "pv-app-ico", style: `background:${app.bg};color:${app.fg};`, text: app.short }),
+        el("span", { class: "pv-app-meta" }, [
+          el("span", { text: app.name }),
+          el("small", { text: `Pay ₹${exactAmt}` })
+        ])
+      ]);
+      appsGrid.appendChild(btn);
+    });
+
     modal.append(
       el("div", { class: "pv-m-head" }, [
         el("div", {}, [
@@ -627,9 +667,15 @@
         el("div", { class: "pv-qr-uri-hint", text: `UPI QR encodes: ${MERCHANT.upiId} · ₹${exactAmt} INR · No Monthly Fee` }),
         el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;justify-content:center;" }, [
           el("button", { type: "button", class: "pv-btn-ghost", text: "Copy UPI ID", onclick: () => copy(MERCHANT.upiId, "UPI ID copied: " + MERCHANT.upiId) }),
-          el("button", { type: "button", class: "pv-btn-ghost", text: "Download QR", onclick: downloadQr }),
-          el("a", { href: upiUri, class: "pv-btn", style: `--pv-pc:${col};`, text: `Pay ₹${exactAmt} via UPI App` })
+          el("button", { type: "button", class: "pv-btn-ghost", text: "Download QR", onclick: downloadQr })
         ])
+      ]),
+      el("div", { class: "pv-apps-box", id: "pv-choose-app-box" }, [
+        el("div", { class: "pv-apps-head" }, [
+          el("strong", { text: "Choose Your Payment App" }),
+          el("span", { text: `Direct ₹${exactAmt} -> ${MERCHANT.upiId}` })
+        ]),
+        appsGrid
       ]),
       el("div", { class: "pv-ws-field" }, [
         el("label", { for: "pv-utr-input", text: "Enter 12-Digit Payment UTR / Reference Number (Mandatory)" }),
@@ -637,7 +683,7 @@
       ]),
       errEl,
       verifyBtn,
-      el("p", { class: "pv-note", text: `Scan with GPay, PhonePe, Paytm, or BHIM — the QR is locked to ₹${exactAmt} for ${MERCHANT.upiId}. After paying, enter your 12-digit UTR above. One-time payment, zero monthly fee.` })
+      el("p", { class: "pv-note", text: `Tap GPay, PhonePe, Paytm, BHIM, Amazon Pay, or scan the QR above — every option opens directly to ${MERCHANT.upiId} locked at ₹${exactAmt}. After paying, enter your 12-digit UTR above. One-time payment, zero monthly fee.` })
     );
   }
 

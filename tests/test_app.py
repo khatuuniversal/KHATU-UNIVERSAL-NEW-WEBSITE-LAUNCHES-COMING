@@ -763,8 +763,8 @@ def test_v19_pro_future_vault_1m_upi_utr_google_gate():
     # 4. Verify Profile Dashboard mount on main site
     home = client.get("/").text
     assert 'id="ku-prof-pro-vault-mount"' in home
-    assert "/core/proFutureVault.js?v=3" in home
-    assert "/static/css/pro-vault.css?v=3" in home
+    assert "/core/proFutureVault.js?v=4" in home
+    assert "/static/css/pro-vault.css?v=4" in home
 
     # 5. Security & hygiene checks
     pfv = Path("core/proFutureVault.js").read_text(encoding="utf-8")
@@ -863,8 +863,8 @@ def test_v21_auth_fix_real_upi_qr_and_onetime_pricing():
     assert "ku_pro_single_tools_v1" in pfv
     assert "ONE-TIME PAYMENT (NO MONTHLY FEE)" in pro_html
     assert "₹29 per single tool" in pro_html
-    assert "proFutureVault.js?v=3" in pro_html
-    assert "pro-vault.css?v=3" in pro_html
+    assert "proFutureVault.js?v=4" in pro_html
+    assert "pro-vault.css?v=4" in pro_html
 
 
 def test_v22_recounting_animations_colors_and_fullpage_tools():
@@ -900,6 +900,44 @@ def test_v22_recounting_animations_colors_and_fullpage_tools():
     wt = Path("static/css/winter-theme.css").read_text(encoding="utf-8")
     for idx in (1, 2, 3, 4):
         assert f".ku-3cr-stat:nth-child({idx})" in wt
+
+
+def test_v23_payment_app_chooser_and_deeplinks():
+    from pathlib import Path
+
+    pfv = Path("core/proFutureVault.js").read_text(encoding="utf-8")
+    pv_css = Path("static/css/pro-vault.css").read_text(encoding="utf-8")
+
+    # 1. Section 1 (QR) appears before Section 2 (Choose Your Payment App)
+    assert "pv-choose-app-box" in pfv
+    assert "Choose Your Payment App" in pfv
+    assert pfv.index("pv-qr-wrap") < pfv.index("pv-choose-app-box")
+
+    # 2. All major Indian UPI apps present with official schemes / Android packages
+    for token in (
+        "Google Pay",
+        "PhonePe",
+        "Paytm",
+        "BHIM UPI",
+        "Amazon Pay",
+        "Other UPI App",
+        "tez://upi/pay?",
+        "phonepe://pay?",
+        "paytmmp://pay?",
+        "bhim://upi/pay?",
+        "com.google.android.apps.nbu.paisa.user",
+        "com.phonepe.app",
+        "net.one97.paytm",
+        "in.org.npci.upiapp",
+        "in.amazon.mShop.android.shopping",
+        "S.browser_fallback_url=",
+    ):
+        assert token in pfv, f"Missing {token}"
+
+    # 3. Styles present and no eval
+    assert ".pv-apps-box" in pv_css and ".pv-apps-grid" in pv_css and ".pv-app-btn" in pv_css
+    assert "eval(" not in pfv
+
 
 
 
