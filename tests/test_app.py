@@ -652,8 +652,8 @@ def test_v16_agent_button_english_typing_info_guide_and_x_close():
     uni_html = client.get("/universe/").text
     assert 'id="kshm-info"' in svc_html and 'id="kshm-x"' in svc_html
     assert 'id="kuum-info"' in uni_html and 'id="kuum-x"' in uni_html
-    assert "aiAgentPanel.js?v=3" in svc_html
-    assert "aiAgentPanel.js?v=3" in uni_html
+    assert "aiAgentPanel.js?v=4" in svc_html
+    assert "aiAgentPanel.js?v=4" in uni_html
 
     # 2. aiAgentPanel.js includes English + Hindi guide tabs, Ask Agent submit form, and English-only reply note
     ag = Path("services/aiAgentPanel.js").read_text(encoding="utf-8")
@@ -716,7 +716,7 @@ def test_v18_services_3cr_showcase_and_real_winter_snow():
 
     home = client.get("/").text
     assert 'id="ku-3cr-showcase"' in home
-    assert "services-3cr-embed.js?v=1" in home
+    assert "services-3cr-embed.js?v=2" in home
     assert "winter-theme.css?v=13" in home
     assert "winter-frost.js?v=13" in home
     assert client.get("/static/js/services-3cr-embed.js").status_code == 200
@@ -776,4 +776,59 @@ def test_v19_pro_future_vault_1m_upi_utr_google_gate():
     assert emoji_re.findall(pfv) == []
     # Free 3 Cr+ matrix stays untouched
     assert "30,000,000+ (3 CRORE+) FUTURISTIC TOOLS" in client.get("/universe/").text
+
+
+def test_v20_10l_visible_search_and_ai_support():
+    import re
+    from pathlib import Path
+
+    emoji_re = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]")
+
+    # 1. Main site #ku-3cr-showcase exposes 10L+ Pro Vault right beside 3.3 Cr+ free tools
+    home = client.get("/").text
+    assert "Open 10L+ Pro Vault" in home
+    assert 'href="/pro"' in home
+    embed = Path("static/js/services-3cr-embed.js").read_text(encoding="utf-8")
+    assert "proFutureSeeds.json" in embed
+    assert "Pro Future Vault (10L+)" in embed
+
+    # 2. /universe/ and /services/ expose 10L+ Pro Vault banner, nav link, and tiers
+    uni_html = client.get("/universe/").text
+    assert 'id="ku-uni-pro-banner"' in uni_html
+    assert "10L+ Pro Vault" in uni_html
+    for price in ("₹29", "₹49", "₹99", "₹149", "₹299"):
+        assert price in uni_html
+    assert "7839363405@ptyes" in uni_html
+    assert "Pro Vault (10L+)" in Path("universe/universe.js").read_text(encoding="utf-8")
+
+    svc_html = client.get("/services/").text
+    assert "10L+ Pro Vault" in svc_html
+    assert 'href="/pro"' in svc_html
+
+    # 3. Khatu Search indexes /pro, /universe, and /services with href navigation
+    kus = Path("static/js/kus-boost.js").read_text(encoding="utf-8")
+    assert 'href: "/pro"' in kus
+    assert 'href: "/universe"' in kus
+    assert 'href: "/services"' in kus
+    assert "10 lakh" in kus and "3 crore" in kus
+    assert "window.location.href = sc.href" in kus
+    assert "eval(" not in kus
+
+    # 4. All 3 AI Support handlers explain 3.3 Cr+ free, 1,200+ services, and 10L+ Pro Vault
+    for fp in (
+        "static/js/06-ku-unified-agent-js.js",
+        "static/js/27-ku-agent-guard-and-support-js.js",
+        "services/aiAgentPanel.js",
+    ):
+        txt = Path(fp).read_text(encoding="utf-8")
+        assert "10 Lakh+" in txt, fp
+        assert "3.3 Crore+" in txt or "33,000,000+" in txt, fp
+        assert "1,200+" in txt, fp
+        assert "7839363405@ptyes" in txt, fp
+        assert "eval(" not in txt, fp
+
+    assert emoji_re.findall(embed) == []
+    assert emoji_re.findall(kus) == []
+    assert emoji_re.findall(Path("static/js/27-ku-agent-guard-and-support-js.js").read_text(encoding="utf-8")) == []
+
 

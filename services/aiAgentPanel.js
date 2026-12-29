@@ -345,8 +345,14 @@
     const fieldCount = bodyEl ? bodyEl.querySelectorAll("input:not(.ku-ag-input), textarea, select").length : 0;
     const guide = getBilingualGuide(sv).en;
 
+    if (/10\s*lakh|10l|pro\s*vault|pro\s*future|vault|subscription|pricing|plan|mega\s*empire|empire|upi|utr|299/.test(q)) {
+      return `${agentName} (Platform Guide — 10 Lakh+ Pro Future Vault):\n- Location: Open /pro (also linked from the /universe banner, /services header, Services 3.3 Cr+ showcase, and your Profile).\n- Count: 1,000,000+ (10 Lakh) Pro tools (50 next-gen engines x 50 deep-tech domains x 20 modes x 20 formats) across 10 Pro Labs: Autonomous Swarm, Quantum Decision Monte Carlo, Post-Quantum Privacy Vault, Spatial Holographic UI, Binaural Neuro Synth, Genetic Optimization, 3D Media Rigs, Self-Healing Code, Micro-Empire Pricing, and Molecular/Space Science.\n- Plans: Rs 29 Starter (1L), Rs 49 Pulse (2.5L), Rs 99 Creator (5L), Rs 149 Quantum (7.5L), and Rs 299 MEGA EMPIRE (all 10L+).\n- Unlock: Requires Google Sign-In + direct UPI (7839363405@ptyes) + 12-digit UTR verification (pending merchant ledger audit).`;
+    }
+    if (/3\s*crore|3\s*cr|3\.3|universe|other\s*tool|all\s*tool|where.*tool|how\s*many|kahan|kitne|kaun\s*sa|kaisa|1200|1,200|catalog/.test(q)) {
+      return `${agentName} (Complete KHATU UNIVERSAL Tool Directory):\n1. 33,000,000+ (3.3 Crore+) FREE Futuristic Tools at /universe — 110 engines (100 core + 10 Century-Ahead 2076-2126 Labs) x 100 domains x 60 niches x 50 modes.\n2. 1,000,000+ (10 Lakh+) Pro Future Vault at /pro — 10 ultra-futuristic Pro Labs, Rs 29-299 plans, Google Sign-In + UPI.\n3. 1,200+ Curated AI & Digital Services at /services — 12 categories x 100 client-side tools (Image, PDF, Creator, Text, Dev, GST/Finance, Exam/Study, Converters, Productivity, Prompts, Daily, Lab).\n- Every card features a unique color, bilingual Info (i) guide, Close (X), Pin, QR Share, and an English AI Agent.`;
+    }
     if (!q || /brief|summary|overview|intro|start|help|madad|batao/.test(q)) {
-      return `${agentName} (English Briefing for "${sv.name}"):\n- Purpose: ${guide.purpose}\n- Active inputs detected: ${fieldCount}\n- Quick start: Tap "AI Auto-Generate" at the top, edit any value, or ask me about steps, tips, privacy, or formulas.`;
+      return `${agentName} (English Briefing for "${sv.name}"):\n- Purpose: ${guide.purpose}\n- Active inputs detected: ${fieldCount}\n- Quick start: Tap "AI Auto-Generate" at the top, edit any value, or ask me about steps, tips, privacy, 3.3 Cr+ free tools (/universe), or the 10 Lakh+ Pro Vault (/pro).`;
     }
     if (/how|step|use|method|kaise|upyog|tarika|chalaye|chala/.test(q)) {
       return `${agentName} — Step-by-step guide for "${sv.name}":\n` + guide.steps.map((s, i) => `${i + 1}. ${s}`).join("\n");
@@ -372,7 +378,7 @@
     if (/close|back|exit|band/.test(q)) {
       return `${agentName}: Tap the X close button (or the Back button) in the top-right corner of this page to return to the full directory.`;
     }
-    return `${agentName}: Here is what I found for "${query}" in "${sv.name}":\n- ${guide.purpose}\n- Try asking: "How to use", "Pro tips", "Privacy check", "Auto-fill", or "Explain logic". (I always reply in English; tap the top (i) icon for Hindi/English guides.)`;
+    return `${agentName}: Here is what I found for "${query}" in "${sv.name}":\n- ${guide.purpose}\n- Try asking: "How to use", "10 lakh Pro Vault", "3 crore free tools", "Pro tips", "Privacy check", or "Explain logic". (I always reply in English; tap the top (i) icon for Hindi/English guides.)`;
   }
 
   function createIconSVG(pathMarkup, size) {

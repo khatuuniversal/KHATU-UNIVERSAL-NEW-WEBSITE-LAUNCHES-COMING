@@ -131,15 +131,30 @@
 
   // 4. Upgraded AI Support + Live Ticket replies (updated with all 2026-2027 features)
   const KB = [
+    ["10 lakh", "10 Lakh+ (1,000,000+) Pro Future Vault is live at /pro, on the Services 3.3Cr+ showcase, and in the /universe banner! 50 engines × 50 domains × 20 modes × 20 formats across 10 Pro Labs. Plans: ₹29 (1L) / ₹49 (2.5L) / ₹99 (5L) / ₹149 (7.5L) / ₹299 MEGA EMPIRE (ALL 10L+). Requires Google Sign-In & UPI (7839363405@ptyes) + 12-digit UTR."],
+    ["10l", "10 Lakh+ Pro Future Vault (/pro): 1,000,000+ next-gen tools across 10 Pro Labs (Swarm, Quantum Decision, Post-Quantum Vault, Spatial UI, Binaural Synth, Genetic, Media, Code, Pricing, Space/DNA). Tiers: ₹29 to ₹299."],
+    ["vault", "The Pro Future Vault (1,000,000+ tools) lives at /pro and is linked on #page-services, /universe, /services, and your Profile. Free 3.3 Crore+ tools remain 100% open at /universe."],
+    ["pro", "Pro Future Vault (/pro) adds 1,000,000+ (10 Lakh) tools with 5 colored Profile Badge tiers: ₹29 Cyan, ₹49 Emerald, ₹99 Royal Blue, ₹149 Electric Purple, ₹299 Gold Crown (all 10L+). Checkout requires Google Sign-In + UPI 7839363405@ptyes + 12-digit UTR."],
+    ["pricing", "Pro Future Vault pricing: ₹29 Starter Spark (1L tools), ₹49 Pulse Lite (2.5L), ₹99 Creator Pro (5L), ₹149 Quantum Plus (7.5L), ₹299 MEGA EMPIRE (ALL 10L+ tools). Free 3.3 Cr+ tools at /universe & 1,200+ at /services stay 100% free!"],
+    ["upi", "Pro Vault checkout uses direct UPI (7839363405@ptyes, Khatu Universal) with a mandatory 12-digit UTR verification gate and Google Sign-In only."],
+    ["utr", "After paying via UPI to 7839363405@ptyes, enter your unique 12-digit UTR number at /pro (or Profile -> Pro Future Vault) to activate your plan (pending merchant ledger audit)."],
+    ["3 crore", "3.3 Crore+ (33,000,000+) FREE Futuristic Tools live at /universe! Powered by 110 engines (100 core + 10 Century-Ahead 2076–2126 Labs) × 100 domains × 60 niches × 50 modes."],
+    ["universe", "Visit /universe for 33,000,000+ FREE Futuristic Tools + the 10 Lakh+ Pro Future Vault banner. Every box has its own color, Info (i) English/Hindi guide, Close (×), Pin & QR Share."],
+    ["quantum", "Quantum tools are in BOTH hubs: FREE 2-Qubit Circuit Simulator in /universe (Century-Ahead Labs) and 100,000+ Quantum Decision Monte Carlo tools in /pro (Pro Future Vault)."],
+    ["dna", "The animated DNA Helix & Mutation Diff Lab is FREE in /universe, with expanded molecular & space sandboxes inside /pro."],
+    ["1200", "1,200+ Curated AI & Digital Services Hub is live at /services (12 categories × 100 working client-side tools with per-tool English AI Agents)."],
+    ["service", "KHATU UNIVERSAL offers 3 hubs: /universe (3.3 Crore+ free tools), /services (1,200+ curated tools), and /pro (10 Lakh+ Pro Future Vault, ₹29–₹299)."],
+    ["kahan", "All tools live here: /universe = 3.3 Cr+ free tools, /services = 1,200+ curated services, /pro = 10 Lakh+ Pro Future Vault (₹29–₹299), also linked inside the Services showcase & Khatu Search."],
+    ["kitne", "Total live tools: 33,000,000+ (3.3 Crore+) FREE in /universe + 1,200+ curated in /services + 1,000,000+ (10 Lakh) Pro Future Vault in /pro!"],
     ["golden", "Golden Box is completely FREE (was ₹10). Open Services -> Golden Box to lock your comment & photo time capsule until 1 Jan 2028."],
-    ["study", "Khatu Study Lab now includes the Live Chemical Drop & Glass Shatter Bench, Doctor/Engineer/Dev/Scientist Career Tracks, and the Daily Quiz & Top-10 Leaderboard."],
+    ["study", "Khatu Study Lab includes the Live Chemical Drop & Glass Shatter Bench, Doctor/Engineer/Dev/Scientist Career Tracks, Daily Quiz, and Notebook Pro."],
     ["quiz", "Earn +10 pts per correct answer and +20 completion bonus daily. Streaks increment automatically if you completed yesterday's quiz."],
-    ["tool", "Daily Free Mini-Utility Tools include Offline QR Code Generator, local Canvas Image Resizer & Compressor, Quick Notes & Checklist, and Recent History drawer."],
+    ["tool", "KHATU UNIVERSAL Tools Map: 3.3 Cr+ FREE futuristic tools at /universe, 1,200+ curated tools at /services (Image, PDF, Creator, Text, Dev, GST, Study, Converters, AI Prompts), and 10 Lakh+ Pro Future Vault tools at /pro (₹29–₹299)."],
     ["db", "All persistent data syncs securely to Khatu Cloud when signed in."],
     ["cloud", "All persistent data syncs securely to Khatu Cloud when signed in."],
     ["whatsapp", "Click the green circular WhatsApp button in the bottom-right corner after signing in to join the official KHATU UNIVERSAL group."],
-    ["apk", "Khatu Build (Web-to-APK) is listed in the Services Coming Soon Zone for 2027."],
-    ["default", "KHATU UNIVERSAL Support is online. Ask about Golden Box (Free), Study Lab, Mini-Tools, Quiz, API Keys, or click 'Send Live Ticket' to reach our team directly."]
+    ["apk", "Browse, download, update, and submit Android APKs & AABs directly in KHATU STORE."],
+    ["default", "KHATU UNIVERSAL Support is online! Ask about 3.3 Cr+ free tools (/universe), 10 Lakh+ Pro Vault (/pro, ₹29–₹299), 1,200+ Services (/services), Golden Box, Study Lab, or click 'Send Live Ticket' to reach our team."]
   ];
   function appendSupportMsg(who, text){
     const feed = document.getElementById("ku-ls-feed");

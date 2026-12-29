@@ -78,6 +78,12 @@
       add(s.id, `${s.name} (${(cnt / 1e5).toFixed(0)}L)`, s.color);
     });
     add("pinned", `Pinned (${loadPins().length})`, "#F43F5E");
+    wrap.appendChild(el("a", {
+      href: "/pro",
+      class: "ksh-pill",
+      style: "--pill-c:#FFD700;border-color:#FFD700;color:#FFD700;background:rgba(255,215,0,0.1);text-decoration:none;",
+      text: "Pro Vault (10L+)"
+    }));
   }
 
   function launchCardWithAnim(cardEl, fn) {

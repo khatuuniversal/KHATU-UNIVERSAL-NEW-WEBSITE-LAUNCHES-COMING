@@ -25,11 +25,15 @@
   };
 
   const SITE_SHORTCUTS = [
-    { keys: ["store", "apk", "app", "download", "playstore", "khatu store"], title: "KHATU STORE — Official APK Marketplace", desc: "Browse, download, update, and review verified Android APKs.", page: "store" },
+    { keys: ["10 lakh", "10l", "pro vault", "pro future", "vault", "subscription", "pricing", "plan", "mega empire", "empire", "299", "149", "99", "49", "29", "upi", "utr", "paid", "pro"], title: "10 Lakh+ (1,000,000+) Pro Future Vault — /pro", desc: "NEW! 50 Next-Gen Engines × 50 Domains × 20 Modes × 20 Formats across 10 Pro Labs (Swarm, Quantum Decision, Post-Quantum Vault, Spatial UI, Binaural, Genetic, Media, Code, Pricing, Science). Plans: ₹29 / ₹49 / ₹99 / ₹149 / ₹299 with Google Sign-In & UPI (7839363405@ptyes).", href: "/pro" },
+    { keys: ["3 crore", "3cr", "3.3", "30000000", "33000000", "universe", "maha", "matrix", "future", "futuristic", "quantum", "dna", "helix", "orbital", "exoplanet", "monte carlo", "binaural", "bio-rhythm", "swarm", "genetic", "holographic"], title: "3.3 Crore+ (33,000,000+) Futuristic Maha-Universe — /universe", desc: "100% FREE 4D Procedural Matrix: 110 Core & Century-Ahead (2076–2126) Engines × 100 Domains × 60 Sub-Niches × 50 Modes with distinct colors, Info (i) guide, Close (×), Pin & QR Share.", href: "/universe" },
+    { keys: ["1200", "1,200", "services", "service", "hub", "catalog", "gst", "emi", "passport", "pdf", "resizer", "bigha", "json", "regex", "mcq", "neet", "ssc", "tool", "tools"], title: "1,200+ Curated AI & Digital Services Hub — /services", desc: "12 color-coded categories × 100 working client-side tools each (Image, PDF, Creator, Text, Dev, GST/Finance, Exam/Study, Converters, Productivity, Prompts, Daily, Lab) with per-tool AI Agents.", href: "/services" },
+    { keys: ["century", "2076", "2126", "future lab", "qubit", "time capsule", "aes-256"], title: "10 Century-Ahead Interactive Labs (2076–2126) — /universe", desc: "Live Quantum Circuit Simulator, Bio-Rhythm Forecaster, Genetic Evolution, Holographic 3D Composer, Binaural Synth, AES-256 Vault, Orbital Mechanics, Monte Carlo, 5-Agent Swarm & DNA Helix.", href: "/universe" },
+    { keys: ["store", "apk", "aab", "app", "download", "playstore", "khatu store"], title: "KHATU STORE — Official APK Marketplace", desc: "Browse, download, update, and review verified Android APKs & AABs.", page: "store" },
     { keys: ["lab", "chemistry", "science", "periodic", "ph", "biology", "quiz", "experiment"], title: "KHATU Study Lab", desc: "Virtual chemistry burner, periodic table, pH scale, biology, and daily quiz.", page: "lab" },
-    { keys: ["tool", "tools", "calculator", "tally", "wage", "note", "notes", "qr"], title: "Daily & Worker Tools", desc: "Tally counter, daily wage calculator, notes, and quick utilities.", page: "tools" },
+    { keys: ["daily", "worker", "calculator", "tally", "wage", "note", "notes", "qr"], title: "Daily & Worker Tools", desc: "Tally counter, daily wage calculator, notes, and quick utilities.", page: "tools" },
     { keys: ["code", "coding", "agent", "ai", "html", "python", "builder"], title: "AI Coding Agent", desc: "Build, edit, and preview websites and code live with AI.", page: "coder" },
-    { keys: ["profile", "account", "login", "sign in", "cloud", "history"], title: "Your Profile & App History", desc: "Manage your account, saved notes, cloud sync, and app upload history.", page: "profile" },
+    { keys: ["profile", "account", "login", "sign in", "cloud", "history", "badge"], title: "Your Profile, Badges & Pro Vault", desc: "Manage your Google account, colored Pro badges, saved notes, and app upload history.", page: "profile" },
     { keys: ["contact", "support", "help", "ticket", "email"], title: "Support & Contact", desc: "Submit a support ticket or check existing ticket status.", page: "contact" },
     { keys: ["faq", "question", "about", "khatu universal"], title: "FAQ — Frequently Asked Questions", desc: "Quick answers about KHATU UNIVERSAL services and security.", page: "faq" },
   ];
@@ -117,7 +121,7 @@
     resBox.querySelectorAll("[data-kus-boost]").forEach((el) => el.remove());
 
     const low = query.toLowerCase();
-    const shortcuts = SITE_SHORTCUTS.filter((s) => s.keys.some((k) => low.includes(k))).slice(0, 2);
+    const shortcuts = SITE_SHORTCUTS.filter((s) => s.keys.some((k) => low.includes(k))).slice(0, 3);
 
     const frag = document.createDocumentFragment();
     if (unitResult) {
@@ -134,10 +138,19 @@
         const sCard = document.createElement("div");
         sCard.className = "serp-item";
         sCard.setAttribute("data-kus-boost", "shortcut");
-        sCard.style.cssText = "border:1px solid rgba(56,189,248,0.45);cursor:pointer;";
-        sCard.innerHTML = `<div style="font-size:0.68rem;font-weight:800;color:#0284c7;letter-spacing:0.06em;">KHATU QUICK JUMP</div><strong>${esc(sc.title)}</strong><p class="serp-snip" style="margin:4px 0 0;">${esc(sc.desc)}</p>`;
+        const isPro = sc.href === "/pro";
+        sCard.style.cssText = isPro
+          ? "border:1.5px solid rgba(255,215,0,0.65);background:rgba(255,215,0,0.08);cursor:pointer;"
+          : "border:1px solid rgba(56,189,248,0.45);cursor:pointer;";
+        const tagColor = isPro ? "#d97706" : "#0284c7";
+        const tagText = isPro ? "KHATU PRO VAULT · 10L+ TOOLS" : "KHATU QUICK JUMP";
+        sCard.innerHTML = `<div style="font-size:0.68rem;font-weight:800;color:${tagColor};letter-spacing:0.06em;">${tagText}</div><strong>${esc(sc.title)}</strong><p class="serp-snip" style="margin:4px 0 0;">${esc(sc.desc)}</p>`;
         sCard.addEventListener("click", () => {
-          if (typeof window.goToPage === "function") window.goToPage(sc.page);
+          if (sc.href && /^\/[a-z0-9/_-]*$/i.test(sc.href)) {
+            window.location.href = sc.href;
+          } else if (sc.page && typeof window.goToPage === "function") {
+            window.goToPage(sc.page);
+          }
         });
         frag.appendChild(sCard);
       });

@@ -73,6 +73,36 @@ html, body {
 .ksh-btn-close { background: rgba(56, 189, 248, 0.14); color: #7DD3FC; border-color: rgba(125, 211, 252, 0.44); }
 .ksh-btn-close:hover { background: rgba(56, 189, 248, 0.24); }
 .ksh-btn-danger { background: rgba(239, 68, 68, 0.14); color: #FCA5A5; border-color: rgba(239, 68, 68, 0.38); }
+.ksh-btn-gold {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 14px; border-radius: 10px; font-size: 0.82rem; font-weight: 800;
+  cursor: pointer; text-decoration: none; border: 1px solid rgba(255, 215, 0, 0.55);
+  background: linear-gradient(135deg, #FFD700, #F59E0B 60%, #D97706); color: #05070E;
+  transition: transform 0.16s ease, box-shadow 0.18s ease;
+}
+.ksh-btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255, 215, 0, 0.38); }
+.ksh-pro-banner {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+  padding: 16px 18px; border-radius: 16px; margin: 0 auto 18px;
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.11), rgba(179, 136, 255, 0.1) 55%, rgba(0, 229, 255, 0.08));
+  border: 1.5px solid rgba(255, 215, 0, 0.45);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+}
+.ksh-pro-banner-info { flex: 1; min-width: 240px; }
+.ksh-pro-banner-tag {
+  display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.68rem; font-weight: 800;
+  letter-spacing: 0.05em; color: #FFD700; border: 1px solid rgba(255, 215, 0, 0.45);
+  background: rgba(255, 215, 0, 0.12); margin-bottom: 6px;
+}
+.ksh-pro-banner strong { display: block; font-size: 0.98rem; color: #FFFFFF; }
+.ksh-pro-banner-info > span:not(.ksh-pro-banner-tag) { display: block; font-size: 0.78rem; color: #E2E8F0; margin-top: 3px; line-height: 1.4; }
+.ksh-pro-tiers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ksh-pro-tier-chip {
+  display: inline-flex; align-items: center;
+  padding: 2px 8px; border-radius: 999px; font-size: 0.69rem; font-weight: 800;
+  border: 1px solid var(--tc, #FFD700); color: var(--tc, #FFD700);
+  background: rgba(5, 7, 14, 0.55);
+}
 
 /* Main & Hero */
 .ksh-main { position: relative; z-index: 1; max-width: 1340px; margin: 0 auto; padding: 26px 16px 60px; }
