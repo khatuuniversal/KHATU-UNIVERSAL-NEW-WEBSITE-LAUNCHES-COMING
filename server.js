@@ -4,6 +4,12 @@ const fs = require("fs");
 const crypto = require("crypto");
 const express = require("express");
 const { Pool } = require("pg");
+let nodemailer = null;
+try {
+  nodemailer = require("nodemailer");
+} catch (_) {
+  nodemailer = null;
+}
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -293,7 +299,275 @@ app.get("/api/db-stats", requireAdmin, async (req, res) => {
   }
 });
 
-/* Email notifications (strictly rate-limited) */
+/* Ecosystem manifest (keeps Node.js and Python FastAPI API parity) */
+const ECOSYSTEM_FLAGSHIP_APPS = [
+  { slug: "ai-video-studio-lite", name: "AI Video Studio Lite", route: "/software/ai-video-studio-lite", category: "Video Studio", engine: "built-in-smart-engine" },
+  { slug: "script-storyboard-generator", name: "Script & Storyboard Generator", route: "/software/script-storyboard-generator", category: "Creator Suite", engine: "built-in-smart-engine" },
+  { slug: "legacy-pc-booster", name: "Legacy PC Booster", route: "/software/legacy-pc-booster", category: "System Utility", engine: "built-in-smart-engine" },
+  { slug: "document-pdf-master", name: "Document & PDF Master", route: "/software/document-pdf-master", category: "Docs & PDF", engine: "built-in-smart-engine" },
+  { slug: "audio-voice-studio", name: "Audio & Voice Studio", route: "/software/audio-voice-studio", category: "Audio Lab", engine: "built-in-smart-engine" },
+  { slug: "code-assistant", name: "Code Assistant", route: "/software/code-assistant", category: "Dev Workspace", engine: "built-in-smart-engine" },
+];
+const ECOSYSTEM_ROUTES = [
+  { name: "Home", route: "/", status: "live" },
+  { name: "Flagship Software Hub (Top 6)", route: "/software", status: "live" },
+  { name: "3.3 Cr+ Tools Universe", route: "/universe", status: "live" },
+  { name: "1,200+ Services Hub", route: "/services", status: "live" },
+  { name: "Pro Future Vault", route: "/pro", status: "maintenance" },
+  { name: "Daily Tools", route: "/tools", status: "live" },
+];
+
+app.get("/api/ecosystem", (req, res) => {
+  res.json({
+    ok: true,
+    platform: "KHATU UNIVERSAL",
+    theme: "AI-Powered Digital Ecosystem",
+    edition: "2027 Enterprise Redesign",
+    requiresUserApiKeys: false,
+    smartEngine: "Built-In Khatu Smart Engine",
+    searchEngine: "KUS Max",
+    metrics: {
+      flagshipApps: ECOSYSTEM_FLAGSHIP_APPS.length,
+      freeToolsLabel: "3.3 Cr+",
+      curatedServicesLabel: "1,200+",
+      userApiKeysRequired: 0,
+    },
+    routes: ECOSYSTEM_ROUTES,
+    flagshipApps: ECOSYSTEM_FLAGSHIP_APPS,
+  });
+});
+
+/* Automated 24/7 Live Gmail SMTP SSL Email Service (zero hardcoded secrets) */
+const SMTP_HOST = "smtp.gmail.com";
+const SMTP_PORT = 465;
+const EMAIL_ALLOWED_HOSTS = new Set(["khatuuniversal.in", "www.khatuuniversal.in", "localhost", "127.0.0.1"]);
+const EMAIL_TEMPLATES = ["welcome", "software_activation", "support_reply", "custom_notification"];
+
+function cleanEmailLine(val, maxLen = 180) {
+  return String(val == null ? "" : val).replace(/[\r\n]+/g, " ").trim().slice(0, maxLen);
+}
+
+function getGmailCreds() {
+  const sender = String(process.env.GMAIL_SENDER_EMAIL || "").trim();
+  const appPassword = String(process.env.GMAIL_APP_PASSWORD || "").replace(/\s+/g, "");
+  return { sender, appPassword };
+}
+
+function isGmailConfigured() {
+  const { sender, appPassword } = getGmailCreds();
+  return Boolean(nodemailer && sender && appPassword && EMAIL_RE.test(sender));
+}
+
+function isOriginAllowedForEmail(req) {
+  const candidate = String(req.headers.origin || req.headers.referer || "").trim();
+  if (!candidate) return true; // Server-to-server / direct health test
+  try {
+    const host = new URL(candidate).hostname.toLowerCase();
+    return EMAIL_ALLOWED_HOSTS.has(host);
+  } catch {
+    return false;
+  }
+}
+
+function buildEmailTemplate(templateType, subjectOverride, variables) {
+  const vars = variables && typeof variables === "object" ? variables : {};
+  const name = cleanEmailLine(vars.name || "Creator", 80);
+  const appName = cleanEmailLine(vars.app_name || "KHATU UNIVERSAL App", 80);
+  const appSlug = String(vars.app_slug || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
+  const keyLast4 = String(vars.key_last4 || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(-4);
+  const ticketId = cleanEmailLine(vars.ticket_id || "KU-SUPPORT", 32);
+  const topic = cleanEmailLine(vars.topic || "General Support", 80);
+  const message = String(vars.message || "").trim().slice(0, 1500);
+  const customBody = String(vars.body || message).trim().slice(0, 2000);
+
+  const footer =
+    "\n\n--------------------------------------------------\n" +
+    "KHATU UNIVERSAL — AI-Powered Digital Ecosystem\n" +
+    "Web: https://www.khatuuniversal.in\n" +
+    "Software Hub: https://www.khatuuniversal.in/software\n" +
+    "3.3 Cr+ Tools: https://www.khatuuniversal.in/universe\n" +
+    "1,200+ Services: https://www.khatuuniversal.in/services\n" +
+    "Made in India\n" +
+    "--------------------------------------------------";
+
+  let subject;
+  let body;
+  if (templateType === "welcome") {
+    subject = subjectOverride || "Welcome to KHATU UNIVERSAL — AI-Powered Digital Ecosystem";
+    body =
+      `Hello ${name},\n\n` +
+      "Welcome to KHATU UNIVERSAL — India's AI-Powered Digital Ecosystem!\n\n" +
+      "Your workspace is ready with zero API keys required:\n" +
+      "  - Software Hub (Top 6 Flagship Apps): https://www.khatuuniversal.in/software\n" +
+      "  - 3.3 Cr+ Free Futuristic Tools: https://www.khatuuniversal.in/universe\n" +
+      "  - 1,200+ Services Hub: https://www.khatuuniversal.in/services\n" +
+      "  - KUS Max Instant Search: https://www.khatuuniversal.in\n\n" +
+      "Every app runs our Built-In Khatu Smart Engine right out of the box.\n" +
+      "If you ever need help, reply via Support on khatuuniversal.in." +
+      footer;
+  } else if (templateType === "software_activation") {
+    const route = appSlug ? `https://www.khatuuniversal.in/software/${appSlug}` : "https://www.khatuuniversal.in/software";
+    const maskedKey = keyLast4 ? `KU-ACT-XXXX-XXXX-${keyLast4}` : "Saved in Profile -> My Software Vault";
+    subject = subjectOverride || `Activated: ${appName} — KHATU UNIVERSAL`;
+    body =
+      `Hello ${name},\n\n` +
+      `Your flagship app "${appName}" has been activated successfully!\n\n` +
+      `  App Launch URL : ${route}\n` +
+      `  License Key    : ${maskedKey}\n` +
+      "  Smart Engine   : Built-In Khatu Smart Engine (No API Key Required)\n\n" +
+      "You can reveal, copy, deactivate, or re-launch your app anytime inside\n" +
+      "Profile -> My Software Vault on khatuuniversal.in." +
+      footer;
+  } else if (templateType === "support_reply") {
+    subject = subjectOverride || `Support Confirmation [${ticketId}] — KHATU UNIVERSAL`;
+    body =
+      `Hello ${name},\n\n` +
+      "Thank you for reaching out to KHATU UNIVERSAL Support.\n" +
+      "We have received your message and logged your ticket.\n\n" +
+      `  Ticket ID : ${ticketId}\n` +
+      `  Topic     : ${topic}\n` +
+      (message ? `  Summary   : ${message.slice(0, 400)}\n` : "") +
+      "\nTypical response time: within 24 hours (IST).\n" +
+      "Keep your Ticket ID handy to track status under Support & Contact." +
+      footer;
+  } else {
+    subject = subjectOverride || "Notification from KHATU UNIVERSAL";
+    body =
+      `Hello ${name},\n\n` +
+      (customBody || "You have a new notification from KHATU UNIVERSAL.") +
+      footer;
+  }
+  return { subject: cleanEmailLine(subject, 160), body };
+}
+
+async function sendViaGmailSmtp(toEmail, subject, text) {
+  const { sender, appPassword } = getGmailCreds();
+  if (!nodemailer || !sender || !appPassword) {
+    return { sent: false, reason: "gmail_not_configured" };
+  }
+  const transporter = nodemailer.createTransport({
+    host: SMTP_HOST,
+    port: SMTP_PORT,
+    secure: true,
+    auth: { user: sender, pass: appPassword },
+    connectionTimeout: 15000,
+    greetingTimeout: 15000,
+    socketTimeout: 15000,
+  });
+  await transporter.sendMail({
+    from: `KHATU UNIVERSAL <${sender}>`,
+    to: toEmail,
+    subject,
+    text,
+  });
+  return { sent: true, provider: "gmail_smtp_ssl", from: sender };
+}
+
+async function logEmailToFirebase(event) {
+  const projectId = String(process.env.FIREBASE_PROJECT_ID || "").trim();
+  const apiKey = String(process.env.FIREBASE_API_KEY || "").trim();
+  if (!projectId || !apiKey) return false;
+  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/email_logs?key=${encodeURIComponent(apiKey)}`;
+  try {
+    const resp = await fetchWithTimeout(
+      url,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fields: {
+            to_email: { stringValue: cleanEmailLine(event.to_email, 160) },
+            template_type: { stringValue: cleanEmailLine(event.template_type, 48) },
+            subject: { stringValue: cleanEmailLine(event.subject, 160) },
+            status: { stringValue: cleanEmailLine(event.status, 32) },
+            timestamp: { stringValue: new Date().toISOString() },
+          },
+        }),
+      },
+      5000
+    );
+    return resp.ok;
+  } catch {
+    return false;
+  }
+}
+
+app.get("/api/email/status", (req, res) => {
+  res.json({
+    ok: true,
+    backend: "node-express",
+    provider: "gmail_smtp_ssl",
+    smtp_host: SMTP_HOST,
+    smtp_port: SMTP_PORT,
+    nodemailer_ready: Boolean(nodemailer),
+    configured: isGmailConfigured(),
+    db_logging: true,
+    firebase_logging: Boolean(process.env.FIREBASE_PROJECT_ID && process.env.FIREBASE_API_KEY),
+    templates: EMAIL_TEMPLATES,
+  });
+});
+
+app.post("/api/send-email", async (req, res) => {
+  try {
+    if (!isOriginAllowedForEmail(req)) {
+      return res.status(403).json({ ok: false, error: "Origin not permitted to trigger email." });
+    }
+    const b = req.body || {};
+    const toEmail = String(b.to_email || "").trim().toLowerCase().slice(0, 160);
+    if (!EMAIL_RE.test(toEmail) || /[\r\n]/.test(toEmail)) {
+      return res.status(400).json({ ok: false, error: "Invalid recipient email address." });
+    }
+    if (!allowRate(`send_email_ip:${clientIp(req)}`, 10, 600_000) || !allowRate(`send_email_to:${toEmail}`, 4, 600_000)) {
+      return res.status(429).json({ ok: false, error: "Email rate limit exceeded. Please try again later." });
+    }
+    const rawType = String(b.template_type || "custom_notification").trim().toLowerCase();
+    const templateType = EMAIL_TEMPLATES.includes(rawType) ? rawType : "custom_notification";
+    const subjectOverride = cleanEmailLine(b.subject || "", 160);
+    const { subject, body } = buildEmailTemplate(templateType, subjectOverride, b.variables);
+
+    let result;
+    try {
+      result = await sendViaGmailSmtp(toEmail, subject, body);
+    } catch (smtpErr) {
+      const code = String(smtpErr?.code || "");
+      const respCode = Number(smtpErr?.responseCode || 0);
+      if (code === "EAUTH" || respCode === 535) {
+        return res.status(502).json({
+          ok: false,
+          error: "Gmail authentication failed. Verify GMAIL_SENDER_EMAIL and 16-character GMAIL_APP_PASSWORD.",
+        });
+      }
+      return res.status(502).json({ ok: false, error: "Email delivery failed." });
+    }
+
+    const statusLabel = result.sent ? "sent" : "queued_unconfigured";
+    try {
+      await pool.query(
+        "INSERT INTO email_logs (event_type, to_email, display_name, status, detail) VALUES ($1, $2, $3, $4, $5)",
+        [templateType, toEmail, cleanEmailLine((b.variables && b.variables.name) || "Creator", 80), statusLabel, subject]
+      );
+    } catch {
+      /* Do not fail email confirmation if audit log insert hits a transient DB error */
+    }
+    await logEmailToFirebase({ to_email: toEmail, template_type: templateType, subject, status: statusLabel });
+
+    return res.json({
+      ok: true,
+      sent: Boolean(result.sent),
+      status: statusLabel,
+      template_type: templateType,
+      subject,
+      to_email: toEmail,
+      message: result.sent
+        ? "Email sent successfully via Gmail SMTP SSL."
+        : "Email logged safely. Set GMAIL_SENDER_EMAIL and GMAIL_APP_PASSWORD in Render Environment Variables to enable 24/7 live dispatch.",
+    });
+  } catch {
+    return res.status(500).json({ ok: false, error: "Email service error." });
+  }
+});
+
+/* Email notifications (strictly rate-limited; supports Cloudflare webhook, Resend, or Gmail SMTP SSL) */
 app.post("/api/notify-email", rateLimit("notify_email", 3, 600_000), async (req, res) => {
   try {
     const b = req.body || {};
@@ -302,8 +576,8 @@ app.post("/api/notify-email", rateLimit("notify_email", 3, 600_000), async (req,
     if (!allowed.includes(type)) return res.status(400).json({ ok: false, error: "Invalid or unauthorized email event type." });
 
     const toEmail = String(b.email || "").trim().toLowerCase().slice(0, 140);
-    const name = String(b.name || "User").trim().slice(0, 80);
-    const detail = String(b.detail || "").trim().slice(0, 400);
+    const name = cleanEmailLine(b.name || "User", 80);
+    const detail = cleanEmailLine(b.detail || "", 400);
     if (!EMAIL_RE.test(toEmail)) return res.status(400).json({ ok: false, error: "Valid email required." });
     if (isUnsafeInput(name) || isUnsafeInput(detail)) return res.status(400).json({ ok: false, error: "Unsafe input blocked." });
 
@@ -343,6 +617,14 @@ app.post("/api/notify-email", rateLimit("notify_email", 3, 600_000), async (req,
       });
       if (rResp.ok) { deliveryStatus = "sent-via-resend"; sent = true; }
       else { deliveryStatus = "resend-error-" + rResp.status; }
+    } else if (isGmailConfigured()) {
+      try {
+        const gText = `Hello ${name},\n\n${subject}\n${detail || "Event recorded on KHATU UNIVERSAL."}\nTime: ${new Date().toISOString()}\n\n— KHATU UNIVERSAL Security`;
+        const gRes = await sendViaGmailSmtp(toEmail, subject, gText);
+        if (gRes.sent) { deliveryStatus = "sent-via-gmail-smtp"; sent = true; }
+      } catch {
+        deliveryStatus = "gmail-smtp-error";
+      }
     }
 
     await pool.query(
