@@ -52,7 +52,7 @@
   <link rel="stylesheet" href="/static/css/winter-theme.css?v=14">
   <link rel="stylesheet" href="/static/css/pro-vault.css?v=4">
   <link rel="stylesheet" href="/static/css/software-hub.css?v=5">
-  <link rel="stylesheet" href="/static/css/ku-ecosystem.css?v=1">
+  <link rel="stylesheet" href="/static/css/ku-ecosystem.css?v=2">
 </head>
 <body>
   
@@ -1906,7 +1906,7 @@
         <div class="page-title-row"><div><h2>Customer Support &amp; Auto-Mail Center</h2><p>Report an issue, request a feature, or track your support ticket — fast human &amp; AI help in one place.</p></div></div>
         <div class="card" style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-left:4px solid #0d9488;">
           <div>
-            <strong style="font-size:0.9rem;">Instant Bug Auto-Repair &amp; Diagnostics (100-Agent Guardian)</strong>
+            <strong style="font-size:0.9rem;">Instant Bug Auto-Repair &amp; Diagnostics</strong>
             <div id="ku-bug-diag-status" style="font-size:0.8rem;color:var(--ku-ice-muted);margin-top:2px;">Monitoring page health, contrast, scroll &amp; JS runtime errors.</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -2235,26 +2235,49 @@
       </section>
     </main>
 
-    <footer class="footer">
-      <div class="footer-inner">
-        <div class="footer-links">
-          <button type="button" data-go="home">Home</button>
-          <button type="button" data-go="search">Search</button>
-          <button type="button" data-go="services">Services</button>
-          <button type="button" data-go="store">Khatu Store</button>
-          <button type="button" data-go="lab">Study Lab</button>
-          <button type="button" data-go="coder">Coding Agent</button>
-          <button type="button" data-go="profile">Profile</button>
-          <button type="button" data-go="faq">FAQ &amp; Process</button>
-          <button type="button" data-go="contact">Contact</button>
+    <footer class="footer ku-mega-footer">
+      <div class="ku-mf-grid">
+        <div class="ku-mf-brand">
+          <a href="/" class="ku-mf-brand-row" aria-label="KHATU UNIVERSAL Home">
+            <img src="/static/img/ku-asset-00e30b8d66.jpg" alt="KHATU UNIVERSAL Logo" width="38" height="38">
+            <strong>KHATU UNIVERSAL</strong>
+          </a>
+          <p>India's unified AI-Powered Digital Ecosystem — uniting flagship web apps, 3.3 Cr+ free tools, 1,200+ services, and KUS Max Search with zero API keys required.</p>
         </div>
-        <div class="footer-meta-row">
-          <span>© <span id="yr">2026</span> KHATU UNIVERSAL · All rights reserved</span>
+        <div class="ku-mf-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><button type="button" data-go="home">Home</button></li>
+            <li><button type="button" data-go="search">KUS Max Search</button></li>
+            <li><button type="button" data-go="store">Khatu Store</button></li>
+            <li><button type="button" data-go="lab">Study Lab</button></li>
+            <li><button type="button" data-go="profile">Profile &amp; Vault</button></li>
+          </ul>
         </div>
-        <div class="ku-mii-bottom" aria-label="Make in India">
-          <span aria-hidden="true">🇮🇳</span>
-          <span>Make in India</span>
+        <div class="ku-mf-col">
+          <h4>Software Hub</h4>
+          <ul>
+            <li><a href="/software">All 6 Flagship Apps</a></li>
+            <li><a href="/software/ai-video-studio-lite">AI Video Studio Lite</a></li>
+            <li><a href="/software/script-storyboard-generator">Script &amp; Storyboard</a></li>
+            <li><a href="/software/legacy-pc-booster">Legacy PC Booster</a></li>
+            <li><a href="/software/code-assistant">Code Assistant</a></li>
+          </ul>
         </div>
+        <div class="ku-mf-col">
+          <h4>Ecosystem &amp; Support</h4>
+          <ul>
+            <li><a href="/universe">3.3 Cr+ Tools Universe</a></li>
+            <li><a href="/services">1,200+ Services Hub</a></li>
+            <li><a href="/pro">10L+ Pro Vault</a></li>
+            <li><button type="button" data-go="faq">FAQ &amp; Process</button></li>
+            <li><button type="button" data-go="contact">Support &amp; Contact</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="ku-mf-bottom">
+        <span>© <span id="yr">2026</span> KHATU UNIVERSAL · All rights reserved · Clean extensionless routing</span>
+        <span class="ku-mf-badge">Made in India · AI-Powered Digital Ecosystem</span>
       </div>
     </footer>
   </div>
@@ -2327,7 +2350,7 @@
     </div>
   </div>
 
-  <script src="/static/js/03-chunk.js?v=14"></script>
+  <script src="/static/js/03-chunk.js?v=15"></script>
 <div id="cf-gate-overlay" class="cf-gate-bg hidden" role="dialog" aria-modal="true" aria-labelledby="cf-gate-title">
   <div class="cf-gate-card" id="cf-gate-card">
     <div class="cf-gate-ico">
@@ -2531,7 +2554,7 @@
 <script src="/static/js/06-ku-unified-agent-js.js?v=13"></script>
 </div>
 
-<script src="/static/js/07-ku-email-notify-js.js?v=12"></script>
+<script src="/static/js/07-ku-email-notify-js.js?v=13"></script>
 
 <div id="ku-theme-sweep-line" aria-hidden="true"></div>
 <script src="/static/js/08-ku-theme-sweep-js.js?v=13"></script>
@@ -2965,7 +2988,7 @@
   <script src="/static/js/mobile-app-studio.js?v=12" defer></script>
   <script src="/static/js/store-easy-submit.js?v=12" defer></script>
   <script src="/core/proFutureVault.js?v=6" defer></script>
-  <script src="/core/softwareHub.js?v=4" defer></script>
+  <script src="/core/softwareHub.js?v=5" defer></script>
   <script src="/static/js/ku-ecosystem.js?v=1" defer></script>
 </body>
 </html>

@@ -1,17 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="ku-dark-mode">
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#05070E">
-  <meta name="description" content="KHATU UNIVERSAL — 1,000,000+ (10 Lakh) Pro Future Vault across 10 ultra-futuristic categories. One-time payment starting at ₹29 per tool (no monthly fee), Google Sign-In, and real offline UPI QR checkout (7839363405@ptyes).">
+  <meta name="description" content="KHATU UNIVERSAL — 1,000,000+ (10 Lakh) Pro Future Vault across 10 ultra-futuristic categories. One-time payment starting at ₹29 per tool.">
   <title>1,000,000+ Pro Future Vault | KHATU UNIVERSAL</title>
   <link rel="icon" type="image/png" href="/static/img/ku-asset-5ba817aa9a.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap">
   <link rel="stylesheet" href="/static/css/pro-vault.css?v=4">
+  <link rel="stylesheet" href="/static/css/ku-ecosystem.css?v=2">
 </head>
-<body class="pv-standalone">
+<body class="pv-standalone ku-eco-standalone">
   <header class="pv-nav">
     <div class="pv-nav-inner">
       <a href="/" class="pv-brand" aria-label="Back to KHATU UNIVERSAL">
@@ -21,12 +25,15 @@
           <span>1,000,000+ Pro Future Vault</span>
         </div>
       </a>
-      <div class="pv-nav-actions">
+      <nav class="pv-nav-actions" aria-label="Ecosystem navigation">
         <span id="pv-nav-badge-slot"></span>
-        <a href="/universe" class="pv-btn-ghost">Free 3 Cr+ Universe</a>
-        <a href="/services" class="pv-btn-ghost">Free 1,200+ Hub</a>
-        <a href="/" class="pv-btn-ghost">Main Site</a>
-      </div>
+        <a href="/" class="ku-eco-nav-link">Home</a>
+        <a href="/software" class="ku-eco-nav-link">Software Hub</a>
+        <a href="/universe" class="ku-eco-nav-link">3.3 Cr+ Tools</a>
+        <a href="/services" class="ku-eco-nav-link">1,200+ Services</a>
+        <a href="/pro" class="ku-eco-nav-link active">Pro Vault</a>
+        <a href="/tools" class="ku-eco-nav-link">Daily Tools</a>
+      </nav>
     </div>
   </header>
 
@@ -38,6 +45,19 @@
     </section>
     <div id="pv-standalone-root"></div>
   </main>
+
+  <footer class="ku-mega-footer">
+    <div class="ku-mf-grid">
+      <div class="ku-mf-brand">
+        <a href="/" class="ku-mf-brand-row"><img src="/static/img/ku-asset-00e30b8d66.jpg" alt="KHATU UNIVERSAL" width="38" height="38"><strong>KHATU UNIVERSAL</strong></a>
+        <p>India's unified AI-Powered Digital Ecosystem — flagship web apps, 3.3 Cr+ free tools, 1,200+ services, and KUS Max Search.</p>
+      </div>
+      <div class="ku-mf-col"><h4>Platform</h4><ul><li><a href="/">Home</a></li><li><a href="/#search">KUS Max Search</a></li><li><a href="/#store">Khatu Store</a></li><li><a href="/#lab">Study Lab</a></li><li><a href="/#profile">Profile &amp; Vault</a></li></ul></div>
+      <div class="ku-mf-col"><h4>Software Hub</h4><ul><li><a href="/software">All 6 Flagship Apps</a></li><li><a href="/software/ai-video-studio-lite">AI Video Studio Lite</a></li><li><a href="/software/script-storyboard-generator">Script &amp; Storyboard</a></li><li><a href="/software/legacy-pc-booster">Legacy PC Booster</a></li><li><a href="/software/code-assistant">Code Assistant</a></li></ul></div>
+      <div class="ku-mf-col"><h4>Ecosystem</h4><ul><li><a href="/universe">3.3 Cr+ Tools Universe</a></li><li><a href="/services">1,200+ Services Hub</a></li><li><a href="/pro">10L+ Pro Vault</a></li><li><a href="/tools">Daily Tools</a></li><li><a href="/#contact">Support &amp; Contact</a></li></ul></div>
+    </div>
+    <div class="ku-mf-bottom"><span>© 2026 KHATU UNIVERSAL · Clean extensionless routing</span><span class="ku-mf-badge">Made in India · AI-Powered Digital Ecosystem</span></div>
+  </footer>
 
   <script src="/static/js/winter-frost.js?v=14" defer></script>
   <script src="/core/kuCounters.js?v=1" defer></script>

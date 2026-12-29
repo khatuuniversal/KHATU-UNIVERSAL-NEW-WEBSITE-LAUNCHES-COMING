@@ -313,6 +313,13 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
           const _nm = (state && state.user && (state.user.displayName || state.user.name)) ? (state.user.displayName || state.user.name) : "Visitor";
           const _md = (state && state.user && state.user.mode) ? state.user.mode : "login";
           window.kuNotifyEmail("login_success", _em, _nm, "Login successful via " + _md + " on " + location.hostname);
+          try {
+            const _wk = "ku_welcome_sent_" + _em.toLowerCase();
+            if (!localStorage.getItem(_wk) && typeof window.kuSendEmail === "function") {
+              localStorage.setItem(_wk, "1");
+              window.kuSendEmail("welcome", _em, "", { name: _nm });
+            }
+          } catch {}
         }
         if (mode === "google" && user && user.email) {
           try {
@@ -1218,7 +1225,7 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
       return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
     }
     function parseDistanceQuery(raw) {
-      if (/^\s*-?\d+(?:\.\d+)?\s*(?:km|m|cm|mm|mi|ft|in|kg|g|lb|oz|c|f)\s+(?:to|in|into)\s+(?:km|m|cm|mm|mi|ft|in|kg|g|lb|oz|c|f)\s*$/i.test(String(raw || ""))) return null;
+      if (/^\s*-?\d+(?:\.\d+)?\s*(?:km|m|cm|mm|mi|miles?|ft|in|kg|g|lb|lbs|oz|c|f|k|gb|mb|kb|tb|hr|hrs|min|sec|bigha|acre|sqft|usd|inr|eur)\s+(?:to|in|into)\s+(?:km|m|cm|mm|mi|miles?|ft|in|kg|g|lb|lbs|oz|c|f|k|gb|mb|kb|tb|hr|hrs|min|sec|bigha|acre|sqft|usd|inr|eur)\s*$/i.test(String(raw || ""))) return null;
       const q = raw.trim().replace(/[?!.]+$/g, "");
       const low = q.toLowerCase();
       // Remove filler tail words (Hindi/Hinglish/English)

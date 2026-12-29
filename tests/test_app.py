@@ -995,9 +995,9 @@ def test_v26_intense_software_hub_3m_gemini_activation():
     assert 'id="ku-prof-software-vault-mount"' in home
     assert 'data-open-software-hub' in home
     assert 'href="#ku-software-hub-mount"' not in home
-    assert "/core/softwareHub.js?v=4" in home
+    assert "/core/softwareHub.js?v=5" in home
     assert "/static/css/software-hub.css?v=5" in home
-    assert "/static/js/03-chunk.js?v=14" in home
+    assert "/static/js/03-chunk.js?v=15" in home
     assert "/static/js/kus-boost.js?v=15" in home
     assert "Software Hub (Top 6)" in home
     assert "3.3 Cr+ Tools Universe" in home
@@ -1111,7 +1111,7 @@ def test_v29_ai_ecosystem_redesign():
     assert "AI-Powered Digital Ecosystem" in home
     assert 'id="ku-hero-search-form"' in home
     assert 'id="ku-hero-instant-pill"' in home
-    assert "/static/css/ku-ecosystem.css?v=1" in home
+    assert "/static/css/ku-ecosystem.css?v=2" in home
     assert "/static/js/ku-ecosystem.js?v=1" in home
     assert "/static/js/01-chunk.js?v=13" in home
     assert "/static/js/08-ku-theme-sweep-js.js?v=13" in home
@@ -1123,6 +1123,89 @@ def test_v29_ai_ecosystem_redesign():
     # 4. Default dark theme wired in boot scripts
     assert "ku-dark-mode" in client.get("/static/js/01-chunk.js").text
     assert 'saved = "dark"' in client.get("/static/js/08-ku-theme-sweep-js.js").text
+
+
+def test_v30_full_redesign_and_email_system(monkeypatch):
+    from unittest.mock import MagicMock, patch
+    from pathlib import Path
+
+    # 1. Full-site unified header/footer & design system loaded on ALL routes
+    for path in ("/", "/software", "/services/", "/universe/", "/pro/", "/tools/"):
+        html = client.get(path).text
+        assert "ku-ecosystem.css?v=2" in html, f"Missing ku-ecosystem.css?v=2 on {path}"
+        assert "ku-mega-footer" in html, f"Missing unified ecosystem footer on {path}"
+        assert "Made in India" in html and "AI-Powered Digital Ecosystem" in html, f"Missing brand footer on {path}"
+        assert '.html"' not in html.lower(), f"Found .html link on {path}"
+
+    # 2. Audit fixes verified
+    home = client.get("/").text
+    assert "100-Agent Guardian)" not in home
+    c3 = client.get("/static/js/03-chunk.js").text
+    assert "bigha|acre|sqft" in c3
+    assert "overflow: hidden" in Path("services/styles.css").read_text(encoding="utf-8")
+
+    # 3. Email status endpoint works cleanly without exposing credentials
+    r_stat = client.get("/api/email/status")
+    assert r_stat.status_code == 200
+    st = r_stat.json()
+    assert st["ok"] is True
+    assert st["smtp_host"] == "smtp.gmail.com"
+    assert st["smtp_port"] == 465
+    assert "password" not in str(st).lower()
+
+    # 4. Mocked SMTP delivery tests (zero real emails sent!)
+    import core.email_service as es
+    es._ip_hits.clear()
+    es._to_hits.clear()
+
+    # 4a. Unconfigured env vars -> safe queued_unconfigured
+    monkeypatch.delenv("GMAIL_SENDER_EMAIL", raising=False)
+    monkeypatch.delenv("GMAIL_APP_PASSWORD", raising=False)
+    r_unconf = client.post(
+        "/api/send-email",
+        json={"to_email": "test@example.com", "template_type": "welcome", "variables": {"name": "Nitin"}},
+        headers={"Origin": "https://www.khatuuniversal.in"},
+    )
+    assert r_unconf.status_code == 200
+    assert r_unconf.json()["sent"] is False
+    assert r_unconf.json()["status"] == "queued_unconfigured"
+
+    # 4b. Configured env vars with mocked smtplib.SMTP_SSL -> verifies login + send_message for all templates
+    monkeypatch.setenv("GMAIL_SENDER_EMAIL", "sender@gmail.com")
+    monkeypatch.setenv("GMAIL_APP_PASSWORD", "abcd efgh ijkl mnop")
+    mock_server = MagicMock()
+    mock_ctx = MagicMock()
+    mock_ctx.__enter__.return_value = mock_server
+    with patch("core.email_service.smtplib.SMTP_SSL", return_value=mock_ctx) as mock_smtp:
+        for ttype in ("welcome", "software_activation", "support_reply", "custom_notification"):
+            r_ok = client.post(
+                "/api/send-email",
+                json={
+                    "to_email": "creator@example.com",
+                    "template_type": ttype,
+                    "variables": {"name": "Nitin\r\nBcc:evil@x.com", "app_name": "Code Assistant", "app_slug": "code-assistant", "key_last4": "ABCD", "ticket_id": "KU-1001"},
+                },
+                headers={"Origin": "https://khatuuniversal.in"},
+            )
+            assert r_ok.status_code == 200
+            assert r_ok.json()["sent"] is True
+        assert mock_smtp.call_count == 4
+        mock_server.login.assert_called_with("sender@gmail.com", "abcdefghijklmnop")
+        # Ensure CR/LF header injection was stripped
+        sent_msg = mock_server.send_message.call_args[0][0]
+        assert "\r" not in sent_msg["Subject"] and "\n" not in sent_msg["Subject"]
+
+    # 4c. Bad email rejected (400) and disallowed origin rejected (403)
+    assert client.post("/api/send-email", json={"to_email": "not-an-email", "template_type": "welcome"}).status_code == 400
+    assert client.post(
+        "/api/send-email",
+        json={"to_email": "ok@example.com", "template_type": "welcome"},
+        headers={"Origin": "https://evil-spammer.example"},
+    ).status_code == 403
+
+    # 5. Zero hardcoded secrets in email modules
+    es_src = Path("core/email_service.py").read_text(encoding="utf-8")
+    assert "AIza" not in es_src and "smtp.login(\"" not in es_src
 
 
 

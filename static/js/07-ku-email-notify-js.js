@@ -20,6 +20,29 @@
     return { ok: false, err: "unreachable" };
   };
 
+  window.kuSendEmail = async function(templateType, toEmail, subject, variables){
+    const em = String(toEmail || "").trim().toLowerCase();
+    if(!em || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return { ok: false, skipped: true };
+    const url = typeof window.kuApiUrl === "function" ? window.kuApiUrl("/api/send-email") : "/api/send-email";
+    try{
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          to_email: em,
+          subject: subject || "",
+          template_type: templateType || "custom_notification",
+          variables: variables || {}
+        })
+      });
+      if(resp.ok) return await resp.json().catch(()=>({ ok: true }));
+      return { ok: false, status: resp.status };
+    }catch(_){
+      return { ok: false, err: "network" };
+    }
+  };
+
   let curType = "forgot_password";
   document.addEventListener("DOMContentLoaded", ()=>{
     const modal = document.getElementById("ku-recovery-modal");

@@ -725,6 +725,19 @@
       close();
       WorkspaceComponent(rec, col);
       toast(`${rec.name} unlocked!`);
+      try {
+        const prof = JSON.parse(localStorage.getItem("khatu_universal_profile_v1") || "null");
+        const em = prof && prof.authMode === "google" && prof.user && prof.user.email ? prof.user.email : "";
+        const nm = prof && prof.user && (prof.user.displayName || prof.user.name) ? (prof.user.displayName || prof.user.name) : "Creator";
+        if (em && typeof window.kuSendEmail === "function") {
+          window.kuSendEmail("software_activation", em, "", {
+            name: nm,
+            app_name: rec.name,
+            app_slug: rec.slug,
+            key_last4: rec.activationKey ? rec.activationKey.slice(-4) : ""
+          });
+        }
+      } catch (_) {}
     };
     keyIn.addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnlock(); });
 

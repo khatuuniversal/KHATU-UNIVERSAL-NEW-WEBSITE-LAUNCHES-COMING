@@ -675,6 +675,12 @@ try:
 except Exception as _eco_err:  # pragma: no cover
     logger.warning("Could not mount ecosystem_api router: %s", _eco_err)
 
+try:
+    from core.email_service import router as email_router
+    app.include_router(email_router)
+except Exception as _mail_err:  # pragma: no cover
+    logger.warning("Could not mount email_service router: %s", _mail_err)
+
 
 # --- Pydantic Request Schemas ---
 class GoogleAuthRequest(BaseModel):

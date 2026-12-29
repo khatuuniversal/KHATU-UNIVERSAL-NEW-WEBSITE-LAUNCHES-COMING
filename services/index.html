@@ -1,21 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="ku-dark-mode">
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#05070E">
-  <meta name="description" content="KHATU UNIVERSAL — 1,200+ Live Client-Side AI & Digital Services across 12 color-coded categories with built-in per-tool AI Agents and AI Auto-Generate.">
+  <meta name="description" content="KHATU UNIVERSAL — 1,200+ Live Client-Side AI & Digital Services across 12 color-coded categories inside the AI-Powered Digital Ecosystem.">
   <title>1,200+ Live AI &amp; Digital Services Hub | KHATU UNIVERSAL</title>
   <link rel="icon" type="image/png" href="/static/img/ku-asset-5ba817aa9a.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
-  <link rel="stylesheet" href="/services/styles.css?v=10">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="/services/styles.css?v=11">
+  <link rel="stylesheet" href="/static/css/ku-ecosystem.css?v=2">
   <script src="/static/js/02-ku-api-config.js?v=12" defer></script>
 </head>
-<body>
+<body class="ku-eco-standalone">
   <div class="ks-bg-grid" aria-hidden="true"></div>
   <div class="ks-orb ks-orb-a" aria-hidden="true"></div>
   <div class="ks-orb ks-orb-b" aria-hidden="true"></div>
@@ -29,13 +30,15 @@
           <span>1,200+ Services Hub</span>
         </div>
       </a>
-      <div class="ksh-nav-actions">
-        <a href="/pro" class="ksh-btn-gold">10L+ Pro Vault</a>
-        <a href="/universe" class="ksh-btn-cyan">3 Cr+ Universe</a>
+      <nav class="ksh-nav-actions" aria-label="Ecosystem navigation">
+        <a href="/" class="ku-eco-nav-link">Home</a>
+        <a href="/software" class="ku-eco-nav-link">Software Hub</a>
+        <a href="/universe" class="ku-eco-nav-link">3.3 Cr+ Tools</a>
+        <a href="/services" class="ku-eco-nav-link active">1,200+ Services</a>
+        <a href="/pro" class="ku-eco-nav-link">Pro Vault</a>
+        <a href="/tools" class="ku-eco-nav-link">Daily Tools</a>
         <button type="button" id="ksh-cmd-btn" class="ksh-btn-ghost" title="Quick launch (Ctrl+K)">Ctrl+K</button>
-        <a href="/#store" class="ksh-nav-link">Khatu Store</a>
-        <a href="/" class="ksh-btn-ghost">Main Site</a>
-      </div>
+      </nav>
     </div>
   </header>
 
@@ -47,7 +50,7 @@
         <span>· Info (i) &amp; Close (×) On Every Box</span>
       </div>
       <h1>1,200+ AI &amp; Digital Services</h1>
-      <p>Fast sharded directory with <strong>smooth box-open animations</strong>, distinct color per card, bilingual <strong>(i) guide</strong>, and an <strong>English AI Agent</strong> inside every tool.</p>
+      <p>Fast sharded directory with <strong>smooth box-open animations</strong>, distinct color per card, bilingual <strong>(i) guide</strong>, and instant client-side tools inside the AI-Powered Digital Ecosystem.</p>
 
       <div class="ksh-search-wrap">
         <svg class="ku-search-ico ksh-search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -63,12 +66,13 @@
 
     <section class="ksh-uni-banner">
       <div>
-        <strong>Launch 3.3 Crore+ Free Tools &amp; the 10 Lakh+ Pro Future Vault</strong>
-        <span>33,000,000 Free Tools in /universe · 1,000,000+ (10 Lakh) Pro Future Vault in /pro (₹29–₹299).</span>
+        <strong>Launch 3.3 Crore+ Free Tools &amp; the Top 6 Flagship Software Apps</strong>
+        <span>33,000,000 Free Tools in /universe · Top 6 Flagship Apps in /software · 10L+ Pro Vault in /pro.</span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a href="/universe" class="ksh-btn-cyan">Open 3 Cr+ Universe</a>
-        <a href="/pro" class="ksh-btn-gold">Open 10L+ Pro Vault</a>
+        <a href="/software" class="ksh-btn-cyan">Software Hub</a>
+        <a href="/universe" class="ksh-btn-ghost">Open 3 Cr+ Universe</a>
+        <a href="/pro" class="ksh-btn-gold">10L+ Pro Vault</a>
       </div>
     </section>
 
@@ -132,9 +136,17 @@
 
   <div id="ksh-toast" class="ksh-toast hidden" role="status" aria-live="polite"></div>
 
-  <footer class="ksh-footer">
-    <span>KHATU UNIVERSAL · 1,200+ Live Client-Side Services · Per-Tool AI Agents</span>
-    <span>Make in India</span>
+  <footer class="ku-mega-footer">
+    <div class="ku-mf-grid">
+      <div class="ku-mf-brand">
+        <a href="/" class="ku-mf-brand-row"><img src="/static/img/ku-asset-00e30b8d66.jpg" alt="KHATU UNIVERSAL" width="38" height="38"><strong>KHATU UNIVERSAL</strong></a>
+        <p>India's unified AI-Powered Digital Ecosystem — flagship web apps, 3.3 Cr+ free tools, 1,200+ services, and KUS Max Search.</p>
+      </div>
+      <div class="ku-mf-col"><h4>Platform</h4><ul><li><a href="/">Home</a></li><li><a href="/#search">KUS Max Search</a></li><li><a href="/#store">Khatu Store</a></li><li><a href="/#lab">Study Lab</a></li><li><a href="/#profile">Profile &amp; Vault</a></li></ul></div>
+      <div class="ku-mf-col"><h4>Software Hub</h4><ul><li><a href="/software">All 6 Flagship Apps</a></li><li><a href="/software/ai-video-studio-lite">AI Video Studio Lite</a></li><li><a href="/software/script-storyboard-generator">Script &amp; Storyboard</a></li><li><a href="/software/legacy-pc-booster">Legacy PC Booster</a></li><li><a href="/software/code-assistant">Code Assistant</a></li></ul></div>
+      <div class="ku-mf-col"><h4>Ecosystem</h4><ul><li><a href="/universe">3.3 Cr+ Tools Universe</a></li><li><a href="/services">1,200+ Services Hub</a></li><li><a href="/pro">10L+ Pro Vault</a></li><li><a href="/tools">Daily Tools</a></li><li><a href="/#contact">Support &amp; Contact</a></li></ul></div>
+    </div>
+    <div class="ku-mf-bottom"><span>© 2026 KHATU UNIVERSAL · Clean extensionless routing</span><span class="ku-mf-badge">Made in India · AI-Powered Digital Ecosystem</span></div>
   </footer>
 
   <script src="/static/js/winter-frost.js?v=14" defer></script>

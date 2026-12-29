@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="ku-dark-mode">
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
@@ -9,9 +9,13 @@
   <meta name="description" content="KHATU UNIVERSAL — Curated Flagship Software Hub featuring the Top 6 free web software apps with clean /software/<name> routing, Built-In Khatu Smart Engine (zero API key needed), and Activation Key security.">
   <title>Flagship Software Hub | KHATU UNIVERSAL</title>
   <link rel="icon" type="image/png" href="/static/img/ku-asset-5ba817aa9a.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap">
   <link rel="stylesheet" href="/static/css/software-hub.css?v=5">
+  <link rel="stylesheet" href="/static/css/ku-ecosystem.css?v=2">
 </head>
-<body class="ku-sw-standalone-body">
+<body class="ku-sw-standalone-body ku-eco-standalone">
   <header class="ku-sw-topnav">
     <div class="ku-sw-topnav-inner">
       <a href="/" class="ku-sw-brand" aria-label="Back to KHATU UNIVERSAL">
@@ -21,11 +25,13 @@
           <span>Flagship Software Hub</span>
         </div>
       </a>
-      <nav class="ku-sw-topnav-actions" aria-label="Software Hub navigation">
-        <a href="/software" class="ku-sw-btn-ghost">All 6 Software</a>
-        <a href="/universe" class="ku-sw-btn-ghost">3.3 Cr+ Tools</a>
-        <a href="/services" class="ku-sw-btn-ghost">1,200+ Services</a>
-        <a href="/" class="ku-sw-btn-ghost">Main Site</a>
+      <nav class="ku-sw-topnav-actions" aria-label="Ecosystem navigation">
+        <a href="/" class="ku-eco-nav-link">Home</a>
+        <a href="/software" class="ku-eco-nav-link active">Software Hub</a>
+        <a href="/universe" class="ku-eco-nav-link">3.3 Cr+ Tools</a>
+        <a href="/services" class="ku-eco-nav-link">1,200+ Services</a>
+        <a href="/pro" class="ku-eco-nav-link">Pro Vault</a>
+        <a href="/tools" class="ku-eco-nav-link">Daily Tools</a>
       </nav>
     </div>
   </header>
@@ -35,8 +41,21 @@
     <div id="ku-prof-software-vault-mount" aria-label="My Software Vault"></div>
   </main>
 
+  <footer class="ku-mega-footer">
+    <div class="ku-mf-grid">
+      <div class="ku-mf-brand">
+        <a href="/" class="ku-mf-brand-row"><img src="/static/img/ku-asset-00e30b8d66.jpg" alt="KHATU UNIVERSAL" width="38" height="38"><strong>KHATU UNIVERSAL</strong></a>
+        <p>India's unified AI-Powered Digital Ecosystem — flagship web apps, 3.3 Cr+ free tools, 1,200+ services, and KUS Max Search with zero API keys required.</p>
+      </div>
+      <div class="ku-mf-col"><h4>Platform</h4><ul><li><a href="/">Home</a></li><li><a href="/#search">KUS Max Search</a></li><li><a href="/#store">Khatu Store</a></li><li><a href="/#lab">Study Lab</a></li><li><a href="/#profile">Profile &amp; Vault</a></li></ul></div>
+      <div class="ku-mf-col"><h4>Software Hub</h4><ul><li><a href="/software">All 6 Flagship Apps</a></li><li><a href="/software/ai-video-studio-lite">AI Video Studio Lite</a></li><li><a href="/software/script-storyboard-generator">Script &amp; Storyboard</a></li><li><a href="/software/legacy-pc-booster">Legacy PC Booster</a></li><li><a href="/software/code-assistant">Code Assistant</a></li></ul></div>
+      <div class="ku-mf-col"><h4>Ecosystem</h4><ul><li><a href="/universe">3.3 Cr+ Tools Universe</a></li><li><a href="/services">1,200+ Services Hub</a></li><li><a href="/pro">10L+ Pro Vault</a></li><li><a href="/tools">Daily Tools</a></li><li><a href="/#contact">Support &amp; Contact</a></li></ul></div>
+    </div>
+    <div class="ku-mf-bottom"><span>© 2026 KHATU UNIVERSAL · Clean extensionless routing</span><span class="ku-mf-badge">Made in India · AI-Powered Digital Ecosystem</span></div>
+  </footer>
+
   <script src="/static/js/winter-frost.js?v=14" defer></script>
   <script src="/core/kuCounters.js?v=1" defer></script>
-  <script src="/core/softwareHub.js?v=4" defer></script>
+  <script src="/core/softwareHub.js?v=5" defer></script>
 </body>
 </html>
