@@ -730,3 +730,50 @@ def test_v18_services_3cr_showcase_and_real_winter_snow():
     assert "data:image/svg+xml" in wt
     assert "ku-3cr-showcase" in wt
     assert "eval(" not in Path("static/js/services-3cr-embed.js").read_text(encoding="utf-8")
+
+
+def test_v19_pro_future_vault_1m_upi_utr_google_gate():
+    import re
+    from pathlib import Path
+
+    emoji_re = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]")
+
+    # 1. Verify /pro/, /core/proFutureVault.js, /static/css/pro-vault.css, and seed JSON return 200
+    assert client.get("/pro/").status_code == 200
+    assert client.get("/core/proFutureVault.js").status_code == 200
+    assert client.get("/static/css/pro-vault.css").status_code == 200
+    r_seed = client.get("/data/seeds/proFutureSeeds.json")
+    assert r_seed.status_code == 200
+    seed = r_seed.json()
+
+    # 2. Verify exact 4D Pro matrix: 50 x 50 x 20 x 20 = 1,000,000
+    assert len(seed["categories"]) == 10
+    assert len(seed["engines"]) == 50
+    assert len(seed["domains"]) == 50
+    assert len(seed["modes"]) == 20
+    assert len(seed["formats"]) == 20
+    assert len(seed["engines"]) * len(seed["domains"]) * len(seed["modes"]) * len(seed["formats"]) == 1_000_000
+
+    # 3. Verify 5 pricing tiers & merchant UPI ID
+    assert seed["merchant"]["upiId"] == "7839363405@ptyes"
+    assert [p["price"] for p in seed["plans"]] == [29, 49, 99, 149, 299]
+    assert [p["limit"] for p in seed["plans"]] == [100000, 250000, 500000, 750000, 1000000]
+    assert [p["badgeColor"] for p in seed["plans"]] == ["#00E5FF", "#00E676", "#448AFF", "#B388FF", "#FFD700"]
+
+    # 4. Verify Profile Dashboard mount on main site
+    home = client.get("/").text
+    assert 'id="ku-prof-pro-vault-mount"' in home
+    assert "/core/proFutureVault.js?v=1" in home
+    assert "/static/css/pro-vault.css?v=1" in home
+
+    # 5. Security & hygiene checks
+    pfv = Path("core/proFutureVault.js").read_text(encoding="utf-8")
+    assert "7839363405@ptyes" in pfv
+    assert r"^\d{12}$" in pfv
+    assert "Sign in with Google first to unlock this plan and attach the badge permanently to your profile." in pfv
+    assert "eval(" not in pfv
+    assert "12 2 15.09 8.26" not in pfv
+    assert emoji_re.findall(pfv) == []
+    # Free 3 Cr+ matrix stays untouched
+    assert "30,000,000+ (3 CRORE+) FUTURISTIC TOOLS" in client.get("/universe/").text
+

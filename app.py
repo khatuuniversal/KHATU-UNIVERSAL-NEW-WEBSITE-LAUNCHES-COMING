@@ -651,6 +651,9 @@ if UNIVERSE_DIR.exists():
     app.mount("/universe", StaticFiles(directory=str(UNIVERSE_DIR), html=True), name="universe")
 if CORE_DIR.exists():
     app.mount("/core", StaticFiles(directory=str(CORE_DIR)), name="core")
+PRO_DIR = BASE_DIR / "pro"
+if PRO_DIR.exists():
+    app.mount("/pro", StaticFiles(directory=str(PRO_DIR), html=True), name="pro")
 
 
 # --- Pydantic Request Schemas ---
