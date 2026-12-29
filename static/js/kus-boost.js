@@ -146,6 +146,10 @@
         const tagText = isPro ? "KHATU PRO VAULT · 10L+ TOOLS" : "KHATU QUICK JUMP";
         sCard.innerHTML = `<div style="font-size:0.68rem;font-weight:800;color:${tagColor};letter-spacing:0.06em;">${tagText}</div><strong>${esc(sc.title)}</strong><p class="serp-snip" style="margin:4px 0 0;">${esc(sc.desc)}</p>`;
         sCard.addEventListener("click", () => {
+          if (sc.href === "/pro" && window.KUProMaintenance && window.KUProMaintenance.isActive()) {
+            window.KUProMaintenance.open("10 Lakh+ Pro Future Vault");
+            return;
+          }
           if (sc.href && /^\/[a-z0-9/_-]*$/i.test(sc.href)) {
             window.location.href = sc.href;
           } else if (sc.page && typeof window.goToPage === "function") {

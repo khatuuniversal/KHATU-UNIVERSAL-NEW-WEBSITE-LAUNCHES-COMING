@@ -417,6 +417,9 @@
 
   // Strict "Sign in with Google"-Only Gate Modal (blocks Guest / Skipped / Signed-Out)
   function openGoogleGateModal(plan) {
+    if (window.KUProMaintenance && window.KUProMaintenance.isActive()) {
+      return window.KUProMaintenance.open(plan && plan.name ? plan.name : "10 Lakh+ Pro Future Vault");
+    }
     const col = plan.badgeColor || "#00E5FF";
     const { modal, close } = makeModal(col, false);
     const subLabel = plan.singleSlug ? `₹${plan.price} One-Time · Single Tool` : `₹${plan.price} One-Time · ${plan.limit.toLocaleString("en-IN")} Tools`;
@@ -485,6 +488,9 @@
 
   // Direct UPI Checkout (7839363405@ptyes) + Real Scannable Offline QR + Mandatory 12-Digit UTR Gate
   function openUpiCheckoutModal(plan, seeds, onActivated) {
+    if (window.KUProMaintenance && window.KUProMaintenance.isActive()) {
+      return window.KUProMaintenance.open(plan && plan.name ? plan.name : "10 Lakh+ Pro Future Vault");
+    }
     const auth = getAuthState();
     if (!auth.isGoogle) return openGoogleGateModal(plan);
 
@@ -994,6 +1000,9 @@
     };
 
     const openTool = (e, d, m, f, flatIdx, col) => {
+      if (window.KUProMaintenance && window.KUProMaintenance.isActive()) {
+        return window.KUProMaintenance.open(`${e.name} (${d.name})`);
+      }
       const slug = `#/p/${e.id}--${d.id}--${m.id}--${f.id}`;
       const lim = getUserLimit(seeds);
       const auth = getAuthState();
@@ -1107,6 +1116,8 @@
       el("p", { class: "pv-note", text: "One-Time Payment Only (No Monthly Fee): ₹29 per single tool or one-time bundle packs · Scannable UPI QR for 7839363405@ptyes." })
     ]);
 
+    const maintBanner = (window.KUProMaintenance && window.KUProMaintenance.isActive()) ? window.KUProMaintenance.createBanner() : null;
+    if (maintBanner) rootEl.append(maintBanner);
     rootEl.append(header, statusBar, tabRow, viewPlans, viewVault, viewReceipts);
     refreshStatus();
     renderPlans();
@@ -1114,6 +1125,9 @@
     renderReceipts();
     renderGrid(true);
     switchTab(compactMode ? "plans" : "vault");
+    if (!compactMode && window.KUProMaintenance && window.KUProMaintenance.isActive()) {
+      setTimeout(() => window.KUProMaintenance.open("10 Lakh+ Pro Future Vault"), 180);
+    }
 
     // Expose live refresh so /api/auth/me sync updates status bar immediately without re-login prompt
     rootEl._pvRefreshAll = () => { refreshStatus(); renderPlans(); renderReceipts(); renderGrid(true); };

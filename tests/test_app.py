@@ -763,7 +763,7 @@ def test_v19_pro_future_vault_1m_upi_utr_google_gate():
     # 4. Verify Profile Dashboard mount on main site
     home = client.get("/").text
     assert 'id="ku-prof-pro-vault-mount"' in home
-    assert "/core/proFutureVault.js?v=5" in home
+    assert "/core/proFutureVault.js?v=6" in home
     assert "/static/css/pro-vault.css?v=4" in home
 
     # 5. Security & hygiene checks
@@ -863,7 +863,7 @@ def test_v21_auth_fix_real_upi_qr_and_onetime_pricing():
     assert "ku_pro_single_tools_v1" in pfv
     assert "ONE-TIME PAYMENT (NO MONTHLY FEE)" in pro_html
     assert "₹29 per single tool" in pro_html
-    assert "proFutureVault.js?v=5" in pro_html
+    assert "proFutureVault.js?v=6" in pro_html
     assert "pro-vault.css?v=4" in pro_html
 
 
@@ -936,6 +936,33 @@ def test_v23_payment_app_chooser_and_deeplinks():
     # 3. Styles present and no eval
     assert ".pv-apps-box" in pv_css and ".pv-apps-grid" in pv_css and ".pv-app-btn" in pv_css
     assert "eval(" not in pfv
+
+
+def test_v25_pro_maintenance_jan2_countdown():
+    from pathlib import Path
+
+    # 1. Served cleanly and loaded across all 4 hubs
+    r_pm = client.get("/core/proMaintenance.js")
+    assert r_pm.status_code == 200
+    pm = r_pm.text
+    assert "2027-01-02T00:00:00+05:30" in pm
+    assert "Under Maintenance" in pm
+    assert "Open from 2 January" in pm
+    assert "ku-pm-countdown" in pm
+    assert "eval(" not in pm
+
+    for route in ("/", "/services/", "/universe/", "/pro/"):
+        assert "/core/proMaintenance.js?v=1" in client.get(route).text, route
+
+    # 2. Pro Vault gates Google Gate, Checkout, and Tool opens behind KUProMaintenance.isActive()
+    pfv = Path("core/proFutureVault.js").read_text(encoding="utf-8")
+    assert pfv.count("KUProMaintenance.isActive()") >= 4
+    assert "KUProMaintenance.createBanner()" in pfv
+
+    # 3. Khatu Search /pro shortcut checks maintenance gate
+    kus = Path("static/js/kus-boost.js").read_text(encoding="utf-8")
+    assert "KUProMaintenance.isActive()" in kus
+
 
 
 
