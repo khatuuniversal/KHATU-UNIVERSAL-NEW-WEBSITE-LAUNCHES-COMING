@@ -1,13 +1,12 @@
 /* KHATU UNIVERSAL — Curated Flagship Software Hub (Top 6 Modular Web Apps)
  * Clean extensionless routing: /software and /software/<slug> (no HTML extensions in URLs, links, or exports).
- * Built-in Google Gemini API (GEMINI_API_KEY) workflow + Download -> Activation Key -> Instant Launch gate.
+ * Built-In Khatu Smart Engine (zero API key required!) + Download -> Activation Key -> Instant Launch gate.
  * All remaining 3 Crore+ tools remain untouched in /universe and /services.
  */
 (function () {
   "use strict";
 
   const VAULT_KEY = "ku_software_vault_v1";
-  const GEMINI_KEY_STORAGE = "ku_sw_gemini_api_key_v1";
   const ORIGIN = (typeof window !== "undefined" && window.location && window.location.origin) ? window.location.origin : "https://www.khatuuniversal.in";
 
   // Top 6 curated flagship web software packages
@@ -20,16 +19,21 @@
       niche: "Creators & Editors",
       edition: "Modular Web App",
       tag: "VIDEO STUDIO",
-      size: "Cloud + Local",
+      size: "Built-In Engine",
       sector: "Creator Studio",
       color: "#00E5FF",
       defaultMode: "video",
-      desc: "Plan high-retention Shorts, Reels, and YouTube videos with shot lists, hooks, camera direction, lighting cues, caption overlays, and export checklists.",
+      desc: "Plan high-retention Shorts, Reels, and YouTube videos with shot lists, hooks, camera direction, lighting cues, caption overlays, and export checklists — zero API key needed.",
       placeholder: "Describe your video topic, target audience, duration (e.g. 60s Short or 8m YouTube), and style...",
+      presets: [
+        "60s YouTube Short on how solar panels work at night",
+        "8-minute beginner guide to editing Reels on a phone",
+        "Product launch teaser video script (30 seconds)"
+      ],
       highlights: [
         "Shot-by-shot visual & camera movement planner",
         "Hook + retention pacing breakdown with caption cues",
-        "Built-in Gemini API (GEMINI_API_KEY) + offline generator"
+        "Built-in Smart Engine — works instantly with zero API key"
       ],
       samplePrompt: "60-second YouTube Short explaining how solar panels work at night for beginners"
     },
@@ -41,16 +45,21 @@
       niche: "Filmmakers & Educators",
       edition: "Modular Web App",
       tag: "STORYBOARD",
-      size: "Cloud + Local",
+      size: "Built-In Engine",
       sector: "Creator Studio",
       color: "#A855F7",
       defaultMode: "script",
       desc: "Convert raw ideas or lessons into timed scripts, numbered storyboard frames, spoken dialogue, B-roll callouts, and ready-to-shoot scene sheets.",
       placeholder: "Enter your story idea, tutorial topic, or product pitch to convert into timed scenes...",
+      presets: [
+        "3-minute explainer script for a budget home study desk",
+        "Short documentary outline on Indian space missions",
+        "Educational Reel script on saving money as a student"
+      ],
       highlights: [
         "Time-coded scenes from 00:00 hook to CTA outro",
         "Dialogue + visual frame + B-roll cue separation",
-        "One-click copy for teleprompters and production docs"
+        "Export ready-to-read script as .txt or copy in one click"
       ],
       samplePrompt: "3-minute explainer script on building a clean home study desk on a budget"
     },
@@ -68,6 +77,11 @@
       defaultMode: "auto",
       desc: "Practical speed-up playbook and safe cleanup command generator (Windows PowerShell & Linux) to audit startup apps, free RAM, clear temp bloat, and revive slower PCs.",
       placeholder: "Describe your PC specs (OS, RAM, SSD/HDD) and slowness symptom (slow boot, high RAM, disk full)...",
+      presets: [
+        "Windows 10, 4 GB RAM, HDD — very slow startup & lag",
+        "Windows 11 laptop running hot with 100% disk usage",
+        "Ubuntu Linux desktop low on disk space & slow boot"
+      ],
       highlights: [
         "Non-destructive Windows (sfc/DISM/temp) & Linux commands",
         "Startup bloat, browser cache & virtual memory audit list",
@@ -89,6 +103,11 @@
       defaultMode: "multi",
       desc: "Draft clean reports, GST-ready summaries, project proposals, study sheets, and structured notes with instant browser Print / Save-as-PDF export.",
       placeholder: "Enter your document title, key bullet points, client/project details, or invoice summary...",
+      presets: [
+        "Quotation summary for a 5-page business website",
+        "Monthly shop expense & GST summary sheet",
+        "Student project report outline with milestones"
+      ],
       highlights: [
         "Structured executive summary, table & action blocks",
         "Direct Save-as-PDF / Print button built into workspace",
@@ -110,6 +129,11 @@
       defaultMode: "multi",
       desc: "Check reading duration & voiceover WPM pacing, generate breath-mark narration scripts, EQ/mic prep checklists, and play a browser 440 Hz speaker/headphone test tone.",
       placeholder: "Paste your narration script or describe your mic/room setup to generate pacing & audio prep...",
+      presets: [
+        "45-second calm podcast intro with breath marks",
+        "USB mic setup & noise reduction checklist for home room",
+        "Energetic YouTube intro pacing test (150 WPM)"
+      ],
       highlights: [
         "Live word-count & speaking duration calculator (WPM)",
         "Built-in Web Audio 440 Hz speaker/earphone test tone",
@@ -125,16 +149,21 @@
       niche: "Developers & Learners",
       edition: "Developer Web App",
       tag: "DEV WORKSPACE",
-      size: "Cloud + Local",
+      size: "Built-In Engine",
       sector: "Engineering",
       color: "#FB7185",
       defaultMode: "auto",
-      desc: "Compact engineering workspace for code review checklists, debugging blueprints, API/regex helpers, security audits, and live Gemini-powered coding assistance.",
-      placeholder: "Paste a bug description, feature spec, or code snippet you want reviewed or scaffolded...",
+      desc: "Compact engineering workspace for code review checklists, debugging blueprints, API/regex helpers, security audits, and architecture plans — ready out of the box.",
+      placeholder: "Paste a bug description, feature spec, or task you want reviewed or scaffolded...",
+      presets: [
+        "Python FastAPI REST endpoint with input validation",
+        "Debug slow website loading & Core Web Vitals checklist",
+        "Secure authentication & session checklist for web app"
+      ],
       highlights: [
         "Debugging triage, edge-case & security review checklist",
         "API contract, test-case & clean architecture templates",
-        "Live Gemini API coding mode with offline fallback"
+        "Zero external key setup — instant built-in engineering output"
       ],
       samplePrompt: "Design a clean REST endpoint in Python FastAPI with input validation and rate limiting"
     }
@@ -145,7 +174,6 @@
     close: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
     download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
     copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
-    play: '<polygon points="5 3 19 12 5 21 5 3"/>',
     arrowRight: '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>'
   };
 
@@ -206,6 +234,23 @@
       ta.select();
       try { document.execCommand("copy"); toast(okMsg || "Copied!"); } catch (_) { toast("Copy failed."); }
       ta.remove();
+    }
+  }
+
+  function downloadTxt(filename, text) {
+    try {
+      const blob = new Blob([String(text || "")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1600);
+      toast("Saved " + filename);
+    } catch (_) {
+      toast("Download failed.");
     }
   }
 
@@ -276,7 +321,6 @@
     return `KU-ACT-${chars.slice(0, 4).join("")}-${chars.slice(4, 8).join("")}-${chars.slice(8, 12).join("")}`;
   }
 
-  // Deterministic checksum for activation verification without embedding plaintext keys in exports
   function hashKeySync(raw) {
     const s = String(raw || "").trim().toUpperCase();
     let h1 = 0xdeadbeef ^ s.length;
@@ -291,10 +335,10 @@
     return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, "0");
   }
 
-  // Modern JSON Launcher Manifest export (extensionless launch URL, zero legacy markup downloads)
+  // Modern JSON Launcher Manifest export (built-in engine, zero API keys, extensionless URL)
   function buildLauncherManifest(rec) {
     return {
-      schema: "khatu-universal/software-launcher/v1",
+      schema: "khatu-universal/software-launcher/v2",
       app: {
         slug: rec.slug,
         name: rec.name,
@@ -311,11 +355,12 @@
         keyChecksum: hashKeySync(rec.activationKey),
         note: "Open launchUrl and enter your Activation Key from Profile -> My Software Vault."
       },
-      aiConfig: {
-        envVar: "GEMINI_API_KEY",
-        defaultModel: "gemini-2.5-flash",
-        supportedModels: ["gemini-2.5-flash", "gemini-2.0-flash"],
-        offlineFallback: true
+      smartEngine: {
+        mode: "built-in",
+        requiresApiKey: false,
+        instantOfflineReady: true,
+        styles: ["blueprint", "checklist", "steps", "production"],
+        languages: ["english", "hinglish", "hindi"]
       },
       workflows: ["video", "script", "multi", "auto"],
       samplePrompt: rec.samplePrompt || "",
@@ -339,149 +384,131 @@
     } catch (_) {}
   }
 
-  // Tailored offline workflow generator per flagship software package
-  function buildOfflineOutput(rec, mode, briefRaw) {
+  // Built-In Khatu Smart Engine — works instantly with zero external API keys
+  function runSmartEngine(rec, mode, briefRaw, style, lang) {
     const brief = String(briefRaw || "").trim() || rec.samplePrompt || rec.domain;
     const words = brief.split(/\s+/).filter(Boolean).length;
     const estSec = Math.max(4, Math.round((words / 145) * 60));
+    const introNote =
+      lang === "hinglish" ? "Language: Hinglish | Zero API Key · Built-In Smart Engine" :
+      lang === "hindi" ? "भाषा: हिंदी | बिना API Key · इनबिल्ट स्मार्ट इंजन" :
+      "Language: English | Zero API Key · Built-In Smart Engine";
+    const styleLabel =
+      style === "checklist" ? "QUICK CHECKLIST" :
+      style === "steps" ? "STEP-BY-STEP GUIDE" :
+      style === "production" ? "PRODUCTION READY" :
+      "DETAILED BLUEPRINT";
 
+    let body = [];
     if (rec.slug === "ai-video-studio-lite") {
-      return [
-        `=== AI VIDEO STUDIO LITE · ${mode.toUpperCase()} PLAN ===`,
-        `Route: ${softwareRoute(rec.slug)}`,
-        `Topic: ${brief}`,
-        `Mode: Offline Studio Blueprint (save GEMINI_API_KEY above for live Gemini API)`,
-        ``,
-        `[00:00-00:04] HOOK FRAME`,
-        `  Visual: Tight close-up / bold motion graphic introducing the core tension.`,
-        `  Overlay: Short 4-word headline matching "${brief.slice(0, 40)}"`,
-        `[00:04-00:22] CORE EXPLAINER`,
-        `  Visual: 3 fast-cut B-roll shots + simple diagram callouts every 3-4 seconds.`,
-        `  Audio: Clear voiceover (~140 WPM) + subtle ambient bed at -18 dB.`,
-        `[00:22-00:45] PROOF & WALKTHROUGH`,
-        `  Visual: Split-screen before/after or real-world example.`,
-        `[00:45-END] PAYOFF & CTA`,
-        `  Visual: Recap 1 key takeaway + clean end-card prompt.`,
-        ``,
-        `Export Checklist: 1080x1920 (Shorts/Reels) or 1920x1080 (YouTube), 30/60 fps, -14 LUFS loudness, readable captions.`
-      ].join("\n");
-    }
-
-    if (rec.slug === "script-storyboard-generator") {
-      return [
-        `=== SCRIPT & STORYBOARD GENERATOR · ${mode.toUpperCase()} ===`,
-        `Route: ${softwareRoute(rec.slug)}`,
-        `Project Brief: ${brief}`,
-        `Mode: Offline Storyboard Compiler (add GEMINI_API_KEY for live Gemini generation)`,
-        ``,
+      body = lang === "hinglish" ? [
+        `[00:00-00:04] HOOK FRAME: Strong close-up + bold text overlay — "${brief.slice(0, 42)}"`,
+        `[00:04-00:22] MAIN POINT: 3 fast B-roll cuts, har 3 second me visual change, clear voiceover (~140 WPM).`,
+        `[00:22-00:45] LIVE PROOF: Before/after ya simple real example dikhao taaki viewer ruke.`,
+        `[00:45-END] PAYOFF & CTA: Ek crisp takeaway + "Save / Share" prompt.`,
+        `Export Settings: 1080x1920 (Shorts/Reels) ya 1920x1080 (YouTube), 30/60 fps, -14 LUFS audio.`
+      ] : lang === "hindi" ? [
+        `[00:00-00:04] हुक फ्रेम: विषय "${brief.slice(0, 42)}" पर दमदार शुरुआत और बड़ा टेक्स्ट।`,
+        `[00:04-00:22] मुख्य व्याख्या: हर 3-4 सेकंड में नया B-roll शॉट और साफ वॉइसओवर (~140 WPM)।`,
+        `[00:22-00:45] उदाहरण और प्रमाण: स्क्रीन पर आसान तुलना या स्टेप-बाय-स्टेप डेमो दिखाएँ।`,
+        `[00:45-अंत] निष्कर्ष व CTA: मुख्य सीख दोहराएँ और अगला एक्शन बताएँ।`,
+        `एक्सपोर्ट सेटिंग्स: 1080x1920 (Shorts/Reels) या 1920x1080 (YouTube), 30/60 fps, -14 LUFS।`
+      ] : [
+        `[00:00-00:04] HOOK FRAME: Tight visual + bold 4-word headline for "${brief.slice(0, 42)}"`,
+        `[00:04-00:22] CORE EXPLAINER: 3 fast B-roll cuts + diagram callouts every 3-4 seconds (~140 WPM).`,
+        `[00:22-00:45] PROOF & WALKTHROUGH: Split-screen before/after or real-world demo.`,
+        `[00:45-END] PAYOFF & CTA: Crisp 1-line takeaway + clean end-card prompt.`,
+        `Export Spec: 1080x1920 (Shorts/Reels) or 1920x1080 (YouTube), 30/60 fps, -14 LUFS loudness.`
+      ];
+    } else if (rec.slug === "script-storyboard-generator") {
+      body = [
         `SCENE 01 [00:00-00:06] — OPENING HOOK`,
         `  FRAME: Medium close-up, high contrast subject, clean backdrop.`,
-        `  VO: "Here is the fastest way to understand ${brief.slice(0, 48)}."`,
-        `  TEXT: KEY IDEA #1`,
-        ``,
-        `SCENE 02 [00:06-00:20] — CONTEXT & SETUP`,
-        `  FRAME: Overhead/wide shot showing the problem or starting setup.`,
-        `  VO: Break down the main challenge in one plain sentence.`,
-        `  B-ROLL: Quick 2-second cutaway illustrating common mistakes.`,
-        ``,
-        `SCENE 03 [00:20-00:42] — STEP-BY-STEP DEMO`,
-        `  FRAME: Tight action shots highlighting steps 1, 2, and 3 sequentially.`,
-        `  VO: Keep each step under 12 words for easy viewer retention.`,
-        ``,
-        `SCENE 04 [00:42-00:55] — SUMMARY & NEXT STEP`,
-        `  FRAME: Return to speaker/result frame with clean checklist overlay.`,
-        `  VO: Recap the outcome and prompt viewers to save or try step 1.`
-      ].join("\n");
-    }
-
-    if (rec.slug === "legacy-pc-booster") {
-      return [
-        `=== LEGACY PC BOOSTER · SAFE TUNE-UP PLAN ===`,
-        `Route: ${softwareRoute(rec.slug)}`,
-        `System Profile: ${brief}`,
-        `Safety Notice: All commands below are non-destructive system diagnostics/cleanup.`,
-        ``,
-        `1. WINDOWS SAFE CLEANUP (PowerShell as Admin):`,
+        `  VO: "${lang === "hinglish" ? "Aaj hum seedhe dekhenge:" : lang === "hindi" ? "आज हम आसानी से समझेंगे:" : "Here is the fastest breakdown of:"} ${brief.slice(0, 52)}"`,
+        `  ON-SCREEN TEXT: CORE IDEA #1`,
+        `SCENE 02 [00:06-00:22] — PROBLEM & SETUP`,
+        `  FRAME: Overhead/wide shot introducing the starting setup and main challenge.`,
+        `  B-ROLL: 2-second cutaway showing the most common mistake viewers make.`,
+        `SCENE 03 [00:22-00:44] — 3-STEP WALKTHROUGH`,
+        `  FRAME: Tight action shots numbered Step 1, Step 2, Step 3 (under 12 words per line).`,
+        `SCENE 04 [00:44-00:58] — RECAP & NEXT ACTION`,
+        `  FRAME: Clean result frame with checklist overlay and clear closing cue.`
+      ];
+    } else if (rec.slug === "legacy-pc-booster") {
+      body = [
+        `1. WINDOWS SAFE CLEANUP (Run PowerShell as Administrator):`,
         `   Remove-Item "$env:TEMP\\*" -Recurse -Force -ErrorAction SilentlyContinue`,
         `   sfc /scannow`,
+        `   DISM /Online /Cleanup-Image /RestoreHealth`,
         `   cleanmgr`,
-        `   # Inspect startup apps: Ctrl+Shift+Esc -> Startup tab`,
-        ``,
         `2. LINUX SAFE CLEANUP (Terminal):`,
         `   sudo apt clean && sudo apt autoremove -y`,
         `   free -h && df -h`,
         `   systemd-analyze blame | head -n 15`,
-        ``,
-        `3. HIGH-IMPACT HARDWARE / OS CHECKLIST:`,
-        `   - Disable unnecessary Startup programs & browser background extensions.`,
-        `   - Keep at least 15-20% free disk space on the OS drive.`,
-        `   - Enable browser Memory Saver / sleeping tabs on 4 GB - 8 GB RAM PCs.`,
-        `   - Upgrading from HDD to SATA/NVMe SSD delivers the biggest speed jump.`
-      ].join("\n");
-    }
-
-    if (rec.slug === "document-pdf-master") {
-      return [
+        `3. PRACTICAL SPEED CHECKLIST:`,
+        `   [ ] Disable heavy Startup apps (Task Manager -> Startup tab).`,
+        `   [ ] Turn ON browser Memory Saver / Sleeping Tabs on 4 GB - 8 GB RAM.`,
+        `   [ ] Keep 15-20% free storage on the OS drive.`,
+        `   [ ] On older HDD laptops, a SATA/NVMe SSD upgrade delivers 4x-6x faster boot.`
+      ];
+    } else if (rec.slug === "document-pdf-master") {
+      body = [
         `================================================================`,
-        `DOCUMENT & PDF MASTER — PRINT-READY DRAFT`,
-        `================================================================`,
+        `DOCUMENT & PDF MASTER — ${styleLabel}`,
         `Prepared: ${new Date().toLocaleDateString("en-IN")}`,
         `Subject: ${brief}`,
-        ``,
+        `================================================================`,
         `1. EXECUTIVE SUMMARY`,
-        `   This structured draft outlines scope, deliverables, and next actions for:`,
-        `   "${brief}"`,
-        ``,
-        `2. KEY SECTIONS & DELIVERABLES`,
-        `   [ ] Section A — Scope & Requirements Summary`,
-        `   [ ] Section B — Timeline & Milestone Breakdown`,
-        `   [ ] Section C — Pricing / GST / Resource Summary`,
-        `   [ ] Section D — Approval, Terms & Sign-Off`,
-        ``,
-        `3. NEXT STEPS`,
-        `   Click "Print / Save as PDF" below to export cleanly with zero uploads.`
-      ].join("\n");
-    }
-
-    if (rec.slug === "audio-voice-studio") {
-      return [
-        `=== AUDIO & VOICE STUDIO · PACING & PREP REPORT ===`,
-        `Script Word Count: ${words} words`,
-        `Estimated Voiceover Time:`,
+        `   Clean structured document prepared for: ${brief}`,
+        `2. DELIVERABLES & BREAKDOWN`,
+        `   [ ] Section A — Scope, Objectives & Key Requirements`,
+        `   [ ] Section B — Timeline, Phases & Owners`,
+        `   [ ] Section C — Cost / GST Summary Table`,
+        `   [ ] Section D — Approval & Sign-Off Terms`,
+        `3. EXPORT: Click "Print / Save as PDF" below for instant PDF output.`
+      ];
+    } else if (rec.slug === "audio-voice-studio") {
+      body = [
+        `SCRIPT WORD COUNT: ${words} words`,
+        `ESTIMATED VOICEOVER DURATION:`,
         `  - Fast / Reels (165 WPM): ~${Math.max(3, Math.round((words / 165) * 60))} sec`,
         `  - Natural / YouTube (145 WPM): ~${estSec} sec`,
         `  - Calm / Tutorial (120 WPM): ~${Math.max(5, Math.round((words / 120) * 60))} sec`,
-        ``,
         `MIC & ROOM PREP CHECKLIST:`,
-        `  [ ] Record 6-8 inches from mic, slightly off-axis to reduce plosives.`,
-        `  [ ] Silence fans/AC and capture 5s room tone for noise cleanup.`,
-        `  [ ] Target peaks between -12 dB and -6 dB (avoid clipping at 0 dB).`,
-        `  [ ] High-pass at 80 Hz; gentle clarity lift near 3-4 kHz.`,
-        ``,
-        `TIP: Click "Play 440 Hz Test Tone" below to verify headphones/speakers.`
-      ].join("\n");
+        `  [ ] Keep mic 6-8 inches away, slightly off-axis to reduce plosives.`,
+        `  [ ] Record 5 seconds of quiet room tone before speaking for noise cleanup.`,
+        `  [ ] Target recording peaks between -12 dB and -6 dB.`,
+        `  [ ] Start EQ: High-pass at 80 Hz + gentle clarity lift around 3.5 kHz.`,
+        `TIP: Use "Play 440 Hz Test Tone" below to verify headphones or speakers.`
+      ];
+    } else {
+      body = [
+        `1. ARCHITECTURE & DESIGN CHECKLIST:`,
+        `   - Separate validation, core business logic, and I/O layers cleanly.`,
+        `   - Handle empty, malformed, timeout, and offline states gracefully.`,
+        `   - Keep secrets strictly in environment variables (never in client code).`,
+        `2. SECURITY & RELIABILITY GATES:`,
+        `   - Sanitize all untrusted inputs; avoid dynamic code execution and raw markup injection.`,
+        `   - Add rate limiting, consistent error codes, and least-privilege access checks.`,
+        `3. EXECUTION PLAN:`,
+        `   Phase 1: Define clear schemas & request/response contracts.`,
+        `   Phase 2: Build clean modular functions with unit tests.`,
+        `   Phase 3: Run edge-case verification before shipping.`
+      ];
+    }
+
+    if (style === "checklist") {
+      body = body.map((line) => (line.trim() && !line.trim().startsWith("[") && !line.startsWith("=") ? `[ ] ${line.trim()}` : line));
     }
 
     return [
-      `=== CODE ASSISTANT · ENGINEERING BLUEPRINT ===`,
-      `Route: ${softwareRoute(rec.slug)}`,
-      `Request: ${brief}`,
-      `Mode: Offline Review & Scaffold (${mode.toUpperCase()} · add GEMINI_API_KEY for live generation)`,
+      `=== ${rec.name.toUpperCase()} · ${mode.toUpperCase()} (${styleLabel}) ===`,
+      `Route: ${softwareRoute(rec.slug)} | ${introNote}`,
+      `Brief: ${brief}`,
       ``,
-      `1. ARCHITECTURE CHECKLIST:`,
-      `   - Separate input validation, core logic, and I/O layers cleanly.`,
-      `   - Handle empty, malformed, and timeout cases explicitly.`,
-      `   - Keep secrets in environment variables (never hardcode API keys).`,
+      ...body,
       ``,
-      `2. SECURITY & QUALITY GATES:`,
-      `   - Sanitize untrusted inputs; avoid dynamic code execution and raw markup injection.`,
-      `   - Add rate limiting, clear error codes, and least-privilege scopes.`,
-      `   - Add 1 happy-path test + 2 boundary/failure tests before shipping.`,
-      ``,
-      `3. IMPLEMENTATION PLAN:`,
-      `   Phase 1: Define data contract & schemas.`,
-      `   Phase 2: Implement core module with strict error handling.`,
-      `   Phase 3: Verify via automated tests & edge-case dry runs.`
+      `Status: Completed instantaneously with zero API keys or external sign-up.`
     ].join("\n");
   }
 
@@ -542,8 +569,8 @@
         el("div", { text: `Clean App Route: ${softwareRoute(item.slug)}` }),
         el("div", { text: `Edition: ${item.edition} (${item.size})` }),
         el("div", { text: `Category: ${item.domain} · Ideal For: ${item.niche}` }),
-        el("div", { text: "AI Engine: Built-in Google Gemini API (GEMINI_API_KEY) + offline fallback" }),
-        el("div", { text: "Export: JSON Launcher Manifest (no legacy standalone file dumps)" }),
+        el("div", { text: "Engine: Built-In Khatu Smart Engine (NO API Key Required)" }),
+        el("div", { text: "Export: JSON Launcher Manifest + .txt / PDF / Audio outputs" }),
         list
       ]),
       el("div", { style: "display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;" }, [
@@ -553,7 +580,7 @@
     );
   }
 
-  // Component: Full-Page Unlocked Software Workspace at /software/<slug>
+  // Component: Full-Page Unlocked Software Workspace with Built-In Smart Engine (NO API Key!)
   function WorkspaceComponent(rec, col) {
     document.querySelectorAll(".ku-sw-fullpage").forEach((n) => n.remove());
     pushSoftwareRoute(rec.slug);
@@ -568,13 +595,17 @@
     const onEsc = (ev) => { if (ev.key === "Escape") close(); };
     document.addEventListener("keydown", onEsc);
 
-    const gemIn = el("input", { type: "password", class: "ku-sw-input", id: "ku-sw-gem-key", placeholder: "GEMINI_API_KEY (optional — stored only in your browser)" });
-    try { gemIn.value = localStorage.getItem(GEMINI_KEY_STORAGE) || ""; } catch (_) {}
-    const gemModel = el("select", { class: "ku-sw-sel", id: "ku-sw-gem-model" }, [
-      el("option", { value: "gemini-2.5-flash", text: "gemini-2.5-flash" }),
-      el("option", { value: "gemini-2.0-flash", text: "gemini-2.0-flash" })
+    const styleSel = el("select", { class: "ku-sw-sel", id: "ku-sw-style", "aria-label": "Output style" }, [
+      el("option", { value: "blueprint", text: "Style: Detailed Blueprint" }),
+      el("option", { value: "checklist", text: "Style: Quick Checklist" }),
+      el("option", { value: "steps", text: "Style: Step-by-Step Guide" }),
+      el("option", { value: "production", text: "Style: Production Ready" })
     ]);
-    const gemStat = el("span", { style: "font-size:0.76rem;color:#4ADE80;font-weight:700;", text: gemIn.value ? "GEMINI_API_KEY Active" : "Offline Local Mode Ready" });
+    const langSel = el("select", { class: "ku-sw-sel", id: "ku-sw-lang", "aria-label": "Output language" }, [
+      el("option", { value: "english", text: "Language: English" }),
+      el("option", { value: "hinglish", text: "Language: Hinglish" }),
+      el("option", { value: "hindi", text: "Language: Hindi" })
+    ]);
 
     let activeWf = rec.defaultMode || "video";
     const tabsWrap = el("div", { class: "ku-sw-tabs" });
@@ -602,32 +633,29 @@
     const outBox = el("div", {
       class: "ku-sw-out",
       id: "ku-sw-wf-out",
-      text: `Activated: ${rec.name}\nRoute: ${softwareRoute(rec.slug)}\nKey: ${rec.activationKey}\nEnter a brief above (or leave blank for the sample) and click Run AI Workflow.`
+      text: `Activated: ${rec.name}\nRoute: ${softwareRoute(rec.slug)}\nBuilt-In Khatu Smart Engine: Ready (no API key needed).\nClick a quick preset chip or enter your brief above and press Run Smart Engine.`
     });
 
-    const runWorkflow = async () => {
-      const brief = briefIn.value.trim() || rec.samplePrompt || `${rec.domain} — ${rec.engine}`;
-      const apiKey = gemIn.value.trim();
-      outBox.textContent = `Running ${activeWf} workflow...`;
-      if (apiKey && apiKey !== "GEMINI_API_KEY") {
-        try {
-          const prompt = `Software: ${rec.name}\nRoute: ${softwareRoute(rec.slug)}\nWorkflow: ${activeWf}\nDomain: ${rec.domain}\nTarget: ${rec.niche}\nBrief: ${brief}\nReturn a crisp, structured, immediately usable output.`;
-          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(gemModel.value)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-          });
-          const d = await r.json();
-          const txt = d?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (txt) { outBox.textContent = txt; return; }
-        } catch (_) {}
-      }
-      outBox.textContent = buildOfflineOutput(rec, activeWf, brief);
+    const executeRun = () => {
+      outBox.textContent = runSmartEngine(rec, activeWf, briefIn.value, styleSel.value, langSel.value);
     };
 
+    const presetRow = el("div", { class: "ku-sw-tabs" }, (rec.presets || []).map((pr) =>
+      el("button", {
+        type: "button",
+        class: "ku-sw-pill",
+        text: pr,
+        onclick: () => {
+          briefIn.value = pr;
+          executeRun();
+        }
+      })
+    ));
+
     const actionRow = [
-      el("button", { type: "button", class: "ku-sw-btn", id: "ku-sw-wf-run", text: "Run AI Workflow", onclick: runWorkflow }),
-      el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Copy Output", onclick: () => copyText(outBox.textContent, "Workflow output copied!") }),
+      el("button", { type: "button", class: "ku-sw-btn", id: "ku-sw-wf-run", text: "Run Smart Engine", onclick: executeRun }),
+      el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Copy Output", onclick: () => copyText(outBox.textContent, "Output copied!") }),
+      el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Download .txt Report", onclick: () => downloadTxt(`khatu-${rec.slug}-output.txt`, outBox.textContent) }),
       el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Copy App URL", onclick: () => copyText(`${ORIGIN}${softwareRoute(rec.slug)}`, "Clean app URL copied!") })
     ];
     if (rec.slug === "document-pdf-master") {
@@ -650,20 +678,12 @@
 
     const body = el("div", { class: "ku-sw-fp-body" }, [
       el("div", { class: "ku-sw-panel" }, [
-        el("strong", { style: "color:#00E5FF;font-size:0.86rem;", text: "Google Gemini API Configuration (GEMINI_API_KEY)" }),
-        el("div", { style: "display:flex;flex-wrap:wrap;gap:8px;" }, [gemIn, gemModel]),
-        el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center;" }, [
-          el("button", {
-            type: "button", class: "ku-sw-btn", text: "Save GEMINI_API_KEY",
-            onclick: () => {
-              const v = gemIn.value.trim();
-              try { if (v) localStorage.setItem(GEMINI_KEY_STORAGE, v); else localStorage.removeItem(GEMINI_KEY_STORAGE); } catch (_) {}
-              gemStat.textContent = v ? "GEMINI_API_KEY Active" : "Offline Local Mode Ready";
-              toast(v ? "GEMINI_API_KEY saved in browser." : "Cleared GEMINI_API_KEY.");
-            }
-          }),
-          gemStat
-        ])
+        el("div", { style: "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;" }, [
+          el("strong", { style: "color:#00E5FF;font-size:0.88rem;", text: "Built-In Khatu Smart Engine" }),
+          el("span", { class: "ku-sw-free-chip", text: "READY · NO API KEY REQUIRED" })
+        ]),
+        el("div", { style: "display:flex;flex-wrap:wrap;gap:8px;" }, [styleSel, langSel]),
+        (rec.presets && rec.presets.length) ? presetRow : null
       ]),
       el("div", { class: "ku-sw-panel" }, [
         tabsWrap,
@@ -734,7 +754,7 @@
     modal.append(
       el("div", { class: "ku-sw-m-head" }, [
         el("div", {}, [
-          el("span", { class: "ku-sw-tag", text: "FLAGSHIP APP · LAUNCHER JSON SAVED" }),
+          el("span", { class: "ku-sw-tag", text: "FLAGSHIP APP · BUILT-IN ENGINE READY" }),
           el("h3", { text: "Download Complete!" })
         ]),
         el("button", { type: "button", class: "ku-sw-icon-btn ku-sw-x", "aria-label": "Close modal", onclick: close }, [svg("close", 15)])
@@ -770,6 +790,7 @@
       desc: item.desc,
       defaultMode: item.defaultMode || "video",
       placeholder: item.placeholder || "",
+      presets: item.presets || [],
       samplePrompt: item.samplePrompt || "",
       activationKey: key,
       status: "ACTIVE",
@@ -808,6 +829,9 @@
         const isRev = revealed.has(rec.id);
         const masked = rec.activationKey ? `KU-ACT-••••-••••-${rec.activationKey.slice(-4)}` : "N/A";
         const col = colorForSlug(rec.slug, idx);
+        // Hydrate presets from current flagship catalog for older vault records
+        const curMeta = findSoftware(rec.slug);
+        const enriched = curMeta ? Object.assign({}, curMeta, rec, { presets: curMeta.presets }) : rec;
         vlist.appendChild(el("article", { class: "ku-sw-vitem" }, [
           el("div", { class: "ku-sw-vitem-top" }, [
             el("div", {}, [
@@ -836,12 +860,12 @@
               type: "button", class: "ku-sw-btn", style: "padding:6px 11px;font-size:0.74rem;",
               disabled: isActive ? null : "disabled",
               text: "Launch",
-              onclick: () => ActivationGateComponent(rec, col)
+              onclick: () => ActivationGateComponent(enriched, col)
             }),
             el("button", {
               type: "button", class: "ku-sw-btn-ghost", style: "padding:6px 10px;font-size:0.74rem;",
               text: "Re-download JSON",
-              onclick: () => { triggerManifestDownload(rec); toast("Downloaded launcher manifest for " + rec.name); }
+              onclick: () => { triggerManifestDownload(enriched); toast("Downloaded launcher manifest for " + rec.name); }
             }),
             el("button", {
               type: "button", class: "ku-sw-btn-ghost", style: "padding:6px 10px;font-size:0.74rem;",
@@ -915,7 +939,7 @@
     pushSoftwareRoute(slug);
     const saved = readArr(VAULT_KEY).find((x) => x.slug === slug && x.status !== "DEACTIVATED");
     if (saved) {
-      ActivationGateComponent(saved, item.color);
+      ActivationGateComponent(Object.assign({}, item, saved, { presets: item.presets }), item.color);
     } else {
       SpecsModalComponent(item, item.color);
     }
@@ -929,9 +953,9 @@
 
     const head = el("div", { class: "ku-sw-head" }, [
       el("div", {}, [
-        el("div", { class: "ku-sw-eyebrow" }, [el("span", { class: "ku-sw-dot" }), el("span", { text: "FLAGSHIP SOFTWARE HUB · CLEAN /SOFTWARE/<APP> ROUTES" })]),
+        el("div", { class: "ku-sw-eyebrow" }, [el("span", { class: "ku-sw-dot" }), el("span", { text: "FLAGSHIP SOFTWARE HUB · BUILT-IN SMART ENGINE" })]),
         el("h3", { text: "Software Hub — Top 6 Flagship Web Apps" }),
-        el("p", { text: "Six curated, high-value web software apps with clean extensionless URLs, built-in Google Gemini API (GEMINI_API_KEY) support, JSON launcher manifests, and Activation Key security." })
+        el("p", { text: "Six curated, high-value web software apps with clean /software routes, Activation Key security, and our Built-In Khatu Smart Engine — zero API key required." })
       ]),
       el("div", { class: "ku-sw-head-actions" }, [
         ...(window.location.pathname.startsWith("/software") ? [] : [el("a", { href: "/software", class: "ku-sw-btn-ghost", text: "Dedicated /software Hub" })]),
@@ -953,7 +977,7 @@
     const stats = el("div", { class: "ku-sw-stats" }, [
       el("div", { class: "ku-sw-stat" }, [el("strong", { "data-ku-count": "1", text: String(FLAGSHIP_SOFTWARE.length) }), el("span", { text: "Flagship Web Apps" })]),
       el("div", { class: "ku-sw-stat" }, [el("strong", { text: "100% FREE" }), el("span", { text: "Zero Payment Required" })]),
-      el("div", { class: "ku-sw-stat" }, [el("strong", { text: "CLEAN URLS" }), el("span", { text: "Modular /software Routes" })]),
+      el("div", { class: "ku-sw-stat" }, [el("strong", { text: "NO API KEY" }), el("span", { text: "Built-In Smart Engine" })]),
       el("div", { class: "ku-sw-stat" }, [el("strong", { text: "3 Cr+" }), el("span", { text: "Tools in Main Directory" })])
     ]);
 
@@ -981,7 +1005,6 @@
     const hubHost = document.getElementById("ku-software-hub-mount");
     if (hubHost) HubComponent(hubHost);
 
-    // Handle direct /software/<slug> URL load and browser Back/Forward
     const initialSlug = parseSoftwareSlugFromPath();
     if (initialSlug) {
       setTimeout(() => openBySlug(initialSlug), 80);
@@ -1004,6 +1027,7 @@
       generateActivationKey,
       hashKeySync,
       buildLauncherManifest,
+      runSmartEngine,
       downloadSoftware,
       openActivationGate: ActivationGateComponent,
       refreshVault: notifyVaultChanged

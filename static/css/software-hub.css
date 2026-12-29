@@ -289,5 +289,14 @@ body.ku-sw-standalone-body {
 .ku-sw-brand span { display: block; font-size: 0.7rem; color: #00E5FF; font-weight: 700; }
 .ku-sw-topnav-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
 .ku-sw-standalone-main { max-width: 1180px; margin: 0 auto; padding: 18px 18px 54px; }
+@media (max-width: 768px) {
+  .ku-sw-standalone-main { padding: 12px 12px 44px; }
+  .ku-sw-hub { padding: 16px 14px; }
+  .ku-sw-grid-curated { grid-template-columns: 1fr; }
+}
+@media (min-width: 1600px) {
+  .ku-sw-topnav-inner, .ku-sw-standalone-main { max-width: 1380px; }
+}
+
 
 

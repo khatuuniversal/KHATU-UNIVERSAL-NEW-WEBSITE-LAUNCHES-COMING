@@ -204,7 +204,7 @@ def test_notebook_pro_google_ai_faq_process_and_support():
     assert "ku-sup-topic-chips" in home
     assert "ku-sup-open-ai" in home
     assert "/static/js/lab-notebook-pro.js?v=12" in home
-    assert "/static/css/winter-theme.css?v=13" in home
+    assert "/static/css/winter-theme.css?v=14" in home
     assert "Christmas Special" not in home
     assert client.get("/static/js/lab-notebook-pro.js").status_code == 200
 
@@ -717,18 +717,26 @@ def test_v18_services_3cr_showcase_and_real_winter_snow():
     home = client.get("/").text
     assert 'id="ku-3cr-showcase"' in home
     assert "services-3cr-embed.js?v=3" in home
-    assert "winter-theme.css?v=13" in home
-    assert "winter-frost.js?v=13" in home
+    assert "winter-theme.css?v=14" in home
+    assert "winter-frost.js?v=14" in home
     assert client.get("/static/js/services-3cr-embed.js").status_code == 200
-    assert "winter-frost.js?v=13" in client.get("/services/").text
-    assert "winter-frost.js?v=13" in client.get("/universe/").text
+    assert "winter-frost.js?v=14" in client.get("/services/").text
+    assert "winter-frost.js?v=14" in client.get("/universe/").text
 
     wf = Path("static/js/winter-frost.js").read_text(encoding="utf-8")
     assert "ku-real-snow-canvas" in wf
     assert "drawCrystal" in wf
+    assert "--ku-snow-amt" in wf
+    assert "settledLife" in wf
+    assert "initPhotoZoom" in wf
+    assert "ku-img-zoom-overlay" in wf
     wt = Path("static/css/winter-theme.css").read_text(encoding="utf-8")
     assert "data:image/svg+xml" in wt
     assert "ku-3cr-showcase" in wt
+    assert "border-radius: inherit" in wt
+    assert "overflow-x: clip" in wt
+    assert "ku-img-zoom-overlay" in wt
+    assert "scale(1.07)" in wt
     assert "eval(" not in Path("static/js/services-3cr-embed.js").read_text(encoding="utf-8")
 
 
@@ -987,9 +995,14 @@ def test_v26_intense_software_hub_3m_gemini_activation():
     assert 'id="ku-prof-software-vault-mount"' in home
     assert 'data-open-software-hub' in home
     assert 'href="#ku-software-hub-mount"' not in home
-    assert "/core/softwareHub.js?v=3" in home
+    assert "/core/softwareHub.js?v=4" in home
     assert "/static/css/software-hub.css?v=5" in home
     assert "/static/js/03-chunk.js?v=14" in home
+    assert "/static/js/kus-boost.js?v=15" in home
+    assert "Software Hub (Top 6)" in home
+    assert "3.3 Cr+ Tools Universe" in home
+    assert "1,200+ Services Hub" in home
+    assert "Khatu Search (KUS Max)" in home
 
     # 3. Vercel rewrites expose clean /software and /software/:slug routes
     import json
@@ -1011,13 +1024,14 @@ def test_v26_intense_software_hub_3m_gemini_activation():
     niches = client.get("/data/seeds/niches.json").json()
     assert len(engines) * len(domains) * len(niches) * 5 == 3_000_000
 
-    # 6. Zero .html references, URLs, or exports inside Software Hub module & shell
+    # 6. Zero .html references, URLs, exports, OR API key inputs inside Software Hub module & shell
     sh = r_js.text
     assert ".html" not in sh.lower(), "Software Hub JS must not contain .html"
     assert ".html" not in r_sw_root.text.lower(), "/software shell must not expose .html"
+    assert "GEMINI_API_KEY" not in sh, "API key prompt must be removed from Software Hub"
     assert "-launcher.json" in sh
 
-    # 7. Curated Top 6 flagship software packages + directory routing + Activation Key gate + Gemini API
+    # 7. Curated Top 6 flagship software packages + Built-In Smart Engine + Activation Key gate
     for pkg in (
         "AI Video Studio Lite",
         "Script & Storyboard Generator",
@@ -1038,7 +1052,8 @@ def test_v26_intense_software_hub_3m_gemini_activation():
         "This software is saved in your Profile. You can view your key anytime from there.",
         "Enter Your Activation Key",
         "KU-ACT-",
-        "GEMINI_API_KEY",
+        "Built-In Khatu Smart Engine",
+        "NO API KEY REQUIRED",
         "My Software Vault",
         "ACTIVE",
         "DEACTIVATED",
@@ -1052,7 +1067,13 @@ def test_v26_intense_software_hub_3m_gemini_activation():
     ):
         assert req in sh, f"Missing {req}"
 
-    # 8. Security & hygiene: zero eval, zero star polygons, zero emojis, no hardcoded Gemini keys
+    # 8. KUS Max search engine checks (zero eval, autocomplete, math calc, fuzzy match, Wikipedia graph)
+    kus = client.get("/static/js/kus-boost.js").text
+    for kreq in ("kus-ac-dropdown", "safeMathEval", "didYouMean", "fetchWikiSummary", "/software/ai-video-studio-lite"):
+        assert kreq in kus, f"Missing KUS Max feature: {kreq}"
+    assert "eval(" not in kus
+
+    # 9. Security & hygiene: zero eval, zero star polygons, zero emojis, no hardcoded Gemini keys
     assert "eval(" not in sh
     assert "12 2 15.09 8.26" not in sh
     assert "AIza" not in sh
