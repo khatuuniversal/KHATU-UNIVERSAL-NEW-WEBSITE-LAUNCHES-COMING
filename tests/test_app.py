@@ -204,7 +204,7 @@ def test_notebook_pro_google_ai_faq_process_and_support():
     assert "ku-sup-topic-chips" in home
     assert "ku-sup-open-ai" in home
     assert "/static/js/lab-notebook-pro.js?v=12" in home
-    assert "/static/css/winter-theme.css?v=12" in home
+    assert "/static/css/winter-theme.css?v=13" in home
     assert "Christmas Special" not in home
     assert client.get("/static/js/lab-notebook-pro.js").status_code == 200
 
@@ -710,3 +710,23 @@ def test_v17_30m_procedural_matrix_fast_animations_and_card_info():
     assert "12 2 15.09 8.26" not in pm_txt
     assert emoji_re.findall(pm_txt) == []
 
+
+def test_v18_services_3cr_showcase_and_real_winter_snow():
+    from pathlib import Path
+
+    home = client.get("/").text
+    assert 'id="ku-3cr-showcase"' in home
+    assert "services-3cr-embed.js?v=1" in home
+    assert "winter-theme.css?v=13" in home
+    assert "winter-frost.js?v=13" in home
+    assert client.get("/static/js/services-3cr-embed.js").status_code == 200
+    assert "winter-frost.js?v=13" in client.get("/services/").text
+    assert "winter-frost.js?v=13" in client.get("/universe/").text
+
+    wf = Path("static/js/winter-frost.js").read_text(encoding="utf-8")
+    assert "ku-real-snow-canvas" in wf
+    assert "drawCrystal" in wf
+    wt = Path("static/css/winter-theme.css").read_text(encoding="utf-8")
+    assert "data:image/svg+xml" in wt
+    assert "ku-3cr-showcase" in wt
+    assert "eval(" not in Path("static/js/services-3cr-embed.js").read_text(encoding="utf-8")
