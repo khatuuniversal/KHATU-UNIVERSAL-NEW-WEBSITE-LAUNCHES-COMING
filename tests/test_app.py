@@ -964,6 +964,61 @@ def test_v25_pro_maintenance_jan2_countdown():
     assert "KUProMaintenance.isActive()" in kus
 
 
+def test_v26_intense_software_hub_3m_gemini_activation():
+    import re
+    from pathlib import Path
+
+    emoji_re = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]")
+
+    # 1. Static files served cleanly
+    r_js = client.get("/core/softwareHub.js")
+    r_css = client.get("/static/css/software-hub.css")
+    assert r_js.status_code == 200
+    assert r_css.status_code == 200
+
+    # 2. Mounted inside Services and Profile on main site
+    home = client.get("/").text
+    assert 'id="ku-software-hub-mount"' in home
+    assert 'id="ku-prof-software-vault-mount"' in home
+    assert "/core/softwareHub.js?v=1" in home
+    assert "/static/css/software-hub.css?v=3" in home
+
+    # 3. Exact 3,000,000 (30 Lakh) math from existing seeds (100 x 100 x 60 x 5)
+    engines = client.get("/data/seeds/engines.json").json()["engines"]
+    domains = client.get("/data/seeds/domains.json").json()
+    niches = client.get("/data/seeds/niches.json").json()
+    assert len(engines) * len(domains) * len(niches) * 5 == 3_000_000
+
+    # 4. Exact required copy, Gemini API placeholder, Activation Key format & Profile management
+    sh = r_js.text
+    for req in (
+        "Download Complete!",
+        "Your Activation Key:",
+        "This software is saved in your Profile. You can view your key anytime from there.",
+        "Enter Your Activation Key",
+        "KU-ACT-",
+        "GEMINI_API_KEY",
+        "My Software Vault",
+        "ACTIVE",
+        "DEACTIVATED",
+        "Deactivate",
+        "Remove",
+        "Video Generation Workflow",
+        "Script & Storyboard",
+        "Multimodal Analysis",
+        "Task Automation",
+        "ku_software_vault_v1",
+    ):
+        assert req in sh, f"Missing {req}"
+
+    # 5. Security & hygiene: zero eval, zero star polygons, zero emojis, no hardcoded Gemini keys
+    assert "eval(" not in sh
+    assert "12 2 15.09 8.26" not in sh
+    assert "AIza" not in sh
+    assert emoji_re.findall(sh) == []
+
+
+
 
 
 
