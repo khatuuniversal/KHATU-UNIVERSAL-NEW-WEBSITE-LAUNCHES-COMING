@@ -44,7 +44,7 @@
     const ctx = canvas.getContext("2d");
     let w = 0, h = 0, dpr = 1;
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = Math.max(1, Math.floor(w * dpr));
@@ -55,7 +55,7 @@
     window.addEventListener("resize", resize);
 
     const palette = ["#00E5FF", "#38BDF8", "#A78BFA", "#E879F9", "#34D399", "#F59E0B", "#FB7185"];
-    const motes = Array.from({ length: 34 }, (_, i) => ({
+    const motes = Array.from({ length: 26 }, (_, i) => ({
       x: Math.random() * w,
       y: Math.random() * h,
       vx: (Math.random() - 0.5) * 0.45,
@@ -196,10 +196,10 @@
 
     const wrap = document.createElement("div");
     wrap.id = "ku-fx-qr-modal";
-    wrap.className = "ksh-palette";
+    wrap.className = "ksh-palette ku-overlay-fade";
     wrap.style.cssText = "align-items:center;padding:16px;";
     const card = document.createElement("div");
-    card.className = "ksh-pal-card";
+    card.className = "ksh-pal-card ku-open-anim";
     card.style.cssText = `max-width:340px;padding:18px;text-align:center;border-color:${accent || "#00E5FF"};`;
     const h = document.createElement("h3");
     h.style.cssText = "margin:0 0 6px;font-family:'Outfit',sans-serif;font-size:1rem;color:#FFFFFF;";
@@ -221,13 +221,16 @@
     const btnCopy = document.createElement("button");
     btnCopy.type = "button"; btnCopy.className = "ksh-btn-cyan"; btnCopy.textContent = "Copy Link";
     btnCopy.onclick = () => { if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {}); btnCopy.textContent = "Copied!"; };
+    const close = () => { wrap.remove(); document.removeEventListener("keydown", onKey); };
+    const onKey = (ev) => { if (ev.key === "Escape") close(); };
+    document.addEventListener("keydown", onKey);
     const btnClose = document.createElement("button");
     btnClose.type = "button"; btnClose.className = "ksh-btn-ghost"; btnClose.textContent = "Close";
-    btnClose.onclick = () => wrap.remove();
+    btnClose.onclick = close;
     row.append(btnCopy, btnClose);
     card.append(h, imgWrap, note, uBox, row);
     wrap.appendChild(card);
-    wrap.addEventListener("click", (e) => { if (e.target === wrap) wrap.remove(); });
+    wrap.addEventListener("click", (e) => { if (e.target === wrap) close(); });
     document.body.appendChild(wrap);
   }
 

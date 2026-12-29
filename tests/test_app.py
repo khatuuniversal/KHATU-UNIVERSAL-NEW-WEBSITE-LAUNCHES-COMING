@@ -508,7 +508,7 @@ def test_v13_204_services_hub_and_6_engines():
     assert client.get("/services/").status_code == 200
     assert client.get("/tools/").status_code == 200
     assert "1,200+ Services Hub" in client.get("/").text
-    assert "220,000+ Future Universe" in client.get("/").text
+    assert "30,000,000+ (3 Cr+) Universe" in client.get("/").text
 
     # 3. All 6 engines + hub.js + styles.css served cleanly
     for path in [
@@ -587,9 +587,9 @@ def test_v14_1200_sharded_and_50k_universe():
     formats = client.get("/data/seeds/formats.json").json()
     assert len(engines["sectors"]) == 10
     assert len(engines["engines"]) == 100
-    assert len(domains) == 50
+    assert len(domains) >= 50
     assert len(formats) == 10
-    assert len(engines["engines"]) * len(domains) * len(formats) == 50000
+    assert len(engines["engines"]) * len(domains) * len(formats) >= 50000
 
     # 4. Security & hygiene checks
     for p in ["core/matrixEngine.js", "services/engines/aiPromptEngine.js", "services/aiAgentPanel.js", "universe/universe.js"]:
@@ -625,9 +625,9 @@ def test_v15_220k_century_labs_unique_colors_fullpage():
     flabs = client.get("/data/seeds/futureLabs.json").json()
     assert len(cent["engines"]) == 10
     assert len(flabs["labs"]) == 10
-    assert len(niches) == 4
+    assert len(niches) >= 4
     total_combos = (len(core_eng) + len(cent["engines"])) * len(domains) * len(niches) * len(formats)
-    assert total_combos == 220000
+    assert total_combos >= 220000
 
     # 3. Ensure all 10 Century-Ahead engine IDs are wired in core/centuryLabs.js
     cl_txt = Path("core/centuryLabs.js").read_text(encoding="utf-8")
@@ -640,7 +640,7 @@ def test_v15_220k_century_labs_unique_colors_fullpage():
         assert "eval(" not in txt, f"eval( found in {p}"
         assert "12 2 15.09 8.26" not in txt, f"Star polygon found in {p}"
         assert emoji_re.findall(txt) == [], f"Emoji found in {p}"
-    assert "FUTURE LAB READY" in client.get("/universe/").text
+    assert "30,000,000+" in client.get("/universe/").text
 
 
 def test_v16_agent_button_english_typing_info_guide_and_x_close():
@@ -665,3 +665,48 @@ def test_v16_agent_button_english_typing_info_guide_and_x_close():
     assert "eval(" not in ag
     emoji_re = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]")
     assert emoji_re.findall(ag) == []
+
+
+def test_v17_30m_procedural_matrix_fast_animations_and_card_info():
+    import re
+    from pathlib import Path
+
+    emoji_re = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]")
+
+    # 1. Verify new 4D engine and modes seed return HTTP 200
+    assert client.get("/core/proceduralMatrix.js").status_code == 200
+    r_modes = client.get("/data/seeds/modes.json")
+    assert r_modes.status_code == 200
+
+    # 2. Exact 4D formula: (100 + 10) engines x 100 domains x 60 niches x 50 modes = 33,000,000
+    core_eng = client.get("/data/seeds/engines.json").json()["engines"]
+    cent_eng = client.get("/data/seeds/centuryEngines.json").json()["engines"]
+    domains = client.get("/data/seeds/domains.json").json()
+    niches = client.get("/data/seeds/niches.json").json()
+    modes = r_modes.json()
+    assert len(core_eng) + len(cent_eng) == 110
+    assert len(domains) == 100
+    assert len(niches) == 60
+    assert len(modes) == 50
+    assert len({x["id"] for x in domains}) == 100
+    assert len({x["id"] for x in niches}) == 60
+    assert len({x["id"] for x in modes}) == 50
+    assert (len(core_eng) + len(cent_eng)) * len(domains) * len(niches) * len(modes) == 33000000
+
+    # 3. Verify glowing badge, script tags, CSS animations & card i button
+    uni_html = client.get("/universe/").text
+    svc_html = client.get("/services/").text
+    assert "30,000,000+ (3 CRORE+) FUTURISTIC TOOLS" in uni_html
+    assert "proceduralMatrix.js?v=1" in uni_html
+    assert "proceduralMatrix.js?v=1" in svc_html
+    css = Path("services/styles.css").read_text(encoding="utf-8")
+    assert "content-visibility: auto" in css
+    assert "ku-open-anim" in css
+    assert "ksh-card-i" in css
+
+    # 4. Security & hygiene checks
+    pm_txt = Path("core/proceduralMatrix.js").read_text(encoding="utf-8")
+    assert "eval(" not in pm_txt
+    assert "12 2 15.09 8.26" not in pm_txt
+    assert emoji_re.findall(pm_txt) == []
+

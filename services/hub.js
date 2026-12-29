@@ -71,6 +71,8 @@
   let visibleLimit = PAGE_SIZE;
   let activeSlug = null;
   let activeCleanup = null;
+  let savedScrollY = 0;
+  let searchTimer = null;
 
   function loadArr(key) {
     try { const v = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(v) ? v : []; } catch (_) { return []; }
@@ -224,24 +226,47 @@
     empty?.classList.add("hidden");
 
     const frag = document.createDocumentFragment();
+    const PM = window.KUProceduralMatrix;
+    const launchCard = (cardEl, fn) => {
+      if (!cardEl) return fn();
+      cardEl.classList.add("ku-launching");
+      setTimeout(() => { cardEl.classList.remove("ku-launching"); fn(); }, 80);
+    };
     slice.forEach((it, idx) => {
       const pinned = favSet.has(it.s);
       const col = (window.KUFX && window.KUFX.uniqueColor) ? window.KUFX.uniqueColor(it.s, idx) : it.col;
       const ico = el("div", { class: "ksh-c-ico", "aria-hidden": "true" });
       ico.innerHTML = ICONS[it.i] || ICONS.layers;
-      frag.appendChild(el("article", {
+      const infoBtn = el("button", {
+        type: "button",
+        class: "ksh-card-i",
+        title: "Tool info & quick guide",
+        "aria-label": "Info for " + it.n,
+        onclick: (ev) => {
+          ev.stopPropagation();
+          if (PM && PM.showInfoPopover) {
+            PM.showInfoPopover({ title: it.n, desc: it.d, domainName: it.cn, nicheName: "Creators & Students", modeName: "Local Instant", accent: col, onOpen: () => openService(it.s, false, col) });
+          } else openService(it.s, false, col);
+        }
+      });
+      infoBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+      const cardEl = el("article", {
         class: "ksh-card",
-        style: `--cc:${col};animation-delay:${Math.min((idx % 24) * 20, 320)}ms;cursor:pointer;`,
-        onclick: () => openService(it.s, false, col)
+        style: `--cc:${col};animation-delay:${Math.min((idx % 24) * 16, 240)}ms;cursor:pointer;`
       }, [
-        el("div", { class: "ksh-c-top" }, [ico, el("span", { class: "ksh-c-cat", text: it.cn })]),
+        el("div", { class: "ksh-c-top" }, [
+          ico,
+          el("div", { class: "ksh-c-top-right" }, [el("span", { class: "ksh-c-cat", text: it.cn }), infoBtn])
+        ]),
         el("h3", { class: "ksh-c-title", text: it.n }),
         el("p", { class: "ksh-c-desc", text: it.d }),
         el("div", { class: "ksh-c-foot" }, [
-          el("button", { type: "button", class: "ksh-open-btn", text: "Open Page", onclick: (ev) => { ev.stopPropagation(); openService(it.s, false, col); } }),
+          el("button", { type: "button", class: "ksh-open-btn", text: "Open Page", onclick: (ev) => { ev.stopPropagation(); launchCard(cardEl, () => openService(it.s, false, col)); } }),
           el("button", { type: "button", class: "ksh-pin-btn" + (pinned ? " on" : ""), text: pinned ? "Pinned" : "Pin", onclick: (ev) => { ev.stopPropagation(); togglePin(it.s); } })
         ])
-      ]));
+      ]);
+      cardEl.addEventListener("click", () => launchCard(cardEl, () => openService(it.s, false, col)));
+      frag.appendChild(cardEl);
     });
     grid.appendChild(frag);
 
@@ -266,8 +291,14 @@
     const ico = document.getElementById("kshm-ico");
     const back = document.getElementById("kshm-back");
     if (!modal || !body) return;
+    if (hubMain && !hubMain.classList.contains("hidden")) savedScrollY = window.scrollY || 0;
 
-    if (shell) shell.style.setProperty("--modal-c", accent);
+    if (shell) {
+      shell.style.setProperty("--modal-c", accent);
+      shell.classList.remove("ku-open-anim");
+      void shell.offsetWidth;
+      shell.classList.add("ku-open-anim");
+    }
     if (title) title.textContent = idxEntry.n;
     if (cat) { cat.textContent = idxEntry.cn; cat.style.color = accent; }
     if (ico) { ico.innerHTML = ICONS[idxEntry.i] || ICONS.layers; ico.style.color = accent; ico.style.borderColor = accent; }
@@ -323,7 +354,7 @@
     document.getElementById("ksh-hub-main")?.classList.remove("hidden");
     document.title = "1,200+ Live AI & Digital Services Hub | KHATU UNIVERSAL";
     if (!fromPop && window.location.hash) history.pushState(null, "", window.location.pathname + window.location.search);
-    window.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo({ top: savedScrollY || 0, behavior: "instant" });
   }
 
   function openPalette() {
@@ -356,7 +387,10 @@
     if (badge) badge.textContent = manifest.total.toLocaleString("en-IN") + "+ LIVE SERVICES";
     renderPills(); renderQuickBar(); renderGrid(true);
 
-    document.getElementById("ksh-search")?.addEventListener("input", () => renderGrid(true));
+    document.getElementById("ksh-search")?.addEventListener("input", () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => renderGrid(true), 110);
+    });
     document.getElementById("ksh-search-clear")?.addEventListener("click", () => { document.getElementById("ksh-search").value = ""; renderGrid(true); });
     document.getElementById("ksh-reset-btn")?.addEventListener("click", () => { document.getElementById("ksh-search").value = ""; activeCat = "All"; renderPills(); renderGrid(true); });
     document.getElementById("ksh-more-btn")?.addEventListener("click", () => { visibleLimit += PAGE_SIZE; renderGrid(false); });
@@ -375,7 +409,13 @@
     document.getElementById("ksh-pal-input")?.addEventListener("input", (e) => renderPalette(e.target.value));
     document.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); }
-      else if (e.key === "Escape") { closePalette(); if (activeSlug) closeModal(false); }
+      else if (e.key === "Escape") {
+        const qr = document.getElementById("ku-fx-qr-modal");
+        if (qr) { qr.remove(); return; }
+        if (document.getElementById("ku-card-info-modal")) return;
+        closePalette();
+        if (activeSlug) closeModal(false);
+      }
     });
     const syncRoute = () => { const h = (window.location.hash || "").slice(1); if (h) openService(h, true); else closeModal(true); };
     window.addEventListener("hashchange", syncRoute);
