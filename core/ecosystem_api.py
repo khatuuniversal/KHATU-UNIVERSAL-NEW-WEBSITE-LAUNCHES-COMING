@@ -1,4 +1,4 @@
-"""Unified Python catalog & clean extensionless route metadata for the KHATU UNIVERSAL AI-Powered Digital Ecosystem."""
+"""Unified Python catalog & clean extensionless route metadata for the KHATU UNIVERSAL KHATU UNIVERSAL."""
 
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ async def get_ecosystem_manifest() -> dict[str, Any]:
     return {
         "ok": True,
         "platform": "KHATU UNIVERSAL",
-        "theme": "AI-Powered Digital Ecosystem",
+        "theme": "Digital Platform",
         "edition": "2027 Enterprise Redesign",
         "requiresUserApiKeys": False,
         "smartEngine": "Built-In Khatu Smart Engine",

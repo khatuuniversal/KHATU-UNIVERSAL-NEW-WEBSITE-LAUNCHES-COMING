@@ -8,6 +8,9 @@
   const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const SELECTORS = [
     "[data-ku-count]",
+    ".ku-eco-metric strong",
+    ".ku-sw-stat strong",
+    ".ksh-stat strong",
     ".ku-3cr-stat strong",
     ".pv-plan-price",
     ".pv-ws-stat strong",
@@ -18,13 +21,15 @@
     "#ku-svc-count",
     ".stat-num",
     ".metric-val",
+    ".ku-metric-num",
+    ".ku-count-num",
     ".ku-stat-val",
     ".kpi-val",
     ".hero-stat strong"
   ].join(",");
 
   // Avoid animating identifiers, phone/UPI IDs, years, timestamps, or versions
-  const SKIP_RE = /@|:\d\d|202[0-9]|207[0-9]|212[0-9]|7839363405|AES-|SHA-|\d{12}/i;
+  const SKIP_RE = /@|:\d\d|202[0-9]|207[0-9]|212[0-9]|7839363405|7348298038|AES-|SHA-|\d{10,12}/i;
   const NUM_RE = /(?:\d{1,3}(?:,\d{2,3})+|\d+)(?:\.\d+)?/;
 
   function parseTargetText(raw) {

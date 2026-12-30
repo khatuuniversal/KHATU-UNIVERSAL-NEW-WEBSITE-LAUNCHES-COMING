@@ -321,7 +321,7 @@ app.get("/api/ecosystem", (req, res) => {
   res.json({
     ok: true,
     platform: "KHATU UNIVERSAL",
-    theme: "AI-Powered Digital Ecosystem",
+    theme: "Digital Platform",
     edition: "2027 Enterprise Redesign",
     requiresUserApiKeys: false,
     smartEngine: "Built-In Khatu Smart Engine",
@@ -382,7 +382,7 @@ function buildEmailTemplate(templateType, subjectOverride, variables) {
 
   const footer =
     "\n\n--------------------------------------------------\n" +
-    "KHATU UNIVERSAL — AI-Powered Digital Ecosystem\n" +
+    "KHATU UNIVERSAL\n" +
     "Web: https://www.khatuuniversal.in\n" +
     "Software Hub: https://www.khatuuniversal.in/software\n" +
     "3.3 Cr+ Tools: https://www.khatuuniversal.in/universe\n" +
@@ -393,10 +393,10 @@ function buildEmailTemplate(templateType, subjectOverride, variables) {
   let subject;
   let body;
   if (templateType === "welcome") {
-    subject = subjectOverride || "Welcome to KHATU UNIVERSAL — AI-Powered Digital Ecosystem";
+    subject = subjectOverride || "Welcome to KHATU UNIVERSAL";
     body =
       `Hello ${name},\n\n` +
-      "Welcome to KHATU UNIVERSAL — India's AI-Powered Digital Ecosystem!\n\n" +
+      "Welcome to KHATU UNIVERSAL — India's KHATU UNIVERSAL!\n\n" +
       "Your workspace is ready with zero API keys required:\n" +
       "  - Software Hub (Top 6 Flagship Apps): https://www.khatuuniversal.in/software\n" +
       "  - 3.3 Cr+ Free Futuristic Tools: https://www.khatuuniversal.in/universe\n" +

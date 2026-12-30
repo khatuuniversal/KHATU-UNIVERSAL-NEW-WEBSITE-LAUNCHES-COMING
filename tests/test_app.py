@@ -889,7 +889,7 @@ def test_v22_recounting_animations_colors_and_fullpage_tools():
 
     for route in ("/", "/services/", "/universe/", "/pro/"):
         html = client.get(route).text
-        assert "/core/kuCounters.js?v=1" in html, route
+        assert "/core/kuCounters.js?v=2" in html, route
 
     # 2. Pro Vault opens unlocked tools in dedicated full-page view (NO modal box) + unique color per card
     pfv = Path("core/proFutureVault.js").read_text(encoding="utf-8")
@@ -1087,7 +1087,7 @@ def test_v29_ai_ecosystem_redesign():
     assert r_eco.status_code == 200
     eco = r_eco.json()
     assert eco["ok"] is True
-    assert eco["theme"] == "AI-Powered Digital Ecosystem"
+    assert eco["theme"] == "Digital Platform"
     assert eco["requiresUserApiKeys"] is False
     assert eco["metrics"]["flagshipApps"] == 6
     assert len(eco["flagshipApps"]) == 6
@@ -1097,52 +1097,60 @@ def test_v29_ai_ecosystem_redesign():
         assert app_item["route"].startswith("/software/")
         assert ".html" not in app_item["route"].lower()
 
-    # 2. Redesign assets served cleanly (v31 Bright-first Royal Blue + Teal + Auto-Dark)
+    # 2. Redesign assets served cleanly (v32 Open Box-Free Bright-only)
     r_css = client.get("/static/css/ku-ecosystem.css")
     r_js = client.get("/static/js/ku-ecosystem.js")
     assert r_css.status_code == 200
     assert r_js.status_code == 200
-    assert "#F5F8FC" in r_css.text
+    assert "#F8FAFC" in r_css.text
     assert "#2563EB" in r_css.text
     assert "#0D9488" in r_css.text
     assert "background: transparent !important" in r_css.text
+    assert "translateX(-3px)" in r_css.text
     assert "eval(" not in r_js.text
 
-    # 3. Home Page Hero & Bright default + auto device theme
+    # 3. Home Page Hero & Bright-only mode
     home = client.get("/").text
     assert 'id="ku-ecosystem-hero"' in home
     assert "AI-Powered Digital Ecosystem" in home
+    assert "AI-POWERED DIGITAL ECOSYSTEM" not in home
+    assert 'id="ku-theme-sweep-btn"' not in home
     assert 'id="ku-hero-search-form"' not in home
     assert "KUS Max" not in home
-    assert "/static/css/ku-ecosystem.css?v=5" in home
-    assert "/static/js/01-chunk.js?v=14" in home
-    assert "/static/js/08-ku-theme-sweep-js.js?v=14" in home
+    assert "/static/css/ku-ecosystem.css?v=6" in home
+    assert "/static/js/01-chunk.js?v=15" in home
+    assert "/static/js/08-ku-theme-sweep-js.js?v=15" in home
+    assert "/core/kuCounters.js?v=2" in home
     assert 'href="/software"' in home or "data-open-software-hub" in home
     assert 'href="/universe"' in home
     assert 'href="/services"' in home
     assert 'href="' in home and '.html"' not in home.lower()
 
-    # 4. Auto device theme sync (prefers-color-scheme: dark) wired in boot & switcher scripts
-    assert "prefers-color-scheme: dark" in client.get("/static/js/01-chunk.js").text
-    assert "prefers-color-scheme: dark" in client.get("/static/js/08-ku-theme-sweep-js.js").text
-    assert "ku_site_theme_v2" in client.get("/static/js/08-ku-theme-sweep-js.js").text
+    # 4. Bright-only boot & enforcer scripts
+    assert 'remove("ku-dark-mode")' in client.get("/static/js/01-chunk.js").text
+    assert 'remove("ku-dark-mode")' in client.get("/static/js/08-ku-theme-sweep-js.js").text
+    assert ".ku-eco-metric strong" in client.get("/core/kuCounters.js").text
 
 
 def test_v30_full_redesign_and_email_system(monkeypatch):
     from unittest.mock import MagicMock, patch
     from pathlib import Path
 
-    # 1. Full-site unified header/footer & design system loaded on ALL routes
+    # 1. Full-site unified open layout & clean footer across ALL routes
     for path in ("/", "/software", "/services/", "/universe/", "/pro/", "/tools/"):
         html = client.get(path).text
         assert '<html lang="en" class="ku-dark-mode">' not in html, f"Hardcoded dark class found on {path}"
-        assert "ku-ecosystem.css?v=5" in html, f"Missing ku-ecosystem.css?v=5 on {path}"
-        assert "01-chunk.js?v=14" in html, f"Missing auto-theme boot script on {path}"
-        assert "08-ku-theme-sweep-js.js?v=14" in html, f"Missing auto-theme listener on {path}"
+        assert "ku-ecosystem.css?v=6" in html, f"Missing ku-ecosystem.css?v=6 on {path}"
+        assert "01-chunk.js?v=15" in html, f"Missing Bright boot script on {path}"
+        assert "08-ku-theme-sweep-js.js?v=15" in html, f"Missing Bright enforcer on {path}"
+        assert "/core/kuCounters.js?v=2" in html, f"Missing counting animation on {path}"
+        assert 'id="ku-theme-sweep-btn"' not in html, f"Theme toggle still present on {path}"
+        assert "Clean extensionless routing" not in html, f"Old routing label still present on {path}"
         assert "ku-mega-footer" in html, f"Missing unified footer on {path}"
         assert "ku-mf-care" not in html, f"Separate care box should be removed on {path}"
         assert "Made in India" in html, f"Missing Made in India badge on {path}"
-        assert "Made in India · AI-Powered Digital Ecosystem" not in html, f"Old footer badge still present on {path}"
+        if path != "/":
+            assert "AI-Powered Digital Ecosystem" not in html, f"Ecosystem text must only be on Home, found on {path}"
         assert "mailto:info@khatuuniversal.in" in html, f"Missing business email on {path}"
         assert "tel:+917348298038" in html and "Customer Care Number: 7348298038" in html, f"Missing customer care on {path}"
         assert "KUS Max" not in html, f"KUS Max still present on {path}"
