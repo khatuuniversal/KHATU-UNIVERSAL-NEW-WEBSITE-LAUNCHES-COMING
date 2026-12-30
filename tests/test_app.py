@@ -1117,24 +1117,36 @@ def test_v29_ai_ecosystem_redesign():
     assert 'id="ku-theme-sweep-btn"' not in home
     assert 'id="ku-hero-search-form"' not in home
     assert "KUS Max" not in home
-    assert "/static/css/ku-ecosystem.css?v=7" in home
+    assert "/static/css/ku-ecosystem.css?v=8" in home
     assert "/static/js/01-chunk.js?v=15" in home
     assert "/static/js/08-ku-theme-sweep-js.js?v=15" in home
     assert "/core/kuCounters.js?v=2" in home
-    assert "/static/js/ku-loader.js?v=1" in home
+    assert "/static/js/ku-loader.js?v=2" in home
+    assert "/static/js/ku-tools-search.js?v=1" in home
     assert 'id="ku-quick-tools"' in home
     assert "Ecosystem Status &amp; 2027 Roadmap" not in home
+    assert 'id="ku-coming-soon-zone"' not in home
+    assert "Upcoming Launches" not in home
+    assert "Auto-Mail Center" not in home
+    assert 'id="ticket-checker-card"' not in home
+    assert "ku-faq-shell" in home
+    assert "ku-cs-shell" in home
+    assert "ku-bug-history-list" in home
     assert 'href="/software"' in home or "data-open-software-hub" in home
     assert 'href="/universe"' in home
     assert 'href="/services"' in home
     assert 'href="' in home and '.html"' not in home.lower()
 
-    # 4. Bright-only boot & enforcer scripts + Golden Box 11:30 PM IST
+    # 4. Bright-only boot & enforcer scripts + Golden Box 11:30 PM IST + Tools Search + no FormSubmit
     assert 'remove("ku-dark-mode")' in client.get("/static/js/01-chunk.js").text
     assert 'remove("ku-dark-mode")' in client.get("/static/js/08-ku-theme-sweep-js.js").text
     assert ".ku-eco-metric strong" in client.get("/core/kuCounters.js").text
     assert "2026-12-30T23:30:00+05:30" in client.get("/static/js/11-ku-golden-guard-js.js").text
     assert client.get("/static/js/ku-loader.js").status_code == 200
+    assert client.get("/static/js/ku-tools-search.js").status_code == 200
+    chunk3 = client.get("/static/js/03-chunk.js").text
+    assert "formsubmit.co" not in chunk3
+    assert "openToolsSearch" in chunk3
 
 
 def test_v30_full_redesign_and_email_system(monkeypatch):
@@ -1145,9 +1157,13 @@ def test_v30_full_redesign_and_email_system(monkeypatch):
     for path in ("/", "/software", "/services/", "/universe/", "/pro/", "/tools/"):
         html = client.get(path).text
         assert '<html lang="en" class="ku-dark-mode">' not in html, f"Hardcoded dark class found on {path}"
-        assert "ku-ecosystem.css?v=7" in html, f"Missing ku-ecosystem.css?v=7 on {path}"
+        assert "ku-ecosystem.css?v=8" in html, f"Missing ku-ecosystem.css?v=8 on {path}"
         assert "ku-hdr-center-title" in html, f"Missing centered header title on {path}"
-        assert "/static/js/ku-loader.js?v=1" in html, f"Missing branded loader on {path}"
+        assert "/static/js/ku-loader.js?v=2" in html, f"Missing branded loader v2 on {path}"
+        assert 'id="ku-page-loader"' in html, f"Missing inline logo-first loader on {path}"
+        assert 'ku-critical-loader-css' in html, f"Missing critical loader CSS on {path}"
+        assert "Customer Support" in html, f"Missing Customer Support label on {path}"
+        assert "Support &amp; Contact" not in html, f"Old Support & Contact label found on {path}"
         assert "Loading 1,200+ index" not in html and "Indexing 33,000,000" not in html, f"index wording found on {path}"
         assert "01-chunk.js?v=15" in html, f"Missing Bright boot script on {path}"
         assert "08-ku-theme-sweep-js.js?v=15" in html, f"Missing Bright enforcer on {path}"

@@ -12,11 +12,29 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap">
   <link rel="stylesheet" href="/services/styles.css?v=11">
-  <link rel="stylesheet" href="/static/css/ku-ecosystem.css?v=7">
+  <link rel="stylesheet" href="/static/css/ku-ecosystem.css?v=8">
   <script src="/static/js/02-ku-api-config.js?v=12" defer></script>
   <script src="/static/js/01-chunk.js?v=15"></script>
+  <link rel="preload" as="image" href="/static/img/ku-asset-00e30b8d66.jpg" fetchpriority="high">
+  <style id="ku-critical-loader-css">
+    #ku-page-loader{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#F8FAFC;opacity:1;pointer-events:auto;transition:opacity .24s ease;}
+    #ku-page-loader.ku-loader-hide{opacity:0;pointer-events:none;}
+    #ku-page-loader .ku-loader-inner{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;}
+    #ku-page-loader .ku-loader-logo{width:76px;height:76px;border-radius:18px;object-fit:cover;box-shadow:0 12px 30px rgba(37,99,235,.22);animation:kuLogoPulse 1.1s ease-in-out infinite;}
+    #ku-page-loader .ku-loader-title{font-size:1.08rem;font-weight:900;letter-spacing:.1em;color:#0F172A;}
+    #ku-page-loader .ku-loader-sub{font-size:.8rem;font-weight:600;color:#2563EB;}
+    @keyframes kuLogoPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  </style>
 </head>
 <body class="ku-eco-standalone">
+  <div id="ku-page-loader" class="ku-loader-show" role="status" aria-live="polite" aria-label="Loading KHATU UNIVERSAL">
+    <div class="ku-loader-inner">
+      <img src="/static/img/ku-asset-00e30b8d66.jpg" alt="KHATU UNIVERSAL Logo" class="ku-loader-logo" width="76" height="76" fetchpriority="high" decoding="sync" loading="eager">
+      <span class="ku-loader-title">KHATU UNIVERSAL</span>
+      <span class="ku-loader-sub">Loading...</span>
+    </div>
+  </div>
+  <script>(function(){setTimeout(function(){var l=document.getElementById("ku-page-loader");if(l){l.classList.remove("ku-loader-show");l.classList.add("ku-loader-hide");}},2200);})();</script>
   <div class="ks-bg-grid" aria-hidden="true"></div>
   <div class="ks-orb ks-orb-a" aria-hidden="true"></div>
   <div class="ks-orb ks-orb-b" aria-hidden="true"></div>
@@ -25,7 +43,7 @@
     <div class="ku-hdr-center-title">KHATU UNIVERSAL</div>
     <div class="ksh-nav-inner">
       <a href="/" class="ksh-brand" aria-label="Back to KHATU UNIVERSAL Home">
-        <img src="/static/img/ku-asset-00e30b8d66.jpg" alt="KHATU UNIVERSAL" width="34" height="34">
+        <img src="/static/img/ku-asset-00e30b8d66.jpg" alt="KHATU UNIVERSAL" width="34" height="34" fetchpriority="high" loading="eager" decoding="sync">
         <div>
           <strong>KHATU UNIVERSAL</strong>
           <span>Free Tools Hub</span>
@@ -74,7 +92,7 @@
       </div>
       <div class="ku-mf-col"><h4>Platform</h4><ul><li><a href="/">Home</a></li><li><a href="/#store">Khatu Store</a></li><li><a href="/#lab">Study Lab</a></li><li><a href="/#profile">Profile &amp; Vault</a></li></ul></div>
       <div class="ku-mf-col"><h4>Software Hub</h4><ul><li><a href="/software">All 6 Flagship Apps</a></li><li><a href="/software/ai-video-studio-lite">AI Video Studio Lite</a></li><li><a href="/software/script-storyboard-generator">Script &amp; Storyboard</a></li><li><a href="/software/legacy-pc-booster">Legacy PC Booster</a></li><li><a href="/software/code-assistant">Code Assistant</a></li></ul></div>
-      <div class="ku-mf-col"><h4>Ecosystem</h4><ul><li><a href="/universe">3.3 Cr+ Tools Universe</a></li><li><a href="/services">1,200+ Services Hub</a></li><li><a href="/pro">10L+ Pro Vault</a></li><li><a href="/tools">Daily Tools</a></li><li><a href="/#contact">Support &amp; Contact</a></li></ul></div>
+      <div class="ku-mf-col"><h4>Ecosystem</h4><ul><li><a href="/universe">3.3 Cr+ Tools Universe</a></li><li><a href="/services">1,200+ Services Hub</a></li><li><a href="/pro">10L+ Pro Vault</a></li><li><a href="/tools">Daily Tools</a></li><li><a href="/#contact">Customer Support</a></li></ul></div>
     </div>
     <div class="ku-mf-bottom"><span>© 2026 KHATU UNIVERSAL</span><span class="ku-mf-badge">Made in India</span></div>
   </footer>
@@ -83,6 +101,6 @@
   <script src="/tools/launcher.js?v=1" defer></script>
   <script src="/static/js/08-ku-theme-sweep-js.js?v=15" defer></script>
   <script src="/core/kuCounters.js?v=2" defer></script>
-  <script src="/static/js/ku-loader.js?v=1" defer></script>
+  <script src="/static/js/ku-loader.js?v=2" defer></script>
 </body>
 </html>

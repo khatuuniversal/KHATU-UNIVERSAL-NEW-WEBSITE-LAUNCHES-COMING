@@ -504,93 +504,95 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
     document.querySelectorAll("[data-open-software-hub]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();if(typeof window.openSoftwareHub==="function")window.openSoftwareHub();}));
     try{const _swH=(window.location.hash||"").replace("#","");if(!__kuForceGoogleSignIn&&(_swH==="software-hub"||_swH==="ku-software-hub-mount")&&typeof window.openSoftwareHub==="function")window.openSoftwareHub();}catch(_){}
     document.getElementById("menu-toggle").addEventListener("click",()=>document.getElementById("mobile-drawer").classList.toggle("open"));
-    document.querySelectorAll(".faq-q").forEach(b=>b.addEventListener("click",()=>b.closest(".faq-item").classList.toggle("open")));
-    /* Hidden recipient email (never shown in UI, headers, or preview) */
-    let _cfLastSend = 0;
-    const _K_DEST = "a2hhdHV1bml2ZXJzYWxAZ21haWwuY29t";
-    function showTrainMailSuccess(tid, elapsedSec) {
-      const pop = document.getElementById("ku-train-popup");
-      if (!pop) return showToast("Mail sent! Ticket #" + tid);
-      const tEl = document.getElementById("ku-train-title");
-      const sEl = document.getElementById("ku-train-sub");
-      if (tEl) tEl.textContent = "Successfully Mail Sent!";
-      if (sEl) sEl.textContent = `Ticket #${tid} · Delivered in ${elapsedSec}s`;
-      pop.classList.remove("show");
-      void pop.offsetWidth;
-      pop.classList.add("show");
-      clearTimeout(pop._timer);
-      pop._timer = setTimeout(() => pop.classList.remove("show"), 3600);
+    document.querySelectorAll(".faq-q").forEach(b=>b.addEventListener("click",()=>{
+      const item = b.closest(".faq-item");
+      const list = b.closest(".faq-list");
+      const willOpen = !item.classList.contains("open");
+      if (list) {
+        list.querySelectorAll(".faq-item.open").forEach(other => {
+          if (other !== item) {
+            other.classList.remove("open");
+            const ob = other.querySelector(".faq-q");
+            if (ob) ob.setAttribute("aria-expanded", "false");
+          }
+        });
+      }
+      item.classList.toggle("open", willOpen);
+      b.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    }));
+    /* Customer Support & Bug Report (no auto-mail, no tickets) */
+    const BUG_REPORTS_KEY = "ku_bug_reports_v1";
+    function loadBugReports() {
+      const list = loadJSON(BUG_REPORTS_KEY, []);
+      return Array.isArray(list) ? list : [];
     }
-    document.getElementById("contact-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (Date.now() - _cfLastSend < 4000) return showToast("Please wait a few seconds before sending again.");
-      _cfLastSend = Date.now();
-      const t0 = Date.now();
-      const n = document.getElementById("cf-name").value.trim().slice(0, 80);
-      const em = document.getElementById("cf-email").value.trim();
-      const tp = document.getElementById("cf-topic").value;
-      const ms = document.getElementById("cf-msg").value.trim();
-      const st = document.getElementById("form-status");
-      const btn = e.target.querySelector('button[type="submit"]');
-      const dest = atob(_K_DEST);
-      const tid = "KU-" + String(Date.now()).slice(-6);
-      const mailtoHref = "mailto:" + dest + "?subject=" + encodeURIComponent("KHATU UNIVERSAL · " + tp) + "&body=" + encodeURIComponent("Ticket: #" + tid + "\nName: " + n + "\nEmail: " + em + "\n\n" + ms);
-      if (typeof khatuIsAttackPayload === "function" && (khatuIsAttackPayload(n) || khatuIsAttackPayload(ms))) {
-        st.textContent = "Unsafe text detected. Please remove script/HTML tags and retry.";
-        st.classList.remove("hidden");
+    function renderBugReports() {
+      const wrap = document.getElementById("ku-bug-history-list");
+      if (!wrap) return;
+      const list = loadBugReports();
+      if (!list.length) {
+        wrap.innerHTML = `<div class="ku-cs-empty">No bug reports submitted on this device yet.</div>`;
         return;
       }
-      btn.disabled = true;
-      st.textContent = "Sending fast (up to 5s)...";
-      st.classList.remove("hidden");
-      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
-      try {
-        const res = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(dest), {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          signal: ctrl ? ctrl.signal : undefined,
-          body: JSON.stringify({
-            name: n, email: em, topic: tp, ticket: tid, message: ms,
-            _captcha: "false",
-            _subject: "KHATU UNIVERSAL · " + tp + " (#" + tid + ")",
-            _autoresponse: "Thank you for contacting KHATU UNIVERSAL! Ticket #" + tid + " received for " + tp + ".",
-            _template: "table"
-          })
-        });
-        const data = await res.json().catch(() => ({}));
-        const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
-        const msgStr = String((data && data.message) || "");
-        if (res.ok && (data.success === true || data.success === "true")) {
-          saveSupportTicket({ id: tid, name: n, topic: tp, msg: ms, status: "Sent", note: `Delivered successfully in ${elapsed}s.`, createdAt: new Date().toLocaleString("en-IN") });
-          st.textContent = `Done! Ticket #${tid} sent in ${elapsed}s.`;
-          showTrainMailSuccess(tid, elapsed);
-          e.target.reset();
-        } else if (/activat/i.test(msgStr)) {
-          saveSupportTicket({ id: tid, name: n, topic: tp, msg: ms, status: "Pending Activation", note: "FormSubmit needs one-time activation click in your Gmail Inbox/Spam before delivering mails.", createdAt: new Date().toLocaleString("en-IN") });
-          st.textContent = `One-time FormSubmit activation required! Open your inbox/Spam and click "Activate Form", then retry. Ticket #${tid} saved.`;
-          showToast("Check inbox once to activate FormSubmit!");
-        } else {
-          throw new Error(msgStr || "Send failed");
+      wrap.innerHTML = list.slice(0, 6).map(r => (
+        `<div class="ku-cs-hist-item">` +
+          `<div class="ku-cs-hist-top">` +
+            `<strong>${escapeHtml(r.topic || "Bug Report")}</strong>` +
+            `<span>${escapeHtml(r.createdAt || "")}</span>` +
+          `</div>` +
+          `<p>${escapeHtml(String(r.msg || "").slice(0, 220))}${String(r.msg || "").length > 220 ? "…" : ""}</p>` +
+        `</div>`
+      )).join("");
+    }
+    const cfForm = document.getElementById("contact-form");
+    if (cfForm) {
+      cfForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const n = (document.getElementById("cf-name")?.value || "").trim().slice(0, 80);
+        const em = (document.getElementById("cf-email")?.value || "").trim().slice(0, 120);
+        const tp = (document.getElementById("cf-topic")?.value || "Bug Report").trim();
+        const ms = (document.getElementById("cf-msg")?.value || "").trim();
+        const st = document.getElementById("form-status");
+        if (!n || !ms) {
+          if (st) {
+            st.textContent = "Please enter your name and describe the issue or feedback.";
+            st.className = "form-status";
+          }
+          return;
         }
-      } catch (err) {
-        const isTimeout = err && err.name === "AbortError";
-        saveSupportTicket({ id: tid, name: n, topic: tp, msg: ms, status: isTimeout ? "Timeout (>5s)" : "Not Delivered", note: isTimeout ? "Mail server took longer than 5s. Try again or use Open Mail App." : "Direct send failed or blocked. Use Open Mail App or verify HTTPS/activation.", createdAt: new Date().toLocaleString("en-IN") });
-        st.textContent = isTimeout
-          ? `Server took longer than 5s (Ticket #${tid}). Tap below to send instantly via your mail app.`
-          : `Direct send blocked right now (Ticket #${tid}). Opening your mail app...`;
-        const link = document.createElement("a");
-        link.href = mailtoHref;
-        link.className = "btn btn-ghost btn-sm";
-        link.style.cssText = "margin-left:8px;display:inline-flex;";
-        link.textContent = "Open Mail App →";
-        st.appendChild(link);
-        if (!isTimeout) showToast("Check HTTPS hosting / FormSubmit activation.");
-      } finally {
-        if (timer) clearTimeout(timer);
-        btn.disabled = false;
-      }
+        if (typeof khatuIsAttackPayload === "function" && (khatuIsAttackPayload(n) || khatuIsAttackPayload(ms))) {
+          if (st) {
+            st.textContent = "Unsafe text detected. Please remove script/HTML tags and retry.";
+            st.className = "form-status";
+          }
+          return;
+        }
+        const entry = {
+          name: n,
+          email: em,
+          topic: tp,
+          msg: ms,
+          createdAt: new Date().toLocaleString("en-IN")
+        };
+        const updated = [entry].concat(loadBugReports()).slice(0, 20);
+        saveJSON(BUG_REPORTS_KEY, updated);
+        renderBugReports();
+        if (st) {
+          st.textContent = "Saved! Thank you for your " + tp.toLowerCase() + ". For urgent help call Customer Care: 7348298038.";
+          st.className = "form-status ku-cs-ok";
+        }
+        cfForm.reset();
+        const sel = document.getElementById("cf-topic");
+        if (sel) sel.value = tp;
+        showToast(tp + " saved!");
+      });
+    }
+    document.getElementById("ku-bug-history-clear")?.addEventListener("click", () => {
+      saveJSON(BUG_REPORTS_KEY, []);
+      renderBugReports();
+      showToast("Saved reports cleared.");
     });
+    renderBugReports();
 
     function updateEstimator(){const b=parseInt(document.getElementById("est-type").value,10),s=parseInt(document.getElementById("est-scope").value,10),a=parseInt(document.getElementById("est-ai").value,10),mn=b+s+a;document.getElementById("est-weeks").textContent=`${mn} – ${mn+(s>=4?3:2)} Weeks`;document.getElementById("est-note").textContent=a>0?"Includes AI & QA":"Design, build & QA";}
     ["est-type","est-scope","est-ai"].forEach(id=>document.getElementById(id).addEventListener("change",updateEstimator)); updateEstimator();
@@ -613,7 +615,7 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
       {title:"Google NotebookLM",desc:"Link your NotebookLM URL & export Study Lab notes as .md sources",page:"lab",badge:"Google AI",tags:"notebooklm google ai study notes audio overview source connect"},
       {title:"Google Gemini App",desc:"Quick-launch Gemini App, copy notes, or link your favorite Gem URL",page:"lab",badge:"Google AI",tags:"gemini google ai app gem connect api key notes"},
       {title:"Khatu Search",desc:"Search live world knowledge & site tools",page:"search",badge:"Search",tags:"search web engine world find lookup"},
-      {title:"Customer Support & Contact",desc:"Send a direct message, quick topics, WhatsApp & ticket tracker",page:"contact",badge:"Support",tags:"contact support email message ticket help whatsapp customer"}
+      {title:"Customer Support & Bug Report",desc:"Direct Customer Care, AI Support, WhatsApp & Bug Report form",page:"contact",badge:"Support",tags:"customer support bug report help care phone 7348298038 whatsapp issue fix"}
     ];
     const sm=document.getElementById("search-modal"),si=document.getElementById("global-search-input"),sr=document.getElementById("search-results");
     function kuHi(txt, terms){
@@ -625,7 +627,7 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
       });
       return out;
     }
-    function openSearch(){sm.classList.remove("hidden");si.value="";renderSearch("");setTimeout(()=>si.focus(),50);}
+    function openSearch(){ if(typeof window.openToolsSearch==="function"){ window.openToolsSearch(); return; } sm.classList.remove("hidden");si.value="";renderSearch("");setTimeout(()=>si.focus(),50); }
     function renderSearch(q){
       const raw=(q||"").trim().toLowerCase();
       const terms=raw.split(/\s+/).filter(Boolean);
@@ -666,9 +668,12 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
         }
       }));
     }
-    document.getElementById("open-search-btn").addEventListener("click",()=>{ if(typeof goToPage==="function") goToPage("search"); setTimeout(()=>{ document.getElementById("khatu-search-input")?.focus(); }, 160); });
-    document.getElementById("close-search-btn").addEventListener("click",()=>sm.classList.add("hidden"));
-    sm.addEventListener("click",e=>{if(e.target===sm)sm.classList.add("hidden");}); si.addEventListener("input",()=>renderSearch(si.value));
+    const _openSearchBtnEl = document.getElementById("open-search-btn");
+    if(_openSearchBtnEl) _openSearchBtnEl.addEventListener("click",()=>{ if(typeof window.openToolsSearch==="function") window.openToolsSearch(); else openSearch(); });
+    const _closeSearchBtnEl = document.getElementById("close-search-btn");
+    if(_closeSearchBtnEl) _closeSearchBtnEl.addEventListener("click",()=>sm.classList.add("hidden"));
+    if(sm) sm.addEventListener("click",e=>{if(e.target===sm)sm.classList.add("hidden");});
+    if(si) si.addEventListener("input",()=>{ if(typeof window.openToolsSearch!=="function") renderSearch(si.value); });
     document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();if(!document.getElementById("app-shell").classList.contains("hidden"))openSearch();}if(e.key==="Escape"){sm.classList.add("hidden");aiPanel.classList.add("hidden");closeAllDotMenus();}});
 
     const aiFab=document.getElementById("ai-fab"),aiPanel=document.getElementById("ai-panel"),aiMsgs=document.getElementById("ai-messages");
@@ -1124,7 +1129,7 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
       {keys:["note","notes","notepad","list","write"],title:"Quick Work Notes",tag:"Daily Tools",body:"Write daily counts, measurements, or reminders saved automatically in your browser.",go:"tools"},
       {keys:["service","services","ecommerce","e-commerce","mobile app","app"],title:"Services & E-Commerce Sector",tag:"KHATU UNIVERSAL",body:"Active services include AI Support, Khatu Study Lab, Daily Tools, and Profile/Search. Mobile App Development and E-Commerce Sector are Coming Soon.",go:"services"},
       {keys:["profile","account","google","sign in","login"],title:"Your Profile",tag:"KHATU UNIVERSAL",body:"Sign in with Google to auto-create and open your persistent profile page with editable display name, role, and Study Lab stats.",go:"profile"},
-      {keys:["contact","support","mail","auto mail","email","bug","help"],title:"Auto-Mail Center & Support",tag:"KHATU UNIVERSAL",body:"Submit bugs or feedback from the Contact form to generate a support ticket and trigger the auto-reply workflow.",go:"contact"}
+      {keys:["contact","support","customer","care","phone","bug","help","report"],title:"Customer Support & Bug Report",tag:"KHATU UNIVERSAL",body:"Report a bug, run instant diagnostics, or contact Customer Care directly at 7348298038 and info@khatuuniversal.in.",go:"contact"}
     ];
     const SE_HIST_KEY = "khatu_universal_search_hist_v1";
     const seForm = document.getElementById("khatu-search-form");
@@ -2070,90 +2075,7 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
     }
 
 
-    /* Support Ticket Storage & Checker (per-device local history) */
-    const TICKET_KEY = "khatu_universal_tickets_v1";
-    function loadTickets() {
-      const list = loadJSON(TICKET_KEY, []);
-      return Array.isArray(list) ? list : [];
-    }
-    function saveSupportTicket(t) {
-      const list = loadTickets().filter(x => x && x.id !== t.id);
-      list.unshift(t);
-      saveJSON(TICKET_KEY, list.slice(0, 30));
-      renderRecentTickets();
-      if (typeof kuApiPost === "function") kuApiPost("/api/tickets", t);
-    }
-    function statusBadgeStyle(st) {
-      const s = String(st || "").toLowerCase();
-      if (s === "sent") return "background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);";
-      if (s.includes("activation")) return "background:rgba(245,158,11,0.2);color:#fcd34d;border:1px solid rgba(251,191,36,0.45);";
-      return "background:rgba(244,63,94,0.18);color:#fda4af;border:1px solid rgba(251,113,133,0.4);";
-    }
-    function lookupSupportTicket(rawId) {
-      const q = String(rawId || "").trim().toUpperCase().replace(/^#/, "");
-      const box = document.getElementById("ticket-result-box");
-      if (!box) return null;
-      if (!q) {
-        box.innerHTML = `<div style="font-size:0.84rem;color:#fda4af;">Please enter a Ticket ID like <strong>KU-123456</strong>.</div>`;
-        return null;
-      }
-      const found = loadTickets().find(t => String(t.id || "").toUpperCase() === q);
-      if (!found) {
-        box.innerHTML = `<div style="padding:12px 14px;border-radius:12px;border:1px solid rgba(251,113,133,0.35);background:rgba(60,12,24,0.45);font-size:0.84rem;color:#fecdd3;">No ticket found for <strong>${escapeHtml(q)}</strong> on this browser/device. Double-check the ID or send a new message above.</div>`;
-        return null;
-      }
-      const preview = String(found.msg || "").slice(0, 160);
-      box.innerHTML = `<div style="padding:14px 16px;border-radius:14px;border:1px solid rgba(148,210,255,0.28);background:rgba(10,20,38,0.85);">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <strong style="font-size:1rem;color:#7dd3fc;">Ticket #${escapeHtml(found.id)}</strong>
-          <span style="padding:3px 10px;border-radius:999px;font-size:0.74rem;font-weight:700;${statusBadgeStyle(found.status)}">${escapeHtml(found.status)}</span>
-        </div>
-        <div style="margin-top:8px;font-size:0.82rem;color:var(--ink-sub);display:flex;flex-wrap:wrap;gap:14px;">
-          <span>Name: <strong style="color:var(--ink);">${escapeHtml(found.name || "-")}</strong></span>
-          <span>Topic: <strong style="color:var(--ink);">${escapeHtml(found.topic || "-")}</strong></span>
-          <span>Time: <strong style="color:var(--ink);">${escapeHtml(found.createdAt || "-")}</strong></span>
-        </div>
-        <p style="margin:8px 0 6px;font-size:0.84rem;color:var(--ink);">${escapeHtml(preview)}${String(found.msg || "").length > 160 ? "…" : ""}</p>
-        <div style="font-size:0.8rem;color:#bae6fd;">Status detail: ${escapeHtml(found.note || "")}</div>
-      </div>`;
-      return found;
-    }
-    function renderRecentTickets() {
-      const wrap = document.getElementById("ticket-recent-wrap");
-      if (!wrap) return;
-      const list = loadTickets();
-      if (!list.length) {
-        wrap.innerHTML = `<div style="font-size:0.78rem;color:var(--ink-sub);">No tickets created on this device yet.</div>`;
-        return;
-      }
-      wrap.innerHTML = `<div style="font-size:0.76rem;color:var(--ink-sub);margin-bottom:6px;font-weight:600;">Recent Tickets (tap to check):</div>` +
-        `<div style="display:flex;flex-wrap:wrap;gap:7px;">` +
-        list.slice(0, 8).map(t => `<button type="button" class="molar-chip" data-tcheck="${escapeHtml(t.id)}">#${escapeHtml(t.id)} · ${escapeHtml(t.status)}</button>`).join("") +
-        `</div>`;
-      wrap.querySelectorAll("[data-tcheck]").forEach(b => b.addEventListener("click", () => {
-        const id = b.getAttribute("data-tcheck");
-        const inp = document.getElementById("ticket-search-input");
-        if (inp) inp.value = id;
-        lookupSupportTicket(id);
-      }));
-    }
-    const tCheckBtn = document.getElementById("ticket-check-btn");
-    const tCheckInp = document.getElementById("ticket-search-input");
-    const tClearBtn = document.getElementById("ticket-clear-btn");
-    if (tCheckBtn && tCheckInp) {
-      tCheckBtn.addEventListener("click", () => lookupSupportTicket(tCheckInp.value));
-      tCheckInp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); lookupSupportTicket(tCheckInp.value); } });
-    }
-    if (tClearBtn) {
-      tClearBtn.addEventListener("click", () => {
-        saveJSON(TICKET_KEY, []);
-        const box = document.getElementById("ticket-result-box");
-        if (box) box.innerHTML = "";
-        renderRecentTickets();
-        showToast("Ticket history cleared on this device.");
-      });
-    }
-    renderRecentTickets();
+    /* Support ticket checker removed in v34 (direct Customer Support & Bug Report active) */
 
 
     /* Study Lab: Physics Simulator + Biology Explorer + Formula Cheat Sheet */
