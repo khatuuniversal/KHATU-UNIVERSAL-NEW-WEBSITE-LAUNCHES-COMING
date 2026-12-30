@@ -456,6 +456,37 @@ html:not(.ku-dark-mode) footer.footer {
 html:not(.ku-dark-mode) .ku-mf-brand-row strong { color: #0F172A !important; }
 .ku-mf-brand p { margin: 0; font-size: 0.8rem; line-height: 1.55; color: #94A3B8 !important; max-width: 310px; }
 html:not(.ku-dark-mode) .ku-mf-brand p { color: #475569 !important; }
+.ku-mf-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  margin-top: 2px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 229, 255, 0.34);
+  background: rgba(0, 229, 255, 0.08);
+  color: #7DD3FC !important;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.ku-mf-email:hover {
+  border-color: rgba(0, 229, 255, 0.72);
+  background: rgba(0, 229, 255, 0.16);
+  color: #FFFFFF !important;
+  transform: translateY(-1px);
+}
+html:not(.ku-dark-mode) .ku-mf-email {
+  color: #0369A1 !important;
+  background: rgba(2, 132, 199, 0.08);
+  border-color: rgba(2, 132, 199, 0.32);
+}
+html:not(.ku-dark-mode) .ku-mf-email:hover {
+  color: #0C4A6E !important;
+  background: rgba(2, 132, 199, 0.16);
+}
 .ku-mf-col h4 {
   margin: 0 0 10px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em;
   text-transform: uppercase; color: var(--kue-cyan) !important;

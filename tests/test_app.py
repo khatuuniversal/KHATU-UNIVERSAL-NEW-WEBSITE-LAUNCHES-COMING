@@ -1111,7 +1111,7 @@ def test_v29_ai_ecosystem_redesign():
     assert "AI-Powered Digital Ecosystem" in home
     assert 'id="ku-hero-search-form"' in home
     assert 'id="ku-hero-instant-pill"' in home
-    assert "/static/css/ku-ecosystem.css?v=2" in home
+    assert "/static/css/ku-ecosystem.css?v=3" in home
     assert "/static/js/ku-ecosystem.js?v=1" in home
     assert "/static/js/01-chunk.js?v=13" in home
     assert "/static/js/08-ku-theme-sweep-js.js?v=13" in home
@@ -1132,9 +1132,10 @@ def test_v30_full_redesign_and_email_system(monkeypatch):
     # 1. Full-site unified header/footer & design system loaded on ALL routes
     for path in ("/", "/software", "/services/", "/universe/", "/pro/", "/tools/"):
         html = client.get(path).text
-        assert "ku-ecosystem.css?v=2" in html, f"Missing ku-ecosystem.css?v=2 on {path}"
+        assert "ku-ecosystem.css?v=3" in html, f"Missing ku-ecosystem.css?v=3 on {path}"
         assert "ku-mega-footer" in html, f"Missing unified ecosystem footer on {path}"
         assert "Made in India" in html and "AI-Powered Digital Ecosystem" in html, f"Missing brand footer on {path}"
+        assert "mailto:info@khatuuniversal.in" in html, f"Missing business email on {path}"
         assert '.html"' not in html.lower(), f"Found .html link on {path}"
 
     # 2. Audit fixes verified
