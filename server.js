@@ -338,6 +338,7 @@ app.get("/api/ecosystem", (req, res) => {
 });
 
 /* Automated 24/7 Live Gmail SMTP SSL Email Service (zero hardcoded secrets) */
+const EMAIL_SERVICE_ENABLED = String(process.env.EMAIL_SERVICE_ENABLED || "false").toLowerCase() === "true";
 const SMTP_HOST = "smtp.gmail.com";
 const SMTP_PORT = 465;
 const EMAIL_ALLOWED_HOSTS = new Set(["khatuuniversal.in", "www.khatuuniversal.in", "localhost", "127.0.0.1"]);
@@ -622,9 +623,11 @@ app.get("/api/email/status", (req, res) => {
   }
   res.json({
     ok: true,
+    enabled: EMAIL_SERVICE_ENABLED,
+    paused: !EMAIL_SERVICE_ENABLED,
     backend: "node-express",
     provider: active || "gmail_smtp_ssl",
-    active_provider: active,
+    active_provider: EMAIL_SERVICE_ENABLED ? active : null,
     http_provider: getHttpEmailProvider(),
     webhook_env_source: wh.source,
     webhook_host: webhookHost,
@@ -635,7 +638,7 @@ app.get("/api/email/status", (req, res) => {
     smtp_host: SMTP_HOST,
     smtp_port: SMTP_PORT,
     nodemailer_ready: Boolean(nodemailer),
-    configured: Boolean(active),
+    configured: EMAIL_SERVICE_ENABLED && Boolean(active),
     smtp_configured: isGmailConfigured(),
     db_logging: true,
     firebase_logging: Boolean(process.env.FIREBASE_PROJECT_ID && process.env.FIREBASE_API_KEY),
@@ -645,6 +648,15 @@ app.get("/api/email/status", (req, res) => {
 
 app.post("/api/send-email", async (req, res) => {
   try {
+    if (!EMAIL_SERVICE_ENABLED) {
+      return res.json({
+        ok: true,
+        sent: false,
+        paused: true,
+        status: "paused",
+        message: "Email service is currently paused. Set EMAIL_SERVICE_ENABLED=true on Render to re-enable.",
+      });
+    }
     if (!isOriginAllowedForEmail(req)) {
       return res.status(403).json({ ok: false, error: "Origin not permitted to trigger email." });
     }
@@ -735,16 +747,18 @@ app.post("/api/notify-email", rateLimit("notify_email", 6, 600_000), async (req,
     const subject = subjects[type];
     const bodyText = `Hello ${name},\n\n${subject}\n${detail || "Event recorded on KHATU UNIVERSAL."}\nTime: ${new Date().toISOString()}\n\n— KHATU UNIVERSAL Security`;
 
-    let deliveryStatus = "logged-awaiting-mail-provider";
+    let deliveryStatus = EMAIL_SERVICE_ENABLED ? "logged-awaiting-mail-provider" : "paused";
     let sent = false;
-    try {
-      const r = await dispatchEmailSmart(toEmail, subject, bodyText, { templateType: type, name });
-      if (r && r.sent) {
-        deliveryStatus = "sent-via-" + (r.provider || "provider");
-        sent = true;
+    if (EMAIL_SERVICE_ENABLED) {
+      try {
+        const r = await dispatchEmailSmart(toEmail, subject, bodyText, { templateType: type, name });
+        if (r && r.sent) {
+          deliveryStatus = "sent-via-" + (r.provider || "provider");
+          sent = true;
+        }
+      } catch (e) {
+        deliveryStatus = "delivery-error-" + String(e?.code || "unknown").slice(0, 24);
       }
-    } catch (e) {
-      deliveryStatus = "delivery-error-" + String(e?.code || "unknown").slice(0, 24);
     }
 
     await pool.query(

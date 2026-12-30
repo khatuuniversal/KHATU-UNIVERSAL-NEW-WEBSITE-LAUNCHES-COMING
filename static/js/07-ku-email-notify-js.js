@@ -1,5 +1,9 @@
 (function(){
+  // Paused cleanly per owner request — flip to false (and set EMAIL_SERVICE_ENABLED=true on Render) to re-enable.
+  window.KU_EMAIL_PAUSED = true;
+
   window.kuNotifyEmail = async function(type, email, name, detail){
+    if(window.KU_EMAIL_PAUSED) return { ok: true, sent: false, paused: true, status: "paused", type };
     const url = typeof window.kuApiUrl === "function" ? window.kuApiUrl("/api/notify-email") : "/api/notify-email";
     const payload = JSON.stringify({ type, email: email || "", name: name || "User", detail: detail || "" });
     for(let attempt = 1; attempt <= 2; attempt++){
@@ -21,6 +25,7 @@
   };
 
   window.kuSendEmail = async function(templateType, toEmail, subject, variables){
+    if(window.KU_EMAIL_PAUSED) return { ok: true, sent: false, paused: true, status: "paused" };
     const em = String(toEmail || "").trim().toLowerCase();
     if(!em || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return { ok: false, skipped: true };
     const url = typeof window.kuApiUrl === "function" ? window.kuApiUrl("/api/send-email") : "/api/send-email";
