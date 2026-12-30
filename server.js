@@ -325,7 +325,6 @@ app.get("/api/ecosystem", (req, res) => {
     edition: "2027 Enterprise Redesign",
     requiresUserApiKeys: false,
     smartEngine: "Built-In Khatu Smart Engine",
-    searchEngine: "KUS Max",
     metrics: {
       flagshipApps: ECOSYSTEM_FLAGSHIP_APPS.length,
       freeToolsLabel: "3.3 Cr+",

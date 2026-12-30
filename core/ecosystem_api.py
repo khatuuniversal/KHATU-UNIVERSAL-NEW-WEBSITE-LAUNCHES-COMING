@@ -73,7 +73,6 @@ async def get_ecosystem_manifest() -> dict[str, Any]:
         "edition": "2027 Enterprise Redesign",
         "requiresUserApiKeys": False,
         "smartEngine": "Built-In Khatu Smart Engine",
-        "searchEngine": "KUS Max",
         "metrics": {
             "flagshipApps": len(FLAGSHIP_APPS),
             "freeToolsLabel": "3.3 Cr+",

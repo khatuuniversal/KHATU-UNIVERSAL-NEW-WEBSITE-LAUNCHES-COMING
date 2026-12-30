@@ -163,7 +163,7 @@ def test_home_contains_khatu_store_ui():
     assert "ks-easy-form" in res.text
     assert "ks-admin-form" not in res.text
     assert "/static/css/app.css" in res.text
-    assert "/static/js/kus-boost.js" in res.text
+    assert "/static/js/kus-boost.js" not in res.text
     assert "ku-wa-bubble" not in res.text
     assert "ku-wa-congrats-modal" not in res.text
 
@@ -998,11 +998,12 @@ def test_v26_intense_software_hub_3m_gemini_activation():
     assert "/core/softwareHub.js?v=5" in home
     assert "/static/css/software-hub.css?v=5" in home
     assert "/static/js/03-chunk.js?v=16" in home
-    assert "/static/js/kus-boost.js?v=15" in home
+    assert "/static/js/kus-boost.js" not in home
     assert "Software Hub (Top 6)" in home
     assert "3.3 Cr+ Tools Universe" in home
     assert "1,200+ Services Hub" in home
-    assert "Khatu Search (KUS Max)" in home
+    assert "10L+ Pro Vault" in home
+    assert "KUS Max" not in home
 
     # 3. Vercel rewrites expose clean /software and /software/:slug routes
     import json
@@ -1096,33 +1097,35 @@ def test_v29_ai_ecosystem_redesign():
         assert app_item["route"].startswith("/software/")
         assert ".html" not in app_item["route"].lower()
 
-    # 2. Redesign assets served cleanly
+    # 2. Redesign assets served cleanly (v31 Bright-first Royal Blue + Teal + Auto-Dark)
     r_css = client.get("/static/css/ku-ecosystem.css")
     r_js = client.get("/static/js/ku-ecosystem.js")
     assert r_css.status_code == 200
     assert r_js.status_code == 200
-    assert "#05070E" in r_css.text
-    assert "#00E5FF" in r_css.text
+    assert "#F5F8FC" in r_css.text
+    assert "#2563EB" in r_css.text
+    assert "#0D9488" in r_css.text
+    assert "background: transparent !important" in r_css.text
     assert "eval(" not in r_js.text
 
-    # 3. Home Page Hero & default dark ecosystem theme
+    # 3. Home Page Hero & Bright default + auto device theme
     home = client.get("/").text
     assert 'id="ku-ecosystem-hero"' in home
     assert "AI-Powered Digital Ecosystem" in home
-    assert 'id="ku-hero-search-form"' in home
-    assert 'id="ku-hero-instant-pill"' in home
-    assert "/static/css/ku-ecosystem.css?v=4" in home
-    assert "/static/js/ku-ecosystem.js?v=1" in home
-    assert "/static/js/01-chunk.js?v=13" in home
-    assert "/static/js/08-ku-theme-sweep-js.js?v=13" in home
+    assert 'id="ku-hero-search-form"' not in home
+    assert "KUS Max" not in home
+    assert "/static/css/ku-ecosystem.css?v=5" in home
+    assert "/static/js/01-chunk.js?v=14" in home
+    assert "/static/js/08-ku-theme-sweep-js.js?v=14" in home
     assert 'href="/software"' in home or "data-open-software-hub" in home
     assert 'href="/universe"' in home
     assert 'href="/services"' in home
     assert 'href="' in home and '.html"' not in home.lower()
 
-    # 4. Default dark theme wired in boot scripts
-    assert "ku-dark-mode" in client.get("/static/js/01-chunk.js").text
-    assert 'saved = "dark"' in client.get("/static/js/08-ku-theme-sweep-js.js").text
+    # 4. Auto device theme sync (prefers-color-scheme: dark) wired in boot & switcher scripts
+    assert "prefers-color-scheme: dark" in client.get("/static/js/01-chunk.js").text
+    assert "prefers-color-scheme: dark" in client.get("/static/js/08-ku-theme-sweep-js.js").text
+    assert "ku_site_theme_v2" in client.get("/static/js/08-ku-theme-sweep-js.js").text
 
 
 def test_v30_full_redesign_and_email_system(monkeypatch):
@@ -1132,11 +1135,17 @@ def test_v30_full_redesign_and_email_system(monkeypatch):
     # 1. Full-site unified header/footer & design system loaded on ALL routes
     for path in ("/", "/software", "/services/", "/universe/", "/pro/", "/tools/"):
         html = client.get(path).text
-        assert "ku-ecosystem.css?v=4" in html, f"Missing ku-ecosystem.css?v=4 on {path}"
-        assert "ku-mega-footer" in html, f"Missing unified ecosystem footer on {path}"
-        assert "Made in India" in html and "AI-Powered Digital Ecosystem" in html, f"Missing brand footer on {path}"
+        assert '<html lang="en" class="ku-dark-mode">' not in html, f"Hardcoded dark class found on {path}"
+        assert "ku-ecosystem.css?v=5" in html, f"Missing ku-ecosystem.css?v=5 on {path}"
+        assert "01-chunk.js?v=14" in html, f"Missing auto-theme boot script on {path}"
+        assert "08-ku-theme-sweep-js.js?v=14" in html, f"Missing auto-theme listener on {path}"
+        assert "ku-mega-footer" in html, f"Missing unified footer on {path}"
+        assert "ku-mf-care" not in html, f"Separate care box should be removed on {path}"
+        assert "Made in India" in html, f"Missing Made in India badge on {path}"
+        assert "Made in India · AI-Powered Digital Ecosystem" not in html, f"Old footer badge still present on {path}"
         assert "mailto:info@khatuuniversal.in" in html, f"Missing business email on {path}"
-        assert "tel:+917348298038" in html and "Customer Care Number" in html, f"Missing customer care on {path}"
+        assert "tel:+917348298038" in html and "Customer Care Number: 7348298038" in html, f"Missing customer care on {path}"
+        assert "KUS Max" not in html, f"KUS Max still present on {path}"
         assert '.html"' not in html.lower(), f"Found .html link on {path}"
 
     # 2. Audit fixes verified
