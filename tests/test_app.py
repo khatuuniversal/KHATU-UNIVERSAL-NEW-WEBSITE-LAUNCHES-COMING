@@ -997,7 +997,7 @@ def test_v26_intense_software_hub_3m_gemini_activation():
     assert 'href="#ku-software-hub-mount"' not in home
     assert "/core/softwareHub.js?v=5" in home
     assert "/static/css/software-hub.css?v=5" in home
-    assert "/static/js/03-chunk.js?v=15" in home
+    assert "/static/js/03-chunk.js?v=16" in home
     assert "/static/js/kus-boost.js?v=15" in home
     assert "Software Hub (Top 6)" in home
     assert "3.3 Cr+ Tools Universe" in home

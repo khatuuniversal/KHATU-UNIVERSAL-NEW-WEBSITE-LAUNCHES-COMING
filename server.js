@@ -440,6 +440,102 @@ function buildEmailTemplate(templateType, subjectOverride, variables) {
   return { subject: cleanEmailLine(subject, 160), body };
 }
 
+function getHttpEmailProvider() {
+  const webhookUrl = String(process.env.GMAIL_WEBHOOK_URL || process.env.CF_EMAIL_WEBHOOK_URL || "").trim();
+  const brevoKey = String(process.env.BREVO_API_KEY || "").trim();
+  const resendKey = String(process.env.RESEND_API_KEY || "").trim();
+  if (webhookUrl && /^https:\/\//i.test(webhookUrl)) return "https_webhook";
+  if (brevoKey) return "brevo_api";
+  if (resendKey) return "resend_api";
+  return null;
+}
+
+function getActiveEmailProvider() {
+  return getHttpEmailProvider() || (isGmailConfigured() ? "gmail_smtp_ssl" : null);
+}
+
+async function sendViaHttpEmailProvider(toEmail, subject, text, meta) {
+  const { sender } = getGmailCreds();
+  const fromEmail = String(process.env.MAIL_FROM || sender || "noreply@khatuuniversal.in").trim();
+  const webhookUrl = String(process.env.GMAIL_WEBHOOK_URL || process.env.CF_EMAIL_WEBHOOK_URL || "").trim();
+  const webhookSecret = String(process.env.GMAIL_WEBHOOK_SECRET || process.env.CF_EMAIL_SECRET || "").trim();
+  const brevoKey = String(process.env.BREVO_API_KEY || "").trim();
+  const resendKey = String(process.env.RESEND_API_KEY || "").trim();
+
+  if (webhookUrl && /^https:\/\//i.test(webhookUrl)) {
+    const headers = { "Content-Type": "application/json" };
+    if (webhookSecret) headers["X-KU-Secret"] = webhookSecret;
+    const resp = await fetchWithTimeout(webhookUrl, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        to: toEmail,
+        to_email: toEmail,
+        from: fromEmail,
+        subject,
+        text,
+        body: text,
+        secret: webhookSecret || undefined,
+        template_type: meta?.templateType || "custom_notification",
+        timestamp: new Date().toISOString(),
+      }),
+    }, 10000);
+    if (!resp.ok) {
+      const err = new Error("Webhook HTTP " + resp.status);
+      err.code = "WEBHOOK_" + resp.status;
+      throw err;
+    }
+    return { sent: true, provider: "https_webhook", from: fromEmail };
+  }
+
+  if (brevoKey) {
+    const resp = await fetchWithTimeout("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "api-key": brevoKey,
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        sender: { name: "KHATU UNIVERSAL", email: sender || fromEmail },
+        to: [{ email: toEmail, name: meta?.name || "Creator" }],
+        subject,
+        textContent: text,
+      }),
+    }, 10000);
+    if (!resp.ok) {
+      const err = new Error("Brevo HTTP " + resp.status);
+      err.code = "BREVO_" + resp.status;
+      throw err;
+    }
+    return { sent: true, provider: "brevo_api", from: sender || fromEmail };
+  }
+
+  if (resendKey) {
+    const resp = await fetchWithTimeout("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + resendKey,
+      },
+      body: JSON.stringify({
+        from: fromEmail,
+        to: [toEmail],
+        subject,
+        text,
+      }),
+    }, 10000);
+    if (!resp.ok) {
+      const err = new Error("Resend HTTP " + resp.status);
+      err.code = "RESEND_" + resp.status;
+      throw err;
+    }
+    return { sent: true, provider: "resend_api", from: fromEmail };
+  }
+
+  return null;
+}
+
 async function sendViaGmailSmtp(toEmail, subject, text) {
   const { sender, appPassword } = getGmailCreds();
   if (!nodemailer || !sender || !appPassword) {
@@ -450,9 +546,9 @@ async function sendViaGmailSmtp(toEmail, subject, text) {
     port: SMTP_PORT,
     secure: true,
     auth: { user: sender, pass: appPassword },
-    connectionTimeout: 15000,
-    greetingTimeout: 15000,
-    socketTimeout: 15000,
+    connectionTimeout: 6000,
+    greetingTimeout: 6000,
+    socketTimeout: 6000,
   });
   await transporter.sendMail({
     from: `KHATU UNIVERSAL <${sender}>`,
@@ -461,6 +557,12 @@ async function sendViaGmailSmtp(toEmail, subject, text) {
     text,
   });
   return { sent: true, provider: "gmail_smtp_ssl", from: sender };
+}
+
+async function dispatchEmailSmart(toEmail, subject, text, meta) {
+  const httpRes = await sendViaHttpEmailProvider(toEmail, subject, text, meta);
+  if (httpRes) return httpRes;
+  return sendViaGmailSmtp(toEmail, subject, text);
 }
 
 async function logEmailToFirebase(event) {
@@ -493,14 +595,18 @@ async function logEmailToFirebase(event) {
 }
 
 app.get("/api/email/status", (req, res) => {
+  const active = getActiveEmailProvider();
   res.json({
     ok: true,
     backend: "node-express",
-    provider: "gmail_smtp_ssl",
+    provider: active || "gmail_smtp_ssl",
+    active_provider: active,
+    http_provider: getHttpEmailProvider(),
     smtp_host: SMTP_HOST,
     smtp_port: SMTP_PORT,
     nodemailer_ready: Boolean(nodemailer),
-    configured: isGmailConfigured(),
+    configured: Boolean(active),
+    smtp_configured: isGmailConfigured(),
     db_logging: true,
     firebase_logging: Boolean(process.env.FIREBASE_PROJECT_ID && process.env.FIREBASE_API_KEY),
     templates: EMAIL_TEMPLATES,
@@ -523,28 +629,37 @@ app.post("/api/send-email", async (req, res) => {
     const rawType = String(b.template_type || "custom_notification").trim().toLowerCase();
     const templateType = EMAIL_TEMPLATES.includes(rawType) ? rawType : "custom_notification";
     const subjectOverride = cleanEmailLine(b.subject || "", 160);
+    const senderName = cleanEmailLine((b.variables && b.variables.name) || "Creator", 80);
     const { subject, body } = buildEmailTemplate(templateType, subjectOverride, b.variables);
 
     let result;
     try {
-      result = await sendViaGmailSmtp(toEmail, subject, body);
-    } catch (smtpErr) {
-      const code = String(smtpErr?.code || "");
-      const respCode = Number(smtpErr?.responseCode || 0);
+      result = await dispatchEmailSmart(toEmail, subject, body, { templateType, name: senderName });
+    } catch (deliveryErr) {
+      const code = String(deliveryErr?.code || "UNKNOWN").slice(0, 32);
+      const respCode = Number(deliveryErr?.responseCode || 0);
       if (code === "EAUTH" || respCode === 535) {
         return res.status(502).json({
           ok: false,
+          error_code: "EAUTH",
           error: "Gmail authentication failed. Verify GMAIL_SENDER_EMAIL and 16-character GMAIL_APP_PASSWORD.",
         });
       }
-      return res.status(502).json({ ok: false, error: "Email delivery failed." });
+      if (code === "ETIMEDOUT" || code === "ECONNECTION" || code === "ENETUNREACH" || code === "ESOCKET") {
+        return res.status(502).json({
+          ok: false,
+          error_code: code,
+          error: "Outbound SMTP port 465 timed out (blocked on Render Free Tier). Add GMAIL_WEBHOOK_URL (Apps Script), BREVO_API_KEY, or RESEND_API_KEY to send over HTTPS port 443.",
+        });
+      }
+      return res.status(502).json({ ok: false, error_code: code, error: "Email delivery failed." });
     }
 
     const statusLabel = result.sent ? "sent" : "queued_unconfigured";
     try {
       await pool.query(
         "INSERT INTO email_logs (event_type, to_email, display_name, status, detail) VALUES ($1, $2, $3, $4, $5)",
-        [templateType, toEmail, cleanEmailLine((b.variables && b.variables.name) || "Creator", 80), statusLabel, subject]
+        [templateType, toEmail, senderName, statusLabel, subject]
       );
     } catch {
       /* Do not fail email confirmation if audit log insert hits a transient DB error */
@@ -554,25 +669,26 @@ app.post("/api/send-email", async (req, res) => {
     return res.json({
       ok: true,
       sent: Boolean(result.sent),
+      provider: result.provider || null,
       status: statusLabel,
       template_type: templateType,
       subject,
       to_email: toEmail,
       message: result.sent
-        ? "Email sent successfully via Gmail SMTP SSL."
-        : "Email logged safely. Set GMAIL_SENDER_EMAIL and GMAIL_APP_PASSWORD in Render Environment Variables to enable 24/7 live dispatch.",
+        ? "Email sent successfully via " + (result.provider || "email provider") + "."
+        : "Email logged safely. Configure GMAIL_WEBHOOK_URL, BREVO_API_KEY, RESEND_API_KEY, or Gmail SMTP to enable live dispatch.",
     });
   } catch {
     return res.status(500).json({ ok: false, error: "Email service error." });
   }
 });
 
-/* Email notifications (strictly rate-limited; supports Cloudflare webhook, Resend, or Gmail SMTP SSL) */
-app.post("/api/notify-email", rateLimit("notify_email", 3, 600_000), async (req, res) => {
+/* Email notifications (strictly rate-limited; uses HTTPS providers first, then Gmail SMTP SSL) */
+app.post("/api/notify-email", rateLimit("notify_email", 6, 600_000), async (req, res) => {
   try {
     const b = req.body || {};
     const type = String(b.type || "").trim().toLowerCase();
-    const allowed = ["forgot_password", "forgot_email"];
+    const allowed = ["forgot_password", "forgot_email", "login_success"];
     if (!allowed.includes(type)) return res.status(400).json({ ok: false, error: "Invalid or unauthorized email event type." });
 
     const toEmail = String(b.email || "").trim().toLowerCase().slice(0, 140);
@@ -584,47 +700,21 @@ app.post("/api/notify-email", rateLimit("notify_email", 3, 600_000), async (req,
     const subjects = {
       forgot_password: "KHATU UNIVERSAL — Password Reset Request",
       forgot_email: "KHATU UNIVERSAL — Account Email Recovery",
+      login_success: "KHATU UNIVERSAL — Welcome / Sign-In Notification",
     };
     const subject = subjects[type];
-    const fromAddr = process.env.MAIL_FROM || "noreply@khatuuniversal.in";
-    const webhookUrl = (process.env.CF_EMAIL_WEBHOOK_URL || "").trim();
-    const webhookSecret = (process.env.CF_EMAIL_SECRET || "").trim();
-    const resendKey = (process.env.RESEND_API_KEY || "").trim();
+    const bodyText = `Hello ${name},\n\n${subject}\n${detail || "Event recorded on KHATU UNIVERSAL."}\nTime: ${new Date().toISOString()}\n\n— KHATU UNIVERSAL Security`;
 
     let deliveryStatus = "logged-awaiting-mail-provider";
     let sent = false;
-
-    if (webhookUrl && /^https:\/\//i.test(webhookUrl)) {
-      const headers = { "Content-Type": "application/json" };
-      if (webhookSecret) headers["X-KU-Secret"] = webhookSecret;
-      const cfResp = await fetchWithTimeout(webhookUrl, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({ type, from: fromAddr, to: toEmail, name, subject, detail, timestamp: new Date().toISOString() }),
-      });
-      if (cfResp.ok) { deliveryStatus = "sent-via-cloudflare-worker"; sent = true; }
-      else { deliveryStatus = "cloudflare-webhook-error-" + cfResp.status; }
-    } else if (resendKey) {
-      const rResp = await fetchWithTimeout("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + resendKey },
-        body: JSON.stringify({
-          from: fromAddr,
-          to: [toEmail],
-          subject,
-          text: `Hello ${name},\n\n${subject}\n${detail || "Event recorded on KHATU UNIVERSAL."}\nTime: ${new Date().toISOString()}\n\n— KHATU UNIVERSAL Security`,
-        }),
-      });
-      if (rResp.ok) { deliveryStatus = "sent-via-resend"; sent = true; }
-      else { deliveryStatus = "resend-error-" + rResp.status; }
-    } else if (isGmailConfigured()) {
-      try {
-        const gText = `Hello ${name},\n\n${subject}\n${detail || "Event recorded on KHATU UNIVERSAL."}\nTime: ${new Date().toISOString()}\n\n— KHATU UNIVERSAL Security`;
-        const gRes = await sendViaGmailSmtp(toEmail, subject, gText);
-        if (gRes.sent) { deliveryStatus = "sent-via-gmail-smtp"; sent = true; }
-      } catch {
-        deliveryStatus = "gmail-smtp-error";
+    try {
+      const r = await dispatchEmailSmart(toEmail, subject, bodyText, { templateType: type, name });
+      if (r && r.sent) {
+        deliveryStatus = "sent-via-" + (r.provider || "provider");
+        sent = true;
       }
+    } catch (e) {
+      deliveryStatus = "delivery-error-" + String(e?.code || "unknown").slice(0, 24);
     }
 
     await pool.query(

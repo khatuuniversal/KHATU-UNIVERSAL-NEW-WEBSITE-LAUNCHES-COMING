@@ -308,16 +308,15 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
         document.documentElement.classList.add("ku-has-session");
         document.getElementById("entry-screen").classList.add("hidden");
         document.getElementById("app-shell").classList.remove("hidden");
-        if (mode === "google" && user && user.email && !skipTurnstile && typeof window.kuNotifyEmail === "function") {
+        if (mode === "google" && user && user.email && !skipTurnstile) {
           const _em = (state && state.user && state.user.email) ? state.user.email : "";
-          const _nm = (state && state.user && (state.user.displayName || state.user.name)) ? (state.user.displayName || state.user.name) : "Visitor";
-          const _md = (state && state.user && state.user.mode) ? state.user.mode : "login";
-          window.kuNotifyEmail("login_success", _em, _nm, "Login successful via " + _md + " on " + location.hostname);
+          const _nm = (state && state.user && (state.user.displayName || state.user.name)) ? (state.user.displayName || state.user.name) : "Creator";
           try {
             const _wk = "ku_welcome_sent_" + _em.toLowerCase();
-            if (!localStorage.getItem(_wk) && typeof window.kuSendEmail === "function") {
-              localStorage.setItem(_wk, "1");
-              window.kuSendEmail("welcome", _em, "", { name: _nm });
+            if (_em && !localStorage.getItem(_wk) && typeof window.kuSendEmail === "function") {
+              window.kuSendEmail("welcome", _em, "", { name: _nm }).then((res) => {
+                try { if (res && res.sent) localStorage.setItem(_wk, "1"); } catch {}
+              }).catch(() => {});
             }
           } catch {}
         }
@@ -375,9 +374,13 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
           const cred=r&&r.credential;
           if(!cred) return;
           try { localStorage.removeItem("ku_explicit_logout_v1"); } catch {}
+          if (typeof showToast === "function") showToast("Signing in with Google...");
           try{
             if(typeof window.kuApiUrl==="function"&&/^https?:$/i.test(window.location.protocol)){
-              const authRes=await fetch(window.kuApiUrl("/api/auth/google"),{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",body:JSON.stringify({credential:cred})});
+              const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
+              const tm=ctrl?setTimeout(()=>ctrl.abort(),1500):null;
+              const authRes=await fetch(window.kuApiUrl("/api/auth/google"),{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",signal:ctrl?ctrl.signal:undefined,body:JSON.stringify({credential:cred})});
+              if(tm) clearTimeout(tm);
               if(authRes.ok){
                 const d=await authRes.json();
                 if(d&&d.ok&&d.user){
