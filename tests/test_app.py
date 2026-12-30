@@ -1117,12 +1117,14 @@ def test_v29_ai_ecosystem_redesign():
     assert 'id="ku-theme-sweep-btn"' not in home
     assert 'id="ku-hero-search-form"' not in home
     assert "KUS Max" not in home
-    assert "/static/css/ku-ecosystem.css?v=8" in home
+    assert "/static/css/ku-ecosystem.css?v=9" in home
     assert "/static/js/01-chunk.js?v=15" in home
     assert "/static/js/08-ku-theme-sweep-js.js?v=15" in home
     assert "/core/kuCounters.js?v=2" in home
     assert "/static/js/ku-loader.js?v=2" in home
     assert "/static/js/ku-tools-search.js?v=1" in home
+    assert "/static/js/ku-quick-tools.js?v=1" in home
+    assert "data-qt=\"password\"" in home
     assert 'id="ku-quick-tools"' in home
     assert "Ecosystem Status &amp; 2027 Roadmap" not in home
     assert 'id="ku-coming-soon-zone"' not in home
@@ -1157,7 +1159,7 @@ def test_v30_full_redesign_and_email_system(monkeypatch):
     for path in ("/", "/software", "/services/", "/universe/", "/pro/", "/tools/"):
         html = client.get(path).text
         assert '<html lang="en" class="ku-dark-mode">' not in html, f"Hardcoded dark class found on {path}"
-        assert "ku-ecosystem.css?v=8" in html, f"Missing ku-ecosystem.css?v=8 on {path}"
+        assert "ku-ecosystem.css?v=9" in html, f"Missing ku-ecosystem.css?v=9 on {path}"
         assert "ku-hdr-center-title" in html, f"Missing centered header title on {path}"
         assert "/static/js/ku-loader.js?v=2" in html, f"Missing branded loader v2 on {path}"
         assert 'id="ku-page-loader"' in html, f"Missing inline logo-first loader on {path}"
