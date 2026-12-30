@@ -440,10 +440,23 @@ function buildEmailTemplate(templateType, subjectOverride, variables) {
   return { subject: cleanEmailLine(subject, 160), body };
 }
 
+function stripEnvQuotes(raw) {
+  return String(raw || "").trim().replace(/^["']+|["']+$/g, "").trim();
+}
+
+function getWebhookConfig() {
+  const gmailUrl = stripEnvQuotes(process.env.GMAIL_WEBHOOK_URL);
+  const cfUrl = stripEnvQuotes(process.env.CF_EMAIL_WEBHOOK_URL);
+  const source = gmailUrl ? "GMAIL_WEBHOOK_URL" : (cfUrl ? "CF_EMAIL_WEBHOOK_URL" : null);
+  const url = gmailUrl || cfUrl || "";
+  const rawSecret = stripEnvQuotes(process.env.GMAIL_WEBHOOK_SECRET || process.env.CF_EMAIL_SECRET);
+  return { source, url, secret: rawSecret };
+}
+
 function getHttpEmailProvider() {
-  const webhookUrl = String(process.env.GMAIL_WEBHOOK_URL || process.env.CF_EMAIL_WEBHOOK_URL || "").trim();
-  const brevoKey = String(process.env.BREVO_API_KEY || "").trim();
-  const resendKey = String(process.env.RESEND_API_KEY || "").trim();
+  const { url: webhookUrl } = getWebhookConfig();
+  const brevoKey = stripEnvQuotes(process.env.BREVO_API_KEY);
+  const resendKey = stripEnvQuotes(process.env.RESEND_API_KEY);
   if (webhookUrl && /^https:\/\//i.test(webhookUrl)) return "https_webhook";
   if (brevoKey) return "brevo_api";
   if (resendKey) return "resend_api";
@@ -456,11 +469,10 @@ function getActiveEmailProvider() {
 
 async function sendViaHttpEmailProvider(toEmail, subject, text, meta) {
   const { sender } = getGmailCreds();
-  const fromEmail = String(process.env.MAIL_FROM || sender || "noreply@khatuuniversal.in").trim();
-  const webhookUrl = String(process.env.GMAIL_WEBHOOK_URL || process.env.CF_EMAIL_WEBHOOK_URL || "").trim();
-  const webhookSecret = String(process.env.GMAIL_WEBHOOK_SECRET || process.env.CF_EMAIL_SECRET || "").trim();
-  const brevoKey = String(process.env.BREVO_API_KEY || "").trim();
-  const resendKey = String(process.env.RESEND_API_KEY || "").trim();
+  const fromEmail = stripEnvQuotes(process.env.MAIL_FROM || sender || "noreply@khatuuniversal.in");
+  const { url: webhookUrl, secret: webhookSecret } = getWebhookConfig();
+  const brevoKey = stripEnvQuotes(process.env.BREVO_API_KEY);
+  const resendKey = stripEnvQuotes(process.env.RESEND_API_KEY);
 
   if (webhookUrl && /^https:\/\//i.test(webhookUrl)) {
     const headers = { "Content-Type": "application/json" };
@@ -468,6 +480,7 @@ async function sendViaHttpEmailProvider(toEmail, subject, text, meta) {
     const resp = await fetchWithTimeout(webhookUrl, {
       method: "POST",
       headers,
+      redirect: "follow",
       body: JSON.stringify({
         to: toEmail,
         to_email: toEmail,
@@ -479,7 +492,7 @@ async function sendViaHttpEmailProvider(toEmail, subject, text, meta) {
         template_type: meta?.templateType || "custom_notification",
         timestamp: new Date().toISOString(),
       }),
-    }, 10000);
+    }, 12000);
     if (!resp.ok) {
       const err = new Error("Webhook HTTP " + resp.status);
       err.code = "WEBHOOK_" + resp.status;
@@ -602,12 +615,23 @@ async function logEmailToFirebase(event) {
 
 app.get("/api/email/status", (req, res) => {
   const active = getActiveEmailProvider();
+  const wh = getWebhookConfig();
+  let webhookHost = null;
+  if (wh.url) {
+    try { webhookHost = new URL(wh.url).hostname; } catch { webhookHost = "invalid_url"; }
+  }
   res.json({
     ok: true,
     backend: "node-express",
     provider: active || "gmail_smtp_ssl",
     active_provider: active,
     http_provider: getHttpEmailProvider(),
+    webhook_env_source: wh.source,
+    webhook_host: webhookHost,
+    webhook_url_len: wh.url.length,
+    webhook_ends_with_exec: /\/exec$/i.test(wh.url),
+    webhook_has_whitespace: /\s/.test(wh.url),
+    webhook_secret_set: Boolean(wh.secret),
     smtp_host: SMTP_HOST,
     smtp_port: SMTP_PORT,
     nodemailer_ready: Boolean(nodemailer),
