@@ -52,12 +52,12 @@
   };
 
   const ENGINE_FILES = {
-    canvas: "/services/engines/canvasImageEngine.js?v=2",
+    canvas: "/services/engines/canvasImageEngine.js?v=3",
     conv: "/services/engines/converterEngine.js?v=2",
     calc: "/services/engines/calculatorEngine.js?v=3",
     text: "/services/engines/textEngine.js?v=2",
     dev: "/services/engines/devCodeEngine.js?v=2",
-    gen: "/services/engines/generatorEngine.js?v=2",
+    gen: "/services/engines/generatorEngine.js?v=3",
     prompt: "/services/engines/aiPromptEngine.js?v=1"
   };
 

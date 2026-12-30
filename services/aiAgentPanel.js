@@ -232,28 +232,208 @@
     }
   };
 
+  const CATEGORY_HIGHLIGHTS = {
+    "cat-01": {
+      enWhat: "Processes images, canvases, colors, print sheets, and icons locally in your browser without uploading files to any server.",
+      hiWhat: "यह आपके ब्राउज़र में ही इमेज, रंग, प्रिंट शीट और आइकन को बिना किसी सर्वर अपलोड के तुरंत प्रोसेस करता है।",
+      enFeats: ["100% private client-side canvas engine", "Instant live preview & download", "Sharp mobile-friendly output", "Zero watermarks or upload limits"],
+      hiFeats: ["100% सुरक्षित ब्राउज़र-लोकल प्रोसेसिंग", "तुरंत लाइव प्रीव्यू और डाउनलोड", "मोबाइल और डेस्कटॉप पर साफ़ आउटपुट", "कोई वॉटरमार्क या लॉगिन ज़रूरी नहीं"]
+    },
+    "cat-02": {
+      enWhat: "Builds, formats, and exports clean business documents, invoices, resumes, and printable PDFs directly in your browser.",
+      hiWhat: "यह साफ़-सुथरे डॉक्यूमेंट, इनवॉइस, रिज्यूमे और प्रिंट करने योग्य PDF सीधे आपके ब्राउज़र में तैयार करता है।",
+      enFeats: ["Ready-to-edit templates", "One-click copy & PDF/TXT export", "Offline document generation", "Zero account or API key needed"],
+      hiFeats: ["तुरंत एडिट करने लायक टेम्प्लेट", "एक क्लिक में कॉपी और PDF/TXT एक्सपोर्ट", "बिना इंटरनेट अपलोड के काम करता है", "कोई अकाउंट या API key ज़रूरी नहीं"]
+    },
+    "cat-03": {
+      enWhat: "Generates creator scripts, titles, viral hooks, hashtags, and shot-ready video plans tailored to your topic.",
+      hiWhat: "यह आपके टॉपिक के हिसाब से क्रिएटर स्क्रिप्ट, टाइटल, वायरल हुक, हैशटैग और वीडियो प्लान बनाता है।",
+      enFeats: ["YouTube, Reels & Shorts ready", "Instant hook & title variations", "Speaking-time friendly drafts", "One-click copy for creators"],
+      hiFeats: ["YouTube, Reels और Shorts के लिए तैयार", "तुरंत हुक और टाइटल आइडिया", "बोलने के समय के हिसाब से ड्राफ्ट", "एक क्लिक में कॉपी सुविधा"]
+    },
+    "cat-04": {
+      enWhat: "Analyzes, transforms, cleans, counts, and polishes text immediately as you type or paste.",
+      hiWhat: "यह किसी भी टेक्स्ट को तुरंत काउंट, साफ, फॉर्मेट, कन्वर्ट और बेहतर बनाता है।",
+      enFeats: ["Live real-time text processing", "Word/char/sentence precision", "Clean whitespace & duplicate tools", "Zero data leaves your device"],
+      hiFeats: ["टाइप करते ही लाइव परिणाम", "सटीक शब्द, अक्षर और वाक्य गिनती", "एक्स्ट्रा स्पेस व डुप्लीकेट लाइन क्लीनअप", "सारा टेक्स्ट आपके डिवाइस पर सुरक्षित"]
+    },
+    "cat-05": {
+      enWhat: "Formats, validates, minifies, encodes, hashes, and previews developer code and data formats client-side.",
+      hiWhat: "यह डेवलपर कोड और डेटा (JSON, CSS, JS, HTML, Hash, Regex आदि) को सुरक्षित रूप से फॉर्मेट, चेक और कन्वर्ट करता है।",
+      enFeats: ["Fast local formatting & validation", "Web Crypto hashing & Base64", "Clean copyable output snippets", "Built for developers & students"],
+      hiFeats: ["तेज़ लोकल फॉर्मेटिंग और वैलिडेशन", "सुरक्षित Web Crypto हैशिंग व Base64", "एक क्लिक में कॉपी करने योग्य कोड", "डेवलपर्स और छात्रों के लिए बेहतरीन"]
+    },
+    "cat-06": {
+      enWhat: "Computes exact Indian GST, EMI, SIP, FD/RD, tax, profit, margin, and percentage breakdowns instantaneously.",
+      hiWhat: "यह भारत के GST, EMI, SIP, FD/RD, टैक्स, मुनाफा, मार्जिन और प्रतिशत की सटीक गणना तुरंत करता है।",
+      enFeats: ["India-standard GST & INR math", "Live formula updates on every edit", "Clear split & summary cards", "100% client-side precision"],
+      hiFeats: ["भारत के GST और ₹ (INR) के अनुसार सटीक गणित", "बदलाव करते ही लाइव अपडेट", "साफ़-सुथरा CGST/SGST व टोटल ब्रेकअप", "100% ब्राउज़र पर तेज़ गणना"]
+    },
+    "cat-07": {
+      enWhat: "Solves math, age, date, exam, CGPA, attendance, and science calculations with instant step summaries.",
+      hiWhat: "यह उम्र, तारीख, परीक्षा, CGPA, अटेंडेंस और विज्ञान/गणित की गणनाएँ तुरंत और साफ़ तरीके से करता है।",
+      enFeats: ["Student & exam friendly", "Accurate date & scientific math", "Instant readable result cards", "Works offline on any phone"],
+      hiFeats: ["छात्रों और परीक्षा तैयारी के लिए उपयोगी", "सटीक तारीख और वैज्ञानिक गणना", "आसानी से पढ़ने योग्य परिणाम कार्ड", "किसी भी फोन पर ऑफ़लाइन चलता है"]
+    },
+    "cat-08": {
+      enWhat: "Performs instant two-way unit conversions across engineering, daily life, data storage, and Indian land measures (Bigha/Gaj/Acre).",
+      hiWhat: "यह लंबाई, वजन, तापमान, डेटा और भारतीय ज़मीन माप (बीघा/गज/एकड़) सहित तेज़ दो-तरफ़ा कन्वर्ज़न करता है।",
+      enFeats: ["Instant two-way live swap", "Includes Indian Bigha & Gaj units", "Formula hints & copy button", "High floating-point precision"],
+      hiFeats: ["तुरंत दो-तरफ़ा यूनिट स्वैप", "भारतीय बीघा और गज यूनिट शामिल", "फॉर्मूला संकेत व कॉपी बटन", "एकदम सटीक गणितीय परिणाम"]
+    },
+    "cat-09": {
+      enWhat: "Generates QR codes, UPI links, strong passwords, timers, checklists, and daily productivity helpers right in the browser.",
+      hiWhat: "यह QR कोड, UPI लिंक, मज़बूत पासवर्ड, टाइमर, चेकलिस्ट और रोज़मर्रा के उपयोगी टूल्स तुरंत उपलब्ध कराता है।",
+      enFeats: ["Local saved trackers & streaks", "Instant QR & link generation", "Fast keyboard-friendly UI", "No login needed to use"],
+      hiFeats: ["ब्राउज़र में सेव होने वाले ट्रैकर व स्ट्रीक", "तुरंत QR व लिंक निर्माण", "तेज़ और आसान इंटरफ़ेस", "इस्तेमाल के लिए लॉगिन ज़रूरी नहीं"]
+    },
+    "cat-10": {
+      enWhat: "Builds structured, high-impact AI prompts, system blueprints, hooks, and action checklists tailored to your domain.",
+      hiWhat: "यह आपके क्षेत्र के अनुसार बेहतरीन AI प्रॉम्प्ट, सिस्टम ब्लूप्रिंट, हुक और एक्शन चेकलिस्ट तैयार करता है।",
+      enFeats: ["Domain-specialist prompt framing", "Ready for ChatGPT, Gemini & Claude", "Editable goal & tone inputs", "1-click copy & export"],
+      hiFeats: ["डोमेन-स्पेशलिस्ट प्रॉम्प्ट संरचना", "ChatGPT, Gemini व Claude के लिए तैयार", "गोल और टोन आसानी से बदलें", "एक क्लिक में कॉपी व एक्सपोर्ट"]
+    },
+    "cat-11": {
+      enWhat: "Calculates health, fitness, water, sleep, home paint/electricity estimates, packing checklists, and habit streaks.",
+      hiWhat: "यह स्वास्थ्य, फिटनेस, पानी, नींद, बिजली बिल, पेंट अनुमान, पैकिंग चेकलिस्ट और डेली हैबिट स्ट्रीक ट्रैक करता है।",
+      enFeats: ["Daily life & family friendly", "Local auto-save for habits & lists", "Practical India-ready estimators", "Fast responsive mobile layout"],
+      hiFeats: ["रोज़मर्रा की ज़िंदगी के लिए आसान", "हैबिट और लिस्ट अपने-आप सेव होती हैं", "भारत के हिसाब से व्यावहारिक अनुमान", "मोबाइल पर एकदम स्मूथ लेआउट"]
+    },
+    "cat-12": {
+      enWhat: "Delivers interactive audio synthesis, security checks, theme builders, and browser-native creative labs.",
+      hiWhat: "यह इंटरैक्टिव ऑडियो, सुरक्षा जाँच, थीम बिल्डर और ब्राउज़र-आधारित क्रिएटिव लैब अनुभव देता है।",
+      enFeats: ["Browser Web Audio & Web Crypto", "Interactive real-time controls", "Exportable code & theme tokens", "Zero external paid APIs"],
+      hiFeats: ["ब्राउज़र Web Audio और Web Crypto", "रियल-टाइम इंटरैक्टिव कंट्रोल्स", "कोड और थीम एक्सपोर्ट सुविधा", "कोई पेड API ज़रूरी नहीं"]
+    }
+  };
+
+  const SLUG_GUIDES = {
+    "palette-extractor": {
+      en: {
+        purpose: "Extract the 5 dominant colors from any uploaded photo automatically.",
+        what: "Scans pixel buckets across the full image to find the 5 strongest colors, builds a smooth CSS gradient, and exports ready CSS variables or JSON.",
+        features: ["True dominant-color extraction across the entire photo", "5 large clickable color cards with HEX, RGB & % share", "Live linear-gradient preview bar", "One-click Copy CSS Variables & Download JSON"],
+        steps: ["Upload any JPG, PNG, or WebP image above.", "View the 5 dominant color cards and gradient bar generated instantly.", "Click any color card to copy its HEX code.", "Use Copy CSS Variables, Copy Gradient CSS, or Download JSON."]
+      },
+      hi: {
+        purpose: "किसी भी फोटो से उसके 5 सबसे प्रमुख (Dominant) रंग अपने-आप निकालने के लिए।",
+        what: "यह पूरी इमेज के पिक्सल्स को स्कैन करके 5 मुख्य रंग निकालता है, उनका CSS ग्रेडिएंट बनाता है और CSS/JSON एक्सपोर्ट देता है।",
+        features: ["पूरी इमेज से असली 5 मुख्य रंग निकालना", "HEX, RGB और % हिस्सेदारी के साथ बड़े कलर कार्ड्स", "लाइव ग्रेडिएंट प्रीव्यू बार", "एक क्लिक में CSS Variables कॉपी व JSON डाउनलोड"],
+        steps: ["ऊपर से कोई भी JPG, PNG या WebP फोटो अपलोड करें।", "तुरंत नीचे बने 5 मुख्य कलर कार्ड और ग्रेडिएंट बार देखें।", "किसी भी कलर का HEX कोड कॉपी करने के लिए उस पर क्लिक करें।", "पूरा पैलेट सेव करने के लिए Copy CSS Variables या Download JSON दबाएं।"]
+      }
+    },
+    "img-color-picker": {
+      en: {
+        purpose: "Pick the exact pixel color anywhere on an image with eyedropper precision.",
+        what: "Converts the exact pixel under your click into HEX, RGB, and HSL values and tracks your picked color history.",
+        features: ["Crosshair pixel-level color sampling", "Simultaneous HEX, RGB & HSL readout", "Clickable color swatch history (up to 10)", "Auto-copies HEX on every click"],
+        steps: ["Upload any image you want to sample.", "Click anywhere on the image canvas.", "Read the live HEX, RGB & HSL values below.", "Tap any saved swatch in your history to copy it again."]
+      },
+      hi: {
+        purpose: "किसी भी फोटो के किसी भी बिंदु (पिक्सल) का सटीक रंग पहचानने और कॉपी करने के लिए।",
+        what: "जहाँ आप क्लिक करते हैं उस पिक्सल का HEX, RGB और HSL कोड दिखाता है और पिछले चुने हुए रंगों की हिस्ट्री सेव करता है।",
+        features: ["सटीक पिक्सल-लेवल आईड्रॉपर सैंपलिंग", "एक साथ HEX, RGB और HSL वैल्यू", "हाल में चुने गए 10 रंगों की हिस्ट्री", "क्लिक करते ही HEX अपने-आप कॉपी"],
+        steps: ["अपनी फोटो अपलोड करें।", "फोटो पर जहाँ का रंग चाहिए वहाँ क्लिक करें।", "नीचे बड़ा कलर स्वैच और HEX/RGB/HSL देखें।", "दोबारा कॉपी करने के लिए हिस्ट्री चिप्स पर टैप करें।"]
+      }
+    },
+    "dpi-info-viewer": {
+      en: {
+        purpose: "Inspect image dimensions, megapixels, aspect ratio, file size, and print sizes at 72/150/300 DPI.",
+        what: "Reads your photo metadata locally without resizing or modifying it and calculates exact inch & cm print sizes.",
+        features: ["Exact pixel width × height & megapixels", "Simplified aspect ratio (e.g. 16:9, 3:2)", "300 / 150 / 72 DPI print size calculator", "Zero quality loss & zero upload"],
+        steps: ["Upload any photo to inspect.", "Read the Dimensions, Megapixels, and File Size cards.", "Check the exact aspect ratio and print sizes below."]
+      },
+      hi: {
+        purpose: "फोटो का साइज, मेगापिक्सल, रेशियो और 72/150/300 DPI पर प्रिंट साइज देखने के लिए।",
+        what: "आपकी इमेज को बिना बदले उसकी असली तकनीकी जानकारी और इंच/सेंटीमीटर में प्रिंट साइज बताता है।",
+        features: ["सटीक चौड़ाई × ऊंचाई और मेगापिक्सल", "आसान रेशियो (जैसे 16:9, 3:2)", "300 / 150 / 72 DPI प्रिंट साइज गणना", "बिना अपलोड के 100% सुरक्षित"],
+        steps: ["ऊपर से अपनी फोटो अपलोड करें।", "Dimensions, Megapixels और File Size कार्ड देखें।", "नीचे इंच व cm में प्रिंट साइज पढ़ें।"]
+      }
+    },
+    "favicon-generator": {
+      en: {
+        purpose: "Generate a multi-size website favicon pack (16, 32, 64, 192 px) with ready HTML tags.",
+        what: "Resizes your logo cleanly into standard browser tab and mobile icon sizes with one-click downloads.",
+        features: ["Live previews at 16, 32, 64 & 192 px", "Individual PNG download for every size", "Ready-to-paste <link rel='icon'> HTML snippet", "100% local square icon export"],
+        steps: ["Upload your square logo or app icon.", "Preview all 4 favicon sizes side by side.", "Click Save under any size to download its PNG.", "Copy the HTML <link> tags into your website <head>."]
+      },
+      hi: {
+        purpose: "वेबसाइट के लिए 16, 32, 64 और 192 px के सभी साइज के Favicon आइकन बनाने के लिए।",
+        what: "आपके लोगो को तुरंत ब्राउज़र टैब और मोबाइल आइकन के सही साइज में बनाकर HTML कोड के साथ देता है।",
+        features: ["16, 32, 64 और 192 px के लाइव प्रीव्यू", "हर साइज की अलग PNG डाउनलोड सुविधा", "तैयार <link rel='icon'> HTML कोड", "100% ब्राउज़र में लोकल प्रोसेसिंग"],
+        steps: ["अपना लोगो या आइकन अपलोड करें।", "सभी 4 साइज के प्रीव्यू देखें।", "जिस साइज की ज़रूरत हो उसके नीचे Save दबाएं।", "वेबसाइट के <head> के लिए Copy HTML Tags दबाएं।"]
+      }
+    },
+    "lined-paper-pdf": {
+      en: {
+        purpose: "Create clean printable A4 ruled notebook paper PNG sheets.",
+        what: "Draws crisp A4 lines with customizable spacing, line color, and optional red margin line.",
+        features: ["True A4 print proportions (794×1123)", "Adjustable line spacing slider", "Custom line color & red margin toggle", "Instant high-res PNG download"],
+        steps: ["Adjust the Spacing slider for narrow or wide rules.", "Pick your preferred line color and toggle the red margin.", "Click Download A4 Printable PNG to save and print."]
+      },
+      hi: {
+        purpose: "प्रिंट करने के लिए साफ़ A4 लाइन्ड (Ruled) नोटबुक पेज बनाने के लिए।",
+        what: "मनचाही लाइन स्पेसिंग, कलर और लाल मार्जिन लाइन के साथ तुरंत A4 शीट बनाता है।",
+        features: ["सही A4 प्रिंट अनुपात (794×1123)", "लाइन स्पेसिंग स्लाइडर", "कस्टम कलर और मार्जिन लाइन टॉगल", "तुरंत हाई-रेज़ PNG डाउनलोड"],
+        steps: ["लाइन के बीच दूरी के लिए Spacing स्लाइडर बदलें।", "लाइन का रंग चुनें और ज़रूरत हो तो लाल मार्जिन ऑन रखें।", "Download A4 Printable PNG दबाकर प्रिंट करें।"]
+      }
+    },
+    "dot-grid-pdf": {
+      en: {
+        purpose: "Create clean printable A4 bullet-journal dot grid sheets.",
+        what: "Generates evenly spaced A4 dot matrices with adjustable dot spacing and color.",
+        features: ["Bullet-journal ready A4 canvas", "Live spacing & dot color sliders", "Crisp print output", "Zero watermarks"],
+        steps: ["Set your preferred dot spacing.", "Pick a subtle gray or colored dot tone.", "Click Download A4 Printable PNG to save and print."]
+      },
+      hi: {
+        purpose: "बुलेट जर्नल व ड्राइंग के लिए A4 डॉट-ग्रिड शीट बनाने के लिए।",
+        what: "एक समान दूरी और मनचाहे रंग के डॉट्स के साथ प्रिंट योग्य A4 पेज बनाता है।",
+        features: ["जर्नलिंग के लिए परफेक्ट A4 साइज", "लाइव स्पेसिंग और डॉट कलर कंट्रोल", "साफ़ प्रिंट क्वालिटी", "कोई वॉटरमार्क नहीं"],
+        steps: ["डॉट्स के बीच दूरी सेट करें।", "हल्का ग्रे या मनचाहा रंग चुनें।", "Download A4 Printable PNG दबाकर सेव करें।"]
+      }
+    }
+  };
+
   function getBilingualGuide(sv) {
     const id = sv.engineId || sv.slug || "";
-    if (GUIDES[id]) return GUIDES[id];
+    if (GUIDES[id]) {
+      const g = GUIDES[id];
+      return {
+        en: { purpose: g.en.purpose, what: g.en.purpose, features: ["Interactive browser-native simulation", "Live visual feedback", "Zero paid APIs required", "Works offline after load"], steps: g.en.steps },
+        hi: { purpose: g.hi.purpose, what: g.hi.purpose, features: ["ब्राउज़र में असली इंटरैक्टिव सिमुलेशन", "तुरंत लाइव विज़ुअल परिणाम", "कोई पेड API ज़रूरी नहीं", "लोड होने के बाद ऑफ़लाइन भी चलता है"], steps: g.hi.steps }
+      };
+    }
+    if (SLUG_GUIDES[id]) return SLUG_GUIDES[id];
+
     const cleanName = sv.name || "this tool";
     const cleanDesc = sv.desc || "Run instant client-side calculations and utilities privately in your browser.";
+    const catMeta = CATEGORY_HIGHLIGHTS[sv.categoryId] || {
+      enWhat: cleanDesc,
+      hiWhat: `यह टूल ${sv.category || "डिजिटल कार्य"} को तेज़ी और आसानी से पूरा करने में मदद करता है।`,
+      enFeats: ["100% browser-local execution", "Fast instant results", "Mobile & desktop friendly", "Free with zero API keys"],
+      hiFeats: ["100% सुरक्षित ब्राउज़र-लोकल टूल", "तुरंत लाइव आउटपुट", "मोबाइल और डेस्कटॉप पर स्मूथ", "बिल्कुल फ्री, कोई API key नहीं"]
+    };
     return {
       en: {
-        purpose: `${cleanName} — ${cleanDesc} Everything runs 100% locally in your browser with no server upload.`,
+        purpose: `${cleanName} — ${cleanDesc}`,
+        what: catMeta.enWhat,
+        features: catMeta.enFeats,
         steps: [
-          `Tap "AI Auto-Generate" to auto-fill realistic sample values for ${cleanName} (or enter your own inputs).`,
-          "Adjust any slider, dropdown, number, text box, or upload your local file.",
-          "Inspect the live output, preview, chart, or calculation updated immediately.",
+          `Tap "AI Auto-Generate" to auto-fill realistic sample values for ${cleanName} (or enter your own inputs/file).`,
+          "Adjust any slider, dropdown, number, text field, or toggle as needed.",
+          "Inspect the live result, preview, or summary updated immediately.",
           "Use Copy, Download, Pin, or QR Share in the header to save or share this exact page."
         ]
       },
       hi: {
-        purpose: `${cleanName} — यह टूल ${sv.category || "डिजिटल कार्य"} से जुड़ा है और तेज़ी से सटीक परिणाम देने के लिए बनाया गया है। आपका सारा डेटा 100% आपके ब्राउज़र में ही सुरक्षित रहता है।`,
+        purpose: `${cleanName} — यह टूल "${sv.category || "डिजिटल कार्य"}" से जुड़ा है और ${cleanDesc}`,
+        what: catMeta.hiWhat,
+        features: catMeta.hiFeats,
         steps: [
-          `सैंपल डेटा तुरंत भरने के लिए "AI Auto-Generate" बटन दबाएं (या खुद अपना डेटा/फाइल डालें)।`,
-          "अपनी जरूरत के अनुसार वैल्यू, ऑप्शन, टेक्स्ट या स्लाइडर बदलें।",
+          `सैंपल डेटा तुरंत भरने के लिए "AI Auto-Generate" दबाएं (या खुद अपना डेटा/फाइल डालें)।`,
+          "अपनी ज़रूरत के अनुसार वैल्यू, ऑप्शन, टेक्स्ट या स्लाइडर बदलें।",
           "नीचे तुरंत अपडेट होने वाला लाइव आउटपुट, प्रीव्यू या रिजल्ट देखें।",
-          "ऊपर दिए गए Pin, QR Share, Share या Download बटन से इस पेज को सेव या शेयर करें।"
+          "ऊपर दिए गए Copy, Download, Pin या QR Share बटन से इस टूल को सेव या शेयर करें।"
         ]
       }
     };
@@ -345,40 +525,52 @@
     const fieldCount = bodyEl ? bodyEl.querySelectorAll("input:not(.ku-ag-input), textarea, select").length : 0;
     const guide = getBilingualGuide(sv).en;
 
-    if (/10\s*lakh|10l|pro\s*vault|pro\s*future|vault|subscription|pricing|plan|mega\s*empire|empire|upi|utr|299/.test(q)) {
-      return `${agentName} (Platform Guide — 10 Lakh+ Pro Future Vault):\n- Location: Open /pro (also linked from the /universe banner, /services header, Services 3.3 Cr+ showcase, and your Profile).\n- Count: 1,000,000+ (10 Lakh) Pro tools (50 next-gen engines x 50 deep-tech domains x 20 modes x 20 formats) across 10 Pro Labs: Autonomous Swarm, Quantum Decision Monte Carlo, Post-Quantum Privacy Vault, Spatial Holographic UI, Binaural Neuro Synth, Genetic Optimization, 3D Media Rigs, Self-Healing Code, Micro-Empire Pricing, and Molecular/Space Science.\n- Plans: Rs 29 Starter (1L), Rs 49 Pulse (2.5L), Rs 99 Creator (5L), Rs 149 Quantum (7.5L), and Rs 299 MEGA EMPIRE (all 10L+).\n- Unlock: Requires Google Sign-In + direct UPI (demo.user@upi) + 12-digit UTR verification (pending merchant ledger audit).`;
+    if (/golden|box|vault|memory|lock|new\s*year/.test(q) && !/pro/.test(q)) {
+      return `${agentName} (Golden Box Info):\n- Exclusively visible to Google Sign-In users.\n- Completely FREE — zero payment required.\n- As soon as you Sign in with Google, a "Congratulations! Your Golden Box" popup appears.\n- Inside, write whatever you want, attach optional photos, and tap "Lock Golden Box".`;
     }
-    if (/3\s*crore|3\s*cr|3\.3|universe|other\s*tool|all\s*tool|where.*tool|how\s*many|kahan|kitne|kaun\s*sa|kaisa|1200|1,200|catalog/.test(q)) {
-      return `${agentName} (Complete KHATU UNIVERSAL Tool Directory):\n1. 33,000,000+ (3.3 Crore+) FREE Futuristic Tools at /universe — 110 engines (100 core + 10 Century-Ahead 2076-2126 Labs) x 100 domains x 60 niches x 50 modes.\n2. 1,000,000+ (10 Lakh+) Pro Future Vault at /pro — 10 ultra-futuristic Pro Labs, Rs 29-299 plans, Google Sign-In + UPI.\n3. 1,200+ Curated AI & Digital Services at /services — 12 categories x 100 client-side tools (Image, PDF, Creator, Text, Dev, GST/Finance, Exam/Study, Converters, Productivity, Prompts, Daily, Lab).\n- Every card features a unique color, bilingual Info (i) guide, Close (X), Pin, QR Share, and an English AI Agent.`;
+    if (/support|customer\s*care|phone|call|bug|report|email|help\s*desk/.test(q)) {
+      return `${agentName} (Customer Support):\n- Open "Customer Support" from the top navigation bar.\n- Customer Care Number: 7348298038\n- Business Email: info@khatuuniversal.in\n- Includes instant Bug Report form + Auto-Repair Diagnostics (no tickets or auto-mail waiting!).`;
+    }
+    if (/10\s*lakh|10l|pro\s*vault|pro\s*future|subscription|pricing|plan|mega\s*empire|empire|upi|utr|299/.test(q)) {
+      return `${agentName} (Platform Guide — 10 Lakh+ Pro Future Vault):\n- Location: Open /pro (also linked from the /universe banner, /services header, and Home Featured Services).\n- Count: 1,000,000+ (10 Lakh) Pro tools across 10 Pro Labs.\n- Plans: One-time payment — Rs 29 single tool or bundles Rs 29 / Rs 49 / Rs 99 / Rs 149 / Rs 299.`;
+    }
+    if (/3\s*crore|3\s*cr|3\.3|universe|other\s*tool|all\s*tool|where.*tool|how\s*many|kahan|kitne|kaun\s*sa|kaisa|1200|1,200|catalog|search/.test(q)) {
+      return `${agentName} (Complete KHATU UNIVERSAL Tool Map):\n- Use the Search icon next to Sign In (Ctrl+K) to search ALL 1,330+ indexed tools with matching #keyword chips.\n1. 3.3 Crore+ Free Futuristic Tools -> /universe (110 engines x 100 domains x 60 niches x 50 modes).\n2. 1,200+ Curated Services -> /services (12 categories x 100 working tools).\n3. Top 6 Flagship Software Apps -> /software (zero API keys needed).\n4. Home Quick Tools -> Instant popups right on Home (Password, UPI QR, GST, Image Resizer, Word Counter, Age).`;
+    }
+    if (/feature|special|khas|highlight|benefit|fayda|faida|capability/.test(q)) {
+      return `${agentName} — Key Features of "${sv.name}":\n` + (guide.features || []).map((f, i) => `${i + 1}. ${f}`).join("\n");
     }
     if (!q || /brief|summary|overview|intro|start|help|madad|batao/.test(q)) {
-      return `${agentName} (English Briefing for "${sv.name}"):\n- Purpose: ${guide.purpose}\n- Active inputs detected: ${fieldCount}\n- Quick start: Tap "AI Auto-Generate" at the top, edit any value, or ask me about steps, tips, privacy, 3.3 Cr+ free tools (/universe), or the 10 Lakh+ Pro Vault (/pro).`;
+      return `${agentName} — Smart Briefing for "${sv.name}":\n- Purpose: ${guide.purpose}\n- What it does: ${guide.what || guide.purpose}\n- Active controls detected: ${fieldCount}\n- Highlights: ${(guide.features || []).slice(0, 3).join(" | ")}\n- Quick start: Tap "AI Auto-Generate" above, or ask about "Features", "How to use", "Fix glitch", "Privacy", or "Other tools".`;
     }
     if (/how|step|use|method|kaise|upyog|tarika|chalaye|chala/.test(q)) {
       return `${agentName} — Step-by-step guide for "${sv.name}":\n` + guide.steps.map((s, i) => `${i + 1}. ${s}`).join("\n");
     }
-    if (/what|purpose|why|kya|kis liye|faida|fayda/.test(q)) {
-      return `${agentName}: ${guide.purpose}`;
+    if (/what|purpose|why|kya|kis liye/.test(q)) {
+      return `${agentName} ("${sv.name}"):\n- Purpose: ${guide.purpose}\n- What it does: ${guide.what || guide.purpose}`;
+    }
+    if (/bug|error|glitch|not\s*work|fix|problem|issue|atk|hang|slow/.test(q)) {
+      return `${agentName} — Quick Troubleshooting for "${sv.name}":\n1. Hard refresh once (Ctrl+Shift+R) to load the latest version.\n2. Tap "AI Auto-Generate" or re-upload a valid file (JPG/PNG/WebP under 15 MB for image tools).\n3. Still seeing an issue? Open Customer Support -> Bug Report, click "Attach Diagnostics", and submit (or call 7348298038).`;
     }
     if (/tip|best|pro|fast|trick|sujhav|better/.test(q)) {
-      return `${agentName} Pro Tips for "${sv.name}":\n- Click the top Info (i) button anytime for the bilingual English / Hindi guide.\n- Pin this tool to save it for 1-tap access.\n- Use QR Share or Copy Link to reopen this exact dedicated page on mobile.\n- Everything runs offline in your browser with zero server lag.`;
+      return `${agentName} Pro Tips for "${sv.name}":\n- Tap the top (i) icon anytime for the full English & Hindi guide (Purpose, What It Does, Key Features & Steps).\n- Pin this tool or tap QR Share to reopen it instantly on mobile.\n- Use the header Search icon (Ctrl+K) to jump to any other tool by keyword.`;
     }
     if (/safe|private|secure|upload|data|privacy|surakshit/.test(q)) {
-      return `${agentName}: "${sv.name}" runs 100% locally inside your browser. Your inputs, files, text, and calculations stay strictly on your device and are never uploaded to external servers.`;
+      return `${agentName}: "${sv.name}" runs 100% locally inside your browser. Your inputs, files, photos, text, and calculations stay strictly on your device and are never uploaded to external servers.`;
     }
     if (/auto|fill|sample|demo|example|udaharan/.test(q)) {
-      return `${agentName}: Tap the "Auto-Fill" chip below or "AI Auto-Generate" at the top to immediately populate realistic sample values across all ${fieldCount} detected control(s) and refresh the live result.`;
+      return `${agentName}: Tap "Auto-Fill" below or "AI Auto-Generate" at the top to immediately populate realistic sample values across all ${fieldCount} control(s) and refresh the live output.`;
     }
     if (/formula|logic|work|math|explain|kaam|kyu|code/.test(q)) {
-      return `${agentName}: "${sv.name}" belongs to ${sv.category}. It executes locally through the ${sv.engine || "client-side"} engine with strict input validation and zero dynamic code execution. Result updates instantaneously as you edit.`;
+      return `${agentName}: "${sv.name}" belongs to ${sv.category}. It executes locally via the ${sv.engine || "client-side"} engine with strict input sanitization, zero external API dependencies, and instant reactive updates.`;
     }
     if (/hindi|bhasha|language|english/.test(q)) {
-      return `${agentName}: I always communicate and type strictly in English so technical instructions stay clear. For a Hindi step-by-step guide, click the Info (i) button at the top of this page and select the Hindi tab!`;
+      return `${agentName}: I always reply in English so instructions stay crisp and clear. For the full Hindi guide (what it is for, features & steps), tap the Info (i) icon at the top and choose the Hindi tab!`;
     }
     if (/close|back|exit|band/.test(q)) {
-      return `${agentName}: Tap the X close button (or the Back button) in the top-right corner of this page to return to the full directory.`;
+      return `${agentName}: Tap the X close button or "Back" button in the top-right corner to return to the directory.`;
     }
-    return `${agentName}: Here is what I found for "${query}" in "${sv.name}":\n- ${guide.purpose}\n- Try asking: "How to use", "10 lakh Pro Vault", "3 crore free tools", "Pro tips", "Privacy check", or "Explain logic". (I always reply in English; tap the top (i) icon for Hindi/English guides.)`;
+    return `${agentName} — Answer for "${query}" in "${sv.name}":\n- Purpose: ${guide.purpose}\n- Key Features: ${(guide.features || []).slice(0, 3).join(", ")}.\n- Try asking: "Features", "How to use", "Fix glitch", "Golden Box", "Customer Support", or "All tools".`;
   }
 
   function createIconSVG(pathMarkup, size) {
@@ -427,17 +619,28 @@
         btnHi.style.setProperty("--lc", accent);
         const g = guideData[lang] || guideData.en;
         guideContent.innerHTML = "";
-        const headingPurpose = lang === "hi" ? "यह टूल किस लिए है?" : "What is this tool for?";
+        const headingPurpose = lang === "hi" ? "यह टूल किस काम के लिए है?" : "What is this tool for?";
+        const headingWhat = lang === "hi" ? "यह क्या करता है?" : "What does it do?";
+        const headingFeats = lang === "hi" ? "इसकी मुख्य खासियतें:" : "Key Features:";
         const headingSteps = lang === "hi" ? "इसे कैसे उपयोग करें (स्टेप-बाय-स्टेप):" : "How to use this tool:";
         const agentNote = lang === "hi"
           ? "नोट: नीचे दिया गया AI एजेंट हमेशा इंग्लिश में ही जवाब देगा और इंग्लिश में ही टाइप करेगा।"
           : "Note: The dedicated AI Agent below always replies and types in English.";
-        const ol = el("ol", { class: "ku-info-steps" }, g.steps.map((st) => el("li", { text: st })));
+        const ol = el("ol", { class: "ku-info-steps" }, (g.steps || []).map((st) => el("li", { text: st })));
+        const ul = el("ul", { class: "ku-info-steps" }, (g.features || []).map((ft) => el("li", { text: ft })));
         guideContent.append(
           el("div", { class: "ku-info-block" }, [
             el("strong", { style: "color:" + accent + ";", text: headingPurpose }),
             el("p", { text: g.purpose })
           ]),
+          g.what ? el("div", { class: "ku-info-block" }, [
+            el("strong", { style: "color:" + accent + ";", text: headingWhat }),
+            el("p", { text: g.what })
+          ]) : null,
+          (g.features && g.features.length) ? el("div", { class: "ku-info-block" }, [
+            el("strong", { style: "color:" + accent + ";", text: headingFeats }),
+            ul
+          ]) : null,
           el("div", { class: "ku-info-block" }, [
             el("strong", { style: "color:" + accent + ";", text: headingSteps }),
             ol

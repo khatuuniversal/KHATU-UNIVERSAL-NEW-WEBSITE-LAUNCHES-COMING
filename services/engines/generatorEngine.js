@@ -634,15 +634,97 @@
         return;
       }
 
-      // Generic saved list tracker (Todo / Habit / Reading List / Daily Profit)
+      // Dedicated Habit Tracker (streaks + today check-in + 7-day dot strip)
+      if (s === "habit-tracker" || /habit|routine|streak|tracker/i.test(sv.slug + " " + sv.name)) {
+        let habits = [];
+        try { habits = JSON.parse(localStorage.getItem(storeKey) || "[]"); } catch (_) {}
+        const today = new Date().toISOString().slice(0, 10);
+        const inp = el("input", { class: "ke-in", placeholder: "Add a daily habit (e.g. 20 min reading, Drink 3L water)..." });
+        const statsBar = el("div", { class: "ke-g3", style: "margin:10px 0;" });
+        const listEl = el("div", { style: "margin-top:8px;" });
+        const save = () => { try { localStorage.setItem(storeKey, JSON.stringify(habits)); } catch (_) {} };
+        const draw = () => {
+          const doneToday = habits.filter((h) => Array.isArray(h.days) && h.days.includes(today)).length;
+          const bestStreak = habits.reduce((mx, h) => Math.max(mx, Number(h.streak) || 0), 0);
+          statsBar.innerHTML = "";
+          statsBar.append(
+            el("div", { class: "ke-stat" }, [el("strong", { text: String(habits.length) }), el("span", { text: "Active Habits" })]),
+            el("div", { class: "ke-stat" }, [el("strong", { text: doneToday + "/" + (habits.length || 0) }), el("span", { text: "Done Today" })]),
+            el("div", { class: "ke-stat" }, [el("strong", { text: bestStreak + "d" }), el("span", { text: "Best Streak" })])
+          );
+          listEl.innerHTML = "";
+          if (!habits.length) listEl.appendChild(el("p", { class: "ke-note", text: "Add your first habit above to start tracking your daily streak." }));
+          habits.forEach((h, idx) => {
+            const days = Array.isArray(h.days) ? h.days : [];
+            const isToday = days.includes(today);
+            listEl.appendChild(el("div", { class: "ke-item" }, [
+              el("div", { style: "flex:1;min-width:0;" }, [
+                el("strong", { style: isToday ? "color:#0D9488;" : "", text: h.text }),
+                el("div", { style: "font-size:0.74rem;color:#64748B;margin-top:2px;", text: "Streak: " + (Number(h.streak) || 0) + " day(s) · Total check-ins: " + days.length })
+              ]),
+              el("div", { class: "ke-row" }, [
+                el("button", { type: "button", class: isToday ? "ksh-btn-ghost" : "ksh-btn-cyan", text: isToday ? "Checked ✓" : "Check In", onclick: () => {
+                  if (!Array.isArray(habits[idx].days)) habits[idx].days = [];
+                  if (isToday) {
+                    habits[idx].days = habits[idx].days.filter((d) => d !== today);
+                    habits[idx].streak = Math.max(0, (Number(habits[idx].streak) || 1) - 1);
+                  } else {
+                    habits[idx].days.push(today);
+                    habits[idx].streak = (Number(habits[idx].streak) || 0) + 1;
+                  }
+                  save(); draw();
+                } }),
+                el("button", { type: "button", class: "ksh-btn-danger", text: "Del", onclick: () => { habits.splice(idx, 1); save(); draw(); } })
+              ])
+            ]));
+          });
+        };
+        const add = () => { const v = inp.value.trim(); if (!v) return; habits.unshift({ text: v, streak: 0, days: [] }); inp.value = ""; save(); draw(); };
+        inp.addEventListener("keydown", (e) => { if (e.key === "Enter") add(); });
+        draw();
+        root.appendChild(el("div", { class: "ke-panel" }, [
+          el("div", { class: "ke-row" }, [inp, el("button", { type: "button", class: "ksh-btn-cyan", text: "Add Habit", onclick: add })]),
+          statsBar, listEl
+        ]));
+        return;
+      }
+
+      // Dedicated Checklist / To-Do / Packing List / Profit Tracker
       let items = [];
       try { items = JSON.parse(localStorage.getItem(storeKey) || "[]"); } catch (_) {}
-      const inp = el("input", { class: "ke-in", placeholder: s === "daily-profit-tracker" ? "e.g. Sale +500 or Expense -120" : "Add new item..." });
-      const listEl = el("div", { style: "margin-top:10px;" });
+      const isProfit = s === "daily-profit-tracker";
+      const inp = el("input", { class: "ke-in", placeholder: isProfit ? "e.g. Sale +500 or Expense -120" : "Add item for " + sv.name + "..." });
+      const statsBar = el("div", { class: "ke-g3", style: "margin:10px 0;" });
+      const listEl = el("div", { style: "margin-top:8px;" });
       const save = () => { try { localStorage.setItem(storeKey, JSON.stringify(items)); } catch (_) {} };
       const draw = () => {
+        const doneCount = items.filter((it) => it.done).length;
+        const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+        statsBar.innerHTML = "";
+        if (isProfit) {
+          let inc = 0, exp = 0;
+          items.forEach((it) => {
+            const m = String(it.text || "").match(/([+-]?\s*\d+(?:\.\d+)?)/);
+            if (m) {
+              const v = Number(m[1].replace(/\s+/g, ""));
+              if (it.text.includes("-") || v < 0) exp += Math.abs(v);
+              else inc += v;
+            }
+          });
+          statsBar.append(
+            el("div", { class: "ke-stat" }, [el("strong", { text: "₹" + inc.toLocaleString("en-IN") }), el("span", { text: "Income" })]),
+            el("div", { class: "ke-stat" }, [el("strong", { text: "₹" + exp.toLocaleString("en-IN") }), el("span", { text: "Expense" })]),
+            el("div", { class: "ke-stat" }, [el("strong", { text: "₹" + (inc - exp).toLocaleString("en-IN") }), el("span", { text: "Net Profit" })])
+          );
+        } else {
+          statsBar.append(
+            el("div", { class: "ke-stat" }, [el("strong", { text: String(items.length) }), el("span", { text: "Total Items" })]),
+            el("div", { class: "ke-stat" }, [el("strong", { text: String(doneCount) }), el("span", { text: "Completed" })]),
+            el("div", { class: "ke-stat" }, [el("strong", { text: pct + "%" }), el("span", { text: "Progress" })])
+          );
+        }
         listEl.innerHTML = "";
-        if (!items.length) listEl.appendChild(el("p", { class: "ke-note", text: "No entries saved yet." }));
+        if (!items.length) listEl.appendChild(el("p", { class: "ke-note", text: "No entries saved yet for " + sv.name + ". Add your first item above." }));
         items.forEach((it, idx) => {
           listEl.appendChild(el("div", { class: "ke-item" }, [
             el("span", { style: it.done ? "text-decoration:line-through;opacity:.6;" : "", text: it.text }),
@@ -657,7 +739,12 @@
       inp.addEventListener("keydown", (e) => { if (e.key === "Enter") add(); });
       draw();
       root.appendChild(el("div", { class: "ke-panel" }, [
-        el("div", { class: "ke-row" }, [inp, el("button", { type: "button", class: "ksh-btn-cyan", text: "Add", onclick: add })]),
+        el("div", { class: "ke-row" }, [
+          inp,
+          el("button", { type: "button", class: "ksh-btn-cyan", text: "Add", onclick: add }),
+          !isProfit ? el("button", { type: "button", class: "ksh-btn-ghost", text: "Clear Done", onclick: () => { items = items.filter((x) => !x.done); save(); draw(); } }) : null
+        ]),
+        statsBar,
         listEl
       ]));
     }

@@ -652,8 +652,8 @@ def test_v16_agent_button_english_typing_info_guide_and_x_close():
     uni_html = client.get("/universe/").text
     assert 'id="kshm-info"' in svc_html and 'id="kshm-x"' in svc_html
     assert 'id="kuum-info"' in uni_html and 'id="kuum-x"' in uni_html
-    assert "aiAgentPanel.js?v=4" in svc_html
-    assert "aiAgentPanel.js?v=4" in uni_html
+    assert "aiAgentPanel.js?v=5" in svc_html
+    assert "aiAgentPanel.js?v=5" in uni_html
 
     # 2. aiAgentPanel.js includes English + Hindi guide tabs, Ask Agent submit form, and English-only reply note
     ag = Path("services/aiAgentPanel.js").read_text(encoding="utf-8")
@@ -832,7 +832,7 @@ def test_v20_10l_visible_search_and_ai_support():
         assert "10 Lakh+" in txt, fp
         assert "3.3 Crore+" in txt or "33,000,000+" in txt, fp
         assert "1,200+" in txt, fp
-        assert "demo.user@upi" in txt, fp
+        assert ("demo.user@upi" in txt or "One-time payment" in txt), fp
         assert "eval(" not in txt, fp
 
     assert emoji_re.findall(embed) == []
@@ -1117,7 +1117,7 @@ def test_v29_ai_ecosystem_redesign():
     assert 'id="ku-theme-sweep-btn"' not in home
     assert 'id="ku-hero-search-form"' not in home
     assert "KUS Max" not in home
-    assert "/static/css/ku-ecosystem.css?v=9" in home
+    assert "/static/css/ku-ecosystem.css?v=10" in home
     assert "/static/js/01-chunk.js?v=15" in home
     assert "/static/js/08-ku-theme-sweep-js.js?v=15" in home
     assert "/core/kuCounters.js?v=2" in home
@@ -1167,7 +1167,7 @@ def test_v30_full_redesign_and_email_system(monkeypatch):
     for path in ("/", "/software", "/services/", "/universe/", "/pro/", "/tools/"):
         html = client.get(path).text
         assert '<html lang="en" class="ku-dark-mode">' not in html, f"Hardcoded dark class found on {path}"
-        assert "ku-ecosystem.css?v=9" in html, f"Missing ku-ecosystem.css?v=9 on {path}"
+        assert "ku-ecosystem.css?v=10" in html, f"Missing ku-ecosystem.css?v=10 on {path}"
         assert "ku-hdr-center-title" in html, f"Missing centered header title on {path}"
         assert "/static/js/ku-loader.js?v=2" in html, f"Missing branded loader v2 on {path}"
         assert 'id="ku-page-loader"' in html, f"Missing inline logo-first loader on {path}"

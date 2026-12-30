@@ -146,15 +146,18 @@
     ["service", "KHATU UNIVERSAL offers 3 hubs: /universe (3.3 Crore+ free tools), /services (1,200+ curated tools), and /pro (10 Lakh+ Pro Future Vault, ₹29–₹299)."],
     ["kahan", "All tools live here: /universe = 3.3 Cr+ free tools, /services = 1,200+ curated services, /pro = 10 Lakh+ Pro Future Vault (₹29–₹299), also linked inside the Services showcase & Khatu Search."],
     ["kitne", "Total live tools: 33,000,000+ (3.3 Crore+) FREE in /universe + 1,200+ curated in /services + 1,000,000+ (10 Lakh) Pro Future Vault in /pro!"],
-    ["golden", "Golden Box is completely FREE (was ₹10). Open Services -> Golden Box to lock your comment & photo time capsule until 1 Jan 2028."],
+    ["golden", "Golden Box is completely FREE (zero payment) and visible ONLY to users who Sign in with Google. As soon as you sign in with Google, a 'Congratulations! Your Golden Box' popup appears — write anything you want, add optional photos, and tap 'Lock Golden Box'."],
     ["study", "Khatu Study Lab includes the Live Chemical Drop & Glass Shatter Bench, Doctor/Engineer/Dev/Scientist Career Tracks, Daily Quiz, and Notebook Pro."],
     ["quiz", "Earn +10 pts per correct answer and +20 completion bonus daily. Streaks increment automatically if you completed yesterday's quiz."],
-    ["tool", "KHATU UNIVERSAL Tools Map: 3.3 Cr+ FREE futuristic tools at /universe, 1,200+ curated tools at /services (Image, PDF, Creator, Text, Dev, GST, Study, Converters, AI Prompts), and 10 Lakh+ Pro Future Vault tools at /pro (₹29–₹299)."],
+    ["tool", "KHATU UNIVERSAL Tools Map: Use the Search icon next to Sign In (Ctrl+K) to search ALL 1,330+ tools by keyword. Hubs: 3.3 Cr+ FREE futuristic tools at /universe, 1,200+ curated services at /services, Top 6 Software Apps at /software, and instant Quick Tools popups right on the Home page!"],
+    ["search", "Two searches are live: (1) Header Search icon next to Sign In (Ctrl+K) searches ALL tools with #keyword chips, and (2) Khatu Search page searches web knowledge and site tools."],
+    ["support", "Open Customer Support from the top navigation bar to call Customer Care (7348298038), email info@khatuuniversal.in, join WhatsApp, run Auto-Repair diagnostics, or submit a Bug Report directly."],
+    ["bug", "Open Customer Support -> Bug Report, click 'Attach Diagnostics', and submit directly. No tickets or auto-mail waiting!"],
     ["db", "All persistent data syncs securely to Khatu Cloud when signed in."],
     ["cloud", "All persistent data syncs securely to Khatu Cloud when signed in."],
     ["whatsapp", "Click the green circular WhatsApp button in the bottom-right corner after signing in to join the official KHATU UNIVERSAL group."],
     ["apk", "Browse, download, update, and submit Android APKs & AABs directly in KHATU STORE."],
-    ["default", "KHATU UNIVERSAL Support is online! Ask about 3.3 Cr+ free tools (/universe), 10 Lakh+ Pro Vault (/pro, ₹29–₹299), 1,200+ Services (/services), Golden Box, Study Lab, or click 'Send Live Ticket' to reach our team."]
+    ["default", "KHATU UNIVERSAL AI Support is online! Ask about All Tools Search (Ctrl+K), 3.3 Cr+ free tools (/universe), 1,200+ Services (/services), Top 6 Software (/software), Home Quick Tools popups, Google-only free Golden Box, Study Lab, or Customer Support (7348298038)."]
   ];
   function appendSupportMsg(who, text){
     const feed = document.getElementById("ku-ls-feed");

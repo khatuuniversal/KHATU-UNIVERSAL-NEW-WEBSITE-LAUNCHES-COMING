@@ -1649,4 +1649,63 @@ body.ku-qt-open { overflow: hidden !important; }
   .ku-qt-full-btn { display: none; }
 }
 
+/* ---------- 13. v37: Bright Porcelain Info (i) Guide Drawer & Smart Tool AI Agent ---------- */
+.ku-info-drawer {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  padding: 18px !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08) !important;
+}
+.ku-info-title strong { color: #0F172A !important; }
+.ku-info-block {
+  background: #F8FAFC !important;
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  margin-top: 10px !important;
+}
+.ku-info-block p, .ku-info-steps li { color: #334155 !important; font-size: 0.88rem !important; line-height: 1.55 !important; }
+.ku-info-note { color: #64748B !important; font-size: 0.78rem !important; }
+.ku-lang-btn {
+  background: #F1F5F9 !important;
+  color: #334155 !important;
+  border: 0 !important;
+}
+.ku-lang-btn.active {
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+}
+.ku-ai-agent-box {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  padding: 16px !important;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06) !important;
+}
+.ku-ag-head strong { color: #0F172A !important; }
+.ku-ag-log {
+  background: #F8FAFC !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+}
+.ku-ag-msg.b { background: #FFFFFF !important; color: #0F172A !important; border: 0 !important; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important; }
+.ku-ag-msg.b p { color: #0F172A !important; }
+.ku-ag-msg.u { background: #EFF6FF !important; color: #1E3A8A !important; border: 0 !important; }
+.ku-ag-msg.u p { color: #1E3A8A !important; }
+.ku-ag-chip {
+  background: #F1F5F9 !important;
+  color: #0F172A !important;
+  border: 0 !important;
+  font-weight: 700 !important;
+}
+.ku-ag-chip:hover { background: #DBEAFE !important; color: #1D4ED8 !important; }
+.ku-ag-btn, .ku-ag-submit {
+  color: #FFFFFF !important;
+  background: linear-gradient(135deg, #2563EB 0%, #0D9488 100%) !important;
+}
+.ku-ai-agent-box .ke-note { color: #64748B !important; }
+
+
 
