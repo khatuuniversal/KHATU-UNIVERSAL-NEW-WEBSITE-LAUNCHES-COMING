@@ -381,7 +381,7 @@
     try {
       const [mr, sr] = await Promise.all([fetch("/data/catalog/manifest.json?v=1"), fetch("/data/catalog/search-index.json?v=1")]);
       manifest = await mr.json(); searchIndex = await sr.json();
-    } catch (_) { toast("Failed loading catalog index."); return; }
+    } catch (_) { toast("Failed loading."); return; }
 
     const badge = document.getElementById("ksh-live-badge");
     if (badge) badge.textContent = manifest.total.toLocaleString("en-IN") + "+ LIVE SERVICES";

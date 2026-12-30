@@ -60,22 +60,22 @@ h1, h2, h3, h4,
   -webkit-backdrop-filter: blur(14px) !important;
 }
 
+.nav-inner { position: relative !important; }
 .ksh-nav-inner, .ku-sw-topnav-inner, .pv-nav-inner {
+  position: relative !important;
   padding: 10px 18px !important;
   max-width: 100% !important;
   display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
 }
 
-/* Top-left logo +5-6px larger, "KHATU UNIVERSAL" centered directly underneath */
-a.brand {
+/* Left side: ONLY logo image (text moved to dead center of header!) */
+a.brand, .ksh-brand, .ku-sw-brand, .pv-brand {
   display: inline-flex !important;
-  flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  text-align: center !important;
-  gap: 3px !important;
   color: #0F172A !important;
   text-decoration: none !important;
+  flex-shrink: 0 !important;
 }
 a.brand .brand-logo-pill {
   background: transparent !important;
@@ -86,50 +86,42 @@ a.brand .brand-logo-pill {
   align-items: center !important;
   justify-content: center !important;
 }
-a.brand .brand-logo-pill img {
-  height: 37px !important;
-  max-height: 37px !important;
-  width: auto !important;
-  border-radius: 8px !important;
-  object-fit: contain !important;
-  display: block !important;
-}
-a.brand .brand-name {
-  display: block !important;
-  text-align: center !important;
-  font-size: 0.56rem !important;
-  font-weight: 800 !important;
-  letter-spacing: 0.05em !important;
-  line-height: 1 !important;
-  color: #0F172A !important;
-  white-space: nowrap !important;
-}
-
-.ksh-brand, .ku-sw-brand, .pv-brand {
-  display: inline-flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  text-align: center !important;
-  gap: 3px !important;
-  text-decoration: none !important;
-  color: #0F172A !important;
-}
+a.brand .brand-logo-pill img,
 .ksh-brand img, .ku-sw-brand img, .pv-brand img {
-  height: 39px !important;
-  width: 39px !important;
+  height: 38px !important;
+  max-height: 38px !important;
+  width: 38px !important;
   border-radius: 9px !important;
   border: 0 !important;
   object-fit: cover !important;
+  display: block !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
-.ksh-brand strong, .ku-sw-brand strong, .pv-brand strong {
-  color: #0F172A !important;
-  font-size: 0.72rem !important;
-  line-height: 1.05 !important;
+a.brand:hover img, .ksh-brand:hover img, .ku-sw-brand:hover img, .pv-brand:hover img {
+  transform: scale(1.06);
 }
-.ksh-brand span, .ku-sw-brand span, .pv-brand span {
-  color: #2563EB !important;
-  font-size: 0.62rem !important;
-  font-weight: 700 !important;
+a.brand .brand-name,
+.ksh-brand > div, .ku-sw-brand > div, .pv-brand > div {
+  display: none !important;
+}
+
+/* Dead-center header brand title */
+.ku-hdr-center-title {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: "Outfit", "Inter", system-ui, sans-serif;
+  font-size: clamp(0.88rem, 1.5vw, 1.08rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #0F172A;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+@media (max-width: 980px) {
+  .ku-hdr-center-title { position: static; transform: none; order: 0; margin: 0 auto; }
 }
 
 /* Nudge search icon/button 2-3px left */
@@ -467,5 +459,259 @@ footer.ksh-footer {
   a.brand .brand-name { display: block !important; font-size: 0.5rem !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ku-eco-btn-primary, .ku-eco-btn-ghost, .ku-hub-card { transition: none !important; }
+  .ku-eco-btn-primary, .ku-eco-btn-ghost, .ku-hub-card, #ku-page-loader .ku-loader-logo { transition: none !important; animation: none !important; }
+}
+
+/* ---------- 7. v33: Branded Logo Loader (Logo + KHATU UNIVERSAL below) ---------- */
+#ku-page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(248, 250, 252, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+#ku-page-loader.ku-loader-show { opacity: 1; pointer-events: auto; }
+#ku-page-loader.ku-loader-hide { opacity: 0; pointer-events: none; }
+.ku-loader-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.ku-loader-logo {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  object-fit: cover;
+  box-shadow: 0 12px 30px rgba(37, 99, 235, 0.22);
+  animation: kuLogoPulse 1.15s ease-in-out infinite;
+}
+.ku-loader-title {
+  font-family: "Outfit", "Inter", system-ui, sans-serif;
+  font-size: 1.08rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: #0F172A;
+}
+.ku-loader-sub {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #2563EB;
+}
+@keyframes kuLogoPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+/* Zero-overlap dead-center header title on ALL 6 pages */
+.topbar, .ksh-nav, .ku-sw-topnav, .pv-nav {
+  display: block !important;
+}
+.ku-hdr-center-title {
+  position: static !important;
+  transform: none !important;
+  display: block !important;
+  width: 100% !important;
+  text-align: center !important;
+  font-family: "Outfit", "Inter", system-ui, sans-serif !important;
+  font-size: clamp(0.95rem, 1.8vw, 1.15rem) !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.1em !important;
+  color: #0F172A !important;
+  padding: 8px 0 2px !important;
+  line-height: 1.1 !important;
+  pointer-events: none;
+}
+
+/* Bright porcelain styling for /pro maintenance modal (zero black boxes anywhere!) */
+#ku-pro-maintenance-modal,
+.ku-pm-overlay {
+  background: rgba(248, 250, 252, 0.88) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+.ku-pm-card, #ku-pro-maintenance-modal > div {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border: 0 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 22px 54px rgba(15, 23, 42, 0.14) !important;
+}
+.ku-pm-card h2, .ku-pm-card h3, .ku-pm-card strong { color: #0F172A !important; }
+.ku-pm-card p, .ku-pm-card span { color: #475569 !important; }
+.ku-pm-box {
+  background: #F1F5F9 !important;
+  color: #0F172A !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.ku-pm-box b, .ku-pm-box strong, .ku-pm-box .ku-pm-num { color: #2563EB !important; }
+.ku-pm-box small { color: #64748B !important; }
+.ku-pm-tag, .ku-pm-ico {
+  background: rgba(245, 158, 11, 0.14) !important;
+  color: #B45309 !important;
+  border: 0 !important;
+}
+.ku-pm-close, #ku-pm-close, .ku-pm-btn-ghost {
+  background: #F1F5F9 !important;
+  color: #0F172A !important;
+  border: 0 !important;
+}
+
+/* ---------- 8. v33: Kill ALL Remaining Black Boxes & Square Border Lines ---------- */
+#ku-mt-drawer,
+#ku-mt-close-history,
+.ku-mt-btn,
+.ksh-pro-tier-chip,
+#ku-pm-banner-time,
+.ku-pm-inline-time,
+#ku-pro-maintenance-banner,
+.ku-pm-banner,
+#pv-standalone-root,
+.pv-embed-root,
+.pv-tab,
+.pv-cat-pill,
+.pv-card,
+.pv-eyebrow,
+.pv-lock-tag,
+.ku-sw-ed-chip,
+.ksh-priv-pill,
+.ksh-pin-btn,
+.ksh-pro-banner-tag,
+.ke-badge,
+.ksh-pill.active,
+.ku-pro-action-btn,
+.ku-pro-action-btn.red,
+.nav-link.active,
+#ku-gg-modal .ku-gg-card,
+.ku-gg-pay-box,
+.ku-gg-msg-box,
+#ku-wa-float-btn {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+#ku-mt-drawer,
+#ku-mt-close-history,
+.ksh-pro-tier-chip,
+#ku-pm-banner-time,
+.ku-pm-inline-time,
+#ku-pro-maintenance-banner,
+.ku-pm-banner,
+#pv-standalone-root,
+.pv-embed-root,
+.pv-tab:not(.active),
+.pv-cat-pill:not(.active),
+.pv-card,
+.pv-eyebrow,
+.pv-lock-tag,
+.ku-sw-ed-chip,
+.ksh-priv-pill,
+.ksh-pin-btn,
+.ksh-pro-banner-tag,
+.ke-badge {
+  background: transparent !important;
+  color: #0F172A !important;
+}
+#ku-mt-drawer { background: #FFFFFF !important; box-shadow: 0 18px 46px rgba(15, 23, 42, 0.14) !important; }
+#ku-mt-close-history { color: #2563EB !important; font-weight: 800 !important; }
+.pv-tab.active, .pv-cat-pill.active, .ksh-pill.active, .ksh-btn-gold {
+  background: var(--kue-grad) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+}
+.ku-pro-action-btn.red {
+  background: var(--kue-grad) !important;
+  color: #FFFFFF !important;
+  border-radius: 999px !important;
+}
+#ku-gg-modal .ku-gg-card {
+  background: #FFFBEB !important;
+  color: #451A03 !important;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18) !important;
+}
+#ku-gg-modal .ku-gg-close, #ku-gg-close { color: #78350F !important; background: transparent !important; border: 0 !important; }
+.ku-gg-badge { color: #B45309 !important; background: transparent !important; border: 0 !important; padding: 0 !important; }
+.ku-gg-btn-lock {
+  background: linear-gradient(135deg, #F59E0B, #D97706) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+}
+#ku-wa-float-btn {
+  box-shadow: 0 8px 20px rgba(22, 163, 74, 0.28) !important;
+}
+
+/* ---------- 9. v33: Quick Short Tools Section (Replaces Ecosystem Roadmap) ---------- */
+.ku-qt-section {
+  width: 100%;
+  max-width: 1200px;
+  margin: 24px auto 8px;
+  padding: 6px 0 12px;
+}
+.ku-qt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.ku-qt-head h3 {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: #0F172A;
+}
+.ku-qt-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.ku-qt-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 10px;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  color: #0F172A;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+}
+.ku-qt-item:hover {
+  transform: translateY(-3px) scale(1.015);
+  background: rgba(37, 99, 235, 0.05);
+}
+.ku-qt-item strong { font-size: 0.92rem; font-weight: 800; color: #0F172A; }
+.ku-qt-item span { font-size: 0.78rem; color: #475569; line-height: 1.4; }
+.ku-qt-tag { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #0D9488; }
+@media (max-width: 900px) { .ku-qt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 500px) { .ku-qt-grid { grid-template-columns: 1fr; } }
+
+/* ---------- 10. v33: Subtle +3% Animation Boost ---------- */
+@keyframes kuPageRise {
+  from { opacity: 0.01; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.ku-home-hub, .ksh-hero, .ksh-dir-wrap, .ku-sw-hub {
+  animation: kuPageRise 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ku-hub-card, .ku-news-item, .ku-eco-metric, .ku-sw-card, .ksh-card {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, opacity 0.2s ease !important;
+}
+.ku-hub-card:hover, .ku-news-item:hover, .ku-sw-card:hover, .ksh-card:hover {
+  transform: translateY(-3px) scale(1.012) !important;
 }

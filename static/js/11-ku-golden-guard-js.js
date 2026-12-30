@@ -1,5 +1,5 @@
 (function(){
-  const START_MS  = Date.parse("2026-12-31T00:00:00+05:30"); // 30 Dec night 12:00 AM
+  const START_MS  = Date.parse("2026-12-30T23:30:00+05:30"); // Auto-opens 30 Dec at 11:30 PM IST
   const END_MS    = Date.parse("2027-01-05T00:00:00+05:30"); // 4 Jan night 12:00 AM
   const UNLOCK_MS = Date.parse("2028-01-01T00:00:00+05:30"); // Next year 2028 unlock
   const STORE_KEY = "ku_golden_guard_2027_v1";
@@ -69,7 +69,7 @@
         <div style="margin-top:6px;font-size:0.68rem;opacity:0.75;">Read-only vault · Cannot be edited or changed once locked.</div>
       `;
     } else {
-      if(stat) stat.textContent = isWindowActive() ? "Open (Free)" : "Opens 30 Dec";
+      if(stat) stat.textContent = isWindowActive() ? "Open (Free)" : "Opens 11:30 PM";
       box.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
           <span class="ku-gg-badge">GOLDEN BOX · Free VAULT</span>
@@ -79,7 +79,7 @@
           Write your permanent New Year comment &amp; attach your favorite photo for <strong>Free</strong>. Once locked, it stays shining here as a read-only <strong>Golden Box</strong> until <strong>1 Jan 2028</strong>.
         </p>
         <button type="button" id="ku-prof-open-gg-btn" style="border:none;border-radius:999px;padding:9px 16px;font-size:0.8rem;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#fde047,#f59e0b);color:#1c1917;">
-          ${isWindowActive() ? "Create & Lock Golden Box (Free)" : "Opens on 30 Dec"}
+          ${isWindowActive() ? "Create & Lock Golden Box (Free)" : "Opens at 11:30 PM IST"}
         </button>
       `;
       const btn = document.getElementById("ku-prof-open-gg-btn");
@@ -136,13 +136,13 @@
 
     if(!isWindowActive()){
       body.innerHTML = `
-        <div class="ku-gg-pay-box" style="text-align:center;padding:22px 16px;border-style:solid;border-color:#fde047;">
-          <div style="font-size:2.4rem;line-height:1;margin-bottom:8px;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-3px;margin-right:6px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-3px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-          <div style="font-size:1.25rem;font-weight:900;color:#fef08a;margin-bottom:6px;">Opens on 30 December!</div>
-          <p style="margin:0 0 10px;font-size:0.88rem;line-height:1.6;color:#fef3c7;">
-            This vault opens on <strong>30 December morning</strong>. You can then write your permanent comment, attach your favorite photo, and lock it until <strong>1 Jan 2028</strong>.
+        <div class="ku-gg-pay-box" style="text-align:center;padding:22px 16px;border-style:solid;border-color:#d97706;background:#fffbeb;color:#451a03;">
+          <div style="font-size:2rem;line-height:1;margin-bottom:8px;color:#b45309;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-3px;margin-right:6px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-3px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+          <div style="font-size:1.2rem;font-weight:900;color:#92400e;margin-bottom:6px;">Opens Tonight at 11:30 PM IST!</div>
+          <p style="margin:0 0 10px;font-size:0.88rem;line-height:1.6;color:#78350f;">
+            Golden Box opens automatically at <strong>11:30 PM IST (30 Dec)</strong>. Write your one-time message, upload your favorite photo, and lock it free until <strong>1 Jan 2028</strong>.
           </p>
-          <div style="font-size:0.72rem;color:#cbd5e1;">Active Window: 30 Dec → 4 Jan Midnight IST</div>
+          <div style="font-size:0.78rem;font-weight:700;color:#b45309;" id="ku-gg-open-cd">Opens in: ${formatCountdown(START_MS)}</div>
         </div>
       `;
       return;
@@ -150,26 +150,20 @@
 
     pendingPhotoData = "";
     body.innerHTML = `
-      <label style="display:block;font-size:0.75rem;font-weight:700;color:#fde68a;margin-bottom:4px;">Your Permanent 2027 Comment (max 600 chars)</label>
-      <textarea id="ku-gg-comment" class="ku-gg-textarea" maxlength="600" placeholder="Write your dream, promise, or special message for 2028..."></textarea>
-      <div style="text-align:right;font-size:0.68rem;color:#94a3b8;margin-top:3px;"><span id="ku-gg-chars">0</span> / 600</div>
+      <label style="display:block;font-size:0.78rem;font-weight:700;color:#92400e;margin-bottom:4px;">Your One-Time Message (max 600 chars)</label>
+      <textarea id="ku-gg-comment" class="ku-gg-textarea" maxlength="600" placeholder="Write your dream, promise, or special message for 2028..." style="background:#fff;color:#0f172a;border:1px solid #f59e0b;"></textarea>
+      <div style="text-align:right;font-size:0.7rem;color:#64748b;margin-top:3px;"><span id="ku-gg-chars">0</span> / 600</div>
 
-      <label style="display:block;font-size:0.75rem;font-weight:700;color:#fde68a;margin:10px 0 4px;">Favorite Photo (Optional · Saved Permanently)</label>
-      <input type="file" id="ku-gg-photo-input" accept="image/*" class="ku-gg-input" style="padding:7px;">
+      <label style="display:block;font-size:0.78rem;font-weight:700;color:#92400e;margin:10px 0 4px;">Upload Your Photo (Optional · One-Time Lock)</label>
+      <input type="file" id="ku-gg-photo-input" accept="image/*" class="ku-gg-input" style="padding:7px;background:#fff;color:#0f172a;">
       <div id="ku-gg-photo-preview-wrap" style="margin-top:8px;"></div>
 
-      <div class="ku-gg-pay-box">
-        <strong>Free Golden Box Unlock</strong><br>
-        Enter your Free payment / UPI Reference ID (or confirm demo lock) to permanently seal this comment &amp; photo in your Profile until <strong>1 Jan 2028</strong>.
-        <input type="text" id="ku-gg-payref" class="ku-gg-input" placeholder="UPI / Payment Ref ID (e.g. GG19-XXXX)" style="margin-top:8px;">
-      </div>
-
-      <label style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:0.74rem;color:#cbd5e1;cursor:pointer;">
+      <label style="display:flex;align-items:flex-start;gap:8px;margin-top:12px;font-size:0.78rem;color:#334155;cursor:pointer;">
         <input type="checkbox" id="ku-gg-confirm" style="margin-top:2px;">
-        <span>I understand once locked, this comment &amp; photo become <strong>read-only</strong> inside my Profile until <strong>1 Jan 2028</strong> and cannot be edited.</span>
+        <span>I understand this is a <strong>one-time free lock</strong> — once locked, my message &amp; photo become read-only inside my Profile until <strong>1 Jan 2028</strong>.</span>
       </label>
 
-      <button type="button" id="ku-gg-lock-btn" class="ku-gg-btn-lock">Pay Free &amp; Permanently Lock Golden Box</button>
+      <button type="button" id="ku-gg-lock-btn" class="ku-gg-btn-lock">Lock Golden Box Once (Free)</button>
     `;
 
     const ta = document.getElementById("ku-gg-comment");
@@ -196,7 +190,7 @@
             c.width = w; c.height = h;
             c.getContext("2d").drawImage(img, 0, 0, w, h);
             pendingPhotoData = c.toDataURL("image/jpeg", 0.78);
-            pw.innerHTML = `<div style="position:relative;"><img src="${pendingPhotoData}" alt="Preview" class="ku-gg-photo-frame"><button type="button" id="ku-gg-rm-photo" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.72);color:#fff;border:1px solid #fde047;border-radius:999px;padding:2px 9px;font-size:0.72rem;cursor:pointer;">Remove</button></div>`;
+            pw.innerHTML = `<div style="position:relative;"><img src="${pendingPhotoData}" alt="Preview" class="ku-gg-photo-frame"><button type="button" id="ku-gg-rm-photo" style="position:absolute;top:8px;right:8px;background:#fff;color:#0f172a;border:1px solid #d97706;border-radius:999px;padding:3px 10px;font-size:0.72rem;font-weight:700;cursor:pointer;">Remove</button></div>`;
             const rm = document.getElementById("ku-gg-rm-photo");
             if(rm) rm.addEventListener("click", ()=>{ pendingPhotoData=""; fi.value=""; pw.innerHTML=""; });
           };
@@ -210,24 +204,23 @@
     if(lockBtn){
       lockBtn.addEventListener("click", ()=>{
         const msg = (ta ? ta.value : "").trim();
-        const payRefEl = document.getElementById("ku-gg-payref");
-        const payRef = (payRefEl ? payRefEl.value : "").trim() || ("GG19-" + Math.random().toString(36).slice(2,7).toUpperCase());
+        const payRef = "GB-" + Math.random().toString(36).slice(2,7).toUpperCase();
         const chk = document.getElementById("ku-gg-confirm");
-        if(!msg){ alert("Please write your Golden Box comment first!"); return; }
-        if(!chk || !chk.checked){ alert("Please confirm the 1-year permanent lock checkbox."); return; }
+        if(!msg){ alert("Please write your Golden Box message first!"); return; }
+        if(!chk || !chk.checked){ alert("Please confirm the one-time lock checkbox."); return; }
 
         saveGuard({
           comment: msg,
           photo: pendingPhotoData || "",
           payRef,
-          amount: 19,
+          amount: 0,
           locked: true,
           lockedAt: new Date().toISOString(),
           unlockAt: "2028-01-01T00:00:00+05:30"
         });
         renderModalBody();
         renderProfileShowcase();
-        if(typeof showToast === "function") showToast("Golden Box permanently locked in your Profile until 1 Jan 2028!");
+        if(typeof showToast === "function") showToast("Golden Box locked once in your Profile until 1 Jan 2028!");
       });
     }
   }
@@ -272,7 +265,19 @@
       try { localStorage.setItem(BYE_KEY, "1"); } catch(e){}
     });
 
+    let wasActive = isWindowActive();
     setInterval(()=>{
+      const nowActive = isWindowActive();
+      if(!wasActive && nowActive){
+        wasActive = true;
+        renderProfileShowcase();
+        const modal = document.getElementById("ku-gg-modal");
+        if(modal && modal.classList.contains("open")) renderModalBody();
+      }
+      const openCd = document.getElementById("ku-gg-open-cd");
+      if(openCd && !nowActive){
+        openCd.textContent = "Opens in: " + formatCountdown(START_MS);
+      }
       const cd = document.getElementById("ku-gg-prof-cd");
       const g = getGuard();
       if(cd && g && g.locked && Date.now() < UNLOCK_MS){
