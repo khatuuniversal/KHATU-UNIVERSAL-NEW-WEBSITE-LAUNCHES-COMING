@@ -763,7 +763,7 @@ def test_v19_pro_future_vault_1m_upi_utr_google_gate():
     assert len(seed["engines"]) * len(seed["domains"]) * len(seed["modes"]) * len(seed["formats"]) == 1_000_000
 
     # 3. Verify 5 pricing tiers & merchant UPI ID
-    assert seed["merchant"]["upiId"] == "7839363405@ptyes"
+    assert seed["merchant"]["upiId"] == "demo.user@upi"
     assert [p["price"] for p in seed["plans"]] == [29, 49, 99, 149, 299]
     assert [p["limit"] for p in seed["plans"]] == [100000, 250000, 500000, 750000, 1000000]
     assert [p["badgeColor"] for p in seed["plans"]] == ["#00E5FF", "#00E676", "#448AFF", "#B388FF", "#FFD700"]
@@ -776,7 +776,7 @@ def test_v19_pro_future_vault_1m_upi_utr_google_gate():
 
     # 5. Security & hygiene checks
     pfv = Path("core/proFutureVault.js").read_text(encoding="utf-8")
-    assert "7839363405@ptyes" in pfv
+    assert "demo.user@upi" in pfv
     assert r"^\d{12}$" in pfv
     assert "Sign in with Google first to unlock this plan and attach the badge permanently to your profile." in pfv
     assert "eval(" not in pfv
@@ -806,7 +806,7 @@ def test_v20_10l_visible_search_and_ai_support():
     assert "10L+ Pro Vault" in uni_html
     for price in ("₹29", "₹49", "₹99", "₹149", "₹299"):
         assert price in uni_html
-    assert "7839363405@ptyes" in uni_html
+    assert "demo.user@upi" in uni_html
     assert "Pro Vault (10L+)" in Path("universe/universe.js").read_text(encoding="utf-8")
 
     svc_html = client.get("/services/").text
@@ -832,7 +832,7 @@ def test_v20_10l_visible_search_and_ai_support():
         assert "10 Lakh+" in txt, fp
         assert "3.3 Crore+" in txt or "33,000,000+" in txt, fp
         assert "1,200+" in txt, fp
-        assert "7839363405@ptyes" in txt, fp
+        assert "demo.user@upi" in txt, fp
         assert "eval(" not in txt, fp
 
     assert emoji_re.findall(embed) == []
@@ -862,7 +862,7 @@ def test_v21_auth_fix_real_upi_qr_and_onetime_pricing():
     assert "buildFallbackQRCanvas" not in pfv
     assert "buildUpiUri" in pfv
     assert ".toFixed(2)" in pfv
-    assert "7839363405@ptyes" in pfv
+    assert "demo.user@upi" in pfv
 
     # 3. One-time payment (NO /mo or Subscribe wording on Pro Vault checkout/cards) + ₹29 single-tool unlock
     assert '" / mo"' not in pfv
@@ -1143,7 +1143,15 @@ def test_v29_ai_ecosystem_redesign():
     assert 'remove("ku-dark-mode")' in client.get("/static/js/01-chunk.js").text
     assert 'remove("ku-dark-mode")' in client.get("/static/js/08-ku-theme-sweep-js.js").text
     assert ".ku-eco-metric strong" in client.get("/core/kuCounters.js").text
-    assert "2026-12-30T23:30:00+05:30" in client.get("/static/js/11-ku-golden-guard-js.js").text
+    gg_js = client.get("/static/js/11-ku-golden-guard-js.js").text
+    assert "kuShowGoldenCongrats" in gg_js
+    assert "Congratulations! Your Golden Box" in gg_js
+    assert "Lock Golden Box" in gg_js
+    assert "payRef" not in gg_js
+    assert "ku-gg-pay-box" not in gg_js
+    assert "let userDismissedOverlay = true;" in client.get("/static/js/10-ku-ny2027-js.js").text
+    assert "estimator-card" not in home
+    assert "7839363405@ptyes" not in home
     assert client.get("/static/js/ku-loader.js").status_code == 200
     assert client.get("/static/js/ku-tools-search.js").status_code == 200
     chunk3 = client.get("/static/js/03-chunk.js").text

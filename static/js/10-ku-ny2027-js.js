@@ -13,7 +13,7 @@
   } catch (e) {}
 
   let active = false;
-  let userDismissedOverlay = false;
+  let userDismissedOverlay = true;
   let rafId = null;
   let launchTimer = null;
   let tickTimer = null;

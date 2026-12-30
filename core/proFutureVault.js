@@ -1,13 +1,13 @@
 /* KHATU UNIVERSAL — Isolated 1,000,000+ (10 Lakh) Pro Future Vault
  * 4D Matrix: 50 Next-Gen Engines x 50 Deep-Tech Domains x 20 Autonomous Modes x 20 Output Formats = 1,000,000
- * Payments: Direct UPI (7839363405@ptyes) + Mandatory 12-digit UTR Gate + Strict Google Sign-In-Only Lock.
+ * Payments: Direct UPI (demo.user@upi) + Mandatory 12-digit UTR Gate + Strict Google Sign-In-Only Lock.
  * IMPORTANT: Client-side UTR verification unlocks locally for immediate receipt confirmation and
  * MUST be reconciled against the merchant UPI ledger server-side before granting real paid entitlements.
  */
 (function () {
   "use strict";
 
-  const MERCHANT = Object.freeze({ upiId: "7839363405@ptyes", name: "Khatu Universal", currency: "INR" });
+  const MERCHANT = Object.freeze({ upiId: "demo.user@upi", name: "Khatu Universal", currency: "INR" });
   const PROF_KEY = "khatu_universal_profile_v1";
   const LOGOUT_KEY = "ku_explicit_logout_v1";
   const RECEIPTS_KEY = "ku_pro_receipts_v1";
@@ -459,7 +459,7 @@
         el("li", { text: "Google Pay (GPay): Open Transaction Details -> Find 'UPI transaction ID' (12 numeric digits)." }),
         el("li", { text: "Paytm: Open Balance & History -> Select the payment -> Copy 'UPI Ref No.' (12 digits)." })
       ]),
-      el("p", { class: "pv-note", style: "margin-top:10px;", text: "Note: UTR receipts are reconciled against the Khatu Universal merchant UPI ledger (7839363405@ptyes)." })
+      el("p", { class: "pv-note", style: "margin-top:10px;", text: "Note: UTR receipts are reconciled against the Khatu Universal merchant UPI ledger (demo.user@upi)." })
     );
   }
 
@@ -486,7 +486,7 @@
     );
   }
 
-  // Direct UPI Checkout (7839363405@ptyes) + Real Scannable Offline QR + Mandatory 12-Digit UTR Gate
+  // Direct UPI Checkout (demo.user@upi) + Real Scannable Offline QR + Mandatory 12-Digit UTR Gate
   function openUpiCheckoutModal(plan, seeds, onActivated) {
     if (window.KUProMaintenance && window.KUProMaintenance.isActive()) {
       return window.KUProMaintenance.open(plan && plan.name ? plan.name : "10 Lakh+ Pro Future Vault");
@@ -1113,7 +1113,7 @@
 
     const header = el("div", { style: "text-align:center;margin-bottom:10px;" }, [
       el("h2", { class: "pv-h", text: "Pro Future Vault — 1,000,000+ (10 Lakh) Tools" }),
-      el("p", { class: "pv-note", text: "One-Time Payment Only (No Monthly Fee): ₹29 per single tool or one-time bundle packs · Scannable UPI QR for 7839363405@ptyes." })
+      el("p", { class: "pv-note", text: "One-Time Payment Only (No Monthly Fee): ₹29 per single tool or one-time bundle packs · Scannable UPI QR for demo.user@upi." })
     ]);
 
     const maintBanner = (window.KUProMaintenance && window.KUProMaintenance.isActive()) ? window.KUProMaintenance.createBanner() : null;

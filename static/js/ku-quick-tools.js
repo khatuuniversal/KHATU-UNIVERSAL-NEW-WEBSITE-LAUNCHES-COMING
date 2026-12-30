@@ -159,7 +159,7 @@
       '<div class="ku-qtp-grid2">' +
         '<div>' +
           '<label class="ku-qtp-lbl">UPI ID *</label>' +
-          '<input id="qt-upi-id" class="ku-qtp-input" type="text" placeholder="name@upi" value="7839363405@ptyes">' +
+          '<input id="qt-upi-id" class="ku-qtp-input" type="text" placeholder="yourname@upi" value="">' +
           '<label class="ku-qtp-lbl">Payee Name</label>' +
           '<input id="qt-upi-name" class="ku-qtp-input" type="text" placeholder="KHATU UNIVERSAL" value="KHATU UNIVERSAL">' +
           '<label class="ku-qtp-lbl">Amount (₹ optional)</label>' +

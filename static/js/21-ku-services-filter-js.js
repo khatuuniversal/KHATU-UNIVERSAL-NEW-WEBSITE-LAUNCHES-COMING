@@ -30,8 +30,9 @@
       const matchChip = (activeFilter === "all") || tags.includes(activeFilter);
       const matchCat = (catSel === "all") || tags.includes(catSel);
       const matchQuery = !q || text.includes(q);
-      const show = matchChip && matchCat && matchQuery;
-      card.style.display = show ? "" : "none";
+      const show = !card.hasAttribute("hidden") && matchChip && matchCat && matchQuery;
+      if (card.hasAttribute("hidden")) card.style.setProperty("display", "none", "important");
+      else card.style.display = show ? "" : "none";
       if(show) shown++;
     });
 

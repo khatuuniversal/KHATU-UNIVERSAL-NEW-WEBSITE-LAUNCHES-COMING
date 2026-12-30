@@ -131,13 +131,13 @@
 
   // 4. Upgraded AI Support + Live Ticket replies (updated with all 2026-2027 features)
   const KB = [
-    ["10 lakh", "10 Lakh+ (1,000,000+) Pro Future Vault is live at /pro, on the Services 3.3Cr+ showcase, and in the /universe banner! 50 engines × 50 domains × 20 modes × 20 formats across 10 Pro Labs. Plans: ₹29 (1L) / ₹49 (2.5L) / ₹99 (5L) / ₹149 (7.5L) / ₹299 MEGA EMPIRE (ALL 10L+). Requires Google Sign-In & UPI (7839363405@ptyes) + 12-digit UTR."],
+    ["10 lakh", "10 Lakh+ (1,000,000+) Pro Future Vault is live at /pro, on the Services 3.3Cr+ showcase, and in the /universe banner! 50 engines × 50 domains × 20 modes × 20 formats across 10 Pro Labs. Plans: ₹29 (1L) / ₹49 (2.5L) / ₹99 (5L) / ₹149 (7.5L) / ₹299 MEGA EMPIRE (ALL 10L+). Requires Google Sign-In & UPI (demo.user@upi) + 12-digit UTR."],
     ["10l", "10 Lakh+ Pro Future Vault (/pro): 1,000,000+ next-gen tools across 10 Pro Labs (Swarm, Quantum Decision, Post-Quantum Vault, Spatial UI, Binaural Synth, Genetic, Media, Code, Pricing, Space/DNA). Tiers: ₹29 to ₹299."],
     ["vault", "The Pro Future Vault (1,000,000+ tools) lives at /pro and is linked on #page-services, /universe, /services, and your Profile. Free 3.3 Crore+ tools remain 100% open at /universe."],
-    ["pro", "Pro Future Vault (/pro) adds 1,000,000+ (10 Lakh) tools with 5 colored Profile Badge tiers: ₹29 Cyan, ₹49 Emerald, ₹99 Royal Blue, ₹149 Electric Purple, ₹299 Gold Crown (all 10L+). Checkout requires Google Sign-In + UPI 7839363405@ptyes + 12-digit UTR."],
+    ["pro", "Pro Future Vault (/pro) adds 1,000,000+ (10 Lakh) tools with 5 colored Profile Badge tiers: ₹29 Cyan, ₹49 Emerald, ₹99 Royal Blue, ₹149 Electric Purple, ₹299 Gold Crown (all 10L+). Checkout requires Google Sign-In + UPI demo.user@upi + 12-digit UTR."],
     ["pricing", "Pro Future Vault pricing: ₹29 Starter Spark (1L tools), ₹49 Pulse Lite (2.5L), ₹99 Creator Pro (5L), ₹149 Quantum Plus (7.5L), ₹299 MEGA EMPIRE (ALL 10L+ tools). Free 3.3 Cr+ tools at /universe & 1,200+ at /services stay 100% free!"],
-    ["upi", "Pro Vault checkout uses direct UPI (7839363405@ptyes, Khatu Universal) with a mandatory 12-digit UTR verification gate and Google Sign-In only."],
-    ["utr", "After paying via UPI to 7839363405@ptyes, enter your unique 12-digit UTR number at /pro (or Profile -> Pro Future Vault) to activate your plan (pending merchant ledger audit)."],
+    ["upi", "Pro Vault checkout uses direct UPI (demo.user@upi, Khatu Universal) with a mandatory 12-digit UTR verification gate and Google Sign-In only."],
+    ["utr", "After paying via UPI to demo.user@upi, enter your unique 12-digit UTR number at /pro (or Profile -> Pro Future Vault) to activate your plan (pending merchant ledger audit)."],
     ["3 crore", "3.3 Crore+ (33,000,000+) FREE Futuristic Tools live at /universe! Powered by 110 engines (100 core + 10 Century-Ahead 2076–2126 Labs) × 100 domains × 60 niches × 50 modes."],
     ["universe", "Visit /universe for 33,000,000+ FREE Futuristic Tools + the 10 Lakh+ Pro Future Vault banner. Every box has its own color, Info (i) English/Hindi guide, Close (×), Pin & QR Share."],
     ["quantum", "Quantum tools are in BOTH hubs: FREE 2-Qubit Circuit Simulator in /universe (Century-Ahead Labs) and 100,000+ Quantum Decision Monte Carlo tools in /pro (Pro Future Vault)."],

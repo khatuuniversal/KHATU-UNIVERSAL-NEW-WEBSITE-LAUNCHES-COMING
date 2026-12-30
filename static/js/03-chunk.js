@@ -332,6 +332,7 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
         }
         document.getElementById("ai-fab").classList.remove("hidden");
         renderAuthSlot();
+        try { window.dispatchEvent(new CustomEvent("ku-auth-changed", { detail: { mode, user, fresh: !skipTurnstile } })); } catch {}
         if (autoProfile) { goToPage("profile"); showToast("Profile created & ready!"); }
         else { goToPage((window.location.hash||"").replace("#","")||"home"); }
       };
@@ -594,8 +595,8 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
     });
     renderBugReports();
 
-    function updateEstimator(){const b=parseInt(document.getElementById("est-type").value,10),s=parseInt(document.getElementById("est-scope").value,10),a=parseInt(document.getElementById("est-ai").value,10),mn=b+s+a;document.getElementById("est-weeks").textContent=`${mn} – ${mn+(s>=4?3:2)} Weeks`;document.getElementById("est-note").textContent=a>0?"Includes AI & QA":"Design, build & QA";}
-    ["est-type","est-scope","est-ai"].forEach(id=>document.getElementById(id).addEventListener("change",updateEstimator)); updateEstimator();
+    function updateEstimator(){const et=document.getElementById("est-type"),es=document.getElementById("est-scope"),ea=document.getElementById("est-ai"),ew=document.getElementById("est-weeks"),en=document.getElementById("est-note");if(!et||!es||!ea)return;const b=parseInt(et.value,10),s=parseInt(es.value,10),a=parseInt(ea.value,10),mn=b+s+a;if(ew)ew.textContent=`${mn} – ${mn+(s>=4?3:2)} Weeks`;if(en)en.textContent=a>0?"Includes AI & QA":"Design, build & QA";}
+    ["est-type","est-scope","est-ai"].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener("change",updateEstimator);}); updateEstimator();
 
     /* Search / Command Palette (supports Ctrl+K / Cmd+K & ESC) */
     const SEARCH_INDEX=[
