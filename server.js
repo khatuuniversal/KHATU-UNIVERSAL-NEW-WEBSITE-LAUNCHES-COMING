@@ -485,6 +485,12 @@ async function sendViaHttpEmailProvider(toEmail, subject, text, meta) {
       err.code = "WEBHOOK_" + resp.status;
       throw err;
     }
+    const respText = await resp.text().catch(() => "");
+    if (/^\s*forbidden\s*$/i.test(respText) || /"ok"\s*:\s*false/i.test(respText)) {
+      const err = new Error("Webhook rejected secret");
+      err.code = "WEBHOOK_AUTH_FAILED";
+      throw err;
+    }
     return { sent: true, provider: "https_webhook", from: fromEmail };
   }
 
