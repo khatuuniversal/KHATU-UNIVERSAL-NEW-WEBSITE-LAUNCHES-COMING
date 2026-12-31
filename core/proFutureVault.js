@@ -846,7 +846,7 @@
       const inp = el("input", { type: "text", value: `${dom.name} — ${mode.name}` });
       const out = el("div", { class: "pv-ws-out" });
       const gen = () => {
-        out.textContent = `=== ${eng.name.toUpperCase()} (${fmt.name}) ===\nCategory: ${eng.cat}\nTarget Domain: ${dom.name}\nAutonomous Mode: ${mode.name}\nInput Focus: ${inp.value}\n\n1. Architecture Initialized (100% browser-local execution)\n2. Parameters calibrated for ${dom.name}\n3. Output compiled into clean ${fmt.name}\n4. Privacy: Zero external server upload required.`;
+        out.textContent = `=== ${eng.name.toUpperCase()} (${fmt.name}) ===\nCategory: ${eng.cat}\nTarget Domain: ${dom.name}\nAutonomous Mode: ${mode.name}\nInput Focus: ${inp.value}\n\n1. Architecture Initialized (Khatu Cloud Engine Ready)\n2. Parameters calibrated for ${dom.name}\n3. Output compiled into clean ${fmt.name}\n4. Storage: Synced securely with your Khatu Universal account.`;
       };
       panel.append(el("div", { class: "pv-ws-field" }, [el("label", { text: "Scenario / Target Parameter" }), inp]),
         el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;" }, [

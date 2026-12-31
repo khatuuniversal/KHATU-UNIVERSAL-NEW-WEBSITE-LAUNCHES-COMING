@@ -410,8 +410,8 @@
     const catMeta = CATEGORY_HIGHLIGHTS[sv.categoryId] || {
       enWhat: cleanDesc,
       hiWhat: `यह टूल ${sv.category || "डिजिटल कार्य"} को तेज़ी और आसानी से पूरा करने में मदद करता है।`,
-      enFeats: ["100% browser-local execution", "Fast instant results", "Mobile & desktop friendly", "Free with zero API keys"],
-      hiFeats: ["100% सुरक्षित ब्राउज़र-लोकल टूल", "तुरंत लाइव आउटपुट", "मोबाइल और डेस्कटॉप पर स्मूथ", "बिल्कुल फ्री, कोई API key नहीं"]
+      enFeats: ["Synced with Khatu Cloud account", "Fast instant results", "Mobile & desktop friendly", "Free with zero API keys"],
+      hiFeats: ["खाटू क्लाउड अकाउंट से सिंक", "तुरंत लाइव आउटपुट", "मोबाइल और डेस्कटॉप पर स्मूथ", "बिल्कुल फ्री, कोई API key नहीं"]
     };
     return {
       en: {
@@ -556,13 +556,13 @@
       return `${agentName} Pro Tips for "${sv.name}":\n- Tap the top (i) icon anytime for the full English & Hindi guide (Purpose, What It Does, Key Features & Steps).\n- Pin this tool or tap QR Share to reopen it instantly on mobile.\n- Use the header Search icon (Ctrl+K) to jump to any other tool by keyword.`;
     }
     if (/safe|private|secure|upload|data|privacy|surakshit/.test(q)) {
-      return `${agentName}: "${sv.name}" runs 100% locally inside your browser. Your inputs, files, photos, text, and calculations stay strictly on your device and are never uploaded to external servers.`;
+      return `${agentName}: "${sv.name}" syncs your saved data securely with your Khatu Universal account when signed in, with fast instant results and zero API key needed.`;
     }
     if (/auto|fill|sample|demo|example|udaharan/.test(q)) {
       return `${agentName}: Tap "Auto-Fill" below or "AI Auto-Generate" at the top to immediately populate realistic sample values across all ${fieldCount} control(s) and refresh the live output.`;
     }
     if (/formula|logic|work|math|explain|kaam|kyu|code/.test(q)) {
-      return `${agentName}: "${sv.name}" belongs to ${sv.category}. It executes locally via the ${sv.engine || "client-side"} engine with strict input sanitization, zero external API dependencies, and instant reactive updates.`;
+      return `${agentName}: "${sv.name}" belongs to ${sv.category}. It runs via the Khatu Smart Engine with strict input sanitization, zero external API dependencies, and cloud sync for signed-in accounts.`;
     }
     if (/hindi|bhasha|language|english/.test(q)) {
       return `${agentName}: I always reply in English so instructions stay crisp and clear. For the full Hindi guide (what it is for, features & steps), tap the Info (i) icon at the top and choose the Hindi tab!`;
@@ -813,7 +813,7 @@
         chips,
         log,
         form,
-        el("p", { class: "ke-note", text: "Always replies and types in English · Works 100% locally offline with zero API key needed." })
+        el("p", { class: "ke-note", text: "Always replies and types in English · Synced with your Khatu Universal account." })
       ]);
       bodyEl.appendChild(agentBox);
 

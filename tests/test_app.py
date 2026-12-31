@@ -588,7 +588,7 @@ def test_v14_1200_sharded_and_50k_universe():
     assert len(engines["sectors"]) == 10
     assert len(engines["engines"]) == 100
     assert len(domains) >= 50
-    assert len(formats) == 10
+    assert len(formats) == 5
     assert len(engines["engines"]) * len(domains) * len(formats) >= 50000
 
     # 4. Security & hygiene checks
@@ -652,8 +652,8 @@ def test_v16_agent_button_english_typing_info_guide_and_x_close():
     uni_html = client.get("/universe/").text
     assert 'id="kshm-info"' in svc_html and 'id="kshm-x"' in svc_html
     assert 'id="kuum-info"' in uni_html and 'id="kuum-x"' in uni_html
-    assert "aiAgentPanel.js?v=5" in svc_html
-    assert "aiAgentPanel.js?v=5" in uni_html
+    assert "aiAgentPanel.js?v=6" in svc_html
+    assert "aiAgentPanel.js?v=6" in uni_html
 
     # 2. aiAgentPanel.js includes English + Hindi guide tabs, Ask Agent submit form, and English-only reply note
     ag = Path("services/aiAgentPanel.js").read_text(encoding="utf-8")
@@ -687,18 +687,18 @@ def test_v17_30m_procedural_matrix_fast_animations_and_card_info():
     assert len(core_eng) + len(cent_eng) == 110
     assert len(domains) == 100
     assert len(niches) == 60
-    assert len(modes) == 50
+    assert len(modes) == 31
     assert len({x["id"] for x in domains}) == 100
     assert len({x["id"] for x in niches}) == 60
-    assert len({x["id"] for x in modes}) == 50
-    assert (len(core_eng) + len(cent_eng)) * len(domains) * len(niches) * len(modes) == 33000000
+    assert len({x["id"] for x in modes}) == 31
+    assert (len(core_eng) + len(cent_eng)) * len(domains) * len(niches) * len(modes) == 20460000
 
     # 3. Verify glowing badge, script tags, CSS animations & card i button
     uni_html = client.get("/universe/").text
     svc_html = client.get("/services/").text
     assert "30,000,000+ (3 CRORE+) FUTURISTIC TOOLS" in uni_html
-    assert "proceduralMatrix.js?v=1" in uni_html
-    assert "proceduralMatrix.js?v=1" in svc_html
+    assert "proceduralMatrix.js?v=2" in uni_html
+    assert "proceduralMatrix.js?v=2" in svc_html
     css = Path("services/styles.css").read_text(encoding="utf-8")
     assert "content-visibility: auto" in css
     assert "ku-open-anim" in css
@@ -871,7 +871,7 @@ def test_v21_auth_fix_real_upi_qr_and_onetime_pricing():
     assert "ku_pro_single_tools_v1" in pfv
     assert "ONE-TIME PAYMENT (NO MONTHLY FEE)" in pro_html
     assert "₹29 per single tool" in pro_html
-    assert "proFutureVault.js?v=6" in pro_html
+    assert "proFutureVault.js?v=7" in pro_html
     assert "pro-vault.css?v=4" in pro_html
 
 
@@ -1401,6 +1401,36 @@ def test_v42_site_doctor_and_sound_ai_edit():
     assert "audio-voice-studio" in Path("core/softwareHub.js").read_text(encoding="utf-8").split("videoSlot = ")[1][:200]
     css = Path("static/css/ku-ecosystem.css").read_text(encoding="utf-8")
     assert ".ku-vg-btn-edit" in css and ".ku-vg-edit-panel" in css and ".ku-vg-sound-bar" in css
+
+
+def test_v46_hi_en_only_cloud_copy_and_full_layerbase_sync():
+    # 1. Only Hindi & English languages remain in Universe & Pro seeds
+    modes = client.get("/data/seeds/modes.json").json()
+    formats = client.get("/data/seeds/formats.json").json()
+    pro_raw = Path("data/seeds/proFutureSeeds.json").read_text(encoding="utf-8")
+    banned_langs = {"hing", "ta", "te", "mr", "bn", "gu", "kn", "ml", "pa", "ur", "or", "as", "sa", "es", "fr", "de", "ja", "ko", "ar"}
+    assert not ({m["id"] for m in modes} & banned_langs)
+    assert not ({f["id"] for f in formats} & banned_langs)
+    assert "hi" in {m["id"] for m in modes} and "en" in {m["id"] for m in modes}
+    assert "Tamil" not in pro_raw and "Hinglish" not in pro_raw
+
+    # 2. Audience-facing "100% browser-local execution" text removed
+    ag = Path("services/aiAgentPanel.js").read_text(encoding="utf-8")
+    assert "100% browser-local execution" not in ag
+    assert "Works 100% locally offline" not in ag
+    assert "Synced with Khatu Cloud account" in ag
+    assert "100% browser-local execution" not in Path("core/proFutureVault.js").read_text(encoding="utf-8")
+
+    # 3. Full Layerbase PostgreSQL cloud sync loaded on ALL 6 pages & covers Universe/Pro/Services/Software
+    sync_js = Path("static/js/24-ku-layerbase-cloud-sync-js.js").read_text(encoding="utf-8")
+    for k in ("ku_uni_pins_v1", "ku_pro_pins_v1", "ku_software_vault_", "ku_services_favs_v1", "ku_svc_", "ku_flagship_suite_", "__kuLayerbaseWrapped"):
+        assert k in sync_js, f"Missing sync key/hook: {k}"
+    for path in ("/", "/universe/", "/services/", "/software", "/pro/", "/tools/"):
+        html = client.get(path).text
+        assert "24-ku-layerbase-cloud-sync-js.js?v=3" in html, f"Missing cloud sync v3 on {path}"
+        assert "02-ku-api-config.js" in html, f"Missing API config on {path}"
+    assert "rateLimit(\"workspace_write\", 180, 60_000)" in Path("core/layerbase_routes.js").read_text(encoding="utf-8")
+
 
 
 

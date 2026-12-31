@@ -131,7 +131,7 @@
   function buildInfoMeta(title, desc, domainName, nicheName, modeName) {
     return {
       en: {
-        what: desc || `Interactive ${title} workspace running 100% locally in your browser.`,
+        what: desc || `Interactive ${title} workspace synced with your Khatu Universal account.`,
         steps: [
           `Input — Enter your values, paste text, or tap "AI Auto-Generate" to auto-fill samples.`,
           `Run — Watch live charts, simulations, or calculations update instantly on your device.`,

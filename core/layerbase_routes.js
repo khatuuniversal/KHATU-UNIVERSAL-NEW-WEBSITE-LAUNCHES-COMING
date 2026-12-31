@@ -406,7 +406,7 @@ function registerLayerbaseRoutes(app, deps) {
     }
   });
 
-  app.post("/api/workspace", requireSession, rateLimit("workspace_write", 90, 60_000), async (req, res) => {
+  app.post("/api/workspace", requireSession, rateLimit("workspace_write", 180, 60_000), async (req, res) => {
     try {
       const b = req.body || {};
       const acct = req.kuSession.sub;
