@@ -133,23 +133,23 @@
   const KB = [
     ["10 lakh", "10 Lakh+ (1,000,000+) Pro Future Vault is live at /pro, on the Services 3.3Cr+ showcase, and in the /universe banner! 50 engines × 50 domains × 20 modes × 20 formats across 10 Pro Labs. Plans: ₹29 (1L) / ₹49 (2.5L) / ₹99 (5L) / ₹149 (7.5L) / ₹299 MEGA EMPIRE (ALL 10L+). Requires Google Sign-In & UPI (demo.user@upi) + 12-digit UTR."],
     ["10l", "10 Lakh+ Pro Future Vault (/pro): 1,000,000+ next-gen tools across 10 Pro Labs (Swarm, Quantum Decision, Post-Quantum Vault, Spatial UI, Binaural Synth, Genetic, Media, Code, Pricing, Space/DNA). Tiers: ₹29 to ₹299."],
-    ["vault", "The Pro Future Vault (1,000,000+ tools) lives at /pro and is linked on #page-services, /universe, /services, and your Profile. Free 3.3 Crore+ tools remain 100% open at /universe."],
+    ["vault", "The Pro Future Vault (1,000,000+ tools) lives at /pro and is linked on #page-services, /universe, /services, and your Profile. Free 1.3 Crore+ tools remain 100% open at /universe."],
     ["pro", "Pro Future Vault (/pro) adds 1,000,000+ (10 Lakh) tools with 5 colored Profile Badge tiers: ₹29 Cyan, ₹49 Emerald, ₹99 Royal Blue, ₹149 Electric Purple, ₹299 Gold Crown (all 10L+). Checkout requires Google Sign-In + UPI demo.user@upi + 12-digit UTR."],
-    ["pricing", "Pro Future Vault pricing: ₹29 Starter Spark (1L tools), ₹49 Pulse Lite (2.5L), ₹99 Creator Pro (5L), ₹149 Quantum Plus (7.5L), ₹299 MEGA EMPIRE (ALL 10L+ tools). Free 3.3 Cr+ tools at /universe & 1,200+ at /services stay 100% free!"],
+    ["pricing", "Pro Future Vault pricing: ₹29 Starter Spark (1L tools), ₹49 Pulse Lite (2.5L), ₹99 Creator Pro (5L), ₹149 Quantum Plus (7.5L), ₹299 MEGA EMPIRE (ALL 10L+ tools). Free 1.3 Cr+ tools at /universe & 16 at /services stay 100% free!"],
     ["upi", "Pro Vault checkout uses direct UPI (demo.user@upi, Khatu Universal) with a mandatory 12-digit UTR verification gate and Google Sign-In only."],
     ["utr", "After paying via UPI to demo.user@upi, enter your unique 12-digit UTR number at /pro (or Profile -> Pro Future Vault) to activate your plan (pending merchant ledger audit)."],
-    ["3 crore", "3.3 Crore+ (33,000,000+) FREE Futuristic Tools live at /universe! Powered by 110 engines (100 core + 10 Century-Ahead 2076–2126 Labs) × 100 domains × 60 niches × 50 modes."],
-    ["universe", "Visit /universe for 33,000,000+ FREE Futuristic Tools + the 10 Lakh+ Pro Future Vault banner. Every box has its own color, Info (i) English/Hindi guide, Close (×), Pin & QR Share."],
+    ["3 crore", "1.3 Crore+ (13,200,000+) FREE Futuristic Tools live at /universe! Powered by 110 engines (100 core + 10 Century-Ahead 2076–2126 Labs) × 100 domains × 60 niches × 50 modes."],
+    ["universe", "Visit /universe for 13,200,000+ FREE Futuristic Tools + the 10 Lakh+ Pro Future Vault banner. Every box has its own color, Info (i) English/Hindi guide, Close (×), Pin & QR Share."],
     ["quantum", "Quantum tools are in BOTH hubs: FREE 2-Qubit Circuit Simulator in /universe (Century-Ahead Labs) and 100,000+ Quantum Decision Monte Carlo tools in /pro (Pro Future Vault)."],
     ["dna", "The animated DNA Helix & Mutation Diff Lab is FREE in /universe, with expanded molecular & space sandboxes inside /pro."],
-    ["1200", "1,200+ Curated AI & Digital Services Hub is live at /services (12 categories × 100 working client-side tools with per-tool English AI Agents)."],
-    ["service", "KHATU UNIVERSAL offers 3 hubs: /universe (3.3 Crore+ free tools), /services (1,200+ curated tools), and /pro (10 Lakh+ Pro Future Vault, ₹29–₹299)."],
-    ["kahan", "All tools live here: /universe = 3.3 Cr+ free tools, /services = 1,200+ curated services, /pro = 10 Lakh+ Pro Future Vault (₹29–₹299), also linked inside the Services showcase & Khatu Search."],
-    ["kitne", "Total live tools: 33,000,000+ (3.3 Crore+) FREE in /universe + 1,200+ curated in /services + 1,000,000+ (10 Lakh) Pro Future Vault in /pro!"],
+    ["1200", "16 Curated AI & Digital Services Hub is live at /services (4 categories × 100 working client-side tools with per-tool English AI Agents)."],
+    ["service", "KHATU UNIVERSAL offers 3 hubs: /universe (1.3 Crore+ free tools), /services (16 curated tools), and /pro (10 Lakh+ Pro Future Vault, ₹29–₹299)."],
+    ["kahan", "All tools live here: /universe = 1.3 Cr+ free tools, /services = 16 curated services, /pro = 10 Lakh+ Pro Future Vault (₹29–₹299), also linked inside the Services showcase & Khatu Search."],
+    ["kitne", "Total live tools: 13,200,000+ (1.3 Crore+) FREE in /universe + 16 curated in /services + 1,000,000+ (10 Lakh) Pro Future Vault in /pro!"],
     ["golden", "Golden Box is completely FREE (zero payment) and visible ONLY to users who Sign in with Google. As soon as you sign in with Google, a 'Congratulations! Your Golden Box' popup appears — write anything you want, add optional photos, and tap 'Lock Golden Box'."],
     ["study", "Khatu Study Lab includes the Live Chemical Drop & Glass Shatter Bench, Doctor/Engineer/Dev/Scientist Career Tracks, Daily Quiz, and Notebook Pro."],
     ["quiz", "Earn +10 pts per correct answer and +20 completion bonus daily. Streaks increment automatically if you completed yesterday's quiz."],
-    ["tool", "KHATU UNIVERSAL Tools Map: Use the Search icon next to Sign In (Ctrl+K) to search ALL 1,330+ tools by keyword. Hubs: 3.3 Cr+ FREE futuristic tools at /universe, 1,200+ curated services at /services, Top 6 Software Apps at /software, and instant Quick Tools popups right on the Home page!"],
+    ["tool", "KHATU UNIVERSAL Tools Map: Use the Search icon next to Sign In (Ctrl+K) to search ALL 126+ tools by keyword. Hubs: 1.3 Cr+ FREE futuristic tools at /universe, 16 curated services at /services, Top 6 Software Apps at /software, and instant Quick Tools popups right on the Home page!"],
     ["search", "Two searches are live: (1) Header Search icon next to Sign In (Ctrl+K) searches ALL tools with #keyword chips, and (2) Khatu Search page searches web knowledge and site tools."],
     ["support", "Open Customer Support from the top navigation bar to call Customer Care (7348298038), email info@khatuuniversal.in, join WhatsApp, run Auto-Repair diagnostics, or submit a Bug Report directly."],
     ["bug", "Open Customer Support -> Bug Report, click 'Attach Diagnostics', and submit directly. No tickets or auto-mail waiting!"],
@@ -157,7 +157,7 @@
     ["cloud", "All persistent data syncs securely to Khatu Cloud when signed in."],
     ["whatsapp", "Click the green circular WhatsApp button in the bottom-right corner after signing in to join the official KHATU UNIVERSAL group."],
     ["apk", "Browse, download, update, and submit Android APKs & AABs directly in KHATU STORE."],
-    ["default", "KHATU UNIVERSAL AI Support is online! Ask about All Tools Search (Ctrl+K), 3.3 Cr+ free tools (/universe), 1,200+ Services (/services), Top 6 Software (/software), Home Quick Tools popups, Google-only free Golden Box, Study Lab, or Customer Support (7348298038)."]
+    ["default", "KHATU UNIVERSAL AI Support is online! Ask about All Tools Search (Ctrl+K), 1.3 Cr+ free tools (/universe), 16 Services (/services), Top 6 Software (/software), Home Quick Tools popups, Google-only free Golden Box, Study Lab, or Customer Support (7348298038)."]
   ];
   function appendSupportMsg(who, text){
     const feed = document.getElementById("ku-ls-feed");

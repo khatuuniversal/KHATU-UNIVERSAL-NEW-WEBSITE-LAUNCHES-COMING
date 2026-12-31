@@ -1,4 +1,4 @@
-/* KHATU UNIVERSAL — 30,000,000+ (3 Crore+) 4D Procedural Virtual Matrix Explorer */
+/* KHATU UNIVERSAL — 13,200,000+ (1.3 Crore+) 4D Procedural Virtual Matrix Explorer */
 (function () {
   "use strict";
 
@@ -230,7 +230,7 @@
     if (typeof activeCleanup === "function") { try { activeCleanup(); } catch (_) {} activeCleanup = null; }
     document.getElementById("ku-uni-modal")?.classList.add("hidden");
     document.getElementById("ku-uni-hub")?.classList.remove("hidden");
-    document.title = "30,000,000+ (3 Crore+) Futuristic Tools | KHATU UNIVERSAL";
+    document.title = "13,200,000+ (1.3 Crore+) Hindi & English Tools | KHATU UNIVERSAL";
     if (!fromPop && window.location.hash) history.pushState(null, "", window.location.pathname);
     window.scrollTo({ top: savedScrollY || 0, behavior: "instant" });
   }
@@ -262,7 +262,7 @@
 
     const total = window.KUProceduralMatrix.totalCombinations(engines, domains, niches, modes);
     const badge = document.getElementById("ku-uni-badge");
-    if (badge) badge.textContent = "30,000,000+ (3 CRORE+) FUTURISTIC TOOLS";
+    if (badge) badge.textContent = "13,200,000+ (1.3 CRORE+) HINDI & ENGLISH TOOLS";
     const backBtn = document.getElementById("kuum-close");
     if (backBtn) backBtn.textContent = `Back to ${(total / 1e7).toFixed(1)} Cr+ Universe`;
 

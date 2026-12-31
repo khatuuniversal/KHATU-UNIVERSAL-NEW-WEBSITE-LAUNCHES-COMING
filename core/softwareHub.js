@@ -1,7 +1,7 @@
 /* KHATU UNIVERSAL — Curated Flagship Software Hub (Top 6 Modular Web Apps)
  * Clean extensionless routing: /software and /software/<slug> (no HTML extensions in URLs, links, or exports).
  * Built-In Khatu Smart Engine (zero API key required!) + Download -> Activation Key -> Instant Launch gate.
- * All remaining 3 Crore+ tools remain untouched in /universe and /services.
+ * All remaining 1.3 Crore+ tools remain untouched in /universe and /services.
  */
 (function () {
   "use strict";
@@ -1020,12 +1020,12 @@
 
     const routeBanner = el("div", { class: "ku-sw-route-banner" }, [
       el("div", {}, [
-        el("strong", { text: "Looking for the other 3 Crore+ tools and specialized utilities?" }),
+        el("strong", { text: "Looking for the other 1.3 Crore+ tools and specialized utilities?" }),
         el("p", { text: "Nothing was deleted. Every calculator, converter, study simulator, and creator utility lives inside the main Tools & Services directories." })
       ]),
       el("div", { style: "display:flex;flex-wrap:wrap;gap:8px;align-items:center;" }, [
-        el("a", { href: "/universe", class: "ku-sw-btn", text: "Open 3.3 Cr+ Tools Universe" }, [svg("arrowRight", 13)]),
-        el("a", { href: "/services", class: "ku-sw-btn-ghost", text: "1,200+ Services Directory" })
+        el("a", { href: "/universe", class: "ku-sw-btn", text: "Open 1.3 Cr+ Tools Universe" }, [svg("arrowRight", 13)]),
+        el("a", { href: "/services", class: "ku-sw-btn-ghost", text: "16 Services Directory" })
       ])
     ]);
 

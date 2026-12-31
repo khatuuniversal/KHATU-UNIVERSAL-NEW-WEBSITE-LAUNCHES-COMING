@@ -507,8 +507,8 @@ def test_v13_204_services_hub_and_6_engines():
     # 2. Both /services/ and /tools/ routes return 200
     assert client.get("/services/").status_code == 200
     assert client.get("/tools/").status_code == 200
-    assert "1,200+ Services Hub" in client.get("/").text
-    assert "30,000,000+ (3 Cr+) Universe" in client.get("/").text
+    assert "16 Services Hub" in client.get("/").text
+    assert "1.3 Cr+ Universe (HI/EN)" in client.get("/").text
 
     # 3. All 6 engines + hub.js + styles.css served cleanly
     for path in [
@@ -543,8 +543,8 @@ def test_v14_1200_sharded_and_50k_universe():
     r_man = client.get("/data/catalog/manifest.json")
     assert r_man.status_code == 200
     man = r_man.json()
-    assert man["total"] == 1200
-    assert len(man["categories"]) == 12
+    assert man["total"] == 16
+    assert len(man["categories"]) == 4
 
     all_slugs = set()
     colors = set()
@@ -553,18 +553,18 @@ def test_v14_1200_sharded_and_50k_universe():
         r_shard = client.get(cat["file"])
         assert r_shard.status_code == 200, f"Missing shard {cat['file']}"
         shard = r_shard.json()
-        assert len(shard["services"]) == 100, f"Expected 100 tools in {cat['file']}"
+        assert len(shard["services"]) == 4, f"Expected 4 merged super-tools in {cat['file']}"
         for svc in shard["services"]:
             assert svc["slug"] not in all_slugs, f"Duplicate slug {svc['slug']}"
             all_slugs.add(svc["slug"])
         assert emoji_re.findall(r_shard.text) == []
-    assert len(all_slugs) == 1200
-    assert len(colors) == 12
+    assert len(all_slugs) == 16
+    assert len(colors) == 4
 
     r_idx = client.get("/data/catalog/search-index.json")
     assert r_idx.status_code == 200
     idx = r_idx.json()
-    assert len(idx) == 1200
+    assert len(idx) == 16
 
     # 2. Verify new v14 routes and engines
     for path in [
@@ -640,7 +640,7 @@ def test_v15_220k_century_labs_unique_colors_fullpage():
         assert "eval(" not in txt, f"eval( found in {p}"
         assert "12 2 15.09 8.26" not in txt, f"Star polygon found in {p}"
         assert emoji_re.findall(txt) == [], f"Emoji found in {p}"
-    assert "30,000,000+" in client.get("/universe/").text
+    assert "13,200,000+" in client.get("/universe/").text
 
 
 def test_v16_agent_button_english_typing_info_guide_and_x_close():
@@ -652,8 +652,8 @@ def test_v16_agent_button_english_typing_info_guide_and_x_close():
     uni_html = client.get("/universe/").text
     assert 'id="kshm-info"' in svc_html and 'id="kshm-x"' in svc_html
     assert 'id="kuum-info"' in uni_html and 'id="kuum-x"' in uni_html
-    assert "aiAgentPanel.js?v=6" in svc_html
-    assert "aiAgentPanel.js?v=6" in uni_html
+    assert "aiAgentPanel.js?v=7" in svc_html
+    assert "aiAgentPanel.js?v=7" in uni_html
 
     # 2. aiAgentPanel.js includes English + Hindi guide tabs, Ask Agent submit form, and English-only reply note
     ag = Path("services/aiAgentPanel.js").read_text(encoding="utf-8")
@@ -686,17 +686,17 @@ def test_v17_30m_procedural_matrix_fast_animations_and_card_info():
     modes = r_modes.json()
     assert len(core_eng) + len(cent_eng) == 110
     assert len(domains) == 100
-    assert len(niches) == 60
-    assert len(modes) == 31
+    assert len(niches) == 40
+    assert len(modes) == 30
     assert len({x["id"] for x in domains}) == 100
-    assert len({x["id"] for x in niches}) == 60
-    assert len({x["id"] for x in modes}) == 31
-    assert (len(core_eng) + len(cent_eng)) * len(domains) * len(niches) * len(modes) == 20460000
+    assert len({x["id"] for x in niches}) == 40
+    assert len({x["id"] for x in modes}) == 30
+    assert (len(core_eng) + len(cent_eng)) * len(domains) * len(niches) * len(modes) == 13200000
 
     # 3. Verify glowing badge, script tags, CSS animations & card i button
     uni_html = client.get("/universe/").text
     svc_html = client.get("/services/").text
-    assert "30,000,000+ (3 CRORE+) FUTURISTIC TOOLS" in uni_html
+    assert "13,200,000+ (1.3 CRORE+) HINDI & ENGLISH TOOLS" in uni_html
     assert "proceduralMatrix.js?v=2" in uni_html
     assert "proceduralMatrix.js?v=2" in svc_html
     css = Path("services/styles.css").read_text(encoding="utf-8")
@@ -783,7 +783,7 @@ def test_v19_pro_future_vault_1m_upi_utr_google_gate():
     assert "12 2 15.09 8.26" not in pfv
     assert emoji_re.findall(pfv) == []
     # Free 3 Cr+ matrix stays untouched
-    assert "30,000,000+ (3 CRORE+) FUTURISTIC TOOLS" in client.get("/universe/").text
+    assert "13,200,000+ (1.3 CRORE+) HINDI & ENGLISH TOOLS" in client.get("/universe/").text
 
 
 def test_v20_10l_visible_search_and_ai_support():
@@ -830,8 +830,8 @@ def test_v20_10l_visible_search_and_ai_support():
     ):
         txt = Path(fp).read_text(encoding="utf-8")
         assert "10 Lakh+" in txt, fp
-        assert "3.3 Crore+" in txt or "33,000,000+" in txt, fp
-        assert "1,200+" in txt, fp
+        assert "1.3 Crore+" in txt or "13,200,000+" in txt, fp
+        assert "16" in txt, fp
         assert ("demo.user@upi" in txt or "One-time payment" in txt), fp
         assert "eval(" not in txt, fp
 
@@ -1000,8 +1000,8 @@ def test_v26_intense_software_hub_3m_gemini_activation():
     assert "/static/js/03-chunk.js?v=17" in home
     assert "/static/js/kus-boost.js" not in home
     assert "Software Hub (Top 6)" in home
-    assert "3.3 Cr+ Tools Universe" in home
-    assert "1,200+ Services Hub" in home
+    assert "1.3 Cr+ Tools Universe" in home
+    assert "16 Services Hub" in home
     assert "10L+ Pro Vault" in home
     assert "KUS Max" not in home
 
@@ -1023,7 +1023,7 @@ def test_v26_intense_software_hub_3m_gemini_activation():
     engines = client.get("/data/seeds/engines.json").json()["engines"]
     domains = client.get("/data/seeds/domains.json").json()
     niches = client.get("/data/seeds/niches.json").json()
-    assert len(engines) * len(domains) * len(niches) * 5 == 3_000_000
+    assert len(engines) * len(domains) * len(niches) * 5 == 2_000_000
 
     # 6. Zero .html references, URLs, exports, OR API key inputs inside Software Hub module & shell
     sh = r_js.text
@@ -1388,7 +1388,7 @@ def test_v42_site_doctor_and_sound_ai_edit():
     # 2. Services Hub stale-modal fix
     hub_js = Path("services/hub.js").read_text(encoding="utf-8")
     assert "if (activeSlug) closeModal(true);" in hub_js
-    assert "/services/hub.js?v=6" in Path("services/index.html").read_text(encoding="utf-8")
+    assert "/services/hub.js?v=7" in Path("services/index.html").read_text(encoding="utf-8")
 
     # 3. Video Studio v2: Realistic soundtrack, SFX, voiceover, AI Edit button everywhere
     vg = client.get("/core/videoStudioEngine.js").text

@@ -10,8 +10,8 @@
     { label: "Audio & Voice Studio", tag: "SOFTWARE", href: "/software/audio-voice-studio", keys: "audio voice podcast tone wpm" },
     { label: "Code Assistant", tag: "SOFTWARE", href: "/software/code-assistant", keys: "code debug api python review" },
     { label: "Flagship Software Hub (Top 6)", tag: "HUB", action: "software-hub", keys: "software hub flagship apps" },
-    { label: "3.3 Cr+ Tools Universe", tag: "UNIVERSE", href: "/universe", keys: "3 crore universe quantum lab tools" },
-    { label: "1,200+ Services Hub", tag: "SERVICES", href: "/services", keys: "1200 services gst emi passport pdf" },
+    { label: "1.3 Cr+ Tools Universe", tag: "UNIVERSE", href: "/universe", keys: "3 crore universe quantum lab tools" },
+    { label: "16 Services Hub", tag: "SERVICES", href: "/services", keys: "1200 services gst emi passport pdf" },
     { label: "KHATU STORE (APK Apps)", tag: "STORE", page: "store", keys: "store apk apps download" },
     { label: "Study & Science Lab", tag: "LAB", page: "lab", keys: "study lab chemistry biology quiz" }
   ];

@@ -1,4 +1,4 @@
-/* KHATU UNIVERSAL — Virtualized 1,200+ Services Hub (Sharded JSON, 24-card DOM Cap, 7 Lazy Engines, Per-Tool AI Agents) */
+/* KHATU UNIVERSAL — Virtualized 16 Services Hub (Sharded JSON, 24-card DOM Cap, 7 Lazy Engines, Per-Tool AI Agents) */
 (function () {
   "use strict";
 
@@ -380,7 +380,7 @@
     activeSlug = null;
     document.getElementById("ksh-modal")?.classList.add("hidden");
     document.getElementById("ksh-hub-main")?.classList.remove("hidden");
-    document.title = "1,200+ Live AI & Digital Services Hub | KHATU UNIVERSAL";
+    document.title = "16 Unified Super-Services Hub | KHATU UNIVERSAL";
     if (!fromPop && window.location.hash) history.pushState(null, "", window.location.pathname + window.location.search);
     window.scrollTo({ top: savedScrollY || 0, behavior: "instant" });
   }

@@ -18,7 +18,7 @@
     { label: "Quantum Circuit Lab", desc: "2-qubit gates, Bloch sphere & probabilities", href: "/universe#quantum-sim", color: "#0EA5E9" },
     { label: "DNA Helix & Mutation Lab", desc: "Interactive sequence diff & codon view", href: "/universe#dna-helix", color: "#10B981" },
     { label: "Exam Pace Calculator", desc: "Seconds per question & section splits", href: "/universe#pace-calc", color: "#7C3AED" },
-    { label: "1,200+ Services Hub", desc: "12 categories of instant browser tools", href: "/services", color: "#2563EB" },
+    { label: "16 Services Hub", desc: "4 clean categories of merged super-tools", href: "/services", color: "#2563EB" },
     { label: "Top 20 Free Tools", desc: "Most-used PDF, image, QR & creator utilities", href: "/tools", color: "#0D9488" },
     { label: "10L+ Pro Future Vault", desc: "Next-gen creator & enterprise directory", href: "/pro", color: "#D97706" }
   ];
@@ -31,7 +31,7 @@
     "word-counter": { title: "Word Counter", sub: "Live words, characters, sentences & reading time.", fullHref: "/services#word-char-counter", fullLabel: "Open Full Tool" },
     "age": { title: "Age Calculator", sub: "Exact age in years, months, days & next birthday.", fullHref: "/services#age-calculator", fullLabel: "Open Full Tool" },
     "software": { title: "Software Hub (Top 6)", sub: "Pick a flagship app to open instantly — zero API keys needed.", fullHref: "/software", fullLabel: "Open Software Hub" },
-    "universe": { title: "3.3 Cr+ Free Tools", sub: "Quick jump into futuristic labs, calculators & hubs.", fullHref: "/universe", fullLabel: "Open Full Universe" }
+    "universe": { title: "1.3 Cr+ Free Tools", sub: "Quick jump into futuristic labs, calculators & hubs.", fullHref: "/universe", fullLabel: "Open Full Universe" }
   };
 
   var modal = null;

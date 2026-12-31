@@ -1,4 +1,4 @@
-/* KHATU UNIVERSAL — Live 30,000,000+ (3 Crore+) Tools Showcase Embedded Inside Main Site #page-services */
+/* KHATU UNIVERSAL — Live 13,200,000+ (1.3 Crore+) Tools Showcase Embedded Inside Main Site #page-services */
 (function () {
   "use strict";
 
@@ -65,7 +65,7 @@
       statsEl.append(
         el("div", { class: "ku-3cr-stat" }, [el("strong", { "data-ku-count": "1", text: total.toLocaleString("en-IN") + "+" }), el("span", { text: "Free Futuristic Tools" })]),
         el("div", { class: "ku-3cr-stat ku-3cr-stat-gold" }, [el("strong", { "data-ku-count": "1", text: proTotal.toLocaleString("en-IN") + "+" }), el("span", { text: "Pro Future Vault (10L+)" })]),
-        el("div", { class: "ku-3cr-stat" }, [el("strong", { "data-ku-count": "1", text: "1,200+" }), el("span", { text: "Curated Services Hub" })]),
+        el("div", { class: "ku-3cr-stat" }, [el("strong", { "data-ku-count": "1", text: "16" }), el("span", { text: "Curated Services Hub" })]),
         el("div", { class: "ku-3cr-stat" }, [el("strong", { "data-ku-count": "1", text: String(engines.length + (proSeeds ? proSeeds.engines.length : 50)) }), el("span", { text: "Free + Pro Live Engines" })])
       );
       if (window.KUCounters) window.KUCounters.animateAll(statsEl, true);
@@ -130,7 +130,7 @@
           onclick: () => renderGrid(id)
         }));
       };
-      addPill("all", "All 3.3 Cr+ Free Tools", "#0284c7");
+      addPill("all", "All 1.3 Cr+ Free Tools", "#0284c7");
       addPill("pro-vault", "Pro Future Vault (10L+)", "#FFD700", "ku-3cr-pill-gold");
       sectors.forEach((s) => addPill(s.id, s.name, s.color || "#0284c7"));
     }

@@ -204,14 +204,14 @@
     activeTimer = setInterval(tick, 1000);
 
     const actions = el("div", "ku-pm-actions");
-    const freeLink = el("a", "ku-pm-btn-gold", "Use Free 3.3 Cr+ Tools");
+    const freeLink = el("a", "ku-pm-btn-gold", "Use Free 1.3 Cr+ Tools");
     freeLink.href = "/universe";
     const okBtn = el("button", "ku-pm-btn-ghost", "Close");
     okBtn.type = "button";
     okBtn.addEventListener("click", closeModal);
     actions.append(freeLink, okBtn);
 
-    const foot = el("p", "", "All 3.3 Crore+ free tools & 1,200+ curated services remain 100% open right now.");
+    const foot = el("p", "", "All 1.3 Crore+ free tools & 16 merged services remain 100% open right now.");
     foot.style.cssText = "margin:12px 0 0;font-size:0.72rem;color:#94A3B8;";
 
     card.append(closeBtn, ico, pill, title, sub, timer, actions, foot);

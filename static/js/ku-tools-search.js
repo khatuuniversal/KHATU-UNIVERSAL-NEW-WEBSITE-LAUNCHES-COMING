@@ -4,8 +4,8 @@
  * Searches across:
  *   1. Built-in site tools & hubs (Daily Tools, Study Lab, Khatu Store, etc.)
  *   2. Top 6 Flagship Software Apps (/software/<slug>)
- *   3. 1,200+ Services Hub (/data/catalog/search-index.json)
- *   4. 3.3 Cr+ Tools Universe engines (/data/seeds/engines.json & centuryEngines.json)
+ *   3. 16 Services Hub (/data/catalog/search-index.json)
+ *   4. 1.3 Cr+ Tools Universe engines (/data/seeds/engines.json & centuryEngines.json)
  * Shows visible matching tool keywords on every result.
  */
 (function () {
@@ -252,7 +252,7 @@
   function loadFullCatalog() {
     if (catalogLoaded || catalogLoading) return;
     catalogLoading = true;
-    updateMeta("Loading 1,200+ tools & keywords...");
+    updateMeta("Loading 16 super-tools & keywords...");
 
     var p1 = fetch("/data/catalog/search-index.json")
       .then(function (r) { return r.ok ? r.json() : []; })
@@ -305,7 +305,7 @@
         });
       };
 
-      pushEngines(engData, "3.3 Cr+ Universe");
+      pushEngines(engData, "1.3 Cr+ Universe");
       pushEngines(cengData, "Future Lab");
 
       allItems = merged;
