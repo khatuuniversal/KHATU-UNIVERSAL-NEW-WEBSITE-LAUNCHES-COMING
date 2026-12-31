@@ -605,6 +605,7 @@
       const extraIn = el("input", { class: "ke-in", type: "text", value: s === "meme-caption-maker" ? "TOP TEXT | BOTTOM TEXT" : "@khatuuniversal" });
       const bgCol = el("input", { type: "color", value: "#DBEAFE", style: "width:100%;height:38px;border:none;background:transparent;" });
       const filterSel = el("select", { class: "ke-sel" }, [["none","Normal"],["grayscale(100%)","Grayscale"],["sepia(100%)","Sepia"],["invert(100%)","Invert"],["blur(5px)","Soft Blur"],["contrast(1.35) brightness(1.1)","Vibrant"]].map(([v,t]) => el("option", { value: v, text: t })));
+      if (pr.filter) filterSel.value = pr.filter;
       const sizePreset = el("select", { class: "ke-sel" }, [
         ["passport","India Passport 35×45mm (413×531px)"],
         ["2x2","US/Exam 2×2in (600×600px)"],
@@ -614,6 +615,7 @@
       ].map(([v,t]) => el("option", { value: v, text: t })));
       if (s === "thumbnail-safe-zone" || s === "caption-safe-zone") sizePreset.value = "yt";
       if (s === "passport-photo-india") sizePreset.value = "passport";
+      if (pr.sizePreset) sizePreset.value = pr.sizePreset;
 
       const canvas = document.createElement("canvas");
       const stats = el("div", { class: "ke-g3", style: "margin:10px 0;" });

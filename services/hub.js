@@ -52,7 +52,7 @@
   };
 
   const ENGINE_FILES = {
-    canvas: "/services/engines/canvasImageEngine.js?v=3",
+    canvas: "/services/engines/canvasImageEngine.js?v=4",
     conv: "/services/engines/converterEngine.js?v=2",
     calc: "/services/engines/calculatorEngine.js?v=3",
     text: "/services/engines/textEngine.js?v=2",
@@ -126,14 +126,30 @@
   function loadEngine(key) {
     if (window.KUServiceEngines[key]) return Promise.resolve(window.KUServiceEngines[key]);
     if (loadedEngines[key]) return loadedEngines[key];
+    if (!ENGINE_FILES[key]) return Promise.reject(new Error("Unknown engine: " + key));
     loadedEngines[key] = new Promise((resolve, reject) => {
+      let settled = false;
+      const done = (ok, val) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(tm);
+        if (ok) resolve(val);
+        else { delete loadedEngines[key]; reject(val); }
+      };
+      const tm = setTimeout(() => done(false, new Error("Engine load timed out — tap again to retry.")), 8000);
       const s = document.createElement("script");
-      s.src = ENGINE_FILES[key]; s.defer = true;
-      s.onload = () => window.KUServiceEngines[key] ? resolve(window.KUServiceEngines[key]) : reject(new Error("Engine missing"));
-      s.onerror = () => reject(new Error("Failed loading engine"));
+      s.src = ENGINE_FILES[key];
+      s.async = true;
+      s.onload = () => window.KUServiceEngines[key] ? done(true, window.KUServiceEngines[key]) : done(false, new Error("Engine missing"));
+      s.onerror = () => { s.remove(); done(false, new Error("Failed loading engine")); };
       document.head.appendChild(s);
     });
     return loadedEngines[key];
+  }
+  function preloadAllEngines() {
+    Object.keys(ENGINE_FILES).forEach((k, i) => {
+      setTimeout(() => { loadEngine(k).catch(() => {}); }, 250 + i * 90);
+    });
   }
 
   async function loadShard(catId) {
@@ -328,15 +344,15 @@
       const toolStage = document.createElement("div");
       const agentStage = document.createElement("div");
 
-      const mountSubTool = async (subSlug, subEngName, subLabel) => {
+      const mountSubTool = async (subSlug, subEngName, subLabel, subPreset) => {
         if (typeof toolCleanup === "function") { try { toolCleanup(); } catch (_) {} toolCleanup = null; }
         toolStage.innerHTML = "";
         toolStage.appendChild(el("p", { class: "ke-note", text: "Loading " + (subLabel || subSlug) + "..." }));
         try {
           const subEng = await loadEngine(subEngName || fullSv.engine);
           if (activeSlug !== idxEntry.s) return;
-          const isInitial = subSlug === fullSv.slug && (!subEngName || subEngName === fullSv.engine);
-          const pr = isInitial ? (fullSv.preset || {}) : {};
+          const isInitial = subSlug === fullSv.slug && (!subEngName || subEngName === fullSv.engine) && !subPreset;
+          const pr = subPreset || (isInitial ? (fullSv.preset || {}) : {});
           const renderTarget = { ...fullSv, slug: subSlug, name: subLabel || fullSv.name, engine: subEngName || fullSv.engine, preset: pr };
           if (renderTarget.engine === "calc" && pr.kind) renderTarget.slug = pr.kind;
           if (renderTarget.engine === "conv" && pr.table) renderTarget.slug = pr.table;
@@ -357,10 +373,10 @@
         }
       };
 
-      // Attach All-in-One multi-tab switcher compressing 140+ real working tools inside the 16 super-services
+      // Attach All-in-One multi-tab switcher compressing 800 real working tools (16 x 50)
       if (window.KUSuperSuite && typeof window.KUSuperSuite.renderSwitcher === "function") {
-        window.KUSuperSuite.renderSwitcher(body, fullSv.slug, accent, (subSlug, subEng, subLabel) => {
-          mountSubTool(subSlug, subEng, subLabel);
+        window.KUSuperSuite.renderSwitcher(body, fullSv.slug, accent, (subSlug, subEng, subLabel, subPreset) => {
+          mountSubTool(subSlug, subEng, subLabel, subPreset);
         });
       }
 
@@ -446,8 +462,10 @@
     } catch (_) { toast("Failed loading."); return; }
 
     const badge = document.getElementById("ksh-live-badge");
-    if (badge) badge.textContent = manifest.total.toLocaleString("en-IN") + "+ LIVE SERVICES";
+    const totalMerged = (window.KUSuperSuite && window.KUSuperSuite.totalMergedCount) ? window.KUSuperSuite.totalMergedCount() : manifest.total;
+    if (badge) badge.textContent = `${manifest.total} SUPER-STUDIOS · ${totalMerged} TOOLS`;
     renderPills(); renderQuickBar(); renderGrid(true);
+    preloadAllEngines();
 
     document.getElementById("ksh-search")?.addEventListener("input", () => {
       clearTimeout(searchTimer);
