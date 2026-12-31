@@ -889,7 +889,7 @@ def test_v22_recounting_animations_colors_and_fullpage_tools():
 
     for route in ("/", "/services/", "/universe/", "/pro/"):
         html = client.get(route).text
-        assert "/core/kuCounters.js?v=2" in html, route
+        assert "/core/kuCounters.js?v=3" in html, route
 
     # 2. Pro Vault opens unlocked tools in dedicated full-page view (NO modal box) + unique color per card
     pfv = Path("core/proFutureVault.js").read_text(encoding="utf-8")
@@ -1117,13 +1117,13 @@ def test_v29_ai_ecosystem_redesign():
     assert 'id="ku-theme-sweep-btn"' not in home
     assert 'id="ku-hero-search-form"' not in home
     assert "KUS Max" not in home
-    assert "/static/css/ku-ecosystem.css?v=10" in home
+    assert "/static/css/ku-ecosystem.css?v=11" in home
     assert "/static/js/01-chunk.js?v=15" in home
     assert "/static/js/08-ku-theme-sweep-js.js?v=15" in home
-    assert "/core/kuCounters.js?v=2" in home
-    assert "/static/js/ku-loader.js?v=2" in home
+    assert "/core/kuCounters.js?v=3" in home
+    assert "/static/js/ku-loader.js?v=3" in home
     assert "/static/js/ku-tools-search.js?v=1" in home
-    assert "/static/js/ku-quick-tools.js?v=1" in home
+    assert "/static/js/ku-quick-tools.js?v=2" in home
     assert "data-qt=\"password\"" in home
     assert 'id="ku-quick-tools"' in home
     assert "Ecosystem Status &amp; 2027 Roadmap" not in home
@@ -1167,9 +1167,9 @@ def test_v30_full_redesign_and_email_system(monkeypatch):
     for path in ("/", "/software", "/services/", "/universe/", "/pro/", "/tools/"):
         html = client.get(path).text
         assert '<html lang="en" class="ku-dark-mode">' not in html, f"Hardcoded dark class found on {path}"
-        assert "ku-ecosystem.css?v=10" in html, f"Missing ku-ecosystem.css?v=10 on {path}"
+        assert "ku-ecosystem.css?v=11" in html, f"Missing ku-ecosystem.css?v=11 on {path}"
         assert "ku-hdr-center-title" in html, f"Missing centered header title on {path}"
-        assert "/static/js/ku-loader.js?v=2" in html, f"Missing branded loader v2 on {path}"
+        assert "/static/js/ku-loader.js?v=3" in html, f"Missing branded loader v3 on {path}"
         assert 'id="ku-page-loader"' in html, f"Missing inline logo-first loader on {path}"
         assert 'ku-critical-loader-css' in html, f"Missing critical loader CSS on {path}"
         assert "Customer Support" in html, f"Missing Customer Support label on {path}"
@@ -1177,7 +1177,7 @@ def test_v30_full_redesign_and_email_system(monkeypatch):
         assert "Loading 1,200+ index" not in html and "Indexing 33,000,000" not in html, f"index wording found on {path}"
         assert "01-chunk.js?v=15" in html, f"Missing Bright boot script on {path}"
         assert "08-ku-theme-sweep-js.js?v=15" in html, f"Missing Bright enforcer on {path}"
-        assert "/core/kuCounters.js?v=2" in html, f"Missing counting animation on {path}"
+        assert "/core/kuCounters.js?v=3" in html, f"Missing counting animation on {path}"
         assert 'id="ku-theme-sweep-btn"' not in html, f"Theme toggle still present on {path}"
         assert "Clean extensionless routing" not in html, f"Old routing label still present on {path}"
         assert "ku-mega-footer" in html, f"Missing unified footer on {path}"
@@ -1261,9 +1261,52 @@ def test_v30_full_redesign_and_email_system(monkeypatch):
     assert "AIza" not in es_src and "smtp.login(\"" not in es_src
 
 
+def test_v38_seo_aeo_and_bugfixes():
+    import json as _json
+    import re as _re
+    import xml.etree.ElementTree as _ET
 
+    # 1. robots.txt, sitemap.xml, llms.txt return 200 with valid content
+    r_rob = client.get("/robots.txt")
+    assert r_rob.status_code == 200
+    assert "https://www.khatuuniversal.in/sitemap.xml" in r_rob.text
+    assert "GPTBot" in r_rob.text and "PerplexityBot" in r_rob.text
 
+    r_sm = client.get("/sitemap.xml")
+    assert r_sm.status_code == 200
+    assert "xml" in r_sm.headers.get("content-type", "").lower()
+    root = _ET.fromstring(r_sm.text)
+    assert len(list(root)) >= 12
 
+    r_llms = client.get("/llms.txt")
+    assert r_llms.status_code == 200
+    assert "KHATU UNIVERSAL" in r_llms.text
+    assert "info@khatuuniversal.in" in r_llms.text
 
+    # 2. All 6 pages have canonical, absolute og:image, twitter:image, meta description, non-blocking fonts, and valid JSON-LD
+    for path in ("/", "/software", "/services/", "/universe/", "/pro/", "/tools/"):
+        html = client.get(path).text
+        assert 'rel="canonical" href="https://www.khatuuniversal.in/' in html, f"Bad canonical on {path}"
+        assert 'property="og:image" content="https://www.khatuuniversal.in/' in html, f"Non-absolute og:image on {path}"
+        assert 'name="twitter:image" content="https://www.khatuuniversal.in/' in html, f"Missing twitter:image on {path}"
+        assert 'name="description"' in html, f"Missing meta description on {path}"
+        assert 'rel="preload" as="style"' in html, f"Blocking Google Fonts on {path}"
+        blocks = _re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, _re.S)
+        assert blocks, f"Missing JSON-LD on {path}"
+        for b in blocks:
+            parsed = _json.loads(b)
+            assert "@context" in parsed and "@type" in parsed
 
-
+    # 3. Bug fixes verified in source
+    assert Path("index.html").read_text(encoding="utf-8") == Path("templates/app.html").read_text(encoding="utf-8")
+    qt_js = Path("static/js/ku-quick-tools.js").read_text(encoding="utf-8")
+    assert "/services#word-char-counter" in qt_js
+    assert "/services#word-counter\"" not in qt_js
+    assert "kuCreateQRMatrix" in qt_js
+    assert "7839363405" not in Path("core/kuCounters.js").read_text(encoding="utf-8")
+    assert "ku-ai-open" in Path("static/js/03-chunk.js").read_text(encoding="utf-8")
+    assert "ku-scrolled" in Path("static/js/ku-loader.js").read_text(encoding="utf-8")
+    assert "a.brand .brand-name { display: none !important; }" in Path("static/css/ku-ecosystem.css").read_text(encoding="utf-8")
+    # vercel.json is valid JSON
+    vj = _json.loads(Path("vercel.json").read_text(encoding="utf-8"))
+    assert any("robots" in h["source"] for h in vj["headers"])

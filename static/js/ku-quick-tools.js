@@ -28,7 +28,7 @@
     "upi-qr": { title: "UPI QR Builder", sub: "Create an instant scannable UPI payment QR code.", fullHref: "/services#upi-qr-builder", fullLabel: "Open Full Tool" },
     "gst": { title: "GST Calculator", sub: "Instant inclusive & exclusive GST math with CGST/SGST split.", fullHref: "/services#gst-calculator", fullLabel: "Open Full Tool" },
     "image-resizer": { title: "Image Resizer & Compressor", sub: "Resize & convert JPG/PNG/WebP privately on your device.", fullHref: "/services#img-resizer", fullLabel: "Open Full Tool" },
-    "word-counter": { title: "Word Counter", sub: "Live words, characters, sentences & reading time.", fullHref: "/services#word-counter", fullLabel: "Open Full Tool" },
+    "word-counter": { title: "Word Counter", sub: "Live words, characters, sentences & reading time.", fullHref: "/services#word-char-counter", fullLabel: "Open Full Tool" },
     "age": { title: "Age Calculator", sub: "Exact age in years, months, days & next birthday.", fullHref: "/services#age-calculator", fullLabel: "Open Full Tool" },
     "software": { title: "Software Hub (Top 6)", sub: "Pick a flagship app to open instantly — zero API keys needed.", fullHref: "/software", fullLabel: "Open Software Hub" },
     "universe": { title: "3.3 Cr+ Free Tools", sub: "Quick jump into futuristic labs, calculators & hubs.", fullHref: "/universe", fullLabel: "Open Full Universe" }
@@ -47,15 +47,33 @@
   }
 
   function copyText(text, btn) {
+    var val = String(text || "");
+    if (!val) return;
+    function mark(ok) {
+      if (btn) {
+        var orig = btn.textContent;
+        btn.textContent = ok ? "Copied!" : "Copy failed";
+        setTimeout(function () { btn.textContent = orig; }, 1400);
+      }
+      if (typeof window.showToast === "function") window.showToast(ok ? "Copied!" : "Could not copy — select text manually.");
+    }
+    function fallback() {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = val;
+        ta.style.cssText = "position:fixed;left:-9999px;opacity:0;";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand("copy");
+        ta.remove();
+        mark(ok);
+      } catch (_) { mark(false); }
+    }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).catch(function () {});
+      navigator.clipboard.writeText(val).then(function () { mark(true); }).catch(fallback);
+    } else {
+      fallback();
     }
-    if (btn) {
-      var orig = btn.textContent;
-      btn.textContent = "Copied!";
-      setTimeout(function () { btn.textContent = orig; }, 1400);
-    }
-    if (typeof window.showToast === "function") window.showToast("Copied!");
   }
 
   function ensureModal() {
@@ -139,7 +157,13 @@
       var res = "";
       for (var j = 0; j < len; j++) res += pool[arr[j] % pool.length];
       out.value = res;
-      var strength = len >= 16 && pool.length >= 50 ? "Very Strong" : (len >= 12 ? "Strong" : "Medium");
+      var sets = 0;
+      if (document.getElementById("qt-pw-up").checked) sets++;
+      if (document.getElementById("qt-pw-lo").checked) sets++;
+      if (document.getElementById("qt-pw-num").checked) sets++;
+      if (document.getElementById("qt-pw-sym").checked) sets++;
+      var entropy = len * Math.log2(Math.max(2, pool.length));
+      var strength = entropy >= 85 && sets >= 3 ? "Very Strong" : (entropy >= 60 && sets >= 2 ? "Strong" : (entropy >= 40 ? "Medium" : "Weak"));
       stEl.textContent = strength;
     }
 
@@ -169,7 +193,8 @@
           '<button type="button" id="qt-upi-copy" class="ku-qtp-btn-soft" style="width:100%;margin-top:8px;">Copy UPI Link</button>' +
         '</div>' +
         '<div class="ku-qtp-qr-box">' +
-          '<img id="qt-upi-img" alt="UPI Payment QR Code" width="210" height="210">' +
+          '<canvas id="qt-upi-canvas" width="220" height="220" style="border-radius:12px;background:#fff;max-width:100%;height:auto;"></canvas>' +
+          '<img id="qt-upi-img" alt="UPI Payment QR Code" width="210" height="210" style="display:none;border-radius:12px;">' +
           '<small id="qt-upi-caption">Ready to scan with GPay, PhonePe, Paytm or BHIM</small>' +
         '</div>' +
       '</div>';
@@ -178,6 +203,7 @@
     var nmEl = document.getElementById("qt-upi-name");
     var amEl = document.getElementById("qt-upi-amt");
     var ntEl = document.getElementById("qt-upi-note");
+    var cvsEl = document.getElementById("qt-upi-canvas");
     var imgEl = document.getElementById("qt-upi-img");
     var capEl = document.getElementById("qt-upi-caption");
 
@@ -192,7 +218,35 @@
 
     function update() {
       var link = buildLink();
-      imgEl.src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=" + encodeURIComponent(link);
+      var renderedLocal = false;
+      if (typeof window.kuCreateQRMatrix === "function" && cvsEl) {
+        try {
+          var qr = window.kuCreateQRMatrix(link);
+          var quiet = 3;
+          var totalMods = qr.size + quiet * 2;
+          var cell = Math.max(3, Math.floor(240 / totalMods));
+          var px = cell * totalMods;
+          cvsEl.width = px;
+          cvsEl.height = px;
+          var ctx = cvsEl.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, px, px);
+          ctx.fillStyle = "#0f172a";
+          for (var r = 0; r < qr.size; r++) {
+            for (var c = 0; c < qr.size; c++) {
+              if (qr.matrix[r][c] === 1) ctx.fillRect((c + quiet) * cell, (r + quiet) * cell, cell, cell);
+            }
+          }
+          cvsEl.style.display = "block";
+          imgEl.style.display = "none";
+          renderedLocal = true;
+        } catch (_) {}
+      }
+      if (!renderedLocal) {
+        cvsEl.style.display = "none";
+        imgEl.style.display = "block";
+        imgEl.src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=" + encodeURIComponent(link);
+      }
       capEl.textContent = amEl.value && Number(amEl.value) > 0
         ? "₹" + Number(amEl.value).toFixed(2) + " → " + (idEl.value.trim() || "name@upi")
         : "Scan with GPay, PhonePe, Paytm or BHIM";
@@ -307,8 +361,20 @@
     var dlBtn = document.getElementById("qt-img-dl");
 
     qEl.addEventListener("input", function () { qvEl.textContent = qEl.value + "%"; });
+    var updatingDim = false;
     wEl.addEventListener("input", function () {
-      if (loadedImg && ratio > 0) hEl.value = String(Math.max(16, Math.round((Number(wEl.value) || 100) / ratio)));
+      if (updatingDim || !loadedImg || ratio <= 0) return;
+      updatingDim = true;
+      var nw = Math.min(4096, Math.max(16, Number(wEl.value) || loadedImg.width));
+      hEl.value = String(Math.min(4096, Math.max(16, Math.round(nw / ratio))));
+      updatingDim = false;
+    });
+    hEl.addEventListener("input", function () {
+      if (updatingDim || !loadedImg || ratio <= 0) return;
+      updatingDim = true;
+      var nh = Math.min(4096, Math.max(16, Number(hEl.value) || loadedImg.height));
+      wEl.value = String(Math.min(4096, Math.max(16, Math.round(nh * ratio))));
+      updatingDim = false;
     });
     fileEl.addEventListener("change", function () {
       var f = fileEl.files && fileEl.files[0];
@@ -325,14 +391,15 @@
           infoEl.textContent = "Original: " + img.width + "×" + img.height + "px · " + origKB + " KB";
           dlBtn.disabled = false;
         };
+        img.onerror = function () { infoEl.textContent = "Could not decode image — try JPG, PNG, or WebP."; };
         img.src = ev.target.result;
       };
       rd.readAsDataURL(f);
     });
     dlBtn.addEventListener("click", function () {
       if (!loadedImg) return;
-      var w = Math.max(16, Number(wEl.value) || loadedImg.width);
-      var h = Math.max(16, Number(hEl.value) || loadedImg.height);
+      var w = Math.min(4096, Math.max(16, Number(wEl.value) || loadedImg.width));
+      var h = Math.min(4096, Math.max(16, Number(hEl.value) || loadedImg.height));
       var c = document.createElement("canvas");
       c.width = w;
       c.height = h;
@@ -425,8 +492,16 @@
         m += 12;
       }
       var totDays = Math.floor((ref.getTime() - dob.getTime()) / 86400000);
-      var nextBd = new Date(ref.getFullYear(), dob.getMonth(), dob.getDate());
-      if (nextBd < ref) nextBd.setFullYear(ref.getFullYear() + 1);
+      function birthdayInYear(yr) {
+        var bm = dob.getMonth(), bd = dob.getDate();
+        if (bm === 1 && bd === 29) {
+          var isLeap = (yr % 4 === 0 && yr % 100 !== 0) || (yr % 400 === 0);
+          if (!isLeap) return new Date(yr, 1, 28);
+        }
+        return new Date(yr, bm, bd);
+      }
+      var nextBd = birthdayInYear(ref.getFullYear());
+      if (nextBd < ref) nextBd = birthdayInYear(ref.getFullYear() + 1);
       var nbDays = Math.ceil((nextBd.getTime() - ref.getTime()) / 86400000);
       document.getElementById("qt-age-y").textContent = String(y);
       document.getElementById("qt-age-m").textContent = String(m);
@@ -435,7 +510,9 @@
       document.getElementById("qt-age-nb").textContent = nbDays === 0 ? "Today!" : nbDays + "d";
     }
     dobEl.addEventListener("input", calc);
+    dobEl.addEventListener("change", calc);
     refEl.addEventListener("input", calc);
+    refEl.addEventListener("change", calc);
     calc();
   }
 

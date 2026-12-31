@@ -460,7 +460,7 @@ footer.ksh-footer {
   .ku-eco-hero { padding: 20px 8px; }
   .ku-eco-ctas > * { flex: 1 1 100%; }
   a.brand .brand-logo-pill img { height: 34px !important; max-height: 34px !important; }
-  a.brand .brand-name { display: block !important; font-size: 0.5rem !important; }
+  a.brand .brand-name { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ku-eco-btn-primary, .ku-eco-btn-ghost, .ku-hub-card, #ku-page-loader .ku-loader-logo { transition: none !important; animation: none !important; }
@@ -1706,6 +1706,138 @@ body.ku-qt-open { overflow: hidden !important; }
   background: linear-gradient(135deg, #2563EB 0%, #0D9488 100%) !important;
 }
 .ku-ai-agent-box .ke-note { color: #64748B !important; }
+
+/* ---------- v38: Full-Site Glitch & Bug Fixes ---------- */
+/* 1. Frosted header bar ONLY when scrolled (seamless at top, zero text collision while scrolling) */
+header.navbar.ku-scrolled,
+header.topbar.ku-scrolled,
+header.ksh-nav.ku-scrolled,
+header.ku-sw-topnav.ku-scrolled,
+header.pv-nav.ku-scrolled {
+  background: rgba(248, 250, 252, 0.92) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05) !important;
+}
+
+/* 2. Hide back arrow while already on Home */
+body.ku-on-home #ku-nav-back {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* 3. Consistent top-left alignment on Home Featured Services cards */
+.ku-hub-card {
+  justify-content: flex-start !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+}
+
+/* 4. Clean bright WhatsApp floating button + strict hide when AI Support chat is open */
+#ku-wa-float-btn {
+  background: #16A34A !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 8px 20px rgba(22, 163, 74, 0.30) !important;
+}
+#ku-wa-float-btn:hover {
+  background: #15803D !important;
+}
+body.ku-ai-open #ku-wa-float-btn,
+body.ku-agent-open #ku-wa-float-btn,
+body:has(#ai-panel:not(.hidden)) #ku-wa-float-btn {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* 5. Clean Bright Porcelain New Year 2027 pill (zero black pill in Bright Mode) */
+#ku-ny-reopen {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #0F172A !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.10) !important;
+  backdrop-filter: blur(10px) !important;
+}
+#ku-ny-reopen svg { stroke: #D97706 !important; }
+@media (max-width: 600px) {
+  #ku-ny-reopen {
+    bottom: 12px !important;
+    left: 12px !important;
+    padding: 5px 10px !important;
+    font-size: 0.72rem !important;
+  }
+}
+
+/* 6. Clean borderless Services toolbar (remove harsh red box & red pill) */
+#ku-svc-toolbar {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05) !important;
+}
+#ku-svc-category {
+  padding-right: 34px !important;
+  background-color: #F8FAFC !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #0F172A !important;
+}
+.ku-svc-chip {
+  background: #F1F5F9 !important;
+  color: #334155 !important;
+  border: 0 !important;
+}
+.ku-svc-chip.active {
+  background: linear-gradient(135deg, #2563EB 0%, #0D9488 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+}
+.ku-svc-count {
+  color: #475569 !important;
+}
+
+/* 7. Keep footer Made in India clear of floating AI Support button */
+.ku-mega-footer {
+  padding-bottom: 96px !important;
+}
+.ku-mf-bottom {
+  padding-right: 150px !important;
+}
+@media (max-width: 600px) {
+  .ku-mega-footer {
+    padding-bottom: 112px !important;
+  }
+  .ku-mf-bottom {
+    padding-right: 0 !important;
+    padding-bottom: 56px !important;
+  }
+}
+
+/* 8. Study Lab tabs clean horizontal scroll (avoid orphan Formulas wrap) */
+#page-lab .lab-tabs,
+#page-lab .tabs-row {
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+}
+#page-lab .lab-tabs::-webkit-scrollbar,
+#page-lab .tabs-row::-webkit-scrollbar {
+  display: none !important;
+}
+#page-lab .lab-tabs > *,
+#page-lab .tabs-row > * {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+
+/* 9. Guarantee mobile duplicate brand name stays hidden at every breakpoint */
+@media (max-width: 900px) {
+  header a.brand .brand-name {
+    display: none !important;
+  }
+}
 
 
 

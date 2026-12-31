@@ -29,7 +29,7 @@
   ].join(",");
 
   // Avoid animating identifiers, phone/UPI IDs, years, timestamps, or versions
-  const SKIP_RE = /@|:\d\d|202[0-9]|207[0-9]|212[0-9]|7839363405|7348298038|AES-|SHA-|\d{10,12}/i;
+  const SKIP_RE = /@|:\d\d|202[0-9]|207[0-9]|212[0-9]|7348298038|AES-|SHA-|\d{10,12}/i;
   const NUM_RE = /(?:\d{1,3}(?:,\d{2,3})+|\d+)(?:\.\d+)?/;
 
   function parseTargetText(raw) {

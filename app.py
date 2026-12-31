@@ -35,7 +35,7 @@ from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token as google_id_token
@@ -765,6 +765,42 @@ def serve_home():
     return HTMLResponse(
         content=_HOME_CACHE["html"],
         headers={"Cache-Control": "public, max-age=60, stale-while-revalidate=300"},
+    )
+
+
+@app.get("/robots.txt")
+def serve_robots_txt():
+    path = BASE_DIR / "robots.txt"
+    if not path.exists():
+        return PlainTextResponse("User-agent: *\nAllow: /\n", status_code=200)
+    return FileResponse(
+        path,
+        media_type="text/plain; charset=utf-8",
+        headers={"Cache-Control": "public, max-age=3600, stale-while-revalidate=86400"},
+    )
+
+
+@app.get("/sitemap.xml")
+def serve_sitemap_xml():
+    path = BASE_DIR / "sitemap.xml"
+    if not path.exists():
+        return Response("<?xml version='1.0' encoding='UTF-8'?><urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9'></urlset>", media_type="application/xml")
+    return FileResponse(
+        path,
+        media_type="application/xml; charset=utf-8",
+        headers={"Cache-Control": "public, max-age=3600, stale-while-revalidate=86400"},
+    )
+
+
+@app.get("/llms.txt")
+def serve_llms_txt():
+    path = BASE_DIR / "llms.txt"
+    if not path.exists():
+        return PlainTextResponse("# KHATU UNIVERSAL\nhttps://www.khatuuniversal.in/\n", status_code=200)
+    return FileResponse(
+        path,
+        media_type="text/plain; charset=utf-8",
+        headers={"Cache-Control": "public, max-age=3600, stale-while-revalidate=86400"},
     )
 
 

@@ -323,18 +323,19 @@
 
     if(!userDismissedOverlay && overlay){
       overlay.classList.add("open");
+      launchSalvo(4);
+      if(!rafId) rafId = requestAnimationFrame(frame);
     } else if(reopenBtn){
       reopenBtn.classList.add("show");
     }
 
-    launchSalvo(4);
-    rafId = requestAnimationFrame(frame);
     launchTimer = setInterval(()=>{
       if(!active) return;
       const isOverlayOpen = overlay && overlay.classList.contains("open");
-      const burstCount = isOverlayOpen ? (Math.random() > 0.45 ? 2 : 1) : 1;
+      if(!isOverlayOpen) return;
+      const burstCount = Math.random() > 0.45 ? 2 : 1;
       for(let i=0;i<burstCount;i++) spawnRocket();
-    }, 1050);
+    }, 1150);
   }
 
   function stopCelebration(){
@@ -365,6 +366,10 @@
     userDismissedOverlay = true;
     if(overlay) overlay.classList.remove("open");
     if(reopenBtn && active) reopenBtn.classList.add("show");
+    if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+    rockets.length = 0;
+    particles.length = 0;
+    if(ctx) ctx.clearRect(0, 0, W, H);
   }
 
   function openOverlay(){
@@ -372,6 +377,7 @@
     if(overlay && active) overlay.classList.add("open");
     if(reopenBtn) reopenBtn.classList.remove("show");
     launchSalvo(3);
+    if(!rafId) rafId = requestAnimationFrame(frame);
   }
 
   // Public helper for instant preview without waiting for Dec 31

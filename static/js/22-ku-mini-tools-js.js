@@ -290,6 +290,7 @@
     }
     return { size: size, version: ver, matrix: mat };
   }
+  window.kuCreateQRMatrix = createQRMatrix;
 
   function drawQR(){
     const inp = document.getElementById("ku-mt-qr-input");

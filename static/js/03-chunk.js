@@ -233,6 +233,7 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
       if (scrollToSwHub) page = "services";
       const valid=["home","search","store","appstudio","profile","services","tools","lab","coder","runner","faq","contact"];
       const target=valid.includes(page)?page:"home"; state.page=target;
+      document.body.classList.toggle("ku-on-home", target === "home");
       document.title = PAGE_TITLES[target] || "KHATU UNIVERSAL OFFICIAL WEBSITE";
       if (typeof closeAllDotMenus === "function") closeAllDotMenus();
       const activeDomId = target === "appstudio" ? "page-mobile-studio" : ("page-" + target);
@@ -678,8 +679,12 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
     document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();if(!document.getElementById("app-shell").classList.contains("hidden"))openSearch();}if(e.key==="Escape"){sm.classList.add("hidden");aiPanel.classList.add("hidden");closeAllDotMenus();}});
 
     const aiFab=document.getElementById("ai-fab"),aiPanel=document.getElementById("ai-panel"),aiMsgs=document.getElementById("ai-messages");
-    aiFab.addEventListener("click",()=>aiPanel.classList.toggle("hidden"));
-    document.getElementById("ai-close").addEventListener("click",()=>aiPanel.classList.add("hidden"));
+    function syncAiOpenState(){ document.body.classList.toggle("ku-ai-open", !!(aiPanel && !aiPanel.classList.contains("hidden"))); }
+    if (aiPanel && typeof MutationObserver !== "undefined") {
+      new MutationObserver(syncAiOpenState).observe(aiPanel, { attributes: true, attributeFilter: ["class"] });
+    }
+    aiFab.addEventListener("click",()=>{ aiPanel.classList.toggle("hidden"); syncAiOpenState(); });
+    document.getElementById("ai-close").addEventListener("click",()=>{ aiPanel.classList.add("hidden"); syncAiOpenState(); });
     function addAiMsg(t, w, actions) {
       const d = document.createElement("div");
       d.className = "ai-msg " + w;

@@ -118,6 +118,16 @@
     window.addEventListener("pageshow", function () {
       hideLoader();
     });
+
+    function syncScrolledHeader() {
+      var scrolled = (window.scrollY || window.pageYOffset || 0) > 12;
+      var headers = document.querySelectorAll("header.navbar, header.topbar, header.ksh-nav, header.ku-sw-topnav, header.pv-nav");
+      for (var i = 0; i < headers.length; i++) {
+        headers[i].classList.toggle("ku-scrolled", scrolled);
+      }
+    }
+    window.addEventListener("scroll", syncScrolledHeader, { passive: true });
+    syncScrolledHeader();
   }
 
   window.kuShowLoader = showLoader;
