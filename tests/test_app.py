@@ -1117,7 +1117,7 @@ def test_v29_ai_ecosystem_redesign():
     assert 'id="ku-theme-sweep-btn"' not in home
     assert 'id="ku-hero-search-form"' not in home
     assert "KUS Max" not in home
-    assert "/static/css/ku-ecosystem.css?v=13" in home
+    assert "/static/css/ku-ecosystem.css?v=14" in home
     assert "/static/js/01-chunk.js?v=15" in home
     assert "/static/js/08-ku-theme-sweep-js.js?v=15" in home
     assert "/core/kuCounters.js?v=3" in home
@@ -1167,7 +1167,7 @@ def test_v30_full_redesign_and_email_system(monkeypatch):
     for path in ("/", "/software", "/services/", "/universe/", "/pro/", "/tools/"):
         html = client.get(path).text
         assert '<html lang="en" class="ku-dark-mode">' not in html, f"Hardcoded dark class found on {path}"
-        assert "ku-ecosystem.css?v=13" in html, f"Missing ku-ecosystem.css?v=13 on {path}"
+        assert "ku-ecosystem.css?v=14" in html, f"Missing ku-ecosystem.css?v=14 on {path}"
         assert "ku-hdr-center-title" in html, f"Missing centered header title on {path}"
         assert "/static/js/ku-loader.js?v=3" in html, f"Missing branded loader v3 on {path}"
         assert 'id="ku-page-loader"' in html, f"Missing inline logo-first loader on {path}"
@@ -1362,12 +1362,40 @@ def test_v40_video_studio_back_undo_bright_titles():
     for path in ("/", "/software", "/services/", "/universe/", "/pro/", "/tools/"):
         html = client.get(path).text
         assert "/static/js/ku-nav-undo.js?v=2" in html, f"Missing Back/Undo bar on {path}"
-        assert "ku-ecosystem.css?v=13" in html, f"Missing v12 CSS on {path}"
+        assert "ku-ecosystem.css?v=14" in html, f"Missing v14 CSS on {path}"
 
     # 3. Logo size + 14px right shift + zero black boxes rules present
     css = Path("static/css/ku-ecosystem.css").read_text(encoding="utf-8")
     assert "margin-left: 14px !important;" in css
     assert "height: 48px !important;" in css
     assert ".ku-sw-fullpage" in css and ".ku-vg-wrap" in css and ".ku-global-nav-bar" in css
+
+
+def test_v42_site_doctor_and_sound_ai_edit():
+    # 1. Site Doctor backend + frontend resilience
+    routes = Path("core/layerbase_routes.js").read_text(encoding="utf-8")
+    assert "const checks =" in routes and "ENOTFOUND" in routes and "5500" in routes
+    fs_js = Path("static/js/ku-flagship-suite.js").read_text(encoding="utf-8")
+    assert "parseHtmlAudit" in fs_js and "allorigins.win" in fs_js
+    assert "ku-flagship-suite.js?v=3" in Path("index.html").read_text(encoding="utf-8")
+    assert Path("index.html").read_bytes() == Path("templates/app.html").read_bytes()
+
+    # 2. Services Hub stale-modal fix
+    hub_js = Path("services/hub.js").read_text(encoding="utf-8")
+    assert "if (activeSlug) closeModal(true);" in hub_js
+    assert "/services/hub.js?v=6" in Path("services/index.html").read_text(encoding="utf-8")
+
+    # 3. Video Studio v2: Realistic soundtrack, SFX, voiceover, AI Edit button everywhere
+    vg = client.get("/core/videoStudioEngine.js").text
+    for marker in ("scheduleSoundtrack", "SOUND_MOODS", "applyAiEditCommand", "editToggle", "Edit with AI", "speechSynthesis", "detectMoodKey", "video/webm;codecs=vp9,opus"):
+        assert marker in vg, f"Missing Video Studio v2 feature: {marker}"
+    assert "videoStudioEngine.js?v=2" in fs_js
+    assert "videoStudioEngine.js?v=2" in hub_js
+    assert "videoStudioEngine.js?v=2" in Path("core/softwareHub.js").read_text(encoding="utf-8")
+    assert "videoStudioEngine.js?v=2" in Path("core/matrixEngine.js").read_text(encoding="utf-8")
+    assert "audio-voice-studio" in Path("core/softwareHub.js").read_text(encoding="utf-8").split("videoSlot = ")[1][:200]
+    css = Path("static/css/ku-ecosystem.css").read_text(encoding="utf-8")
+    assert ".ku-vg-btn-edit" in css and ".ku-vg-edit-panel" in css and ".ku-vg-sound-bar" in css
+
 
 

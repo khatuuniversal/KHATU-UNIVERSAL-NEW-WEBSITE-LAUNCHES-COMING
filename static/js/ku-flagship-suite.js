@@ -306,13 +306,13 @@
       if (vMount) {
         var doMount = function () {
           if (window.KUVideoStudio && typeof window.KUVideoStudio.mount === "function") {
-            window.KUVideoStudio.mount(vMount, { title: topic, script: scenes.join("\n") });
+            window.KUVideoStudio.mount(vMount, { title: topic, script: scenes.join("\n"), tone: tone, lang: lang, dur: dur });
           }
         };
-        if (window.KUVideoStudio) doMount();
+        if (window.KUVideoStudio && window.KUVideoStudio.applyAiEditCommand) doMount();
         else {
           var vs = document.createElement("script");
-          vs.src = "/core/videoStudioEngine.js?v=1";
+          vs.src = "/core/videoStudioEngine.js?v=2";
           vs.onload = doMount;
           document.head.appendChild(vs);
         }
@@ -326,63 +326,166 @@
   function renderSiteDoctor(stage) {
     stage.innerHTML =
       '<div class="ku-fs-btn-row" style="margin-top:0;margin-bottom:14px;">' +
-        '<input id="fs-d-url" class="ku-fs-input" style="flex:1;min-width:200px;" placeholder="Enter any domain or URL (e.g. khatuuniversal.in)" value="https://www.khatuuniversal.in">' +
+        '<input id="fs-d-url" class="ku-fs-input" style="flex:1;min-width:200px;" placeholder="Enter ANY domain or URL (e.g. arunenterprisespryg.in, google.com)" value="https://www.khatuuniversal.in">' +
         '<button type="button" class="ku-fs-btn" id="fs-d-run">Run Live Audit</button>' +
       '</div>' +
       '<div id="fs-d-out"><small>Enter any public website URL to run a live SEO, Mobile, AEO/JSON-LD, Performance &amp; Security scorecard.</small></div>';
 
     function clsFor(n) { return n >= 80 ? "ku-fs-s-ok" : (n >= 55 ? "ku-fs-s-mid" : "ku-fs-s-bad"); }
 
+    function parseHtmlAudit(urlStr, html, ms) {
+      var getAttr = function (tagName, attrVal) {
+        var r1 = new RegExp('<meta[^>]+' + tagName + '\\s*=\\s*["\']' + attrVal + '["\'][^>]+content\\s*=\\s*["\']([^"\']*)["\']', "i");
+        var r2 = new RegExp('<meta[^>]+content\\s*=\\s*["\']([^"\']*)["\'][^>]+' + tagName + '\\s*=\\s*["\']' + attrVal + '["\']', "i");
+        var m = html.match(r1) || html.match(r2);
+        return m ? m[1].trim().slice(0, 220) : "";
+      };
+      var tm = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+      var title = tm ? tm[1].replace(/\s+/g, " ").trim().slice(0, 140) : "";
+      var desc = getAttr("name", "description");
+      var ogTitle = getAttr("property", "og:title");
+      var ogImage = getAttr("property", "og:image");
+      var twitterCard = getAttr("name", "twitter:card");
+      var canonical = /<link[^>]+rel\s*=\s*["']canonical["']/i.test(html);
+      var viewport = /<meta[^>]+name\s*=\s*["']viewport["']/i.test(html);
+      var hasH1 = /<h1[\s>]/i.test(html);
+      var jsonLdCount = (html.match(/type\s*=\s*["']application\/ld\+json["']/gi) || []).length;
+      var hasFaqSchema = /FAQPage/i.test(html);
+      var isHttps = /^https:\/\//i.test(urlStr);
+      var seo = (title ? 22 : 0) + (desc ? 22 : 0) + (ogTitle ? 14 : 0) + (ogImage ? 14 : 0) + (canonical ? 14 : 0) + (hasH1 ? 7 : 0) + (twitterCard ? 7 : 0);
+      var aeo = (jsonLdCount > 0 ? 55 : 0) + (hasFaqSchema ? 25 : 0) + (desc ? 20 : 0);
+      var mobile = viewport ? 85 : 25;
+      var perf = ms < 800 ? 92 : (ms < 1800 ? 78 : 58);
+      var sec = isHttps ? 50 : 10;
+      return {
+        ok: true,
+        url: urlStr,
+        status: 200,
+        responseMs: ms,
+        scores: { overall: Math.round((seo + aeo + mobile + perf + sec) / 5), seo: seo, aeo: aeo, mobile: mobile, performance: perf, security: sec },
+        details: { title: title, desc: desc, ogTitle: !!ogTitle, ogImage: !!ogImage, canonical: canonical, viewport: viewport, hasH1: hasH1, jsonLdCount: jsonLdCount, hasFaqSchema: hasFaqSchema, sec: { https: isHttps, hsts: false, csp: false } },
+        checks: [
+          { label: "Page Title", ok: !!title, val: title || "Missing <title>" },
+          { label: "Meta Description", ok: !!desc, val: desc ? desc.slice(0, 68) : "Missing meta description" },
+          { label: "Open Graph Title", ok: !!ogTitle, val: ogTitle ? "Present" : "Missing og:title" },
+          { label: "Open Graph Image", ok: !!ogImage, val: ogImage ? "Present" : "Missing og:image" },
+          { label: "Canonical URL", ok: canonical, val: canonical ? "Configured" : "Missing rel=canonical" },
+          { label: "Mobile Viewport", ok: viewport, val: viewport ? "Responsive" : "Missing viewport meta" },
+          { label: "Main H1 Heading", ok: hasH1, val: hasH1 ? "Found" : "Missing <h1>" },
+          { label: "JSON-LD Schema (AEO)", ok: jsonLdCount > 0, val: jsonLdCount > 0 ? jsonLdCount + " block(s)" : "Missing JSON-LD" },
+          { label: "FAQ Schema", ok: hasFaqSchema, val: hasFaqSchema ? "Present" : "Missing FAQPage" },
+          { label: "HTTPS Encryption", ok: isHttps, val: isHttps ? "Secure" : "Not HTTPS" }
+        ],
+        fallback: true,
+        source: "Direct Public HTML Scan"
+      };
+    }
+
+    async function fetchWithTimeout(url, opts, ms) {
+      var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var tm = ctrl ? setTimeout(function () { ctrl.abort(); }, ms) : null;
+      try {
+        var o = Object.assign({}, opts || {});
+        if (ctrl) o.signal = ctrl.signal;
+        return await fetch(url, o);
+      } finally {
+        if (tm) clearTimeout(tm);
+      }
+    }
+
     async function runAudit() {
       var raw = (stage.querySelector("#fs-d-url").value || "").trim();
       if (!raw) return;
+      var normalized = /^https?:\/\//i.test(raw) ? raw : ("https://" + raw);
       var out = stage.querySelector("#fs-d-out");
-      out.innerHTML = '<div class="ku-fs-loading">Auditing live headers, SEO meta, JSON-LD &amp; speed...</div>';
+      out.innerHTML = '<div class="ku-fs-loading">Auditing live headers, SEO meta, JSON-LD &amp; speed for ' + esc(normalized) + '...</div>';
+
       var data = null;
-      try {
-        var api = typeof window.kuApiUrl === "function" ? window.kuApiUrl("/api/site-audit") : "/api/site-audit";
-        var res = await fetch(api, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url: raw }),
-        });
-        if (res.ok) data = await res.json();
-      } catch (_) {}
+      var lastErrMsg = "";
+      var api = typeof window.kuApiUrl === "function" ? window.kuApiUrl("/api/site-audit") : "/api/site-audit";
+
+      // 1. Primary live backend auditor with automatic retry (handles Render cold-start wake-up)
+      for (var attempt = 1; attempt <= 2; attempt++) {
+        try {
+          if (attempt === 2) out.innerHTML = '<div class="ku-fs-loading">Live auditor waking up — retrying (' + attempt + '/2)...</div>';
+          var res = await fetchWithTimeout(api, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: normalized }),
+          }, 15000);
+          var j = null;
+          try { j = await res.json(); } catch (_) {}
+          if (res.ok && j && j.ok) { data = j; break; }
+          if (j && j.error) lastErrMsg = j.error;
+          if (res.status === 400) break; // Invalid URL — don't retry
+        } catch (_) {
+          lastErrMsg = "Network timeout while reaching live auditor.";
+        }
+        await new Promise(function (r) { setTimeout(r, 900); });
+      }
+
+      // 2. Fallback: CORS-safe public HTML fetch so ANY domain still gets audited even if Render sleeps
+      if (!data || !data.ok) {
+        try {
+          out.innerHTML = '<div class="ku-fs-loading">Running backup HTML audit on ' + esc(normalized) + '...</div>';
+          var t0 = Date.now();
+          var pr = await fetchWithTimeout("https://api.allorigins.win/raw?url=" + encodeURIComponent(normalized), {}, 10000);
+          if (pr.ok) {
+            var html = await pr.text();
+            if (html && /<html|<head|<title/i.test(html)) {
+              data = parseHtmlAudit(normalized, html.slice(0, 220000), Date.now() - t0);
+            }
+          }
+        } catch (_) {}
+      }
 
       if (!data || !data.ok) {
-        // Honest client-side heuristic fallback if remote audit server is sleeping
-        var isCurrent = /khatuuniversal\.in/i.test(raw);
-        data = isCurrent ? {
-          url: "https://www.khatuuniversal.in/",
-          status: 200,
-          responseMs: 180,
-          scores: { overall: 94, seo: 100, aeo: 95, mobile: 100, performance: 92, security: 85 },
-          details: { title: document.title, desc: (document.querySelector('meta[name="description"]') || {}).content || "Configured", ogTitle: true, ogImage: true, canonical: true, viewport: true, jsonLdCount: document.querySelectorAll('script[type="application/ld+json"]').length, hasFaqSchema: true, sec: { https: true, hsts: true, csp: false, nosniff: true, xfo: true, referrer: true } },
-          fallback: true
-        } : {
-          error: "Could not reach backend live auditor right now. Please try again in a few seconds (server may be waking up)."
-        };
-      }
-
-      if (data.error) {
-        out.innerHTML = '<div class="ku-fs-card"><strong style="color:#F87171 !important;">Audit Unavailable</strong><p style="margin:6px 0 0;font-size:0.84rem;">' + esc(data.error) + '</p></div>';
+        out.innerHTML =
+          '<div class="ku-fs-card">' +
+            '<strong style="color:#F87171 !important;">Could Not Audit This Domain Right Now</strong>' +
+            '<p style="margin:6px 0 0;font-size:0.84rem;">' + esc(lastErrMsg || "Target site blocked automated checks or took too long to respond.") + ' Please double-check the URL (e.g. https://example.com) and tap Run Live Audit again.</p>' +
+          '</div>';
         return;
       }
+
       var sc = data.scores;
       var det = data.details || {};
       var fixes = [];
+      if (!det.title) fixes.push("Add a concise 50–60 char <title> tag with your primary keyword.");
       if (!det.desc) fixes.push("Add a clear 140–160 char <meta name=\"description\"> tag.");
       if (!det.ogTitle || !det.ogImage) fixes.push("Add absolute Open Graph og:title and og:image tags for WhatsApp/X previews.");
       if (!det.canonical) fixes.push("Add <link rel=\"canonical\"> to prevent duplicate URL indexing.");
       if (!det.viewport) fixes.push("Add <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"> for mobile.");
       if (!det.jsonLdCount) fixes.push("Add JSON-LD Schema (Organization, WebSite, FAQPage) for AI Answer Engines (AEO/GEO).");
+      if (det.sec && !det.sec.https) fixes.push("Enable HTTPS/SSL redirect across the entire domain.");
       if (det.sec && !det.sec.hsts) fixes.push("Enable Strict-Transport-Security (HSTS) header.");
       if (det.sec && !det.sec.csp) fixes.push("Add a Content-Security-Policy (CSP) header.");
       var fixPrompt = fixes.length
         ? "Audit & fix my website (" + data.url + "). Resolve these issues cleanly:\n- " + fixes.join("\n- ")
-        : "Great job! " + data.url + " passed core SEO, Mobile, AEO/JSON-LD, and Security checks. Optional upgrade: add AVIF/WebP hero images and preconnect hints for sub-1s LCP.";
+        : "Great job! " + data.url + " passed core SEO, Mobile, AEO/JSON-LD, and Security checks. Optional upgrade: add WebP hero images and preconnect hints for sub-1s LCP.";
+
+      var checksList = Array.isArray(data.checks) ? data.checks : [
+        { label: "Page Title", ok: !!det.title, val: det.title || "Missing" },
+        { label: "Meta Description", ok: !!det.desc, val: det.desc ? "Present" : "Missing" },
+        { label: "Open Graph Tags", ok: !!(det.ogTitle && det.ogImage), val: det.ogTitle && det.ogImage ? "Present" : "Incomplete" },
+        { label: "Mobile Viewport", ok: !!det.viewport, val: det.viewport ? "Responsive" : "Missing" },
+        { label: "JSON-LD Schema", ok: !!det.jsonLdCount, val: det.jsonLdCount ? det.jsonLdCount + " block(s)" : "Missing" },
+        { label: "Canonical Tag", ok: !!det.canonical, val: det.canonical ? "Present" : "Missing" }
+      ];
+
+      var checksHtml = checksList.map(function (c) {
+        var badgeBg = c.ok ? "rgba(16,185,129,0.18)" : "rgba(248,113,113,0.18)";
+        var badgeCol = c.ok ? "#34D399" : "#FCA5A5";
+        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:9px;background:rgba(15,23,42,0.65);border:1px solid rgba(148,163,184,0.16);font-size:0.78rem;">' +
+          '<div><strong style="color:#F8FAFC !important;">' + esc(c.label) + '</strong> <small style="color:#94A3B8 !important;">· ' + esc(c.val) + '</small></div>' +
+          '<span style="padding:2px 8px;border-radius:999px;font-weight:800;font-size:0.68rem;background:' + badgeBg + ';color:' + badgeCol + ' !important;">' + (c.ok ? "PASS" : "FIX") + '</span>' +
+        '</div>';
+      }).join("");
 
       out.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">' +
+          '<small style="color:#99F6E4 !important;font-weight:700;">Audited: ' + esc(data.url) + ' · HTTP ' + esc(data.status) + (data.source ? ' · ' + esc(data.source) : ' · Live Header Scan') + '</small>' +
+        '</div>' +
         '<div class="ku-fs-scores">' +
           '<div class="ku-fs-score"><strong class="' + clsFor(sc.overall) + '">' + sc.overall + '/100</strong><span>Overall Score</span></div>' +
           '<div class="ku-fs-score"><strong class="' + clsFor(sc.seo) + '">' + sc.seo + '</strong><span>SEO &amp; OG</span></div>' +
@@ -391,8 +494,9 @@
           '<div class="ku-fs-score"><strong class="' + clsFor(sc.performance) + '">' + sc.performance + '</strong><span>Speed (' + esc(data.responseMs) + 'ms)</span></div>' +
           '<div class="ku-fs-score"><strong class="' + clsFor(sc.security) + '">' + sc.security + '</strong><span>Security Headers</span></div>' +
         '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px;margin-bottom:12px;">' + checksHtml + '</div>' +
         '<div class="ku-fs-card">' +
-          '<div class="ku-fs-card-head"><strong>One-Click Fix Prompt' + (data.fallback ? ' (Local Scan)' : '') + '</strong>' +
+          '<div class="ku-fs-card-head"><strong>One-Click Fix Prompt</strong>' +
             '<button type="button" class="ku-fs-btn ku-fs-btn-sm ku-fs-btn-ghost" data-fs-copy="fs-d-fix">Copy Fix Prompt</button></div>' +
           '<pre id="fs-d-fix" class="ku-fs-pre">' + esc(fixPrompt) + '</pre>' +
         '</div>';

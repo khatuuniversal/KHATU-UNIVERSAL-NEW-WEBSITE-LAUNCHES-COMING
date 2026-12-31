@@ -277,7 +277,10 @@
 
   async function openService(slug, fromHash, cardCol) {
     const idxEntry = searchIndex.find((x) => x.s === slug);
-    if (!idxEntry) return toast("Service not found.");
+    if (!idxEntry) {
+      if (activeSlug) closeModal(true);
+      return toast("Service not found.");
+    }
     if (typeof activeCleanup === "function") { try { activeCleanup(); } catch (_) {} activeCleanup = null; }
     activeSlug = idxEntry.s;
     const accent = cardCol || ((window.KUFX && window.KUFX.uniqueColor) ? window.KUFX.uniqueColor(idxEntry.s, searchIndex.indexOf(idxEntry)) : idxEntry.col);
@@ -329,20 +332,27 @@
       body.innerHTML = "";
       const cleanup = eng.render(body, renderSv, window.KUHub);
       if (typeof cleanup === "function") activeCleanup = cleanup;
-      // Attach real free in-browser Video Generator on video/reel/storyboard tools
-      if (/video|reel|short|storyboard|cartoon|animat/i.test((fullSv.slug || "") + " " + (fullSv.name || ""))) {
+      // Attach real free in-browser Video & Sound Studio (with AI Edit) on media/video/reel/audio creator tools
+      if (/video|reel|short|storyboard|cartoon|animat|trailer|promo|voiceover|podcast/i.test((fullSv.slug || "") + " " + (fullSv.name || ""))) {
         const vSlot = document.createElement("div");
         vSlot.style.marginTop = "16px";
         body.prepend(vSlot);
         const goVid = () => {
           if (window.KUVideoStudio && typeof window.KUVideoStudio.mount === "function") {
-            window.KUVideoStudio.mount(vSlot, { title: fullSv.name, script: fullSv.desc || "" });
+            const vidStop = window.KUVideoStudio.mount(vSlot, { title: fullSv.name, script: fullSv.desc || "" });
+            if (typeof vidStop === "function") {
+              const prevC = activeCleanup;
+              activeCleanup = () => {
+                if (typeof prevC === "function") try { prevC(); } catch (_) {}
+                try { vidStop(); } catch (_) {}
+              };
+            }
           }
         };
-        if (window.KUVideoStudio) goVid();
+        if (window.KUVideoStudio && window.KUVideoStudio.applyAiEditCommand) goVid();
         else {
           const vs = document.createElement("script");
-          vs.src = "/core/videoStudioEngine.js?v=1";
+          vs.src = "/core/videoStudioEngine.js?v=2";
           vs.onload = goVid;
           document.head.appendChild(vs);
         }

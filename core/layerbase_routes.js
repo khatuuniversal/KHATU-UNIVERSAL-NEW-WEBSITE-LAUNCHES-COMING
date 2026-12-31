@@ -780,8 +780,8 @@ function registerLayerbaseRoutes(app, deps) {
     }
   });
 
-  /* ---- LIVE SITE DOCTOR AUDITOR (SSRF-safe real HTTP header & meta check) ---- */
-  app.post("/api/site-audit", rateLimit("site_audit", 12, 60_000), async (req, res) => {
+  /* ---- LIVE SITE DOCTOR AUDITOR (SSRF-safe real HTTP header & meta check with fallbacks) ---- */
+  app.post("/api/site-audit", rateLimit("site_audit", 40, 60_000), async (req, res) => {
     try {
       let rawUrl = String((req.body && req.body.url) || "").trim();
       if (!rawUrl) return res.status(400).json({ ok: false, error: "Please enter a valid domain or URL." });
@@ -791,62 +791,129 @@ function registerLayerbaseRoutes(app, deps) {
       if (!["http:", "https:"].includes(parsed.protocol) || isPrivateHost(parsed.hostname)) {
         return res.status(400).json({ ok: false, error: "Only public HTTP/HTTPS domains can be audited." });
       }
-      const t0 = Date.now();
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 7500);
-      let resp;
-      try {
-        resp = await fetch(parsed.toString(), {
-          signal: ctrl.signal,
-          redirect: "follow",
-          headers: { "User-Agent": "KhatuSiteDoctor/1.0 (+https://www.khatuuniversal.in)" },
-        });
-      } finally {
-        clearTimeout(timer);
+
+      const bareHost = parsed.hostname.replace(/^www\./i, "");
+      const pathAndQuery = (parsed.pathname || "/") + (parsed.search || "");
+      const candidates = [parsed.toString()];
+      if (!parsed.hostname.toLowerCase().startsWith("www.")) candidates.push(`https://www.${bareHost}${pathAndQuery}`);
+      candidates.push(`http://${bareHost}${pathAndQuery}`);
+      if (!parsed.hostname.toLowerCase().startsWith("www.")) candidates.push(`http://www.${bareHost}${pathAndQuery}`);
+      const uniqueUrls = Array.from(new Set(candidates));
+
+      let resp = null;
+      let finalUrl = parsed.toString();
+      let ms = 0;
+      let lastErr = null;
+      for (const candidate of uniqueUrls) {
+        const t0 = Date.now();
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 5500);
+        try {
+          const r = await fetch(candidate, {
+            signal: ctrl.signal,
+            redirect: "follow",
+            headers: {
+              "User-Agent": "Mozilla/5.0 (compatible; KhatuSiteDoctor/2.0; +https://www.khatuuniversal.in)",
+              "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
+              "Accept-Language": "en-US,en;q=0.9",
+            },
+          });
+          ms = Date.now() - t0;
+          resp = r;
+          finalUrl = r.url || candidate;
+          break;
+        } catch (err) {
+          lastErr = err;
+          const causeCode = (err && err.cause && err.cause.code) || (err && err.code) || "";
+          if (causeCode === "ENOTFOUND" || causeCode === "EAI_AGAIN") {
+            if (candidate.includes("://www.")) break;
+          }
+        } finally {
+          clearTimeout(timer);
+        }
       }
-      const ms = Date.now() - t0;
-      const html = (await resp.text()).slice(0, 220_000);
-      const getMeta = (re) => {
-        const m = html.match(re);
-        return m ? m[1].trim().slice(0, 220) : "";
+      if (!resp) {
+        return res.status(502).json({
+          ok: false,
+          error: "Could not connect to " + bareHost + " (" + String((lastErr && lastErr.name) || "network error") + "). Verify the domain is live.",
+        });
+      }
+
+      const html = (await resp.text()).slice(0, 260_000);
+      const getAttr = (tagName, attrVal) => {
+        const re1 = new RegExp(`<meta[^>]+${tagName}\\s*=\\s*["']${attrVal}["'][^>]+content\\s*=\\s*["']([^"']*)["']`, "i");
+        const re2 = new RegExp(`<meta[^>]+content\\s*=\\s*["']([^"']*)["'][^>]+${tagName}\\s*=\\s*["']${attrVal}["']`, "i");
+        const m = html.match(re1) || html.match(re2);
+        return m ? m[1].trim().slice(0, 240) : "";
       };
-      const title = getMeta(/<title[^>]*>([\s\S]*?)<\/title>/i);
-      const desc = getMeta(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i) || getMeta(/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']description["']/i);
-      const ogTitle = getMeta(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i);
-      const ogImage = getMeta(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i);
-      const canonical = /rel=["']canonical["']/i.test(html);
-      const viewport = /name=["']viewport["']/i.test(html);
-      const jsonLdCount = (html.match(/type=["']application\/ld\+json["']/gi) || []).length;
+      const titleM = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+      const title = titleM ? titleM[1].replace(/\s+/g, " ").trim().slice(0, 160) : "";
+      const desc = getAttr("name", "description");
+      const ogTitle = getAttr("property", "og:title");
+      const ogImage = getAttr("property", "og:image");
+      const twitterCard = getAttr("name", "twitter:card");
+      const canonical = /<link[^>]+rel\s*=\s*["']canonical["']/i.test(html);
+      const viewport = /<meta[^>]+name\s*=\s*["']viewport["']/i.test(html);
+      const hasH1 = /<h1[\s>]/i.test(html);
+      const hasLang = /<html[^>]+lang\s*=\s*["'][a-z-]+["']/i.test(html);
+      const hasFavicon = /<link[^>]+rel\s*=\s*["'][^"']*icon[^"']*["']/i.test(html);
+      const jsonLdCount = (html.match(/type\s*=\s*["']application\/ld\+json["']/gi) || []).length;
       const hasFaqSchema = /FAQPage/i.test(html);
       const h = resp.headers;
+      const isHttps = String(finalUrl).toLowerCase().startsWith("https://");
       const sec = {
-        https: parsed.protocol === "https:",
+        https: isHttps,
         hsts: Boolean(h.get("strict-transport-security")),
         csp: Boolean(h.get("content-security-policy")),
         nosniff: String(h.get("x-content-type-options") || "").toLowerCase().includes("nosniff"),
         xfo: Boolean(h.get("x-frame-options")),
         referrer: Boolean(h.get("referrer-policy")),
       };
-      const seoScore = (title ? 25 : 0) + (desc ? 25 : 0) + (ogTitle ? 15 : 0) + (ogImage ? 15 : 0) + (canonical ? 20 : 0);
+
+      const seoScore =
+        (title ? 22 : 0) +
+        (desc ? 22 : 0) +
+        (ogTitle ? 14 : 0) +
+        (ogImage ? 14 : 0) +
+        (canonical ? 14 : 0) +
+        (hasH1 ? 7 : 0) +
+        (twitterCard ? 7 : 0);
       const aeoScore = (jsonLdCount > 0 ? 55 : 0) + (hasFaqSchema ? 25 : 0) + (desc ? 20 : 0);
-      const mobileScore = viewport ? 100 : 25;
-      const perfScore = ms < 600 ? 96 : ms < 1400 ? 82 : ms < 2800 ? 64 : 42;
+      const mobileScore = (viewport ? 75 : 20) + (hasLang ? 15 : 0) + (hasFavicon ? 10 : 0);
+      const perfScore = ms < 600 ? 96 : ms < 1400 ? 84 : ms < 2800 ? 68 : 48;
       const secCount = Object.values(sec).filter(Boolean).length;
       const secScore = Math.round((secCount / 6) * 100);
+
+      const checks = [
+        { label: "Page Title", ok: Boolean(title), val: title ? title.slice(0, 60) : "Missing <title>" },
+        { label: "Meta Description", ok: Boolean(desc), val: desc ? desc.slice(0, 72) : "Missing meta description" },
+        { label: "Open Graph Title", ok: Boolean(ogTitle), val: ogTitle ? "Present" : "Missing og:title" },
+        { label: "Open Graph Image", ok: Boolean(ogImage), val: ogImage ? "Present" : "Missing og:image" },
+        { label: "Canonical URL", ok: canonical, val: canonical ? "Configured" : "Missing rel=canonical" },
+        { label: "Mobile Viewport", ok: viewport, val: viewport ? "Responsive" : "Missing viewport meta" },
+        { label: "Main H1 Heading", ok: hasH1, val: hasH1 ? "Found" : "Missing <h1>" },
+        { label: "JSON-LD Schema (AEO)", ok: jsonLdCount > 0, val: jsonLdCount > 0 ? `${jsonLdCount} block(s)` : "Missing JSON-LD" },
+        { label: "FAQ Schema", ok: hasFaqSchema, val: hasFaqSchema ? "Present" : "Missing FAQPage" },
+        { label: "HTTPS Encryption", ok: sec.https, val: sec.https ? "Secure" : "Not HTTPS" },
+        { label: "HSTS Header", ok: sec.hsts, val: sec.hsts ? "Enabled" : "Missing" },
+        { label: "CSP / X-Frame / nosniff", ok: sec.csp || sec.nosniff, val: `CSP:${sec.csp ? "✓" : "×"} XFO:${sec.xfo ? "✓" : "×"} nosniff:${sec.nosniff ? "✓" : "×"}` },
+      ];
+
       res.json({
         ok: true,
-        url: parsed.toString(),
+        url: finalUrl,
         status: resp.status,
         responseMs: ms,
         scores: {
           overall: Math.round((seoScore + aeoScore + mobileScore + perfScore + secScore) / 5),
-          seo: seoScore,
-          aeo: aeoScore,
-          mobile: mobileScore,
+          seo: Math.min(100, seoScore),
+          aeo: Math.min(100, aeoScore),
+          mobile: Math.min(100, mobileScore),
           performance: perfScore,
           security: secScore,
         },
-        details: { title, desc, ogTitle: Boolean(ogTitle), ogImage: Boolean(ogImage), canonical, viewport, jsonLdCount, hasFaqSchema, sec },
+        details: { title, desc, ogTitle: Boolean(ogTitle), ogImage: Boolean(ogImage), canonical, viewport, hasH1, hasLang, hasFavicon, twitterCard: Boolean(twitterCard), jsonLdCount, hasFaqSchema, sec },
+        checks,
       });
     } catch {
       res.status(502).json({ ok: false, error: "Could not reach that URL right now. Check the domain and try again." });

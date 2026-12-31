@@ -586,7 +586,9 @@
     pushSoftwareRoute(rec.slug);
     const prevOverflow = document.body.style.overflow;
     const page = el("section", { class: "ku-sw-fullpage", id: "ku-sw-active-app", style: `--swc:${col || "#00E5FF"};`, "aria-label": rec.name });
+    let vidStop = null;
     const close = () => {
+      if (typeof vidStop === "function") try { vidStop(); } catch (_) {}
       page.remove();
       document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", onEsc);
@@ -676,7 +678,7 @@
       ])
     ]);
 
-    const videoSlot = (rec.slug === "ai-video-studio-lite" || rec.slug === "script-storyboard-generator")
+    const videoSlot = (rec.slug === "ai-video-studio-lite" || rec.slug === "script-storyboard-generator" || rec.slug === "audio-voice-studio")
       ? el("div", { class: "ku-sw-panel", id: "ku-sw-video-mount" })
       : null;
 
@@ -705,13 +707,13 @@
     if (videoSlot) {
       const mountNow = () => {
         if (window.KUVideoStudio && typeof window.KUVideoStudio.mount === "function") {
-          window.KUVideoStudio.mount(videoSlot, { title: rec.name, script: (rec.presets || []).join("\n") });
+          vidStop = window.KUVideoStudio.mount(videoSlot, { title: rec.name, script: (rec.presets || []).join("\n"), mood: rec.slug === "audio-voice-studio" ? "lofi" : "auto" });
         }
       };
-      if (window.KUVideoStudio) mountNow();
+      if (window.KUVideoStudio && window.KUVideoStudio.applyAiEditCommand) mountNow();
       else {
         const s = document.createElement("script");
-        s.src = "/core/videoStudioEngine.js?v=1";
+        s.src = "/core/videoStudioEngine.js?v=2";
         s.onload = mountNow;
         document.head.appendChild(s);
       }

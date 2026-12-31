@@ -311,6 +311,27 @@
       else if (eng.kind === "audio" || eng.kind === "brain") cleanup = renderAudioOrBrain(root, eng, dom, fmt, H);
       else cleanup = renderTutor(root, eng, dom, fmt, H);
 
+      // Attach real free in-browser Video & Sound Studio (with AI Edit) inside Universe media/video/audio tools
+      let vidCleanup = null;
+      const toolBlob = `${eng.id || ""} ${eng.name || ""} ${dom.name || ""} ${fmt.name || ""}`;
+      if (eng.kind === "audio" || /video|reel|short|storyboard|cartoon|animat|trailer|cinema|film|music|voice|podcast/i.test(toolBlob)) {
+        const vSlot = document.createElement("div");
+        vSlot.style.marginBottom = "14px";
+        root.prepend(vSlot);
+        const mountVid = () => {
+          if (window.KUVideoStudio && typeof window.KUVideoStudio.mount === "function") {
+            vidCleanup = window.KUVideoStudio.mount(vSlot, { title: `${eng.name} · ${dom.name}`, script: eng.desc || "" });
+          }
+        };
+        if (window.KUVideoStudio && window.KUVideoStudio.applyAiEditCommand) mountVid();
+        else {
+          const vs = document.createElement("script");
+          vs.src = "/core/videoStudioEngine.js?v=2";
+          vs.onload = mountVid;
+          document.head.appendChild(vs);
+        }
+      }
+
       // Attach universal AI Auto-Generate + Dedicated Per-Tool AI Agent!
       const accent = (H && H.accent) || eng.color;
       let agentCleanup = null;
@@ -327,6 +348,7 @@
       }
       return () => {
         if (typeof cleanup === "function") try { cleanup(); } catch (_) {}
+        if (typeof vidCleanup === "function") try { vidCleanup(); } catch (_) {}
         if (typeof agentCleanup === "function") try { agentCleanup(); } catch (_) {}
       };
     }
