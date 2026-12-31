@@ -321,32 +321,57 @@
       const fullSv = shard.services.find((x) => x.slug === idxEntry.s) || {
         slug: idxEntry.s, name: idxEntry.n, desc: idxEntry.d, categoryId: idxEntry.c, category: idxEntry.cn, color: idxEntry.col, engine: idxEntry.e, icon: idxEntry.i, preset: {}
       };
-      // Map preset slug for parameterized tools (so preset-based tools launch the right engine mode cleanly!)
-      const pr = fullSv.preset || {};
-      const renderSv = { ...fullSv };
-      if (fullSv.engine === "calc" && pr.kind) renderSv.slug = pr.kind;
-      if (fullSv.engine === "conv" && pr.table) renderSv.slug = pr.table;
-      if (fullSv.engine === "dev" && pr.mode) renderSv.slug = pr.mode;
-      if (fullSv.engine === "gen" && pr.mode) renderSv.slug = pr.mode;
-
       body.innerHTML = "";
-      const cleanup = eng.render(body, renderSv, window.KUHub);
-      if (typeof cleanup === "function") activeCleanup = cleanup;
+      let toolCleanup = null;
+      let vidCleanup = null;
+      let agentCleanup = null;
+      const toolStage = document.createElement("div");
+      const agentStage = document.createElement("div");
+
+      const mountSubTool = async (subSlug, subEngName, subLabel) => {
+        if (typeof toolCleanup === "function") { try { toolCleanup(); } catch (_) {} toolCleanup = null; }
+        toolStage.innerHTML = "";
+        toolStage.appendChild(el("p", { class: "ke-note", text: "Loading " + (subLabel || subSlug) + "..." }));
+        try {
+          const subEng = await loadEngine(subEngName || fullSv.engine);
+          if (activeSlug !== idxEntry.s) return;
+          const isInitial = subSlug === fullSv.slug && (!subEngName || subEngName === fullSv.engine);
+          const pr = isInitial ? (fullSv.preset || {}) : {};
+          const renderTarget = { ...fullSv, slug: subSlug, name: subLabel || fullSv.name, engine: subEngName || fullSv.engine, preset: pr };
+          if (renderTarget.engine === "calc" && pr.kind) renderTarget.slug = pr.kind;
+          if (renderTarget.engine === "conv" && pr.table) renderTarget.slug = pr.table;
+          if (renderTarget.engine === "dev" && pr.mode) renderTarget.slug = pr.mode;
+          if (renderTarget.engine === "gen" && pr.mode) renderTarget.slug = pr.mode;
+          toolStage.innerHTML = "";
+          const c = subEng.render(toolStage, renderTarget, window.KUHub);
+          if (typeof c === "function") toolCleanup = c;
+          // Auto-sync AI agent guide title on tab switch
+          if (window.KUServiceAgent && typeof window.KUServiceAgent.attach === "function") {
+            if (typeof agentCleanup === "function") { try { agentCleanup(); } catch (_) {} agentCleanup = null; }
+            agentStage.innerHTML = "";
+            agentCleanup = window.KUServiceAgent.attach(agentStage, renderTarget, window.KUHub, accent);
+          }
+        } catch (subErr) {
+          toolStage.innerHTML = "";
+          toolStage.appendChild(el("div", { class: "ke-panel", text: "Could not load sub-tool: " + ((subErr && subErr.message) || "error") }));
+        }
+      };
+
+      // Attach All-in-One multi-tab switcher compressing 140+ real working tools inside the 16 super-services
+      if (window.KUSuperSuite && typeof window.KUSuperSuite.renderSwitcher === "function") {
+        window.KUSuperSuite.renderSwitcher(body, fullSv.slug, accent, (subSlug, subEng, subLabel) => {
+          mountSubTool(subSlug, subEng, subLabel);
+        });
+      }
+
       // Attach real free in-browser Video & Sound Studio (with AI Edit) on media/video/reel/audio creator tools
       if (/video|reel|short|storyboard|cartoon|animat|trailer|promo|voiceover|podcast/i.test((fullSv.slug || "") + " " + (fullSv.name || ""))) {
         const vSlot = document.createElement("div");
-        vSlot.style.marginTop = "16px";
-        body.prepend(vSlot);
+        vSlot.style.marginBottom = "16px";
+        body.appendChild(vSlot);
         const goVid = () => {
           if (window.KUVideoStudio && typeof window.KUVideoStudio.mount === "function") {
-            const vidStop = window.KUVideoStudio.mount(vSlot, { title: fullSv.name, script: fullSv.desc || "" });
-            if (typeof vidStop === "function") {
-              const prevC = activeCleanup;
-              activeCleanup = () => {
-                if (typeof prevC === "function") try { prevC(); } catch (_) {}
-                try { vidStop(); } catch (_) {}
-              };
-            }
+            vidCleanup = window.KUVideoStudio.mount(vSlot, { title: fullSv.name, script: fullSv.desc || "" });
           }
         };
         if (window.KUVideoStudio && window.KUVideoStudio.applyAiEditCommand) goVid();
@@ -357,17 +382,26 @@
           document.head.appendChild(vs);
         }
       }
-      // Attach AI Auto-Generate Bar + Bilingual Info (i) Guide + Dedicated Per-Service AI Agent Panel
-      let agentCleanup = null;
+
+      body.appendChild(toolStage);
+      body.appendChild(agentStage);
+      activeCleanup = () => {
+        if (typeof toolCleanup === "function") try { toolCleanup(); } catch (_) {}
+        if (typeof vidCleanup === "function") try { vidCleanup(); } catch (_) {}
+        if (typeof agentCleanup === "function") try { agentCleanup(); } catch (_) {}
+      };
+
+      // Render default primary tool immediately (using preloaded eng to avoid extra wait)
+      const pr0 = fullSv.preset || {};
+      const renderSv = { ...fullSv };
+      if (fullSv.engine === "calc" && pr0.kind) renderSv.slug = pr0.kind;
+      if (fullSv.engine === "conv" && pr0.table) renderSv.slug = pr0.table;
+      if (fullSv.engine === "dev" && pr0.mode) renderSv.slug = pr0.mode;
+      if (fullSv.engine === "gen" && pr0.mode) renderSv.slug = pr0.mode;
+      const c0 = eng.render(toolStage, renderSv, window.KUHub);
+      if (typeof c0 === "function") toolCleanup = c0;
       if (window.KUServiceAgent && typeof window.KUServiceAgent.attach === "function") {
-        agentCleanup = window.KUServiceAgent.attach(body, fullSv, window.KUHub, accent);
-      }
-      if (typeof agentCleanup === "function") {
-        const prev = activeCleanup;
-        activeCleanup = () => {
-          if (typeof prev === "function") try { prev(); } catch (_) {}
-          try { agentCleanup(); } catch (_) {}
-        };
+        agentCleanup = window.KUServiceAgent.attach(agentStage, fullSv, window.KUHub, accent);
       }
     } catch (err) {
       body.innerHTML = "";

@@ -2220,5 +2220,69 @@ html.ku-ny2027-active #ku-ny-canvas {
   .ku-vg-vol { margin-left: 0; }
 }
 
+/* All-in-One Super-Service Multi-Tab Switcher (140+ tools merged inside 16 cards) */
+.ku-suite-bar {
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+}
+.ku-suite-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.ku-suite-head strong {
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: #0F172A !important;
+}
+.ku-suite-head small {
+  font-size: 0.74rem;
+  color: #475569 !important;
+  font-weight: 600;
+}
+.ku-suite-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.ku-suite-tab {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid #CBD5E1 !important;
+  background: #F8FAFC !important;
+  color: #0F172A !important;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+.ku-suite-tab:hover {
+  transform: translateY(-1px);
+  border-color: var(--suite-c, #2563EB) !important;
+  background: #EFF6FF !important;
+}
+.ku-suite-tab.active {
+  background: var(--suite-c, #2563EB) !important;
+  border-color: var(--suite-c, #2563EB) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+@media (max-width: 640px) {
+  .ku-suite-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ku-suite-tab { white-space: nowrap; flex: 0 0 auto; }
+}
+
 
 
