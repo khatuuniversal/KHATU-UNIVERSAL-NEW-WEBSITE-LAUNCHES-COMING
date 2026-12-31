@@ -1364,7 +1364,7 @@ def test_v40_video_studio_back_undo_bright_titles():
     assert client.get("/static/js/ku-nav-undo.js").status_code == 200
     for path in ("/", "/software", "/services/", "/universe/", "/pro/", "/tools/"):
         html = client.get(path).text
-        assert "/static/js/ku-nav-undo.js?v=2" in html, f"Missing Back/Undo bar on {path}"
+        assert "/static/js/ku-nav-undo.js?v=3" in html, f"Missing Back/Undo bar on {path}"
         assert "ku-ecosystem.css?v=16" in html, f"Missing v14 CSS on {path}"
 
     # 3. Logo size + 14px right shift + zero black boxes rules present
@@ -1449,3 +1449,10 @@ def test_v49_super_suite_all_in_one_tabs():
     assert ".ku-suite-bar" in Path("static/css/ku-ecosystem.css").read_text(encoding="utf-8")
     assert "preloadAllEngines" in Path("services/hub.js").read_text(encoding="utf-8")
     assert "ku-suite-search" in Path("services/superSuite.js").read_text(encoding="utf-8")
+
+
+def test_v51_step_by_step_back_undo():
+    js = client.get("/static/js/ku-nav-undo.js").text
+    assert ".offsetParent" not in js, "offsetParent breaks position:fixed modals!"
+    for marker in ("getComputedStyle", "ku-uni-modal", "ku-card-info-modal", "ku-fx-qr-modal", "ksh-palette", "stepBackSubTab", "hookSpaRouter", "kuNavState"):
+        assert marker in js, f"Missing v51 Back/Undo fix: {marker}"
