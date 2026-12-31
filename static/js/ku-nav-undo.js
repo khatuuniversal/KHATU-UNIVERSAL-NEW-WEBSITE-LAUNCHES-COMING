@@ -1,10 +1,11 @@
-/* KHATU UNIVERSAL — Step-by-Step Universal Back & Undo Bar (v3 · All 6 Pages)
- * True LIFO step-by-step Back navigation:
- *   1. Closes top-most overlay/modal (using getComputedStyle, fixing position:fixed offsetParent=null bug!)
- *   2. Steps back through Studio / Flagship tabs inside the current page
- *   3. Steps back through SPA pages on / (hooking window.goToPage directly so history NEVER drifts)
- *   4. Steps back through same-origin page history (never throws user back to start or off-site unexpectedly)
- * Plus reliable Undo (Ctrl+Z) for form inputs, tabs, and page switches.
+/* KHATU UNIVERSAL — Rock-Solid Step-by-Step Back & Undo Bar (v4 · All 6 Pages)
+ * Fixes every edge case:
+ *   1. Uses getComputedStyle visibility (works on position:fixed modals)
+ *   2. Exact tab index + parent modal tracking (fixes duplicate data-suite-slug presets!)
+ *   3. Syncs tabHistory <-> undoStack cleanly (Undo never fights Back!)
+ *   4. Skips stale/hidden Undo entries instead of faking "Undone"
+ *   5. Captures typing edits on input (not just blur/change) for reliable Ctrl+Z / Undo
+ *   6. Hooks window.goToPage directly so SPA page history never drifts
  */
 (function () {
   "use strict";
@@ -14,7 +15,7 @@
   var undoStack = [];
   var lastPage = "home";
   var isReplaying = false;
-  var MAX_STACK = 40;
+  var MAX_STACK = 50;
 
   function toast(msg) {
     if (typeof window.showToast === "function") { window.showToast(msg); return; }
@@ -28,7 +29,7 @@
     t.textContent = msg;
     t.style.opacity = "1";
     clearTimeout(t._tm);
-    t._tm = setTimeout(function () { t.style.opacity = "0"; }, 1400);
+    t._tm = setTimeout(function () { t.style.opacity = "0"; }, 1350);
   }
 
   function isVisible(el) {
@@ -52,6 +53,23 @@
     return lastPage || "home";
   }
 
+  function activeStudioKey() {
+    return (window.location.hash || "").slice(1) || document.getElementById("kshm-title")?.textContent || "";
+  }
+
+  function findSuiteTabByRef(ref) {
+    var all = document.querySelectorAll(".ku-suite-tab");
+    if (!all.length) return null;
+    if (typeof ref.idx === "number" && all[ref.idx]) return all[ref.idx];
+    if (ref.label) {
+      for (var i = 0; i < all.length; i++) {
+        if ((all[i].getAttribute("data-suite-label") || "") === ref.label) return all[i];
+      }
+    }
+    if (ref.slug) return document.querySelector('.ku-suite-tab[data-suite-slug="' + ref.slug + '"]');
+    return null;
+  }
+
   function clickCloseIfVisible(sel) {
     var btn = document.querySelector(sel);
     if (btn && isVisible(btn)) { btn.click(); return true; }
@@ -59,7 +77,6 @@
   }
 
   function closeTopOverlay() {
-    // 1. Smallest floating dialogs first (info / QR / palette / search / chat)
     if (isVisible(document.getElementById("ku-card-info-modal"))) {
       if (!clickCloseIfVisible("#ku-card-info-modal .ksh-x-btn")) document.getElementById("ku-card-info-modal").remove();
       return true;
@@ -86,33 +103,57 @@
     return false;
   }
 
+  function dropMatchingUndoTab(ref) {
+    for (var i = undoStack.length - 1; i >= 0; i--) {
+      var u = undoStack[i];
+      if (u.type === "tab" && u.kind === ref.kind && (u.idx === ref.idx && u.studio === ref.studio)) {
+        undoStack.splice(i, 1);
+        break;
+      }
+    }
+  }
+
   function stepBackSubTab() {
-    if (!tabHistory.length) return false;
-    var prev = tabHistory.pop();
-    if (!prev) return false;
-    isReplaying = true;
-    try {
-      if (prev.kind === "suite" && isVisible(document.getElementById("ksh-modal"))) {
-        var btn = document.querySelector('.ku-suite-tab[data-suite-slug="' + prev.slug + '"]');
-        if (btn) { btn.click(); toast("Back to " + (btn.textContent || prev.slug)); return true; }
-      }
-      if (prev.kind === "flagship" && document.getElementById("ku-flagship-suite")) {
+    while (tabHistory.length) {
+      var prev = tabHistory.pop();
+      if (!prev) continue;
+      if (prev.kind === "suite") {
+        if (!isVisible(document.getElementById("ksh-modal"))) continue;
+        if (prev.studio && prev.studio !== activeStudioKey()) continue;
+        var sbtn = findSuiteTabByRef(prev);
+        if (sbtn && isVisible(sbtn)) {
+          isReplaying = true;
+          try {
+            sbtn.click();
+            dropMatchingUndoTab(prev);
+          } finally { isReplaying = false; }
+          toast("Back to " + (sbtn.textContent || "previous tool"));
+          syncBtns();
+          return true;
+        }
+      } else if (prev.kind === "flagship") {
         var fbtn = document.querySelector('[data-fs-tab="' + prev.slug + '"]');
-        if (fbtn) { fbtn.click(); toast("Back to " + (prev.label || prev.slug)); return true; }
+        if (fbtn && isVisible(fbtn)) {
+          isReplaying = true;
+          try {
+            fbtn.click();
+            dropMatchingUndoTab(prev);
+          } finally { isReplaying = false; }
+          toast("Back to " + (prev.label || prev.slug));
+          syncBtns();
+          return true;
+        }
       }
-    } finally {
-      isReplaying = false;
     }
     return false;
   }
 
   function closeOpenToolModal() {
-    // Active full-page / fixed modals (safe for position:fixed — NO offsetParent!)
     var qt = document.getElementById("ku-qt-modal");
     if (qt && isVisible(qt)) {
       if (typeof window.closeQuickTool === "function") window.closeQuickTool();
       else qt.classList.add("hidden");
-      tabHistory = [];
+      tabHistory = tabHistory.filter(function (x) { return x.kind !== "suite"; });
       return true;
     }
     var sw = document.getElementById("ku-sw-active-app");
@@ -140,85 +181,115 @@
   }
 
   function goBackSmart() {
-    // Step 1: close floating overlays (info, QR, palette, search, AI chat)
     if (closeTopOverlay()) { toast("Closed overlay"); return; }
-
-    // Step 2: step back through sub-tabs inside open Studio / Flagship Suite
     if (stepBackSubTab()) return;
-
-    // Step 3: close open tool / software / universe modal back to directory grid
     if (closeOpenToolModal()) { toast("Back to list"); return; }
 
-    // Step 4: step back through SPA pages on / (one exact step at a time!)
     if (navHistory.length > 1 && typeof window.goToPage === "function") {
       navHistory.pop();
       var prevPage = navHistory[navHistory.length - 1] || "home";
       lastPage = prevPage;
       isReplaying = true;
-      try {
-        window.goToPage(prevPage);
-      } finally {
-        isReplaying = false;
-      }
+      try { window.goToPage(prevPage); } finally { isReplaying = false; }
       toast("Back to " + prevPage);
       syncBtns();
       return;
     }
 
-    // Step 5: same-origin browser history (never jump blindly to start if already at root!)
     var ref = document.referrer || "";
     var sameOriginRef = ref && ref.indexOf(window.location.origin) === 0;
     if (sameOriginRef && window.history.length > 1) {
       window.history.back();
       return;
     }
-    if (window.location.pathname !== "/" || window.location.hash) {
-      if (window.location.hash && window.history.length > 1 && sameOriginRef) {
-        window.history.back();
-      } else if (window.location.pathname !== "/") {
-        window.location.href = "/";
-      } else {
-        window.location.hash = "";
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
+    if (window.location.pathname !== "/") {
+      window.location.href = "/";
+      return;
+    }
+    if (window.location.hash) {
+      window.location.hash = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     toast("You are on the Home page");
   }
 
   function performUndo() {
-    if (!undoStack.length) {
-      goBackSmart();
-      return;
-    }
-    var item = undoStack.pop();
-    isReplaying = true;
-    try {
-      if (item.type === "input" && item.el && item.el.isConnected) {
-        item.el.value = item.prev;
-        item.el.dispatchEvent(new Event("input", { bubbles: true }));
-        item.el.dispatchEvent(new Event("change", { bubbles: true }));
-        toast("Undid change");
-      } else if (item.type === "tab" && item.selector) {
-        var tb = document.querySelector(item.selector);
-        if (tb) tb.click();
-        toast("Returned to previous tab");
-      } else if (item.type === "page" && typeof window.goToPage === "function") {
-        if (navHistory.length > 1 && navHistory[navHistory.length - 1] !== item.prev) navHistory.pop();
-        lastPage = item.prev;
-        window.goToPage(item.prev);
-        toast("Returned to " + item.prev);
-      } else {
-        toast("Undone");
+    // Flush any live unsaved typing in currently focused input before popping stack
+    var ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && ae.type !== "password" && ae.type !== "file") {
+      if (typeof ae._kuStartVal === "string" && ae._kuStartVal !== ae.value) {
+        isReplaying = true;
+        try {
+          ae.value = ae._kuStartVal;
+          ae.dispatchEvent(new Event("input", { bubbles: true }));
+          ae.dispatchEvent(new Event("change", { bubbles: true }));
+        } finally { isReplaying = false; }
+        ae._kuPrevVal = ae.value;
+        toast("Undid typing");
+        return;
       }
-    } catch (_) {}
-    isReplaying = false;
+    }
+
+    while (undoStack.length) {
+      var item = undoStack.pop();
+      if (!item) continue;
+      if (item.type === "input") {
+        if (!item.el || !item.el.isConnected || !isVisible(item.el)) continue;
+        isReplaying = true;
+        try {
+          item.el.value = item.prev;
+          item.el._kuPrevVal = item.prev;
+          item.el._kuStartVal = item.prev;
+          item.el.dispatchEvent(new Event("input", { bubbles: true }));
+          item.el.dispatchEvent(new Event("change", { bubbles: true }));
+        } finally { isReplaying = false; }
+        toast("Undid change");
+        syncBtns();
+        return;
+      }
+      if (item.type === "tab") {
+        var btn = null;
+        if (item.kind === "suite") {
+          if (!isVisible(document.getElementById("ksh-modal")) || (item.studio && item.studio !== activeStudioKey())) continue;
+          btn = findSuiteTabByRef(item);
+        } else if (item.kind === "flagship") {
+          btn = document.querySelector('[data-fs-tab="' + item.slug + '"]');
+        }
+        if (!btn || !isVisible(btn)) continue;
+        isReplaying = true;
+        try {
+          btn.click();
+          // Keep tabHistory synced so Back doesn't bounce back to the undone tab!
+          if (tabHistory.length) {
+            var top = tabHistory[tabHistory.length - 1];
+            if (top && top.kind === item.kind && top.idx === item.idx && top.studio === item.studio) tabHistory.pop();
+          }
+        } finally { isReplaying = false; }
+        toast("Returned to " + (btn.textContent || "previous tab").trim().slice(0, 26));
+        syncBtns();
+        return;
+      }
+      if (item.type === "page" && typeof window.goToPage === "function") {
+        isReplaying = true;
+        try {
+          if (navHistory.length > 1 && navHistory[navHistory.length - 1] !== item.prev) navHistory.pop();
+          lastPage = item.prev;
+          window.goToPage(item.prev);
+        } finally { isReplaying = false; }
+        toast("Returned to " + item.prev);
+        syncBtns();
+        return;
+      }
+    }
+
+    toast("Nothing left to undo");
     syncBtns();
   }
 
   function syncBtns() {
     var uBtn = document.getElementById("ku-global-undo-btn");
-    if (uBtn) uBtn.style.opacity = (undoStack.length || navHistory.length > 1 || tabHistory.length) ? "1" : "0.78";
+    if (uBtn) uBtn.style.opacity = undoStack.length ? "1" : "0.72";
   }
 
   function hookSpaRouter() {
@@ -273,19 +344,18 @@
     lastPage = currentSpaPage();
     navHistory = [lastPage];
 
-    // Hook window.goToPage immediately if present, or shortly after deferred SPA scripts load
     if (!hookSpaRouter()) {
       var tries = 0;
       var iv = setInterval(function () {
-        if (hookSpaRouter() || ++tries > 20) clearInterval(iv);
+        if (hookSpaRouter() || ++tries > 24) clearInterval(iv);
       }, 250);
     }
 
-    // Track focus -> input previous values for Undo
     document.addEventListener("focusin", function (e) {
       var el = e.target;
       if (!el || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
       if (el.type === "password" || el.type === "file") return;
+      el._kuStartVal = el.value;
       el._kuPrevVal = el.value;
     }, true);
 
@@ -296,22 +366,31 @@
       if (typeof el._kuPrevVal === "string" && el._kuPrevVal !== el.value) {
         pushUndo({ type: "input", el: el, prev: el._kuPrevVal });
         el._kuPrevVal = el.value;
+        el._kuStartVal = el.value;
       }
     }, true);
 
-    // Track Super-Suite & Flagship Suite tab switches for step-by-step Back
+    // Track exact tab INDEX + studio key (fixes preset tabs sharing data-suite-slug!)
     document.addEventListener("click", function (e) {
       if (isReplaying || !e.target || !e.target.closest) return;
 
       var sTab = e.target.closest(".ku-suite-tab");
       if (sTab) {
+        var allTabs = Array.prototype.slice.call(document.querySelectorAll(".ku-suite-tab"));
         var curActive = document.querySelector(".ku-suite-tab.active");
-        var prevSlug = curActive ? curActive.getAttribute("data-suite-slug") : "";
-        var nextSlug = sTab.getAttribute("data-suite-slug") || "";
-        if (prevSlug && nextSlug && prevSlug !== nextSlug) {
-          tabHistory.push({ kind: "suite", slug: prevSlug });
+        var prevIdx = curActive ? allTabs.indexOf(curActive) : -1;
+        var nextIdx = allTabs.indexOf(sTab);
+        if (prevIdx >= 0 && nextIdx >= 0 && prevIdx !== nextIdx) {
+          var ref = {
+            kind: "suite",
+            studio: activeStudioKey(),
+            idx: prevIdx,
+            slug: curActive.getAttribute("data-suite-slug") || "",
+            label: curActive.getAttribute("data-suite-label") || ""
+          };
+          tabHistory.push(ref);
           if (tabHistory.length > MAX_STACK) tabHistory.shift();
-          pushUndo({ type: "tab", selector: '.ku-suite-tab[data-suite-slug="' + prevSlug + '"]' });
+          pushUndo({ type: "tab", kind: "suite", studio: ref.studio, idx: ref.idx, slug: ref.slug, label: ref.label });
         }
         return;
       }
@@ -322,14 +401,19 @@
         var prevF = curF ? curF.getAttribute("data-fs-tab") : "";
         var nextF = fTab.getAttribute("data-fs-tab") || "";
         if (prevF && nextF && prevF !== nextF) {
-          tabHistory.push({ kind: "flagship", slug: prevF, label: (curF && curF.querySelector("strong")?.textContent) || prevF });
+          var fref = { kind: "flagship", studio: "fs", idx: 0, slug: prevF, label: (curF && curF.querySelector("strong")?.textContent) || prevF };
+          tabHistory.push(fref);
           if (tabHistory.length > MAX_STACK) tabHistory.shift();
-          pushUndo({ type: "tab", selector: '[data-fs-tab="' + prevF + '"]' });
+          pushUndo({ type: "tab", kind: "flagship", studio: "fs", idx: 0, slug: prevF, label: fref.label });
         }
         return;
       }
 
-      // Fallback SPA tracking if goToPage wasn't hooked yet
+      if (e.target.closest("#kshm-x, #kshm-back")) {
+        tabHistory = tabHistory.filter(function (x) { return x.kind !== "suite"; });
+        return;
+      }
+
       var go = e.target.closest("[data-go]");
       if (go && !(typeof window.goToPage === "function" && window.goToPage.__kuNavHooked)) {
         var next = go.getAttribute("data-go");
@@ -342,14 +426,6 @@
       }
     }, true);
 
-    // Clear suite tab history when user manually closes #ksh-modal
-    document.addEventListener("click", function (e) {
-      if (e.target && e.target.closest && e.target.closest("#kshm-x, #kshm-back")) {
-        tabHistory = tabHistory.filter(function (x) { return x.kind !== "suite"; });
-      }
-    });
-
-    // Global Ctrl+Z / Cmd+Z shortcut when not typing inside native inputs
     document.addEventListener("keydown", function (e) {
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z") {
         var tag = (document.activeElement && document.activeElement.tagName) || "";
