@@ -110,14 +110,21 @@
     bar.setAttribute("aria-label", "Quick Back and Undo");
     bar.innerHTML =
       '<button type="button" id="ku-global-back-btn" class="ku-gnu-btn" title="Go Back" aria-label="Go Back">' +
-        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>' +
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>' +
         '<span>Back</span>' +
       '</button>' +
       '<button type="button" id="ku-global-undo-btn" class="ku-gnu-btn" title="Undo (Ctrl+Z)" aria-label="Undo last action">' +
-        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>' +
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>' +
         '<span>Undo</span>' +
       '</button>';
-    document.body.appendChild(bar);
+
+    // Place inline in the empty space right after the logo (between logo and Home nav link)
+    var brand = document.querySelector("header a.brand, header .ksh-brand, header .ku-sw-brand, header .pv-brand");
+    if (brand && brand.parentElement) {
+      brand.parentElement.insertBefore(bar, brand.nextSibling);
+    } else {
+      document.body.appendChild(bar);
+    }
 
     document.getElementById("ku-global-back-btn").addEventListener("click", goBackSmart);
     document.getElementById("ku-global-undo-btn").addEventListener("click", performUndo);

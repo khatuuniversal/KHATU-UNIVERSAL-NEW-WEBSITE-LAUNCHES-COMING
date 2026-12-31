@@ -1117,7 +1117,7 @@ def test_v29_ai_ecosystem_redesign():
     assert 'id="ku-theme-sweep-btn"' not in home
     assert 'id="ku-hero-search-form"' not in home
     assert "KUS Max" not in home
-    assert "/static/css/ku-ecosystem.css?v=12" in home
+    assert "/static/css/ku-ecosystem.css?v=13" in home
     assert "/static/js/01-chunk.js?v=15" in home
     assert "/static/js/08-ku-theme-sweep-js.js?v=15" in home
     assert "/core/kuCounters.js?v=3" in home
@@ -1167,7 +1167,7 @@ def test_v30_full_redesign_and_email_system(monkeypatch):
     for path in ("/", "/software", "/services/", "/universe/", "/pro/", "/tools/"):
         html = client.get(path).text
         assert '<html lang="en" class="ku-dark-mode">' not in html, f"Hardcoded dark class found on {path}"
-        assert "ku-ecosystem.css?v=12" in html, f"Missing ku-ecosystem.css?v=12 on {path}"
+        assert "ku-ecosystem.css?v=13" in html, f"Missing ku-ecosystem.css?v=13 on {path}"
         assert "ku-hdr-center-title" in html, f"Missing centered header title on {path}"
         assert "/static/js/ku-loader.js?v=3" in html, f"Missing branded loader v3 on {path}"
         assert 'id="ku-page-loader"' in html, f"Missing inline logo-first loader on {path}"
@@ -1361,8 +1361,8 @@ def test_v40_video_studio_back_undo_bright_titles():
     assert client.get("/static/js/ku-nav-undo.js").status_code == 200
     for path in ("/", "/software", "/services/", "/universe/", "/pro/", "/tools/"):
         html = client.get(path).text
-        assert "/static/js/ku-nav-undo.js?v=1" in html, f"Missing Back/Undo bar on {path}"
-        assert "ku-ecosystem.css?v=12" in html, f"Missing v12 CSS on {path}"
+        assert "/static/js/ku-nav-undo.js?v=2" in html, f"Missing Back/Undo bar on {path}"
+        assert "ku-ecosystem.css?v=13" in html, f"Missing v12 CSS on {path}"
 
     # 3. Logo size + 14px right shift + zero black boxes rules present
     css = Path("static/css/ku-ecosystem.css").read_text(encoding="utf-8")

@@ -1952,43 +1952,48 @@ header .pv-brand img {
   box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25) !important;
 }
 
-/* C. Global Back & Undo Floating Pill Bar (Always reachable, zero logo overlap) */
+/* C. Global Back & Undo Inline Pill Bar (Inside header space between logo and Home) */
 .ku-global-nav-bar {
-  position: fixed;
-  bottom: 58px;
-  left: 14px;
-  z-index: 9930;
+  position: static;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px;
+  gap: 5px;
+  padding: 3px 4px;
+  margin-left: 14px;
+  margin-right: auto;
+  flex-shrink: 0;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid #E2E8F0;
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.10);
-  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  backdrop-filter: blur(8px);
 }
 .ku-gnu-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 6px 11px;
+  gap: 4px;
+  padding: 6px 10px;
   border-radius: 999px;
   border: 0 !important;
   background: #F1F5F9 !important;
   color: #0F172A !important;
-  font: 800 0.74rem/1 system-ui, -apple-system, sans-serif;
+  font: 800 0.72rem/1 system-ui, -apple-system, sans-serif;
   cursor: pointer;
+  white-space: nowrap;
   transition: background 0.14s ease, transform 0.14s ease;
 }
 .ku-gnu-btn:hover { background: #DBEAFE !important; color: #1D4ED8 !important; transform: translateY(-1px); }
-@media (max-width: 600px) {
+@media (max-width: 720px) {
   .ku-global-nav-bar {
-    bottom: 56px;
-    left: 12px;
-    padding: 3px;
+    margin-left: 8px;
+    padding: 2px 3px;
+    gap: 3px;
   }
-  .ku-gnu-btn { padding: 6px 9px; font-size: 0.72rem; }
+  .ku-gnu-btn { padding: 6px 7px; font-size: 0.68rem; }
+  .ku-gnu-btn span { display: none; }
+}
+html.ku-ny2027-active #ku-ny-canvas {
+  opacity: 0.72 !important;
 }
 
 /* Explicit dark text inside white Video Generator card even when mounted inside dark Flagship Suite */

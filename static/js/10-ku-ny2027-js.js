@@ -323,19 +323,20 @@
 
     if(!userDismissedOverlay && overlay){
       overlay.classList.add("open");
-      launchSalvo(4);
-      if(!rafId) rafId = requestAnimationFrame(frame);
     } else if(reopenBtn){
       reopenBtn.classList.add("show");
     }
 
+    // Start live fireworks immediately during celebration window (31 Dec – 4 Jan IST)
+    launchSalvo(4);
+    if(!rafId) rafId = requestAnimationFrame(frame);
+
     launchTimer = setInterval(()=>{
       if(!active) return;
       const isOverlayOpen = overlay && overlay.classList.contains("open");
-      if(!isOverlayOpen) return;
-      const burstCount = Math.random() > 0.45 ? 2 : 1;
+      const burstCount = isOverlayOpen ? (Math.random() > 0.45 ? 2 : 1) : 1;
       for(let i=0;i<burstCount;i++) spawnRocket();
-    }, 1150);
+    }, 1200);
   }
 
   function stopCelebration(){
@@ -366,10 +367,7 @@
     userDismissedOverlay = true;
     if(overlay) overlay.classList.remove("open");
     if(reopenBtn && active) reopenBtn.classList.add("show");
-    if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
-    rockets.length = 0;
-    particles.length = 0;
-    if(ctx) ctx.clearRect(0, 0, W, H);
+    if(active && !rafId) rafId = requestAnimationFrame(frame);
   }
 
   function openOverlay(){
