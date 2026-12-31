@@ -1375,12 +1375,14 @@ def test_v40_video_studio_back_undo_bright_titles():
 
 
 def test_v42_site_doctor_and_sound_ai_edit():
-    # 1. Site Doctor backend + frontend resilience
+    # 1. Site Doctor zero-cold-start Vercel API + Render 45s fallback (no dead allorigins.win)
+    vercel_api = Path("api/site-audit.js").read_text(encoding="utf-8")
+    assert "module.exports" in vercel_api and "isPrivateHost" in vercel_api and "const checks =" in vercel_api
     routes = Path("core/layerbase_routes.js").read_text(encoding="utf-8")
     assert "const checks =" in routes and "ENOTFOUND" in routes and "5500" in routes
     fs_js = Path("static/js/ku-flagship-suite.js").read_text(encoding="utf-8")
-    assert "parseHtmlAudit" in fs_js and "allorigins.win" in fs_js
-    assert "ku-flagship-suite.js?v=3" in Path("index.html").read_text(encoding="utf-8")
+    assert "allorigins.win" not in fs_js and "/api/site-audit" in fs_js and "45000" in fs_js and "/api/health" in fs_js
+    assert "ku-flagship-suite.js?v=4" in Path("index.html").read_text(encoding="utf-8")
     assert Path("index.html").read_bytes() == Path("templates/app.html").read_bytes()
 
     # 2. Services Hub stale-modal fix

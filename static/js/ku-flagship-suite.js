@@ -333,54 +333,6 @@
 
     function clsFor(n) { return n >= 80 ? "ku-fs-s-ok" : (n >= 55 ? "ku-fs-s-mid" : "ku-fs-s-bad"); }
 
-    function parseHtmlAudit(urlStr, html, ms) {
-      var getAttr = function (tagName, attrVal) {
-        var r1 = new RegExp('<meta[^>]+' + tagName + '\\s*=\\s*["\']' + attrVal + '["\'][^>]+content\\s*=\\s*["\']([^"\']*)["\']', "i");
-        var r2 = new RegExp('<meta[^>]+content\\s*=\\s*["\']([^"\']*)["\'][^>]+' + tagName + '\\s*=\\s*["\']' + attrVal + '["\']', "i");
-        var m = html.match(r1) || html.match(r2);
-        return m ? m[1].trim().slice(0, 220) : "";
-      };
-      var tm = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-      var title = tm ? tm[1].replace(/\s+/g, " ").trim().slice(0, 140) : "";
-      var desc = getAttr("name", "description");
-      var ogTitle = getAttr("property", "og:title");
-      var ogImage = getAttr("property", "og:image");
-      var twitterCard = getAttr("name", "twitter:card");
-      var canonical = /<link[^>]+rel\s*=\s*["']canonical["']/i.test(html);
-      var viewport = /<meta[^>]+name\s*=\s*["']viewport["']/i.test(html);
-      var hasH1 = /<h1[\s>]/i.test(html);
-      var jsonLdCount = (html.match(/type\s*=\s*["']application\/ld\+json["']/gi) || []).length;
-      var hasFaqSchema = /FAQPage/i.test(html);
-      var isHttps = /^https:\/\//i.test(urlStr);
-      var seo = (title ? 22 : 0) + (desc ? 22 : 0) + (ogTitle ? 14 : 0) + (ogImage ? 14 : 0) + (canonical ? 14 : 0) + (hasH1 ? 7 : 0) + (twitterCard ? 7 : 0);
-      var aeo = (jsonLdCount > 0 ? 55 : 0) + (hasFaqSchema ? 25 : 0) + (desc ? 20 : 0);
-      var mobile = viewport ? 85 : 25;
-      var perf = ms < 800 ? 92 : (ms < 1800 ? 78 : 58);
-      var sec = isHttps ? 50 : 10;
-      return {
-        ok: true,
-        url: urlStr,
-        status: 200,
-        responseMs: ms,
-        scores: { overall: Math.round((seo + aeo + mobile + perf + sec) / 5), seo: seo, aeo: aeo, mobile: mobile, performance: perf, security: sec },
-        details: { title: title, desc: desc, ogTitle: !!ogTitle, ogImage: !!ogImage, canonical: canonical, viewport: viewport, hasH1: hasH1, jsonLdCount: jsonLdCount, hasFaqSchema: hasFaqSchema, sec: { https: isHttps, hsts: false, csp: false } },
-        checks: [
-          { label: "Page Title", ok: !!title, val: title || "Missing <title>" },
-          { label: "Meta Description", ok: !!desc, val: desc ? desc.slice(0, 68) : "Missing meta description" },
-          { label: "Open Graph Title", ok: !!ogTitle, val: ogTitle ? "Present" : "Missing og:title" },
-          { label: "Open Graph Image", ok: !!ogImage, val: ogImage ? "Present" : "Missing og:image" },
-          { label: "Canonical URL", ok: canonical, val: canonical ? "Configured" : "Missing rel=canonical" },
-          { label: "Mobile Viewport", ok: viewport, val: viewport ? "Responsive" : "Missing viewport meta" },
-          { label: "Main H1 Heading", ok: hasH1, val: hasH1 ? "Found" : "Missing <h1>" },
-          { label: "JSON-LD Schema (AEO)", ok: jsonLdCount > 0, val: jsonLdCount > 0 ? jsonLdCount + " block(s)" : "Missing JSON-LD" },
-          { label: "FAQ Schema", ok: hasFaqSchema, val: hasFaqSchema ? "Present" : "Missing FAQPage" },
-          { label: "HTTPS Encryption", ok: isHttps, val: isHttps ? "Secure" : "Not HTTPS" }
-        ],
-        fallback: true,
-        source: "Direct Public HTML Scan"
-      };
-    }
-
     async function fetchWithTimeout(url, opts, ms) {
       var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
       var tm = ctrl ? setTimeout(function () { ctrl.abort(); }, ms) : null;
@@ -393,57 +345,81 @@
       }
     }
 
+    // Pre-warm Render backend quietly the instant Site Doctor opens (eliminates cold-start failures)
+    try {
+      var warmApi = typeof window.kuApiUrl === "function" ? window.kuApiUrl("/api/health") : "";
+      if (warmApi) fetch(warmApi, { method: "GET" }).catch(function () {});
+    } catch (_) {}
+
+    function sanitizeUrl(input) {
+      var s = String(input || "").replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/^["'\s]+|["'\s]+$/g, "");
+      if (!s) return "";
+      if (!/^https?:\/\//i.test(s)) s = "https://" + s;
+      return s;
+    }
+
     async function runAudit() {
-      var raw = (stage.querySelector("#fs-d-url").value || "").trim();
-      if (!raw) return;
-      var normalized = /^https?:\/\//i.test(raw) ? raw : ("https://" + raw);
+      var normalized = sanitizeUrl(stage.querySelector("#fs-d-url").value);
+      if (!normalized) return;
+      stage.querySelector("#fs-d-url").value = normalized;
       var out = stage.querySelector("#fs-d-out");
       out.innerHTML = '<div class="ku-fs-loading">Auditing live headers, SEO meta, JSON-LD &amp; speed for ' + esc(normalized) + '...</div>';
 
       var data = null;
       var lastErrMsg = "";
-      var api = typeof window.kuApiUrl === "function" ? window.kuApiUrl("/api/site-audit") : "/api/site-audit";
 
-      // 1. Primary live backend auditor with automatic retry (handles Render cold-start wake-up)
-      for (var attempt = 1; attempt <= 2; attempt++) {
+      // Build ordered endpoint list:
+      // 1. Same-origin /api/site-audit (instant Vercel Serverless Function — zero cold-start!)
+      // 2. Configured backend URL (Render Node.js — 45s timeout handles free-tier cold start!)
+      // 3. Hardcoded default Render URL fallback (in case localStorage ku_api_base_url is stale)
+      var endpoints = [];
+      var host = (window.location.hostname || "").toLowerCase();
+      var sameOriginIsApp = (host === "localhost" || host === "127.0.0.1" || host.endsWith(".onrender.com"));
+      if (!sameOriginIsApp) {
+        endpoints.push({ url: "/api/site-audit", timeout: 14000, label: "instant scanner" });
+      }
+      var configured = typeof window.kuApiUrl === "function" ? window.kuApiUrl("/api/site-audit") : "/api/site-audit";
+      endpoints.push({ url: configured, timeout: 45000, label: "live auditor server" });
+      var defaultRender = (window.KU_DEFAULT_RENDER_API || "https://khatu-universal-new-website-launches.onrender.com").replace(/\/+$/, "") + "/api/site-audit";
+      if (endpoints.every(function (e) { return e.url !== defaultRender; })) {
+        endpoints.push({ url: defaultRender, timeout: 45000, label: "backup live auditor" });
+      }
+
+      for (var ei = 0; ei < endpoints.length; ei++) {
+        var ep = endpoints[ei];
         try {
-          if (attempt === 2) out.innerHTML = '<div class="ku-fs-loading">Live auditor waking up — retrying (' + attempt + '/2)...</div>';
-          var res = await fetchWithTimeout(api, {
+          if (ei > 0) {
+            out.innerHTML = '<div class="ku-fs-loading">Connecting to ' + esc(ep.label) + ' for ' + esc(normalized) + ' (first scan can take 15–30s)...</div>';
+          }
+          var res = await fetchWithTimeout(ep.url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ url: normalized }),
-          }, 15000);
+          }, ep.timeout);
+          // Skip immediately if same-origin Vercel route isn't deployed (404/405)
+          if ((res.status === 404 || res.status === 405) && ei === 0 && !sameOriginIsApp) {
+            continue;
+          }
           var j = null;
           try { j = await res.json(); } catch (_) {}
           if (res.ok && j && j.ok) { data = j; break; }
-          if (j && j.error) lastErrMsg = j.error;
-          if (res.status === 400) break; // Invalid URL — don't retry
-        } catch (_) {
-          lastErrMsg = "Network timeout while reaching live auditor.";
-        }
-        await new Promise(function (r) { setTimeout(r, 900); });
-      }
-
-      // 2. Fallback: CORS-safe public HTML fetch so ANY domain still gets audited even if Render sleeps
-      if (!data || !data.ok) {
-        try {
-          out.innerHTML = '<div class="ku-fs-loading">Running backup HTML audit on ' + esc(normalized) + '...</div>';
-          var t0 = Date.now();
-          var pr = await fetchWithTimeout("https://api.allorigins.win/raw?url=" + encodeURIComponent(normalized), {}, 10000);
-          if (pr.ok) {
-            var html = await pr.text();
-            if (html && /<html|<head|<title/i.test(html)) {
-              data = parseHtmlAudit(normalized, html.slice(0, 220000), Date.now() - t0);
-            }
+          if (j && j.error) {
+            lastErrMsg = j.error;
+            // Definite bad URL or DNS not found — stop retrying
+            if (res.status === 400 || /not found/i.test(j.error)) break;
           }
-        } catch (_) {}
+        } catch (err) {
+          if (ei === endpoints.length - 1) {
+            lastErrMsg = "Timed out reaching live auditor. Please check your internet and try again.";
+          }
+        }
       }
 
       if (!data || !data.ok) {
         out.innerHTML =
           '<div class="ku-fs-card">' +
-            '<strong style="color:#F87171 !important;">Could Not Audit This Domain Right Now</strong>' +
-            '<p style="margin:6px 0 0;font-size:0.84rem;">' + esc(lastErrMsg || "Target site blocked automated checks or took too long to respond.") + ' Please double-check the URL (e.g. https://example.com) and tap Run Live Audit again.</p>' +
+            '<strong style="color:#F87171 !important;">Could Not Audit This Domain</strong>' +
+            '<p style="margin:6px 0 0;font-size:0.84rem;">' + esc(lastErrMsg || "Target site blocked automated checks or did not respond.") + '</p>' +
           '</div>';
         return;
       }

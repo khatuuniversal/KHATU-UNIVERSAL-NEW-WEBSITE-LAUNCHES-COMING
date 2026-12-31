@@ -783,12 +783,14 @@ function registerLayerbaseRoutes(app, deps) {
   /* ---- LIVE SITE DOCTOR AUDITOR (SSRF-safe real HTTP header & meta check with fallbacks) ---- */
   app.post("/api/site-audit", rateLimit("site_audit", 40, 60_000), async (req, res) => {
     try {
-      let rawUrl = String((req.body && req.body.url) || "").trim();
+      let rawUrl = String((req.body && req.body.url) || "")
+        .replace(/[\u200B-\u200D\uFEFF]/g, "")
+        .replace(/^["'\s]+|["'\s]+$/g, "");
       if (!rawUrl) return res.status(400).json({ ok: false, error: "Please enter a valid domain or URL." });
       if (!/^https?:\/\//i.test(rawUrl)) rawUrl = "https://" + rawUrl;
       let parsed;
       try { parsed = new URL(rawUrl); } catch { return res.status(400).json({ ok: false, error: "Invalid URL format." }); }
-      if (!["http:", "https:"].includes(parsed.protocol) || isPrivateHost(parsed.hostname)) {
+      if (!["http:", "https:"].includes(parsed.protocol) || isPrivateHost(parsed.hostname) || !parsed.hostname.includes(".")) {
         return res.status(400).json({ ok: false, error: "Only public HTTP/HTTPS domains can be audited." });
       }
 
@@ -813,7 +815,7 @@ function registerLayerbaseRoutes(app, deps) {
             signal: ctrl.signal,
             redirect: "follow",
             headers: {
-              "User-Agent": "Mozilla/5.0 (compatible; KhatuSiteDoctor/2.0; +https://www.khatuuniversal.in)",
+              "User-Agent": "Mozilla/5.0 (compatible; KhatuSiteDoctor/3.0; +https://www.khatuuniversal.in)",
               "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
               "Accept-Language": "en-US,en;q=0.9",
             },
@@ -833,10 +835,11 @@ function registerLayerbaseRoutes(app, deps) {
         }
       }
       if (!resp) {
-        return res.status(502).json({
-          ok: false,
-          error: "Could not connect to " + bareHost + " (" + String((lastErr && lastErr.name) || "network error") + "). Verify the domain is live.",
-        });
+        const causeCode = (lastErr && lastErr.cause && lastErr.cause.code) || (lastErr && lastErr.code) || "";
+        const errMsg = (causeCode === "ENOTFOUND" || causeCode === "EAI_AGAIN")
+          ? `Domain "${bareHost}" was not found. Check spelling and try again.`
+          : `Could not reach "${bareHost}" right now (${String((lastErr && lastErr.name) || "network error")}).`;
+        return res.status(502).json({ ok: false, error: errMsg });
       }
 
       const html = (await resp.text()).slice(0, 260_000);
