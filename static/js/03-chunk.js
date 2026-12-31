@@ -569,7 +569,9 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
           }
           return;
         }
+        const tid = "BR-" + Math.random().toString(36).slice(2, 8).toUpperCase();
         const entry = {
+          id: tid,
           name: n,
           email: em,
           topic: tp,
@@ -579,8 +581,16 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
         const updated = [entry].concat(loadBugReports()).slice(0, 20);
         saveJSON(BUG_REPORTS_KEY, updated);
         renderBugReports();
+        if (typeof window.kuApiUrl === "function") {
+          fetch(window.kuApiUrl("/api/tickets"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ id: tid, name: n, email: em, topic: tp, msg: ms })
+          }).catch(() => {});
+        }
         if (st) {
-          st.textContent = "Saved! Thank you for your " + tp.toLowerCase() + ". For urgent help call Customer Care: 7348298038.";
+          st.textContent = "Saved (" + tid + ")! Thank you for your " + tp.toLowerCase() + ". For urgent help call Customer Care: 7348298038.";
           st.className = "form-status ku-cs-ok";
         }
         cfForm.reset();

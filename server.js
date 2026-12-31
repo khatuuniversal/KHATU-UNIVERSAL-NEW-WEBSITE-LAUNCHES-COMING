@@ -143,6 +143,8 @@ async function fetchWithTimeout(url, options, timeoutMs = 8000) {
   }
 }
 
+const { registerLayerbaseRoutes, initExtendedSchema } = require("./core/layerbase_routes");
+
 async function initSchema() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
@@ -209,13 +211,14 @@ async function initSchema() {
       created_at TIMESTAMPTZ DEFAULT NOW()
     );
   `);
-  console.log("PostgreSQL schema ready.");
+  await initExtendedSchema(pool);
+  console.log("PostgreSQL schema ready (all 15 tables).");
 }
 
 app.get("/api/health", async (req, res) => {
   try {
     await pool.query("SELECT 1");
-    res.json({ ok: true, db: "layerbase-connected", backend: "node-express-hardened" });
+    res.json({ ok: true, db: "layerbase-connected", backend: "node-express-hardened", tables: 15, parity: "full" });
   } catch {
     res.status(500).json({ ok: false, error: "Database connection failed." });
   }
@@ -280,20 +283,29 @@ app.put("/api/tickets/:id", requireAdmin, async (req, res) => {
   }
 });
 
-/* NOTE: For full Google Sign-In session verification & per-user authorization, use the Python FastAPI backend (app.py). */
+registerLayerbaseRoutes(app, { pool, rateLimit, isAdmin, requireAdmin, clientIp, isUnsafeInput, EMAIL_RE, ALLOWED_ORIGINS });
+
 app.get("/api/db-stats", requireAdmin, async (req, res) => {
   try {
     const counts = await pool.query(`
       SELECT
         (SELECT COUNT(*) FROM users)::int AS users,
-        (SELECT COUNT(*) FROM support_tickets)::int AS tickets,
+        (SELECT COUNT(*) FROM lab_plans)::int AS lab_plans,
         (SELECT COUNT(*) FROM lab_experiments)::int AS experiments,
+        (SELECT COUNT(*) FROM support_tickets)::int AS tickets,
         (SELECT COUNT(*) FROM agent_builds)::int AS agent_builds,
         (SELECT COUNT(*) FROM user_workspace)::int AS workspace_items,
         (SELECT COUNT(*) FROM activity_logs)::int AS logs,
-        (SELECT COUNT(*) FROM email_logs)::int AS email_logs
+        (SELECT COUNT(*) FROM email_logs)::int AS email_logs,
+        (SELECT COUNT(*) FROM store_apps)::int AS store_apps,
+        (SELECT COUNT(*) FROM store_app_versions)::int AS store_app_versions,
+        (SELECT COUNT(*) FROM store_reviews)::int AS store_reviews,
+        (SELECT COUNT(*) FROM store_download_logs)::int AS store_download_logs,
+        (SELECT COUNT(*) FROM store_submissions)::int AS store_submissions,
+        (SELECT COUNT(*) FROM published_web_apps)::int AS published_web_apps,
+        (SELECT COUNT(*) FROM github_repo_sync)::int AS github_repo_sync
     `);
-    res.json({ ok: true, stats: counts.rows[0] });
+    res.json({ ok: true, db: "layerbase-postgresql", stats: counts.rows[0] });
   } catch {
     res.status(500).json({ ok: false, error: "Database error." });
   }

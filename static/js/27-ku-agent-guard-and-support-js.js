@@ -257,14 +257,19 @@
       const inp = document.getElementById("ku-ls-input");
       const msg = (inp && inp.value.trim()) ? inp.value.trim() : "General live support request";
       if(typeof window.kuApiUrl === "function"){
+        const tid = "LC-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+        const acctName = (window.state && window.state.user && window.state.user.name) ? String(window.state.user.name).slice(0, 60) : "Live Chat User";
+        const acctEmail = (window.state && window.state.user && window.state.user.email) ? String(window.state.user.email).slice(0, 100) : "";
         fetch(window.kuApiUrl("/api/tickets"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ subject: "Live Chat Support", message: msg, source: "ai-agent" })
-        }).then(function(){
-          appendSupportMsg("Support", "Live ticket sent to the KHATU UNIVERSAL support team.");
+          credentials: "include",
+          body: JSON.stringify({ id: tid, name: acctName, email: acctEmail, topic: "Live Chat Support", msg: msg })
+        }).then(function(r){
+          if(!r.ok) throw new Error("HTTP " + r.status);
+          appendSupportMsg("Support", "Live ticket " + tid + " saved to the KHATU UNIVERSAL support team.");
         }).catch(function(){
-          appendSupportMsg("Support", "Ticket queued locally (Render server waking up).");
+          appendSupportMsg("Support", "Ticket queued locally (server waking up).");
         });
       } else {
         appendSupportMsg("Support", "Ticket noted locally.");

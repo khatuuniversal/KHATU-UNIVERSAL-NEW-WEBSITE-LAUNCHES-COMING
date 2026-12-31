@@ -997,7 +997,7 @@ def test_v26_intense_software_hub_3m_gemini_activation():
     assert 'href="#ku-software-hub-mount"' not in home
     assert "/core/softwareHub.js?v=5" in home
     assert "/static/css/software-hub.css?v=5" in home
-    assert "/static/js/03-chunk.js?v=16" in home
+    assert "/static/js/03-chunk.js?v=17" in home
     assert "/static/js/kus-boost.js" not in home
     assert "Software Hub (Top 6)" in home
     assert "3.3 Cr+ Tools Universe" in home
@@ -1310,3 +1310,40 @@ def test_v38_seo_aeo_and_bugfixes():
     # vercel.json is valid JSON
     vj = _json.loads(Path("vercel.json").read_text(encoding="utf-8"))
     assert any("robots" in h["source"] for h in vj["headers"])
+
+
+def test_v39_layerbase_parity_and_flagship_suite():
+    import json as _json
+    import re as _re
+
+    # 1. Node.js server.js + core/layerbase_routes.js expose full Layerbase PostgreSQL parity
+    srv = Path("server.js").read_text(encoding="utf-8")
+    lb = Path("core/layerbase_routes.js").read_text(encoding="utf-8")
+    assert "registerLayerbaseRoutes" in srv and "initExtendedSchema" in srv
+    for tbl in ("store_apps", "store_app_versions", "store_reviews", "store_download_logs", "store_submissions", "published_web_apps", "github_repo_sync"):
+        assert tbl in lb and tbl in srv, f"Missing table parity: {tbl}"
+    for ep in ("/api/auth/google", "/api/auth/me", "/api/profile", "/api/workspace", "/api/experiments", "/api/agent-builds", "/api/store/apps", "/api/store/submissions", "/api/web-apps", "/api/site-audit", "/api/search", "/apps/:slug"):
+        assert ep in lb, f"Missing route in server.js Layerbase module: {ep}"
+
+    # 2. Frontend cloud sync covers all site keys + Bug Report posts to /api/tickets
+    sync_js = Path("static/js/24-ku-layerbase-cloud-sync-js.js").read_text(encoding="utf-8")
+    for key in ("ku_services_favs_v1", "ku_lab_notebook_pro_", "khatu_universal_lab_v1", "ku_mobile_studio_", "ku_bug_reports_v1", "ku_flagship_suite_"):
+        assert key in sync_js, f"Missing cloud sync key: {key}"
+    c3 = Path("static/js/03-chunk.js").read_text(encoding="utf-8")
+    assert 'kuApiUrl("/api/tickets")' in c3
+    sup = Path("static/js/27-ku-agent-guard-and-support-js.js").read_text(encoding="utf-8")
+    assert "id: tid, name: acctName" in sup
+
+    # 3. Khatu Flagship AI Suite (Top 5 Tools) mounted cleanly & lazy-loaded
+    home = client.get("/").text
+    assert 'id="ku-flagship-suite"' in home
+    for tab in ("build", "reel", "doctor", "router", "brand"):
+        assert f'data-fs-tab="{tab}"' in home
+    assert client.get("/static/css/ku-flagship-suite.css").status_code == 200
+    assert client.get("/static/js/ku-flagship-suite.js").status_code == 200
+    assert "Khatu Flagship AI Suite (Top 5 Tools)" in home
+    # Valid ItemList JSON-LD for all 5 tools
+    blocks = _re.findall(r'<script type="application/ld\+json">(.*?)</script>', home, _re.S)
+    item_lists = [_json.loads(b) for b in blocks if '"Khatu Flagship AI Suite' in b]
+    assert item_lists and len(item_lists[0]["itemListElement"]) == 5
+

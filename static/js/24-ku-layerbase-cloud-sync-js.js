@@ -7,7 +7,20 @@
     "ku_profile_custom_v1",
     "ku_profile_prefs_v1",
     "ku_activity_log_v1",
-    "ku_golden_guard_entry_v1"
+    "ku_golden_guard_entry_v1",
+    "ku_services_favs_v1",
+    "ku_services_recent_v1",
+    "ku_lab_notebook_pro_",
+    "khatu_universal_lab_v1",
+    "khatu_universal_plans_v1",
+    "daily_notes",
+    "ku_mobile_studio_",
+    "ku_os_progress_",
+    "ku_career_",
+    "ku_software_vault_",
+    "ku_api_quota_v1",
+    "ku_bug_reports_v1",
+    "ku_flagship_suite_"
   ];
 
   function getAcct(){
