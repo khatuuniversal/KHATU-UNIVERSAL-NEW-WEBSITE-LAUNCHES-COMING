@@ -1839,5 +1839,288 @@ body:has(#ai-panel:not(.hidden)) #ku-wa-float-btn {
   }
 }
 
+/* ---------- v40: Zero Black Boxes, Visible Titles, Larger Shifted Logo, Back/Undo & Video Studio ---------- */
+/* A. Slightly larger logo shifted +14px right across all 6 pages */
+header a.brand,
+header .ksh-brand,
+header .ku-sw-brand,
+header .pv-brand {
+  margin-left: 14px !important;
+}
+header a.brand .brand-logo-pill img,
+header .ksh-brand img,
+header .ku-sw-brand img,
+header .pv-brand img {
+  height: 48px !important;
+  max-height: 48px !important;
+  width: auto !important;
+}
+@media (max-width: 600px) {
+  header a.brand,
+  header .ksh-brand,
+  header .ku-sw-brand,
+  header .pv-brand {
+    margin-left: 12px !important;
+  }
+  header a.brand .brand-logo-pill img,
+  header .ksh-brand img,
+  header .ku-sw-brand img,
+  header .pv-brand img {
+    height: 42px !important;
+    max-height: 42px !important;
+  }
+}
+
+/* B. Eliminate ALL remaining black/dark boxes & hidden titles in Software Hub, Pro Vault, Services & Modals */
+.ku-sw-fullpage,
+.ku-sw-fp-head,
+.ku-sw-panel,
+.ku-sw-out,
+.ku-sw-modal,
+.ku-sw-modal-bg,
+.ku-sw-key-box,
+.ku-sw-toast,
+.pv-modal,
+.pv-ws-panel,
+.pv-ws-stat,
+.pv-ws-out,
+.pv-qr-wrap,
+.pv-receipt,
+.ku-sw-card,
+.ksh-card,
+.ke-panel,
+.ke-item,
+.ke-stat,
+.ke-preview,
+.ksh-modal,
+.ksh-modal-shell,
+.ksh-modal-head,
+.ksh-palette-box,
+.ku-ai-agent-box {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #E2E8F0 !important;
+}
+.ku-sw-modal-bg,
+.ksh-palette {
+  background: rgba(15, 23, 42, 0.42) !important;
+  backdrop-filter: blur(8px) !important;
+}
+.ku-sw-fullpage { background: #F8FAFC !important; }
+.ku-sw-fp-head {
+  background: rgba(248, 250, 252, 0.96) !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+}
+.ku-sw-fullpage h1, .ku-sw-fullpage h2, .ku-sw-fullpage h3, .ku-sw-fullpage h4, .ku-sw-fullpage strong,
+.ku-sw-modal h2, .ku-sw-modal h3, .ku-sw-modal strong,
+.pv-modal h2, .pv-modal h3, .pv-modal strong,
+.ksh-modal h2, .ksh-modal h3, .ksh-modal strong,
+.ksh-card h3, .ku-sw-card h3, .ke-panel h3, .ke-panel strong,
+.ku-sw-card-title, .pv-card h3, .pv-card strong {
+  color: #0F172A !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.ku-sw-fullpage p, .ku-sw-modal p, .pv-modal p, .ksh-modal p, .ku-sw-out, .pv-ws-out {
+  color: #334155 !important;
+}
+.ku-sw-input, .ku-sw-sel, .pv-ws-input, .pv-input {
+  background: #F8FAFC !important;
+  color: #0F172A !important;
+  border: 1px solid #CBD5E1 !important;
+}
+.ku-sw-btn-ghost, .ku-sw-icon-btn, .pv-btn-ghost {
+  background: #F1F5F9 !important;
+  color: #0F172A !important;
+  border: 1px solid #CBD5E1 !important;
+}
+.ku-sw-pill {
+  background: #F1F5F9 !important;
+  color: #0F172A !important;
+  border: 1px solid #CBD5E1 !important;
+}
+.ku-sw-pill.active, .ku-sw-btn {
+  background: linear-gradient(135deg, #2563EB 0%, #0D9488 100%) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+}
+.ku-sw-tag { color: #0284C7 !important; background: #E0F2FE !important; border: 0 !important; }
+.ku-sw-free-chip { color: #047857 !important; background: #D1FAE5 !important; border: 0 !important; }
+.ku-sw-toast {
+  background: #0F172A !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25) !important;
+}
+
+/* C. Global Back & Undo Floating Pill Bar (Always reachable, zero logo overlap) */
+.ku-global-nav-bar {
+  position: fixed;
+  bottom: 58px;
+  left: 14px;
+  z-index: 9930;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.10);
+  backdrop-filter: blur(10px);
+}
+.ku-gnu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 0 !important;
+  background: #F1F5F9 !important;
+  color: #0F172A !important;
+  font: 800 0.74rem/1 system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+  transition: background 0.14s ease, transform 0.14s ease;
+}
+.ku-gnu-btn:hover { background: #DBEAFE !important; color: #1D4ED8 !important; transform: translateY(-1px); }
+@media (max-width: 600px) {
+  .ku-global-nav-bar {
+    bottom: 56px;
+    left: 12px;
+    padding: 3px;
+  }
+  .ku-gnu-btn { padding: 6px 9px; font-size: 0.72rem; }
+}
+
+/* Explicit dark text inside white Video Generator card even when mounted inside dark Flagship Suite */
+#ku-flagship-suite .ku-vg-wrap,
+#ku-flagship-suite .ku-vg-wrap strong,
+#ku-flagship-suite .ku-vg-wrap h3,
+#ku-flagship-suite .ku-vg-wrap h4 {
+  color: #0F172A !important;
+}
+#ku-flagship-suite .ku-vg-wrap label,
+#ku-flagship-suite .ku-vg-wrap small,
+#ku-flagship-suite .ku-vg-status {
+  color: #334155 !important;
+}
+#ku-flagship-suite .ku-vg-pill {
+  color: #166534 !important;
+}
+#ku-flagship-suite .ku-vg-btn-primary,
+#ku-flagship-suite .ku-vg-btn-dl {
+  color: #FFFFFF !important;
+}
+
+/* D. Real In-Browser AI Video Generator Styles (Bright Porcelain) */
+.ku-vg-wrap {
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 18px;
+  padding: 18px;
+  color: #0F172A;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+}
+.ku-vg-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.ku-vg-head strong { display: block; font-size: 1rem; color: #0F172A !important; }
+.ku-vg-head small { display: block; font-size: 0.8rem; color: #475569 !important; margin-top: 2px; }
+.ku-vg-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #DCFCE7;
+  color: #166534 !important;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ku-vg-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 16px;
+  align-items: start;
+}
+.ku-vg-lbl {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #334155 !important;
+  margin: 8px 0 4px;
+}
+.ku-vg-inp {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid #CBD5E1 !important;
+  background: #F8FAFC !important;
+  color: #0F172A !important;
+  font: inherit;
+  font-size: 0.84rem;
+}
+.ku-vg-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ku-vg-row2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; margin-top: 4px; }
+.ku-vg-check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; color: #334155 !important; padding-bottom: 10px; }
+.ku-vg-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ku-vg-btn-primary, .ku-vg-btn-dl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 0 !important;
+  background: linear-gradient(135deg, #2563EB 0%, #0D9488 100%) !important;
+  color: #FFFFFF !important;
+  font-weight: 800;
+  font-size: 0.84rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+.ku-vg-btn-dl { background: linear-gradient(135deg, #16A34A 0%, #0D9488 100%) !important; }
+.ku-vg-btn-soft {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid #CBD5E1 !important;
+  background: #F1F5F9 !important;
+  color: #0F172A !important;
+  font-weight: 800;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.ku-vg-progress {
+  margin-top: 10px;
+  height: 8px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  overflow: hidden;
+}
+.ku-vg-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #2563EB, #14B8A6);
+  transition: width 0.1s linear;
+}
+.ku-vg-status { margin-top: 8px; font-size: 0.78rem; font-weight: 700; color: #475569 !important; }
+.ku-vg-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #F1F5F9;
+  border-radius: 16px;
+  padding: 12px;
+  min-height: 260px;
+}
+.ku-vg-stage canvas { max-width: 100%; max-height: 360px; height: auto; border-radius: 14px; box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16); }
+@media (max-width: 820px) {
+  .ku-vg-grid { grid-template-columns: 1fr; }
+  .ku-vg-row3 { grid-template-columns: 1fr; }
+  .ku-vg-row2 { grid-template-columns: 1fr; }
+}
+
 
 

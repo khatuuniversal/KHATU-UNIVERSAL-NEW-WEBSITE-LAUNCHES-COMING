@@ -676,10 +676,15 @@
       ])
     ]);
 
+    const videoSlot = (rec.slug === "ai-video-studio-lite" || rec.slug === "script-storyboard-generator")
+      ? el("div", { class: "ku-sw-panel", id: "ku-sw-video-mount" })
+      : null;
+
     const body = el("div", { class: "ku-sw-fp-body" }, [
+      videoSlot,
       el("div", { class: "ku-sw-panel" }, [
         el("div", { style: "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;" }, [
-          el("strong", { style: "color:#00E5FF;font-size:0.88rem;", text: "Built-In Khatu Smart Engine" }),
+          el("strong", { style: "color:#0284C7;font-size:0.88rem;", text: "Built-In Khatu Smart Engine" }),
           el("span", { class: "ku-sw-free-chip", text: "READY · NO API KEY REQUIRED" })
         ]),
         el("div", { style: "display:flex;flex-wrap:wrap;gap:8px;" }, [styleSel, langSel]),
@@ -696,6 +701,21 @@
     page.append(head, body);
     document.body.appendChild(page);
     document.body.style.overflow = "hidden";
+
+    if (videoSlot) {
+      const mountNow = () => {
+        if (window.KUVideoStudio && typeof window.KUVideoStudio.mount === "function") {
+          window.KUVideoStudio.mount(videoSlot, { title: rec.name, script: (rec.presets || []).join("\n") });
+        }
+      };
+      if (window.KUVideoStudio) mountNow();
+      else {
+        const s = document.createElement("script");
+        s.src = "/core/videoStudioEngine.js?v=1";
+        s.onload = mountNow;
+        document.head.appendChild(s);
+      }
+    }
   }
 
   // Component: Locked Activation Key Gate

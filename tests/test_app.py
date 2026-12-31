@@ -995,7 +995,7 @@ def test_v26_intense_software_hub_3m_gemini_activation():
     assert 'id="ku-prof-software-vault-mount"' in home
     assert 'data-open-software-hub' in home
     assert 'href="#ku-software-hub-mount"' not in home
-    assert "/core/softwareHub.js?v=5" in home
+    assert "/core/softwareHub.js?v=6" in home
     assert "/static/css/software-hub.css?v=5" in home
     assert "/static/js/03-chunk.js?v=17" in home
     assert "/static/js/kus-boost.js" not in home
@@ -1117,7 +1117,7 @@ def test_v29_ai_ecosystem_redesign():
     assert 'id="ku-theme-sweep-btn"' not in home
     assert 'id="ku-hero-search-form"' not in home
     assert "KUS Max" not in home
-    assert "/static/css/ku-ecosystem.css?v=11" in home
+    assert "/static/css/ku-ecosystem.css?v=12" in home
     assert "/static/js/01-chunk.js?v=15" in home
     assert "/static/js/08-ku-theme-sweep-js.js?v=15" in home
     assert "/core/kuCounters.js?v=3" in home
@@ -1167,7 +1167,7 @@ def test_v30_full_redesign_and_email_system(monkeypatch):
     for path in ("/", "/software", "/services/", "/universe/", "/pro/", "/tools/"):
         html = client.get(path).text
         assert '<html lang="en" class="ku-dark-mode">' not in html, f"Hardcoded dark class found on {path}"
-        assert "ku-ecosystem.css?v=11" in html, f"Missing ku-ecosystem.css?v=11 on {path}"
+        assert "ku-ecosystem.css?v=12" in html, f"Missing ku-ecosystem.css?v=12 on {path}"
         assert "ku-hdr-center-title" in html, f"Missing centered header title on {path}"
         assert "/static/js/ku-loader.js?v=3" in html, f"Missing branded loader v3 on {path}"
         assert 'id="ku-page-loader"' in html, f"Missing inline logo-first loader on {path}"
@@ -1346,4 +1346,28 @@ def test_v39_layerbase_parity_and_flagship_suite():
     blocks = _re.findall(r'<script type="application/ld\+json">(.*?)</script>', home, _re.S)
     item_lists = [_json.loads(b) for b in blocks if '"Khatu Flagship AI Suite' in b]
     assert item_lists and len(item_lists[0]["itemListElement"]) == 5
+
+
+def test_v40_video_studio_back_undo_bright_titles():
+    # 1. Real in-browser Video Generator served and wired into Software Hub, Flagship Suite & Services Hub
+    rv = client.get("/core/videoStudioEngine.js")
+    assert rv.status_code == 200
+    assert "captureStream" in rv.text and "MediaRecorder" in rv.text
+    assert "KUVideoStudio" in Path("core/softwareHub.js").read_text(encoding="utf-8")
+    assert "KUVideoStudio" in Path("static/js/ku-flagship-suite.js").read_text(encoding="utf-8")
+    assert "KUVideoStudio" in Path("services/hub.js").read_text(encoding="utf-8")
+
+    # 2. Global Back + Undo bar loaded across all 6 pages
+    assert client.get("/static/js/ku-nav-undo.js").status_code == 200
+    for path in ("/", "/software", "/services/", "/universe/", "/pro/", "/tools/"):
+        html = client.get(path).text
+        assert "/static/js/ku-nav-undo.js?v=1" in html, f"Missing Back/Undo bar on {path}"
+        assert "ku-ecosystem.css?v=12" in html, f"Missing v12 CSS on {path}"
+
+    # 3. Logo size + 14px right shift + zero black boxes rules present
+    css = Path("static/css/ku-ecosystem.css").read_text(encoding="utf-8")
+    assert "margin-left: 14px !important;" in css
+    assert "height: 48px !important;" in css
+    assert ".ku-sw-fullpage" in css and ".ku-vg-wrap" in css and ".ku-global-nav-bar" in css
+
 

@@ -329,6 +329,24 @@
       body.innerHTML = "";
       const cleanup = eng.render(body, renderSv, window.KUHub);
       if (typeof cleanup === "function") activeCleanup = cleanup;
+      // Attach real free in-browser Video Generator on video/reel/storyboard tools
+      if (/video|reel|short|storyboard|cartoon|animat/i.test((fullSv.slug || "") + " " + (fullSv.name || ""))) {
+        const vSlot = document.createElement("div");
+        vSlot.style.marginTop = "16px";
+        body.prepend(vSlot);
+        const goVid = () => {
+          if (window.KUVideoStudio && typeof window.KUVideoStudio.mount === "function") {
+            window.KUVideoStudio.mount(vSlot, { title: fullSv.name, script: fullSv.desc || "" });
+          }
+        };
+        if (window.KUVideoStudio) goVid();
+        else {
+          const vs = document.createElement("script");
+          vs.src = "/core/videoStudioEngine.js?v=1";
+          vs.onload = goVid;
+          document.head.appendChild(vs);
+        }
+      }
       // Attach AI Auto-Generate Bar + Bilingual Info (i) Guide + Dedicated Per-Service AI Agent Panel
       let agentCleanup = null;
       if (window.KUServiceAgent && typeof window.KUServiceAgent.attach === "function") {

@@ -299,8 +299,24 @@
           '<div class="ku-fs-card"><div class="ku-fs-card-head"><strong>SEO Caption &amp; Hashtags</strong><button type="button" class="ku-fs-btn ku-fs-btn-sm ku-fs-btn-ghost" data-fs-copy="fs-r-c">Copy</button></div><pre id="fs-r-c" class="ku-fs-pre">' + esc(caption) + '</pre></div>' +
         '</div>' +
         '<div class="ku-fs-card"><div class="ku-fs-card-head"><strong>Scene-by-Scene Script (' + esc(dur) + ' · ' + esc(tone) + ')</strong><button type="button" class="ku-fs-btn ku-fs-btn-sm ku-fs-btn-ghost" data-fs-copy="fs-r-s">Copy</button></div><pre id="fs-r-s" class="ku-fs-pre">' + esc(scenes.join("\n\n")) + '</pre></div>' +
-        '<div class="ku-fs-card"><div class="ku-fs-card-head"><strong>AI Visual Prompts (9:16)</strong><button type="button" class="ku-fs-btn ku-fs-btn-sm ku-fs-btn-ghost" data-fs-copy="fs-r-p">Copy</button></div><pre id="fs-r-p" class="ku-fs-pre">' + esc(prompts.join("\n")) + '</pre></div>';
+        '<div class="ku-fs-card"><div class="ku-fs-card-head"><strong>AI Visual Prompts (9:16)</strong><button type="button" class="ku-fs-btn ku-fs-btn-sm ku-fs-btn-ghost" data-fs-copy="fs-r-p">Copy</button></div><pre id="fs-r-p" class="ku-fs-pre">' + esc(prompts.join("\n")) + '</pre></div>' +
+        '<div id="fs-r-vid-studio" style="margin-top:12px;"></div>';
       bindCopyButtons(out);
+      var vMount = out.querySelector("#fs-r-vid-studio");
+      if (vMount) {
+        var doMount = function () {
+          if (window.KUVideoStudio && typeof window.KUVideoStudio.mount === "function") {
+            window.KUVideoStudio.mount(vMount, { title: topic, script: scenes.join("\n") });
+          }
+        };
+        if (window.KUVideoStudio) doMount();
+        else {
+          var vs = document.createElement("script");
+          vs.src = "/core/videoStudioEngine.js?v=1";
+          vs.onload = doMount;
+          document.head.appendChild(vs);
+        }
+      }
     }
     stage.querySelector("#fs-r-gen").addEventListener("click", generate);
     generate();
