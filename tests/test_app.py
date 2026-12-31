@@ -1124,7 +1124,10 @@ def test_v29_ai_ecosystem_redesign():
     assert "/static/js/ku-loader.js?v=3" in home
     assert "/static/js/ku-tools-search.js?v=1" in home
     assert "/static/js/ku-quick-tools.js?v=2" in home
-    assert "data-qt=\"password\"" in home
+    assert 'data-qt="upi-qr"' in home
+    assert 'data-qt="password"' not in home
+    assert 'data-qt="word-counter"' not in home
+    assert 'data-qt="age"' not in home
     assert 'id="ku-quick-tools"' in home
     assert "Ecosystem Status &amp; 2027 Roadmap" not in home
     assert 'id="ku-coming-soon-zone"' not in home
