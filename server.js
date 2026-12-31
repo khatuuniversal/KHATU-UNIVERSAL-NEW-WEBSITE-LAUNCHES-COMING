@@ -324,7 +324,7 @@ const ECOSYSTEM_ROUTES = [
   { name: "Home", route: "/", status: "live" },
   { name: "Flagship Software Hub (Top 6)", route: "/software", status: "live" },
   { name: "3.3 Cr+ Tools Universe", route: "/universe", status: "live" },
-  { name: "1,200+ Services Hub", route: "/services", status: "live" },
+  { name: "16 Services Hub", route: "/services", status: "live" },
   { name: "Pro Future Vault", route: "/pro", status: "maintenance" },
   { name: "Daily Tools", route: "/tools", status: "live" },
 ];
@@ -339,8 +339,8 @@ app.get("/api/ecosystem", (req, res) => {
     smartEngine: "Built-In Khatu Smart Engine",
     metrics: {
       flagshipApps: ECOSYSTEM_FLAGSHIP_APPS.length,
-      freeToolsLabel: "3.3 Cr+",
-      curatedServicesLabel: "1,200+",
+      freeToolsLabel: "1.3 Cr+",
+      curatedServicesLabel: "16",
       userApiKeysRequired: 0,
     },
     routes: ECOSYSTEM_ROUTES,
@@ -397,8 +397,8 @@ function buildEmailTemplate(templateType, subjectOverride, variables) {
     "KHATU UNIVERSAL\n" +
     "Web: https://www.khatuuniversal.in\n" +
     "Software Hub: https://www.khatuuniversal.in/software\n" +
-    "3.3 Cr+ Tools: https://www.khatuuniversal.in/universe\n" +
-    "1,200+ Services: https://www.khatuuniversal.in/services\n" +
+    "1.3 Cr+ Tools: https://www.khatuuniversal.in/universe\n" +
+    "16 Services: https://www.khatuuniversal.in/services\n" +
     "Made in India\n" +
     "--------------------------------------------------";
 
@@ -412,7 +412,7 @@ function buildEmailTemplate(templateType, subjectOverride, variables) {
       "Your workspace is ready with zero API keys required:\n" +
       "  - Software Hub (Top 6 Flagship Apps): https://www.khatuuniversal.in/software\n" +
       "  - 3.3 Cr+ Free Futuristic Tools: https://www.khatuuniversal.in/universe\n" +
-      "  - 1,200+ Services Hub: https://www.khatuuniversal.in/services\n" +
+      "  - 16 Services Hub: https://www.khatuuniversal.in/services\n" +
       "  - KUS Max Instant Search: https://www.khatuuniversal.in\n\n" +
       "Every app runs our Built-In Khatu Smart Engine right out of the box.\n" +
       "If you ever need help, reply via Support on khatuuniversal.in." +

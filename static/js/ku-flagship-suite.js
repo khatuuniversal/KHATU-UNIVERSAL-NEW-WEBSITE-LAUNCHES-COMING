@@ -485,7 +485,7 @@
   /* ================= 4. KHATU SMART WORKFLOW ROUTER ================= */
   function loadCatalog() {
     if (catalogPromise) return catalogPromise;
-    catalogPromise = fetch("/data/catalog/search-index.json?v=1").then(function (r) { return r.json(); }).catch(function () { return []; });
+    catalogPromise = fetch("/data/catalog/search-index.json?v=3").then(function (r) { return r.json(); }).catch(function () { return []; });
     return catalogPromise;
   }
   function renderSmartRouter(stage) {

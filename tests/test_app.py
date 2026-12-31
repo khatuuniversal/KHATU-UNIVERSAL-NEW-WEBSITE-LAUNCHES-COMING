@@ -716,7 +716,7 @@ def test_v18_services_3cr_showcase_and_real_winter_snow():
 
     home = client.get("/").text
     assert 'id="ku-3cr-showcase"' in home
-    assert "services-3cr-embed.js?v=3" in home
+    assert "services-3cr-embed.js?v=4" in home
     assert "winter-theme.css?v=14" in home
     assert "winter-frost.js?v=14" in home
     assert client.get("/static/js/services-3cr-embed.js").status_code == 200
@@ -771,7 +771,7 @@ def test_v19_pro_future_vault_1m_upi_utr_google_gate():
     # 4. Verify Profile Dashboard mount on main site
     home = client.get("/").text
     assert 'id="ku-prof-pro-vault-mount"' in home
-    assert "/core/proFutureVault.js?v=6" in home
+    assert "/core/proFutureVault.js?v=8" in home
     assert "/static/css/pro-vault.css?v=4" in home
 
     # 5. Security & hygiene checks
@@ -871,7 +871,7 @@ def test_v21_auth_fix_real_upi_qr_and_onetime_pricing():
     assert "ku_pro_single_tools_v1" in pfv
     assert "ONE-TIME PAYMENT (NO MONTHLY FEE)" in pro_html
     assert "₹29 per single tool" in pro_html
-    assert "proFutureVault.js?v=7" in pro_html
+    assert "proFutureVault.js?v=8" in pro_html
     assert "pro-vault.css?v=4" in pro_html
 
 
@@ -1122,7 +1122,7 @@ def test_v29_ai_ecosystem_redesign():
     assert "/static/js/08-ku-theme-sweep-js.js?v=15" in home
     assert "/core/kuCounters.js?v=3" in home
     assert "/static/js/ku-loader.js?v=3" in home
-    assert "/static/js/ku-tools-search.js?v=1" in home
+    assert "/static/js/ku-tools-search.js?v=2" in home
     assert "/static/js/ku-quick-tools.js?v=2" in home
     assert 'data-qt="upi-qr"' in home
     assert 'data-qt="password"' not in home
@@ -1382,13 +1382,13 @@ def test_v42_site_doctor_and_sound_ai_edit():
     assert "const checks =" in routes and "ENOTFOUND" in routes and "5500" in routes
     fs_js = Path("static/js/ku-flagship-suite.js").read_text(encoding="utf-8")
     assert "allorigins.win" not in fs_js and "/api/site-audit" in fs_js and "45000" in fs_js and "/api/health" in fs_js
-    assert "ku-flagship-suite.js?v=4" in Path("index.html").read_text(encoding="utf-8")
+    assert "ku-flagship-suite.js?v=5" in Path("index.html").read_text(encoding="utf-8")
     assert Path("index.html").read_bytes() == Path("templates/app.html").read_bytes()
 
     # 2. Services Hub stale-modal fix
     hub_js = Path("services/hub.js").read_text(encoding="utf-8")
     assert "if (activeSlug) closeModal(true);" in hub_js
-    assert "/services/hub.js?v=7" in Path("services/index.html").read_text(encoding="utf-8")
+    assert "/services/hub.js?v=8" in Path("services/index.html").read_text(encoding="utf-8")
 
     # 3. Video Studio v2: Realistic soundtrack, SFX, voiceover, AI Edit button everywhere
     vg = client.get("/core/videoStudioEngine.js").text

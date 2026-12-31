@@ -1136,7 +1136,7 @@
   async function init() {
     let seeds = null;
     try {
-      const r = await fetch("/data/seeds/proFutureSeeds.json?v=1");
+      const r = await fetch("/data/seeds/proFutureSeeds.json?v=3");
       seeds = await r.json();
     } catch (_) { return; }
 

@@ -142,7 +142,7 @@
     ["universe", "Visit /universe for 13,200,000+ FREE Futuristic Tools + the 10 Lakh+ Pro Future Vault banner. Every box has its own color, Info (i) English/Hindi guide, Close (×), Pin & QR Share."],
     ["quantum", "Quantum tools are in BOTH hubs: FREE 2-Qubit Circuit Simulator in /universe (Century-Ahead Labs) and 100,000+ Quantum Decision Monte Carlo tools in /pro (Pro Future Vault)."],
     ["dna", "The animated DNA Helix & Mutation Diff Lab is FREE in /universe, with expanded molecular & space sandboxes inside /pro."],
-    ["1200", "16 Curated AI & Digital Services Hub is live at /services (4 categories × 100 working client-side tools with per-tool English AI Agents)."],
+    ["1200", "16 Curated AI & Digital Services Hub is live at /services (4 categories × 4 merged super-tools with per-tool English AI Agents)."],
     ["service", "KHATU UNIVERSAL offers 3 hubs: /universe (1.3 Crore+ free tools), /services (16 curated tools), and /pro (10 Lakh+ Pro Future Vault, ₹29–₹299)."],
     ["kahan", "All tools live here: /universe = 1.3 Cr+ free tools, /services = 16 curated services, /pro = 10 Lakh+ Pro Future Vault (₹29–₹299), also linked inside the Services showcase & Khatu Search."],
     ["kitne", "Total live tools: 13,200,000+ (1.3 Crore+) FREE in /universe + 16 curated in /services + 1,000,000+ (10 Lakh) Pro Future Vault in /pro!"],

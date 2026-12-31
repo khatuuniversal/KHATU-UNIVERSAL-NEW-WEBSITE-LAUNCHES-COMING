@@ -38,9 +38,9 @@
         fetch("/data/seeds/engines.json?v=1"),
         fetch("/data/seeds/centuryEngines.json?v=1"),
         fetch("/data/seeds/domains.json?v=2"),
-        fetch("/data/seeds/niches.json?v=2"),
-        fetch("/data/seeds/modes.json?v=1"),
-        fetch("/data/seeds/proFutureSeeds.json?v=1").catch(() => null)
+        fetch("/data/seeds/niches.json?v=3"),
+        fetch("/data/seeds/modes.json?v=3"),
+        fetch("/data/seeds/proFutureSeeds.json?v=3").catch(() => null)
       ]);
       const eData = await er.json();
       const cData = await cr.json();

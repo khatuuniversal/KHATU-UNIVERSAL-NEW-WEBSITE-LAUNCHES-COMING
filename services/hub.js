@@ -138,7 +138,7 @@
 
   async function loadShard(catId) {
     if (shardCache[catId]) return shardCache[catId];
-    const r = await fetch("/data/catalog/" + catId + ".json?v=1");
+    const r = await fetch("/data/catalog/" + catId + ".json?v=3");
     if (!r.ok) throw new Error("Shard HTTP " + r.status);
     const d = await r.json();
     shardCache[catId] = d;
@@ -407,7 +407,7 @@
 
   async function init() {
     try {
-      const [mr, sr] = await Promise.all([fetch("/data/catalog/manifest.json?v=1"), fetch("/data/catalog/search-index.json?v=1")]);
+      const [mr, sr] = await Promise.all([fetch("/data/catalog/manifest.json?v=3"), fetch("/data/catalog/search-index.json?v=3")]);
       manifest = await mr.json(); searchIndex = await sr.json();
     } catch (_) { toast("Failed loading."); return; }
 

@@ -254,7 +254,7 @@
     catalogLoading = true;
     updateMeta("Loading 16 super-tools & keywords...");
 
-    var p1 = fetch("/data/catalog/search-index.json")
+    var p1 = fetch("/data/catalog/search-index.json?v=3")
       .then(function (r) { return r.ok ? r.json() : []; })
       .catch(function () { return []; });
     var p2 = fetch("/data/seeds/engines.json")
