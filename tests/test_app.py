@@ -1580,4 +1580,23 @@ def test_v55_store_uninstall_update_and_least_privilege_permissions():
     assert "Camera" not in by_slug["audio-voice-studio"]["permissions"]
 
 
+def test_v56_khatu_id_mobile_app_gate():
+    from pathlib import Path
+
+    lb = Path("core/layerbase_routes.js").read_text(encoding="utf-8")
+    for marker in ("CREATE TABLE IF NOT EXISTS khatu_ids", "/api/khatu-id/create", "/api/khatu-id/verify", "/api/khatu-id/me"):
+        assert marker in lb, f"Missing Layerbase KHATU ID marker: {marker}"
+
+    js = client.get("/static/js/ku-khatu-id.js").text
+    for marker in ("KhatuUniversalApp", "ku_app_khatu_id_v1", "Enter Your KHATU UNIVERSAL ID", "hideGoogleSignInInApk", "Create My ID", "Auto Generate", "Switch / Logout ID"):
+        assert marker in js, f"Missing ku-khatu-id.js marker: {marker}"
+
+    home = client.get("/").text
+    assert 'id="ku-profile-id-mount"' in home
+    for path in ("/", "/software", "/services/", "/universe/", "/pro/", "/tools/"):
+        html = client.get(path).text
+        assert "ku-khatu-id.js?v=1" in html, f"Missing ku-khatu-id.js on {path}"
+
+
+
 

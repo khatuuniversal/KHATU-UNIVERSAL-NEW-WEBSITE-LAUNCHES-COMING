@@ -280,6 +280,13 @@ async function initExtendedSchema(pool) {
       created_at TIMESTAMPTZ DEFAULT NOW(),
       updated_at TIMESTAMPTZ DEFAULT NOW()
     );
+    CREATE TABLE IF NOT EXISTS khatu_ids (
+      khatu_id TEXT PRIMARY KEY,
+      account_key TEXT DEFAULT 'guest',
+      display_name TEXT DEFAULT 'Member',
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      last_login_at TIMESTAMPTZ DEFAULT NOW()
+    );
   `);
 }
 
@@ -423,6 +430,102 @@ function registerLayerbaseRoutes(app, deps) {
       res.json({ ok: true, accountKey: acct, dataKey });
     } catch {
       res.status(500).json({ ok: false, error: "Database error." });
+    }
+  });
+
+  /* ---- KHATU UNIVERSAL ID (For Mobile Android APK Login without Google Sign-In) ---- */
+  const KU_ID_RE = /^KU-[A-Z0-9_]{4,18}$/;
+  function normalizeKuId(raw) {
+    let s = String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+    if (!s) return "";
+    if (!s.startsWith("KU-")) s = "KU-" + s.replace(/^KU[-_]?/, "");
+    return s.slice(0, 21);
+  }
+  function randomKuId() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let out = "KU-";
+    for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    return out;
+  }
+
+  app.get("/api/khatu-id/me", async (req, res) => {
+    try {
+      const acct = (req.kuSession && req.kuSession.sub) || String(req.query.accountKey || "").trim().slice(0, 140);
+      if (!acct) return res.json({ ok: true, khatuId: "" });
+      const r = await pool.query(
+        "SELECT khatu_id, display_name, created_at FROM khatu_ids WHERE account_key = $1 ORDER BY created_at DESC LIMIT 1",
+        [acct]
+      );
+      if (!r.rows.length) return res.json({ ok: true, khatuId: "" });
+      const row = r.rows[0];
+      res.json({ ok: true, khatuId: row.khatu_id, displayName: row.display_name, createdAt: row.created_at });
+    } catch {
+      res.status(500).json({ ok: false, error: "Database error." });
+    }
+  });
+
+  app.post("/api/khatu-id/create", rateLimit("khatu_id_create", 25, 60_000), async (req, res) => {
+    try {
+      const b = req.body || {};
+      const rawCustom = String(b.customId || b.khatuId || "").trim();
+      const displayName = String(b.displayName || "Member").trim().slice(0, 60) || "Member";
+      const acct = (req.kuSession && req.kuSession.sub) || String(b.accountKey || "guest").trim().slice(0, 140) || "guest";
+      if (isUnsafeInput && (isUnsafeInput(rawCustom) || isUnsafeInput(displayName))) {
+        return res.status(400).json({ ok: false, error: "Invalid characters." });
+      }
+      let candidate = rawCustom ? normalizeKuId(rawCustom) : randomKuId();
+      if (!KU_ID_RE.test(candidate)) {
+        return res.status(400).json({ ok: false, error: "ID must be 4-18 letters, numbers or underscore (e.g. KU-NITIN27)." });
+      }
+      if (!rawCustom) {
+        for (let i = 0; i < 6; i++) {
+          const chk = await pool.query("SELECT 1 FROM khatu_ids WHERE khatu_id = $1", [candidate]);
+          if (!chk.rows.length) break;
+          candidate = randomKuId();
+        }
+      } else {
+        const existing = await pool.query("SELECT khatu_id, account_key FROM khatu_ids WHERE khatu_id = $1", [candidate]);
+        if (existing.rows.length && existing.rows[0].account_key !== acct && acct !== "guest") {
+          return res.status(409).json({ ok: false, error: "Ye KHATU UNIVERSAL ID pehle se li ja chuki hai. Kripya koi doosri ID try karein." });
+        }
+        if (existing.rows.length && acct === "guest") {
+          return res.status(409).json({ ok: false, error: "Ye KHATU UNIVERSAL ID pehle se exist karti hai. Kripya doosri ID chunein." });
+        }
+      }
+      await pool.query(
+        `INSERT INTO khatu_ids (khatu_id, account_key, display_name, created_at, last_login_at)
+         VALUES ($1, $2, $3, NOW(), NOW())
+         ON CONFLICT (khatu_id) DO UPDATE SET display_name = EXCLUDED.display_name, last_login_at = NOW()`,
+        [candidate, acct, displayName]
+      );
+      await logActivity(acct, "khatu_id_created", candidate);
+      res.json({ ok: true, khatuId: candidate, displayName, synced: "layerbase" });
+    } catch {
+      res.status(500).json({ ok: false, error: "Could not save KHATU UNIVERSAL ID." });
+    }
+  });
+
+  app.get("/api/khatu-id/verify", rateLimit("khatu_id_verify", 45, 60_000), async (req, res) => {
+    try {
+      const id = normalizeKuId(req.query.id || req.query.khatuId || "");
+      if (!KU_ID_RE.test(id)) {
+        return res.status(400).json({ ok: false, valid: false, error: "Valid KHATU UNIVERSAL ID enter karein (e.g. KU-XXXXXX)." });
+      }
+      const r = await pool.query(
+        "UPDATE khatu_ids SET last_login_at = NOW() WHERE khatu_id = $1 RETURNING khatu_id, display_name, created_at",
+        [id]
+      );
+      if (!r.rows.length) {
+        return res.json({
+          ok: true,
+          valid: false,
+          error: "Ye KHATU UNIVERSAL ID nahi mili. Pehle browser mein khatuuniversal.in ke Profile se apni ID banayein."
+        });
+      }
+      const row = r.rows[0];
+      res.json({ ok: true, valid: true, khatuId: row.khatu_id, displayName: row.display_name, createdAt: row.created_at });
+    } catch {
+      res.status(500).json({ ok: false, valid: false, error: "Verification server busy. Kripya thodi der baad try karein." });
     }
   });
 
