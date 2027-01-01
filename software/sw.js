@@ -1,12 +1,12 @@
 /* KHATU UNIVERSAL — Software Hub Service Worker (standalone app caching) */
-const KU_SW_CACHE = "ku-software-apps-v4";
+const KU_SW_CACHE = "ku-software-apps-v5";
 const PRECACHE = [
   "/software",
-  "/static/css/software-hub.css?v=5",
-  "/core/softwareHub.js?v=11",
-  "/core/flagshipAppsMax.js?v=1",
+  "/static/css/software-hub.css?v=6",
+  "/core/softwareHub.js?v=12",
+  "/core/flagshipAppsMax.js?v=2",
   "/core/kuCounters.js?v=3",
-  "/core/videoStudioEngine.js?v=2",
+  "/core/videoStudioEngine.js?v=3",
   "/static/img/ku-asset-00e30b8d66.jpg",
   "/static/img/sw-icons/ai-video-studio-lite-192.png",
   "/static/img/sw-icons/script-storyboard-generator-192.png",

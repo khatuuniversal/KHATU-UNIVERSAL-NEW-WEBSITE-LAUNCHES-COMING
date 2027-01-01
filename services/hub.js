@@ -393,7 +393,7 @@
         if (window.KUVideoStudio && window.KUVideoStudio.applyAiEditCommand) goVid();
         else {
           const vs = document.createElement("script");
-          vs.src = "/core/videoStudioEngine.js?v=2";
+          vs.src = "/core/videoStudioEngine.js?v=3";
           vs.onload = goVid;
           document.head.appendChild(vs);
         }

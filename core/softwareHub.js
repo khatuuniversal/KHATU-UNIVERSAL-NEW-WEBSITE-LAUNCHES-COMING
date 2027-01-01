@@ -379,7 +379,7 @@
       }
       html, body {
         margin: 0 !important; padding: 0 !important;
-        background: #05070E !important; color: #F8FAFC !important;
+        background: #F1F5F9 !important; color: #0F172A !important;
         overflow: hidden !important; height: 100% !important;
       }
     `;
@@ -403,7 +403,7 @@
       height: String(px),
       loading: "lazy",
       decoding: "async",
-      style: `width:${px}px;height:${px}px;border-radius:${br}px;object-fit:cover;flex-shrink:0;border:1px solid rgba(255,255,255,0.22);box-shadow:0 6px 16px rgba(0,0,0,0.28);background:#0B1120;`
+      style: `width:${px}px;height:${px}px;border-radius:${br}px;object-fit:cover;flex-shrink:0;border:1px solid #CBD5E1;box-shadow:0 4px 12px rgba(15,23,42,0.14);background:#FFFFFF;`
     });
   }
 
@@ -790,7 +790,7 @@
   // Component: System Specs Modal
   function SpecsModalComponent(item, col) {
     const { modal, close } = makeModal(col);
-    const list = el("ul", { style: "margin:6px 0 0;padding-left:18px;color:#CBD5E1;font-size:0.8rem;line-height:1.55;" },
+    const list = el("ul", { style: "margin:6px 0 0;padding-left:18px;color:#334155;font-size:0.8rem;line-height:1.55;" },
       (item.highlights || []).map((h) => el("li", { text: h }))
     );
     modal.append(
@@ -804,7 +804,7 @@
         ]),
         el("button", { type: "button", class: "ku-sw-icon-btn ku-sw-x", "aria-label": "Close info", onclick: close }, [svg("close", 15)])
       ]),
-      el("p", { style: "margin:0 0 10px;font-size:0.84rem;color:#CBD5E1;line-height:1.5;", text: item.desc }),
+      el("p", { style: "margin:0 0 10px;font-size:0.84rem;color:#334155;line-height:1.5;", text: item.desc }),
       el("div", { class: "ku-sw-panel", style: "margin-bottom:12px;font-size:0.8rem;" }, [
         el("div", { text: `Clean App Route: ${softwareRoute(item.slug)}` }),
         el("div", { text: `Edition: ${item.edition} (${item.size})` }),
@@ -827,8 +827,10 @@
     const prevOverflow = document.body.style.overflow;
     const page = el("section", { class: "ku-sw-fullpage", id: "ku-sw-active-app", style: `--swc:${col || "#00E5FF"};`, "aria-label": rec.name });
     let vidStop = null;
+    let maxStop = null;
     const close = () => {
       if (typeof vidStop === "function") try { vidStop(); } catch (_) {}
+      if (typeof maxStop === "function") try { maxStop(); } catch (_) {}
       page.remove();
       document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", onEsc);
@@ -981,13 +983,13 @@
 
     const mountMax = () => {
       if (window.KUFlagshipMax && typeof window.KUFlagshipMax.mount === "function") {
-        window.KUFlagshipMax.mount(maxSlot, rec.slug, { toast });
+        maxStop = window.KUFlagshipMax.mount(maxSlot, rec.slug, { toast });
       }
     };
     if (window.KUFlagshipMax && typeof window.KUFlagshipMax.mount === "function") mountMax();
     else {
       const ms = document.createElement("script");
-      ms.src = "/core/flagshipAppsMax.js?v=1";
+      ms.src = "/core/flagshipAppsMax.js?v=2";
       ms.onload = mountMax;
       document.head.appendChild(ms);
     }
@@ -1001,7 +1003,7 @@
       if (window.KUVideoStudio && window.KUVideoStudio.applyAiEditCommand) mountNow();
       else {
         const s = document.createElement("script");
-        s.src = "/core/videoStudioEngine.js?v=2";
+        s.src = "/core/videoStudioEngine.js?v=3";
         s.onload = mountNow;
         document.head.appendChild(s);
       }
@@ -1067,14 +1069,14 @@
         ]),
         dedicated ? null : el("button", { type: "button", class: "ku-sw-icon-btn ku-sw-x", "aria-label": "Close gate", onclick: close }, [svg("close", 15)])
       ]),
-      el("p", { style: "margin:0 0 10px;font-size:0.82rem;color:#CBD5E1;line-height:1.48;", text: dedicated ? `Activate "${rec.name}" using your KU-ACT key to start the full standalone software immediately.` : `Unlock "${rec.name}" (${softwareRoute(rec.slug)}) by entering the unique key generated when you downloaded it.` }),
+      el("p", { style: "margin:0 0 10px;font-size:0.82rem;color:#334155;line-height:1.48;", text: dedicated ? `Activate "${rec.name}" using your KU-ACT key to start the full standalone software immediately.` : `Unlock "${rec.name}" (${softwareRoute(rec.slug)}) by entering the unique key generated when you downloaded it.` }),
       keyIn,
       errEl,
       el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;" }, [
         el("button", { type: "button", class: "ku-sw-btn", id: "ku-sw-act-unlock", style: "flex:1;justify-content:center;padding:11px;", text: dedicated ? "Activate & Start Software" : "Unlock & Launch Software", onclick: tryUnlock }),
         dedicated ? null : el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Cancel", onclick: close })
       ]),
-      el("p", { style: "margin:11px 0 0;font-size:0.74rem;color:#94A3B8;text-align:center;", text: "Apna code bhool gaye? Website par Download Software popup ya Profile -> My Software Vault se copy karein." })
+      el("p", { style: "margin:11px 0 0;font-size:0.74rem;color:#475569;text-align:center;", text: "Apna code bhool gaye? Website par Download Software popup ya Profile -> My Software Vault se copy karein." })
     );
     setTimeout(() => keyIn.focus(), 60);
   }
@@ -1104,7 +1106,7 @@
         ]),
         el("button", { type: "button", class: "ku-sw-icon-btn ku-sw-x", "aria-label": "Close modal", onclick: close }, [svg("close", 15)])
       ]),
-      el("p", { style: "margin:0 0 10px;font-size:0.82rem;color:#CBD5E1;line-height:1.45;", text: "Apna system chunein aur software file download karein (custom icon + KHATU UNIVERSAL branding embedded):" }),
+      el("p", { style: "margin:0 0 10px;font-size:0.82rem;color:#334155;line-height:1.45;", text: "Apna system chunein aur software file download karein (custom icon + KHATU UNIVERSAL branding embedded):" }),
       // Primary 2-button choice: Windows Download | Mac Download
       el("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px;" }, [
         el("button", {
@@ -1125,7 +1127,7 @@
         }, [svg("download", 15)])
       ]),
       // Access / Activation Code + prominent Copy Code button right below
-      el("div", { style: "font-size:0.72rem;color:#94A3B8;text-transform:uppercase;letter-spacing:0.06em;font-weight:800;" }, [
+      el("div", { style: "font-size:0.72rem;color:#475569;text-transform:uppercase;letter-spacing:0.06em;font-weight:800;" }, [
         document.createTextNode(`Your Activation Key: ${rec.activationKey}`)
       ]),
       el("div", { class: "ku-sw-key-big", id: "ku-sw-dl-key", text: rec.activationKey }),
@@ -1151,15 +1153,15 @@
         })
       ]),
       // Secondary options: Zero-warning standalone install + Android APK
-      el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid rgba(148,163,184,0.2);" }, [
+      el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid #E2E8F0;" }, [
         el("button", {
           type: "button",
           class: "ku-sw-btn-ghost",
           id: "ku-sw-dl-install",
-          style: "font-size:0.76rem;padding:7px 11px;",
+          style: "font-size:0.78rem;padding:8px 12px;background:#F0FDF4;border-color:#86EFAC;color:#166534;",
           "data-ku-sw-install-btn": "1",
-          "data-ready-label": "Install App (No Warning)",
-          text: isStandaloneApp() ? "Installed App" : "Install App (No Warning)",
+          "data-ready-label": "Install App (Avast-Safe / Zero Warning)",
+          text: isStandaloneApp() ? "Installed App" : "Install App (Avast-Safe / Zero Warning)",
           disabled: isStandaloneApp() ? "disabled" : null,
           onclick: () => triggerAppInstall(appMeta, col)
         }),
@@ -1167,12 +1169,31 @@
           type: "button",
           class: "ku-sw-btn-ghost",
           id: "ku-sw-dl-apk",
-          style: "font-size:0.76rem;padding:7px 11px;",
+          style: "font-size:0.78rem;padding:8px 12px;",
           text: "Android (.APK)",
           onclick: () => downloadBinary(rec.slug, "apk")
         })
       ]),
-      el("p", { style: "margin:10px 0 0;font-size:0.74rem;color:#94A3B8;line-height:1.45;", text: "This software is saved in your Profile. You can view your key anytime from there. Windows SmartScreen ('Unknown publisher') dikhaye to 'Run anyway' dabayein — bina warning chalane ke liye 'Install App (No Warning)' use karein." })
+      (() => {
+        const hashTxt = el("span", { text: "Loading verified SHA-256 checksum..." });
+        const box = el("div", { class: "ku-sw-safety-box" }, [
+          el("strong", { text: "Verified File Safety & Antivirus Notice" }),
+          el("div", { style: "margin-top:3px;", text: "This software is saved in your Profile. You can view your key anytime from there. Clean local build using official Win32 ShellExecuteW (no hidden shell launchers). If Avast or SmartScreen warns about an unsigned new app, use 'Install App (Avast-Safe / Zero Warning)' above or verify the SHA-256 hash below." }),
+          el("div", { class: "ku-sw-hash-row" }, [
+            hashTxt,
+            el("button", { type: "button", class: "ku-sw-pill", text: "checksums.sha256", onclick: () => window.open("/downloads/checksums.sha256", "_blank", "noopener") })
+          ])
+        ]);
+        fetch("/downloads/security-manifest.json", { cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((m) => {
+            const info = m && m.files && m.files[`${rec.slug}.exe`];
+            if (info && info.sha256) hashTxt.textContent = `EXE SHA-256: ${info.sha256}`;
+            else hashTxt.textContent = "Check /downloads/checksums.sha256 to verify file integrity.";
+          })
+          .catch(() => { hashTxt.textContent = "Check /downloads/checksums.sha256 to verify file integrity."; });
+        return box;
+      })()
     );
   }
 
@@ -1224,7 +1245,7 @@
         el("span", { class: "ku-sw-free-chip", text: "SAVED KEYS & STANDALONE APPS" })
       ]));
       if (!list.length) {
-        host.appendChild(el("p", { style: "margin:0;font-size:0.82rem;color:#94A3B8;", text: "No saved software yet. Visit Services -> Software Hub (or /software) to install any of the 6 flagship standalone apps." }));
+        host.appendChild(el("p", { style: "margin:0;font-size:0.82rem;color:#475569;", text: "No saved software yet. Visit Services -> Software Hub (or /software) to install any of the 6 flagship standalone apps." }));
         return;
       }
       const vlist = el("div", { class: "ku-sw-vlist" });
@@ -1242,7 +1263,7 @@
               appIconEl(rec.slug, rec.name, 36),
               el("div", { style: "min-width:0;" }, [
                 el("strong", { style: "color:#FFFFFF;font-size:0.9rem;", text: rec.name }),
-                el("div", { style: "font-size:0.72rem;color:#94A3B8;", text: `${softwareRoute(rec.slug)} · ${rec.edition} · ${rec.domain}` })
+                el("div", { style: "font-size:0.72rem;color:#475569;", text: `${softwareRoute(rec.slug)} · ${rec.edition} · ${rec.domain}` })
               ])
             ]),
             el("span", { class: "ku-sw-status " + (isActive ? "active" : "deactivated"), text: isActive ? "ACTIVE" : "DEACTIVATED" })

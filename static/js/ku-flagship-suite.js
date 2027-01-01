@@ -312,7 +312,7 @@
         if (window.KUVideoStudio && window.KUVideoStudio.applyAiEditCommand) doMount();
         else {
           var vs = document.createElement("script");
-          vs.src = "/core/videoStudioEngine.js?v=2";
+          vs.src = "/core/videoStudioEngine.js?v=3";
           vs.onload = doMount;
           document.head.appendChild(vs);
         }

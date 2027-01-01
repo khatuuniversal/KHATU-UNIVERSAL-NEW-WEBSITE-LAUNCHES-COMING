@@ -968,6 +968,7 @@
       }
 
       var t0 = performance.now();
+      var lastDraw = 0;
       var lastSceneIdx = -1;
       var segDur = opts.dur / Math.max(1, opts.scenes.length);
       status.textContent = "Playing live preview with sound" + (opts.voiceover ? " & AI voiceover..." : "...");
@@ -984,7 +985,10 @@
           status.textContent = "Preview finished! Click Generate Real Video + Sound to download, or Edit with AI to customize.";
           return;
         }
-        renderFrame(ctx, d[0], d[1], elapsed, opts.dur, opts, bgImg);
+        if (now - lastDraw >= 32) {
+          lastDraw = now;
+          renderFrame(ctx, d[0], d[1], elapsed, opts.dur, opts, bgImg);
+        }
         rafPreview = requestAnimationFrame(step);
       }
       rafPreview = requestAnimationFrame(step);
@@ -1063,12 +1067,21 @@
       bar.style.width = "0%";
       rec.start(100);
       var t0 = performance.now();
+      var lastDraw = 0;
+      var lastUi = 0;
       function frameLoop(now) {
+        if (!recording) return;
         var elapsed = (now - t0) / 1000;
-        var pct = Math.min(100, Math.round((elapsed / opts.dur) * 100));
-        bar.style.width = pct + "%";
-        status.textContent = "Rendering video + soundtrack... " + pct + "% (" + Math.min(opts.dur, elapsed).toFixed(1) + "s / " + opts.dur + "s)";
-        renderFrame(ctx, d[0], d[1], Math.min(opts.dur, elapsed), opts.dur, opts, bgImg);
+        if (now - lastUi >= 160 || elapsed >= opts.dur) {
+          lastUi = now;
+          var pct = Math.min(100, Math.round((elapsed / opts.dur) * 100));
+          bar.style.width = pct + "%";
+          status.textContent = "Rendering video + soundtrack... " + pct + "% (" + Math.min(opts.dur, elapsed).toFixed(1) + "s / " + opts.dur + "s)";
+        }
+        if (now - lastDraw >= 32 || elapsed >= opts.dur) {
+          lastDraw = now;
+          renderFrame(ctx, d[0], d[1], Math.min(opts.dur, elapsed), opts.dur, opts, bgImg);
+        }
         if (elapsed >= opts.dur) {
           setTimeout(function () { try { rec.stop(); } catch (_) {} }, 180);
           return;

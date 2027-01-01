@@ -995,8 +995,8 @@ def test_v26_intense_software_hub_3m_gemini_activation():
     assert 'id="ku-prof-software-vault-mount"' in home
     assert 'data-open-software-hub' in home
     assert 'href="#ku-software-hub-mount"' not in home
-    assert "/core/softwareHub.js?v=11" in home
-    assert "/static/css/software-hub.css?v=5" in home
+    assert "/core/softwareHub.js?v=12" in home
+    assert "/static/css/software-hub.css?v=6" in home
     assert "/static/js/03-chunk.js?v=17" in home
     assert "/static/js/kus-boost.js" not in home
     assert "Software Hub (Top 6)" in home
@@ -1395,10 +1395,10 @@ def test_v42_site_doctor_and_sound_ai_edit():
     vg = client.get("/core/videoStudioEngine.js").text
     for marker in ("scheduleSoundtrack", "SOUND_MOODS", "applyAiEditCommand", "editToggle", "Edit with AI", "speechSynthesis", "detectMoodKey", "video/webm;codecs=vp9,opus"):
         assert marker in vg, f"Missing Video Studio v2 feature: {marker}"
-    assert "videoStudioEngine.js?v=2" in fs_js
-    assert "videoStudioEngine.js?v=2" in hub_js
-    assert "videoStudioEngine.js?v=2" in Path("core/softwareHub.js").read_text(encoding="utf-8")
-    assert "videoStudioEngine.js?v=2" in Path("core/matrixEngine.js").read_text(encoding="utf-8")
+    assert "videoStudioEngine.js?v=3" in fs_js
+    assert "videoStudioEngine.js?v=3" in hub_js
+    assert "videoStudioEngine.js?v=3" in Path("core/softwareHub.js").read_text(encoding="utf-8")
+    assert "videoStudioEngine.js?v=3" in Path("core/matrixEngine.js").read_text(encoding="utf-8")
     assert "audio-voice-studio" in Path("core/softwareHub.js").read_text(encoding="utf-8").split("videoSlot = ")[1][:200]
     css = Path("static/css/ku-ecosystem.css").read_text(encoding="utf-8")
     assert ".ku-vg-btn-edit" in css and ".ku-vg-edit-panel" in css and ".ku-vg-sound-bar" in css
@@ -1478,7 +1478,7 @@ def test_v53_standalone_software_apps_no_vscode_json():
 
     sw_page = client.get("/software").text
     assert 'id="ku-sw-manifest"' in sw_page
-    assert "/core/softwareHub.js?v=11" in sw_page
+    assert "/core/softwareHub.js?v=12" in sw_page
 
     slugs = [
         "ai-video-studio-lite",
@@ -1547,7 +1547,7 @@ def test_v54_real_exe_apk_store_and_max_studios():
 
     # 4. softwareHub.js wires Windows Download, Mac Download, Copy Code, and flagshipAppsMax.js
     sh = client.get("/core/softwareHub.js").text
-    assert "flagshipAppsMax.js?v=1" in sh
+    assert "flagshipAppsMax.js?v=2" in sh
     assert "downloadBinary" in sh
     assert "Windows Download" in sh
     assert "Mac Download" in sh
@@ -1635,7 +1635,58 @@ def test_v58_offline_standalone_direct_activation():
         assert marker in sh, f"Missing offline standalone marker: {marker}"
 
 
+def test_v59_bright_mode_safety_pdf_agent_and_new_tabs():
+    import json
+    from pathlib import Path
 
+    # 1. Bright Mode & zero-blur performance CSS in software-hub.css
+    css = client.get("/static/css/software-hub.css").text
+    assert "backdrop-filter" not in css
+    assert "#05070E" not in css
+    assert "background: #F1F5F9" in css
+    assert ".ku-sw-safety-box" in css
 
+    # 2. Video Studio 30fps throttling + DOM progress throttling
+    vg = client.get("/core/videoStudioEngine.js").text
+    assert "32" in vg and "160" in vg
 
+    # 3. Document & PDF Master Scan + Silent Background Agent + Undo/Redo + Quick Stamps + SHA-256 + New tabs for all 6 apps + cleanup hooks
+    fm = client.get("/core/flagshipAppsMax.js").text
+    for marker in (
+        "ku-doc-agent-input",
+        "ku-doc-undo",
+        "ku-doc-redo",
+        "ku-doc-reset",
+        "ku-doc-upload-scan",
+        "runBackgroundAgent",
+        "SHA-256 Integrity Hash",
+        "Reels Safe-Zone & Beat Calc",
+        "Cast Sheet & Viral Hooks",
+        "Security & Antivirus Check",
+        "Chapters & Loudness Guide",
+        "Safety & Contrast Checker",
+        "_kuCleanup",
+        "_kuMaxCleanup",
+    ):
+        assert marker in fm, f"Missing v59 MAX marker: {marker}"
 
+    # 4. softwareHub.js wires maxStop cleanup + Bright Mode shell + SHA-256 safety manifest
+    sh = client.get("/core/softwareHub.js").text
+    assert "maxStop" in sh
+    assert "security-manifest.json" in sh
+    assert "checksums.sha256" in sh
+    assert "Install App (Avast-Safe / Zero Warning)" in sh
+    assert "background: #F1F5F9 !important" in sh
+    assert ".html" not in sh.lower()
+
+    # 5. Service Worker bumped to v5
+    sw = client.get("/software/sw.js").text
+    assert "ku-software-apps-v5" in sw
+
+    # 6. Checksums & security manifest exist for all binaries
+    cs = Path("downloads/checksums.sha256")
+    sm = Path("downloads/security-manifest.json")
+    assert cs.exists() and sm.exists()
+    data = json.loads(sm.read_text(encoding="utf-8"))
+    assert data["version"] == "3.1.0"
+    assert len(data["files"]) >= 19
