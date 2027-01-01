@@ -995,7 +995,7 @@ def test_v26_intense_software_hub_3m_gemini_activation():
     assert 'id="ku-prof-software-vault-mount"' in home
     assert 'data-open-software-hub' in home
     assert 'href="#ku-software-hub-mount"' not in home
-    assert "/core/softwareHub.js?v=6" in home
+    assert "/core/softwareHub.js?v=8" in home
     assert "/static/css/software-hub.css?v=5" in home
     assert "/static/js/03-chunk.js?v=17" in home
     assert "/static/js/kus-boost.js" not in home
@@ -1030,7 +1030,7 @@ def test_v26_intense_software_hub_3m_gemini_activation():
     assert ".html" not in sh.lower(), "Software Hub JS must not contain .html"
     assert ".html" not in r_sw_root.text.lower(), "/software shell must not expose .html"
     assert "GEMINI_API_KEY" not in sh, "API key prompt must be removed from Software Hub"
-    assert "-launcher.json" in sh
+    assert "-launcher.json" not in sh, "Raw JSON launcher downloads open in VS Code and must stay removed"
 
     # 7. Curated Top 6 flagship software packages + Built-In Smart Engine + Activation Key gate
     for pkg in (
@@ -1456,3 +1456,49 @@ def test_v51_step_by_step_back_undo():
     assert ".offsetParent" not in js, "offsetParent breaks position:fixed modals!"
     for marker in ("getComputedStyle", "ku-uni-modal", "ku-card-info-modal", "ku-fx-qr-modal", "ksh-palette", "stepBackSubTab", "hookSpaRouter", "kuNavState", "findSuiteTabByRef", "dropMatchingUndoTab", "_kuStartVal"):
         assert marker in js, f"Missing v51 Back/Undo fix: {marker}"
+
+
+def test_v53_standalone_software_apps_no_vscode_json():
+    import json
+    from pathlib import Path
+
+    sh = client.get("/core/softwareHub.js").text
+    assert "-launcher.json" not in sh
+    assert "triggerManifestDownload" not in sh
+    assert "Re-download JSON" not in sh
+    assert "beforeinstallprompt" in sh
+    assert "triggerAppInstall" in sh
+    assert "/software/sw.js" in sh
+
+    sw = client.get("/software/sw.js")
+    assert sw.status_code == 200
+    assert "javascript" in sw.headers.get("content-type", "")
+    assert "KU_SW_CACHE" in sw.text
+
+    sw_page = client.get("/software").text
+    assert 'id="ku-sw-manifest"' in sw_page
+    assert "/core/softwareHub.js?v=8" in sw_page
+
+    slugs = [
+        "ai-video-studio-lite",
+        "script-storyboard-generator",
+        "legacy-pc-booster",
+        "document-pdf-master",
+        "audio-voice-studio",
+        "code-assistant",
+    ]
+    for slug in slugs:
+        r = client.get(f"/software/manifests/{slug}.webmanifest")
+        assert r.status_code == 200, f"Missing manifest for {slug}"
+        assert "manifest+json" in r.headers.get("content-type", "")
+        data = json.loads(r.text)
+        assert data["display"] == "standalone"
+        assert data["scope"] == f"/software/{slug}"
+        assert data["start_url"].startswith(f"/software/{slug}")
+        sizes = {ic["sizes"] for ic in data["icons"]}
+        assert {"192x192", "512x512"}.issubset(sizes)
+        for ic in data["icons"]:
+            ic_path = Path(ic["src"].lstrip("/"))
+            assert ic_path.exists() and ic_path.stat().st_size > 1000
+    assert client.get("/software/manifests/software-hub.webmanifest").status_code == 200
+

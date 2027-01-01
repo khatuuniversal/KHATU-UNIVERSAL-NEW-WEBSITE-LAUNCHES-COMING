@@ -1,0 +1,36 @@
+{
+  "id": "/software/audio-voice-studio",
+  "name": "Audio & Voice Studio \u2014 KHATU UNIVERSAL",
+  "short_name": "Audio Studio",
+  "description": "Voiceover WPM pacing, breath-mark scripts, EQ prep and Web Audio test tone studio.",
+  "start_url": "/software/audio-voice-studio?standalone=1",
+  "scope": "/software/audio-voice-studio",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "window-controls-overlay",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#05070E",
+  "theme_color": "#38BDF8",
+  "lang": "en-IN",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "/static/img/sw-icons/audio-voice-studio-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/img/sw-icons/audio-voice-studio-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

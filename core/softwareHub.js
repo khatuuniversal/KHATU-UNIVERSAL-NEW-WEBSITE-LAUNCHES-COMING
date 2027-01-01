@@ -335,10 +335,180 @@
     return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, "0");
   }
 
-  // Modern JSON Launcher Manifest export (built-in engine, zero API keys, extensionless URL)
+  function appIconUrl(slug, size) {
+    const safe = String(slug || "ai-video-studio-lite").replace(/[^a-z0-9-]/gi, "");
+    const sz = size === 512 ? 512 : 192;
+    return `/static/img/sw-icons/${safe}-${sz}.png`;
+  }
+
+  function appIconEl(slug, name, size, radius) {
+    const px = size || 38;
+    const br = radius || Math.round(px * 0.24);
+    return el("img", {
+      src: appIconUrl(slug, px > 128 ? 512 : 192),
+      alt: (name || slug || "App") + " icon",
+      width: String(px),
+      height: String(px),
+      loading: "lazy",
+      decoding: "async",
+      style: `width:${px}px;height:${px}px;border-radius:${br}px;object-fit:cover;flex-shrink:0;border:1px solid rgba(255,255,255,0.22);box-shadow:0 6px 16px rgba(0,0,0,0.28);background:#0B1120;`
+    });
+  }
+
+  // Real standalone install state (PWA with per-app manifest & scoped Service Worker)
+  let deferredInstallPrompt = null;
+  let activeManifestSlug = "";
+  let installPromptBound = false;
+
+  function isStandaloneApp() {
+    try {
+      return Boolean(
+        (window.matchMedia && (window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: minimal-ui)").matches)) ||
+        window.navigator.standalone === true
+      );
+    } catch (_) { return false; }
+  }
+
+  function onSoftwarePage() {
+    return /^\/software(\/|$)/i.test(window.location.pathname || "/");
+  }
+
+  function isOnExactAppRoute(slug) {
+    return parseSoftwareSlugFromPath() === String(slug || "").toLowerCase();
+  }
+
+  function setupInstallHooks() {
+    if (installPromptBound || typeof window === "undefined") return;
+    installPromptBound = true;
+    window.addEventListener("beforeinstallprompt", (ev) => {
+      ev.preventDefault();
+      deferredInstallPrompt = ev;
+      document.querySelectorAll("[data-ku-sw-install-btn]").forEach((b) => {
+        b.removeAttribute("data-ku-sw-waiting");
+        if (b.dataset.readyLabel) b.textContent = b.dataset.readyLabel;
+      });
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      toast("Standalone app installed on your device!");
+      document.querySelectorAll("[data-ku-sw-install-btn]").forEach((b) => {
+        b.textContent = "Installed App";
+        b.setAttribute("disabled", "disabled");
+      });
+    });
+    if (onSoftwarePage() && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/software/sw.js", { scope: "/software/" }).catch(() => {});
+    }
+  }
+
+  function applyAppIdentity(item) {
+    if (!item || typeof document === "undefined") return;
+    if (!onSoftwarePage()) return;
+    activeManifestSlug = item.slug;
+    const manifestHref = `/software/manifests/${encodeURIComponent(item.slug)}.webmanifest`;
+    let link = document.getElementById("ku-sw-manifest");
+    if (!link) {
+      link = document.createElement("link");
+      link.id = "ku-sw-manifest";
+      link.rel = "manifest";
+      document.head.appendChild(link);
+    }
+    if (link.getAttribute("href") !== manifestHref) link.setAttribute("href", manifestHref);
+
+    const iconHref = appIconUrl(item.slug, 192);
+    const fav = document.getElementById("ku-sw-favicon") || document.querySelector('link[rel="icon"]');
+    if (fav) fav.setAttribute("href", iconHref);
+    const apple = document.getElementById("ku-sw-apple-icon");
+    if (apple) apple.setAttribute("href", iconHref);
+    const theme = document.querySelector('meta[name="theme-color"]');
+    if (theme && item.color) theme.setAttribute("content", item.color);
+    document.title = `${item.name} | KHATU UNIVERSAL`;
+  }
+
+  function openInstallGuideModal(item, col) {
+    const { modal, close } = makeModal(col || item.color || "#00E5FF");
+    const steps = [
+      "Windows / Mac / Linux (Chrome or Edge): Address bar ke right side par Install icon (monitor with arrow) par click karke 'Install' dabayein — alag desktop app window ban jayegi.",
+      "Android (Chrome): Upar 3-dots menu (⋮) -> 'Install app' ya 'Add to Home screen' dabayein — home screen par alag app icon aa jayega.",
+      "iPhone / iPad (Safari): Niche Share icon -> 'Add to Home Screen' dabayein.",
+      "Zero VS Code / Zero raw code files: Koi .json ya code file download nahi hoti — seedha standalone software chalta hai."
+    ];
+    modal.append(
+      el("div", { class: "ku-sw-m-head" }, [
+        el("div", { style: "display:flex;align-items:center;gap:10px;" }, [
+          appIconEl(item.slug, item.name, 42),
+          el("div", {}, [
+            el("span", { class: "ku-sw-tag", text: "STANDALONE APP INSTALL" }),
+            el("h3", { text: `Install ${item.name}` })
+          ])
+        ]),
+        el("button", { type: "button", class: "ku-sw-icon-btn ku-sw-x", "aria-label": "Close install guide", onclick: close }, [svg("close", 15)])
+      ]),
+      el("div", { class: "ku-sw-panel", style: "margin-bottom:12px;font-size:0.8rem;line-height:1.55;" },
+        steps.map((s) => el("div", { style: "padding:4px 0;border-bottom:1px solid rgba(148,163,184,0.16);", text: s }))
+      ),
+      el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;" }, [
+        el("button", {
+          type: "button",
+          class: "ku-sw-btn",
+          text: "Open App Window",
+          onclick: () => {
+            close();
+            openStandaloneAppWindow(item.slug);
+          }
+        }),
+        el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Close", onclick: close })
+      ])
+    );
+  }
+
+  function openStandaloneAppWindow(slug) {
+    const target = `${ORIGIN}${softwareRoute(slug)}`;
+    const isDesktop = typeof window.innerWidth === "number" && window.innerWidth >= 860;
+    if (isDesktop) {
+      const w = Math.min(1260, Math.max(920, window.screen.availWidth - 80));
+      const h = Math.min(840, Math.max(660, window.screen.availHeight - 80));
+      const pop = window.open(target, `ku_app_${slug}`, `popup=yes,width=${w},height=${h},menubar=no,toolbar=no,location=yes,status=no`);
+      if (pop) {
+        try { pop.focus(); } catch (_) {}
+        toast("Standalone app window opened!");
+        return;
+      }
+    }
+    window.location.href = softwareRoute(slug);
+  }
+
+  function triggerAppInstall(item, col) {
+    if (!item) return;
+    if (isStandaloneApp()) {
+      toast(`${item.name} is already running as a standalone app!`);
+      return;
+    }
+    // Always navigate to the exact /software/<slug> page first so the browser binds that app's own manifest & icon
+    if (!isOnExactAppRoute(item.slug)) {
+      window.location.href = `${softwareRoute(item.slug)}?install=1`;
+      return;
+    }
+    applyAppIdentity(item);
+    if (deferredInstallPrompt) {
+      const p = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      p.prompt();
+      p.userChoice
+        .then((res) => {
+          if (res && res.outcome === "accepted") toast(`Installing ${item.name} as a standalone app...`);
+          else toast("Install cancelled — you can install anytime from the app header.");
+        })
+        .catch(() => openInstallGuideModal(item, col));
+      return;
+    }
+    openInstallGuideModal(item, col);
+  }
+
+  // Internal app metadata descriptor (NOT downloaded as a code/JSON file to the user)
   function buildLauncherManifest(rec) {
     return {
-      schema: "khatu-universal/software-launcher/v2",
+      schema: "khatu-universal/standalone-app/v3",
       app: {
         slug: rec.slug,
         name: rec.name,
@@ -349,39 +519,20 @@
         targetAudience: rec.niche
       },
       launchUrl: `${ORIGIN}${softwareRoute(rec.slug)}`,
+      webManifest: `${ORIGIN}/software/manifests/${rec.slug}.webmanifest`,
+      icon192: `${ORIGIN}${appIconUrl(rec.slug, 192)}`,
+      icon512: `${ORIGIN}${appIconUrl(rec.slug, 512)}`,
       license: {
         tier: "FREE",
         status: rec.status || "ACTIVE",
-        keyChecksum: hashKeySync(rec.activationKey),
-        note: "Open launchUrl and enter your Activation Key from Profile -> My Software Vault."
+        keyChecksum: hashKeySync(rec.activationKey)
       },
       smartEngine: {
         mode: "built-in",
         requiresApiKey: false,
-        instantOfflineReady: true,
-        styles: ["blueprint", "checklist", "steps", "production"],
-        languages: ["english", "hinglish", "hindi"]
-      },
-      workflows: ["video", "script", "multi", "auto"],
-      samplePrompt: rec.samplePrompt || "",
-      exportedAt: rec.downloadedAt || new Date().toISOString()
+        instantOfflineReady: true
+      }
     };
-  }
-
-  function triggerManifestDownload(rec) {
-    try {
-      const manifest = buildLauncherManifest(rec);
-      const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      const safeName = rec.slug.replace(/[^a-z0-9_-]/gi, "-").slice(0, 48);
-      a.download = `khatu-${safeName}-launcher.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1800);
-    } catch (_) {}
   }
 
   // Built-In Khatu Smart Engine — works instantly with zero external API keys
@@ -558,9 +709,12 @@
     );
     modal.append(
       el("div", { class: "ku-sw-m-head" }, [
-        el("div", {}, [
-          el("span", { class: "ku-sw-tag", text: `${item.sector} · SYSTEM SPECS` }),
-          el("h3", { text: item.name })
+        el("div", { style: "display:flex;align-items:center;gap:10px;" }, [
+          appIconEl(item.slug, item.name, 42),
+          el("div", {}, [
+            el("span", { class: "ku-sw-tag", text: `${item.sector} · STANDALONE APP` }),
+            el("h3", { text: item.name })
+          ])
         ]),
         el("button", { type: "button", class: "ku-sw-icon-btn ku-sw-x", "aria-label": "Close info", onclick: close }, [svg("close", 15)])
       ]),
@@ -570,11 +724,11 @@
         el("div", { text: `Edition: ${item.edition} (${item.size})` }),
         el("div", { text: `Category: ${item.domain} · Ideal For: ${item.niche}` }),
         el("div", { text: "Engine: Built-In Khatu Smart Engine (NO API Key Required)" }),
-        el("div", { text: "Export: JSON Launcher Manifest + .txt / PDF / Audio outputs" }),
+        el("div", { text: "Install: Dedicated Standalone App Window (Zero VS Code / Zero Code Files)" }),
         list
       ]),
       el("div", { style: "display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;" }, [
-        el("button", { type: "button", class: "ku-sw-btn", text: "Get Key & Open App", onclick: () => { close(); downloadSoftware(item, col); } }),
+        el("button", { type: "button", class: "ku-sw-btn", text: "Install & Launch App", onclick: () => { close(); downloadSoftware(item, col); } }),
         el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Close", onclick: close })
       ])
     );
@@ -667,12 +821,28 @@
       actionRow.push(el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Play 440 Hz Test Tone", onclick: playTestTone }));
     }
 
+    applyAppIdentity(rec);
+    const installBtn = isStandaloneApp()
+      ? el("span", { class: "ku-sw-free-chip", text: "INSTALLED APP" })
+      : el("button", {
+          type: "button",
+          class: "ku-sw-btn",
+          "data-ku-sw-install-btn": "1",
+          "data-ready-label": "Install App",
+          text: "Install App",
+          onclick: () => triggerAppInstall(rec, col)
+        }, [svg("download", 13)]);
+
     const head = el("header", { class: "ku-sw-fp-head" }, [
-      el("div", {}, [
-        el("span", { class: "ku-sw-tag", text: `${softwareRoute(rec.slug)} · ACTIVATED` }),
-        el("h2", { text: rec.name })
+      el("div", { style: "display:flex;align-items:center;gap:11px;" }, [
+        appIconEl(rec.slug, rec.name, 42),
+        el("div", {}, [
+          el("span", { class: "ku-sw-tag", text: `${softwareRoute(rec.slug)} · STANDALONE APP` }),
+          el("h2", { text: rec.name })
+        ])
       ]),
-      el("div", { style: "display:flex;gap:8px;align-items:center;" }, [
+      el("div", { style: "display:flex;gap:8px;align-items:center;flex-wrap:wrap;" }, [
+        installBtn,
         el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Back to Software Hub", onclick: close }),
         el("button", { type: "button", class: "ku-sw-icon-btn ku-sw-x", "aria-label": "Close software", onclick: close }, [svg("close", 16)])
       ])
@@ -783,26 +953,50 @@
     setTimeout(() => keyIn.focus(), 60);
   }
 
-  // Component: Download Complete! Modal with Activation Key & clean route launch
+  // Component: Download Complete! Modal with Activation Key & standalone app launch/install (NO JSON / VS Code file!)
   function DownloadModalComponent(rec, col) {
     const { modal, close } = makeModal(col || "#00E5FF");
+    const appMeta = findSoftware(rec.slug) || rec;
     modal.append(
       el("div", { class: "ku-sw-m-head" }, [
-        el("div", {}, [
-          el("span", { class: "ku-sw-tag", text: "FLAGSHIP APP · BUILT-IN ENGINE READY" }),
-          el("h3", { text: "Download Complete!" })
+        el("div", { style: "display:flex;align-items:center;gap:10px;" }, [
+          appIconEl(rec.slug, rec.name, 44),
+          el("div", {}, [
+            el("span", { class: "ku-sw-tag", text: "STANDALONE APP · ZERO CODE FILES" }),
+            el("h3", { text: "Download Complete!" })
+          ])
         ]),
         el("button", { type: "button", class: "ku-sw-icon-btn ku-sw-x", "aria-label": "Close modal", onclick: close }, [svg("close", 15)])
       ]),
-      el("p", { style: "margin:0;font-size:0.84rem;color:#E2E8F0;font-weight:600;", text: rec.name }),
-      el("div", { style: "font-size:0.74rem;color:#38BDF8;margin-top:4px;font-family:ui-monospace,monospace;", text: `Clean URL: ${softwareRoute(rec.slug)}` }),
+      el("p", { style: "margin:0;font-size:0.86rem;color:#E2E8F0;font-weight:700;", text: rec.name }),
+      el("div", { style: "font-size:0.74rem;color:#38BDF8;margin-top:4px;font-family:ui-monospace,monospace;", text: `Standalone App Route: ${softwareRoute(rec.slug)}` }),
       el("div", { style: "font-size:0.72rem;color:#94A3B8;margin-top:10px;text-transform:uppercase;letter-spacing:0.06em;font-weight:800;", text: `Your Activation Key: ${rec.activationKey}` }),
       el("div", { class: "ku-sw-key-big", id: "ku-sw-dl-key", text: rec.activationKey }),
-      el("p", { style: "margin:0 0 13px;font-size:0.8rem;color:#CBD5E1;line-height:1.48;", text: "This software is saved in your Profile. You can view your key anytime from there." }),
+      el("p", { style: "margin:0 0 8px;font-size:0.8rem;color:#CBD5E1;line-height:1.48;", text: "This software is saved in your Profile. You can view your key anytime from there." }),
+      el("p", { style: "margin:0 0 13px;font-size:0.76rem;color:#7DD3FC;line-height:1.45;", text: "Ab koi .json ya VS Code code file download nahi hoti. Niche 'Install Standalone App' ya 'Open Standalone App' dabakar seedha alag software window chalayein." }),
       el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;" }, [
-        el("button", { type: "button", class: "ku-sw-btn", id: "ku-sw-dl-copy", text: "Copy Activation Key", onclick: () => copyText(rec.activationKey, "Activation Key copied!") }),
-        el("button", { type: "button", class: "ku-sw-btn-ghost", id: "ku-sw-dl-launch", text: "Launch Software Now", onclick: () => { close(); ActivationGateComponent(rec, col); } }),
-        el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Close", onclick: close })
+        el("button", {
+          type: "button",
+          class: "ku-sw-btn",
+          id: "ku-sw-dl-install",
+          "data-ku-sw-install-btn": "1",
+          "data-ready-label": "Install Standalone App",
+          text: isStandaloneApp() ? "Installed App" : "Install Standalone App",
+          disabled: isStandaloneApp() ? "disabled" : null,
+          onclick: () => triggerAppInstall(appMeta, col)
+        }, [svg("download", 13)]),
+        el("button", {
+          type: "button",
+          class: "ku-sw-btn-ghost",
+          id: "ku-sw-dl-launch",
+          text: "Open Standalone App",
+          onclick: () => {
+            close();
+            if (isOnExactAppRoute(rec.slug)) ActivationGateComponent(rec, col);
+            else openStandaloneAppWindow(rec.slug);
+          }
+        }),
+        el("button", { type: "button", class: "ku-sw-btn-ghost", id: "ku-sw-dl-copy", text: "Copy Activation Key", onclick: () => copyText(rec.activationKey, "Activation Key copied!") })
       ])
     );
   }
@@ -835,7 +1029,7 @@
     vault.unshift(rec);
     writeArr(VAULT_KEY, vault.slice(0, 120));
     notifyVaultChanged();
-    triggerManifestDownload(rec);
+    applyAppIdentity(item);
     DownloadModalComponent(rec, col || colorForSlug(item.slug, 0));
     return rec;
   }
@@ -852,10 +1046,10 @@
       host.innerHTML = "";
       host.appendChild(el("div", { class: "ku-sw-vault-head" }, [
         el("h3", { text: `My Software Vault (${list.length})` }),
-        el("span", { class: "ku-sw-free-chip", text: "SAVED KEYS & CLEAN ROUTES" })
+        el("span", { class: "ku-sw-free-chip", text: "SAVED KEYS & STANDALONE APPS" })
       ]));
       if (!list.length) {
-        host.appendChild(el("p", { style: "margin:0;font-size:0.82rem;color:#94A3B8;", text: "No saved software yet. Visit Services -> Software Hub (or /software) to grab any of the 6 flagship web apps." }));
+        host.appendChild(el("p", { style: "margin:0;font-size:0.82rem;color:#94A3B8;", text: "No saved software yet. Visit Services -> Software Hub (or /software) to install any of the 6 flagship standalone apps." }));
         return;
       }
       const vlist = el("div", { class: "ku-sw-vlist" });
@@ -869,9 +1063,12 @@
         const enriched = curMeta ? Object.assign({}, curMeta, rec, { presets: curMeta.presets }) : rec;
         vlist.appendChild(el("article", { class: "ku-sw-vitem" }, [
           el("div", { class: "ku-sw-vitem-top" }, [
-            el("div", {}, [
-              el("strong", { style: "color:#FFFFFF;font-size:0.9rem;", text: rec.name }),
-              el("div", { style: "font-size:0.72rem;color:#94A3B8;", text: `${softwareRoute(rec.slug)} · ${rec.edition} · ${rec.domain}` })
+            el("div", { style: "display:flex;align-items:center;gap:10px;min-width:0;" }, [
+              appIconEl(rec.slug, rec.name, 36),
+              el("div", { style: "min-width:0;" }, [
+                el("strong", { style: "color:#FFFFFF;font-size:0.9rem;", text: rec.name }),
+                el("div", { style: "font-size:0.72rem;color:#94A3B8;", text: `${softwareRoute(rec.slug)} · ${rec.edition} · ${rec.domain}` })
+              ])
             ]),
             el("span", { class: "ku-sw-status " + (isActive ? "active" : "deactivated"), text: isActive ? "ACTIVE" : "DEACTIVATED" })
           ]),
@@ -894,13 +1091,15 @@
             el("button", {
               type: "button", class: "ku-sw-btn", style: "padding:6px 11px;font-size:0.74rem;",
               disabled: isActive ? null : "disabled",
-              text: "Launch",
+              text: "Open App",
               onclick: () => ActivationGateComponent(enriched, col)
             }),
             el("button", {
               type: "button", class: "ku-sw-btn-ghost", style: "padding:6px 10px;font-size:0.74rem;",
-              text: "Re-download JSON",
-              onclick: () => { triggerManifestDownload(enriched); toast("Downloaded launcher manifest for " + rec.name); }
+              "data-ku-sw-install-btn": "1",
+              "data-ready-label": "Install App",
+              text: "Install App",
+              onclick: () => triggerAppInstall(enriched, col)
             }),
             el("button", {
               type: "button", class: "ku-sw-btn-ghost", style: "padding:6px 10px;font-size:0.74rem;",
@@ -942,22 +1141,27 @@
           el("button", { type: "button", class: "ku-sw-icon-btn", title: "System specs & info", "aria-label": "Info for " + it.name, onclick: () => SpecsModalComponent(it, col) }, [svg("info", 13)])
         ])
       ]),
-      el("h4", { text: it.name }),
+      el("div", { style: "display:flex;align-items:center;gap:11px;margin:2px 0;" }, [
+        appIconEl(it.slug, it.name, 46),
+        el("h4", { style: "margin:0;", text: it.name })
+      ]),
       el("p", { text: it.desc }),
       el("div", { class: "ku-sw-ed-row" }, [
-        el("span", { class: "ku-sw-ed-chip", text: softwareRoute(it.slug) }),
+        el("span", { class: "ku-sw-ed-chip", text: "Standalone App" }),
         el("span", { class: "ku-sw-ed-chip", text: it.size })
       ]),
       el("div", { class: "ku-sw-c-foot" }, [
-        el("button", { type: "button", class: "ku-sw-btn", style: "flex:1;", text: "Get & Launch App", onclick: () => downloadSoftware(it, col) }, [svg("download", 13)]),
+        el("button", { type: "button", class: "ku-sw-btn", style: "flex:1;", text: "Install & Launch App", onclick: () => downloadSoftware(it, col) }, [svg("download", 13)]),
         el("a", {
           href: softwareRoute(it.slug),
           class: "ku-sw-btn-ghost",
           style: "padding:7px 11px;font-size:0.74rem;",
-          text: "Open",
+          text: "Open App",
           onclick: (ev) => {
-            ev.preventDefault();
-            openBySlug(it.slug);
+            if (isOnExactAppRoute(it.slug)) {
+              ev.preventDefault();
+              openBySlug(it.slug);
+            }
           }
         })
       ])
@@ -971,6 +1175,7 @@
       toast("Software route not found — showing all 6 flagship apps.");
       return;
     }
+    applyAppIdentity(item);
     pushSoftwareRoute(slug);
     const saved = readArr(VAULT_KEY).find((x) => x.slug === slug && x.status !== "DEACTIVATED");
     if (saved) {
@@ -988,9 +1193,9 @@
 
     const head = el("div", { class: "ku-sw-head" }, [
       el("div", {}, [
-        el("div", { class: "ku-sw-eyebrow" }, [el("span", { class: "ku-sw-dot" }), el("span", { text: "FLAGSHIP SOFTWARE HUB · BUILT-IN SMART ENGINE" })]),
-        el("h3", { text: "Software Hub — Top 6 Flagship Web Apps" }),
-        el("p", { text: "Six curated, high-value web software apps with clean /software routes, Activation Key security, and our Built-In Khatu Smart Engine — zero API key required." })
+        el("div", { class: "ku-sw-eyebrow" }, [el("span", { class: "ku-sw-dot" }), el("span", { text: "FLAGSHIP SOFTWARE HUB · STANDALONE APPS" })]),
+        el("h3", { text: "Software Hub — Top 6 Flagship Standalone Apps" }),
+        el("p", { text: "Six curated standalone apps with unique icons, clean /software routes, Activation Key security, and our Built-In Khatu Smart Engine — zero VS Code / code files, zero API key required." })
       ]),
       el("div", { class: "ku-sw-head-actions" }, [
         ...(window.location.pathname.startsWith("/software") ? [] : [el("a", { href: "/software", class: "ku-sw-btn-ghost", text: "Dedicated /software Hub" })]),
@@ -1010,10 +1215,10 @@
     ]);
 
     const stats = el("div", { class: "ku-sw-stats" }, [
-      el("div", { class: "ku-sw-stat" }, [el("strong", { "data-ku-count": "1", text: String(FLAGSHIP_SOFTWARE.length) }), el("span", { text: "Flagship Web Apps" })]),
+      el("div", { class: "ku-sw-stat" }, [el("strong", { "data-ku-count": "1", text: String(FLAGSHIP_SOFTWARE.length) }), el("span", { text: "Standalone Apps" })]),
       el("div", { class: "ku-sw-stat" }, [el("strong", { text: "100% FREE" }), el("span", { text: "Zero Payment Required" })]),
       el("div", { class: "ku-sw-stat" }, [el("strong", { text: "NO API KEY" }), el("span", { text: "Built-In Smart Engine" })]),
-      el("div", { class: "ku-sw-stat" }, [el("strong", { text: "3 Cr+" }), el("span", { text: "Tools in Main Directory" })])
+      el("div", { class: "ku-sw-stat" }, [el("strong", { text: "1.3 Cr+" }), el("span", { text: "Tools in Main Directory" })])
     ]);
 
     const gridEl = el("div", { class: "ku-sw-grid ku-sw-grid-curated", id: "ku-sw-grid" }, FLAGSHIP_SOFTWARE.map(CardComponent));
@@ -1034,6 +1239,8 @@
   }
 
   function init() {
+    setupInstallHooks();
+
     const vaultHost = document.getElementById("ku-prof-software-vault-mount");
     if (vaultHost) VaultComponent(vaultHost);
 
@@ -1042,7 +1249,18 @@
 
     const initialSlug = parseSoftwareSlugFromPath();
     if (initialSlug) {
-      setTimeout(() => openBySlug(initialSlug), 80);
+      const initialItem = findSoftware(initialSlug);
+      if (initialItem) applyAppIdentity(initialItem);
+      const wantsInstall = /[?&]install=1\b/.test(window.location.search || "");
+      setTimeout(() => {
+        if (wantsInstall && initialItem) {
+          const saved = readArr(VAULT_KEY).find((x) => x.slug === initialSlug && x.status !== "DEACTIVATED");
+          if (saved) DownloadModalComponent(Object.assign({}, initialItem, saved), initialItem.color);
+          else downloadSoftware(initialItem, initialItem.color);
+        } else {
+          openBySlug(initialSlug);
+        }
+      }, 80);
     }
     window.addEventListener("popstate", () => {
       const slug = parseSoftwareSlugFromPath();
@@ -1058,7 +1276,11 @@
       TOTAL: FLAGSHIP_SOFTWARE.length,
       SOFTWARE: FLAGSHIP_SOFTWARE,
       routeFor: softwareRoute,
+      appIconUrl,
+      isStandaloneApp,
       openBySlug,
+      triggerAppInstall,
+      openStandaloneAppWindow,
       generateActivationKey,
       hashKeySync,
       buildLauncherManifest,

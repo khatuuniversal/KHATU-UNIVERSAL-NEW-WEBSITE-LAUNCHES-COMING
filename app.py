@@ -657,6 +657,28 @@ if PRO_DIR.exists():
 SOFTWARE_DIR = BASE_DIR / "software"
 
 
+@app.get("/software/sw.js")
+async def serve_software_sw():
+    sw_file = SOFTWARE_DIR / "sw.js"
+    if not sw_file.exists():
+        raise HTTPException(status_code=404, detail="Service worker not found")
+    return FileResponse(
+        str(sw_file),
+        media_type="application/javascript",
+        headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/software/"},
+    )
+
+
+@app.get("/software/manifests/{filename}")
+async def serve_software_manifest(filename: str):
+    if ".." in filename or "/" in filename or not filename.endswith(".webmanifest"):
+        raise HTTPException(status_code=404, detail="Manifest not found")
+    man_file = SOFTWARE_DIR / "manifests" / filename
+    if not man_file.exists():
+        raise HTTPException(status_code=404, detail="Manifest not found")
+    return FileResponse(str(man_file), media_type="application/manifest+json")
+
+
 @app.get("/software", response_class=HTMLResponse)
 @app.get("/software/{slug}", response_class=HTMLResponse)
 async def serve_software_hub(slug: str = ""):
