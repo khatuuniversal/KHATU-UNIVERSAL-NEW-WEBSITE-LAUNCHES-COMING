@@ -333,8 +333,8 @@
         if(d && Array.isArray(d.apps) && d.apps.length){
           backendOnline = d.db !== "dev-no-db";
           const bySlug = new Map();
-          staticList.forEach(s => bySlug.set(s.slug, Object.assign({}, s, { preferDirect: !backendOnline })));
-          d.apps.forEach(a => bySlug.set(a.slug, Object.assign({}, bySlug.get(a.slug) || {}, a, { preferDirect: !backendOnline })));
+          staticList.forEach(s => bySlug.set(s.slug, Object.assign({}, s, { preferDirect: true })));
+          d.apps.forEach(a => bySlug.set(a.slug, Object.assign({}, bySlug.get(a.slug) || {}, a, { preferDirect: bySlug.has(a.slug) ? true : !backendOnline })));
           allApps = Array.from(bySlug.values());
           if(pill) pill.textContent = backendOnline ? "Cloud Connected" : "APK & AAB Ready";
           renderGrid();

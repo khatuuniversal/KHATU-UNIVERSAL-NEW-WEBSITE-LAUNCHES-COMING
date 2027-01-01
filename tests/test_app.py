@@ -995,7 +995,7 @@ def test_v26_intense_software_hub_3m_gemini_activation():
     assert 'id="ku-prof-software-vault-mount"' in home
     assert 'data-open-software-hub' in home
     assert 'href="#ku-software-hub-mount"' not in home
-    assert "/core/softwareHub.js?v=8" in home
+    assert "/core/softwareHub.js?v=9" in home
     assert "/static/css/software-hub.css?v=5" in home
     assert "/static/js/03-chunk.js?v=17" in home
     assert "/static/js/kus-boost.js" not in home
@@ -1477,7 +1477,7 @@ def test_v53_standalone_software_apps_no_vscode_json():
 
     sw_page = client.get("/software").text
     assert 'id="ku-sw-manifest"' in sw_page
-    assert "/core/softwareHub.js?v=8" in sw_page
+    assert "/core/softwareHub.js?v=9" in sw_page
 
     slugs = [
         "ai-video-studio-lite",
@@ -1501,4 +1501,55 @@ def test_v53_standalone_software_apps_no_vscode_json():
             ic_path = Path(ic["src"].lstrip("/"))
             assert ic_path.exists() and ic_path.stat().st_size > 1000
     assert client.get("/software/manifests/software-hub.webmanifest").status_code == 200
+
+
+def test_v54_real_exe_apk_store_and_max_studios():
+    import json
+    from pathlib import Path
+
+    # 1. MAX studio JS served cleanly
+    rm = client.get("/core/flagshipAppsMax.js")
+    assert rm.status_code == 200
+    for marker in ("buildVideoStudioMax", "buildStoryboardMax", "buildPcBoosterMax", "buildPdfMasterMax", "buildAudioStudioMax", "buildCodeAssistantMax", "numToWordsINR", "Export .SRT Subtitles", "Live Teleprompter"):
+        assert marker in rm.text, f"Missing MAX feature: {marker}"
+
+    # 2. All 6 flagship apps have real PE32+ Windows .exe and signed Android .apk binaries
+    slugs = [
+        "ai-video-studio-lite",
+        "script-storyboard-generator",
+        "legacy-pc-booster",
+        "document-pdf-master",
+        "audio-voice-studio",
+        "code-assistant",
+    ]
+    for slug in slugs:
+        exe = Path(f"downloads/{slug}.exe")
+        apk = Path(f"downloads/{slug}.apk")
+        assert exe.exists() and exe.stat().st_size > 1_000_000, f"Missing or tiny EXE: {exe}"
+        assert exe.read_bytes()[:2] == b"MZ", f"Invalid PE header: {exe}"
+        assert apk.exists() and apk.stat().st_size > 15_000, f"Missing or tiny APK: {apk}"
+        assert apk.read_bytes()[:2] == b"PK", f"Invalid APK zip header: {apk}"
+
+    # 3. Full A-to-Z KHATU UNIVERSAL website APK published #1 in Khatu Store catalog
+    main_apk = Path("downloads/khatu-universal-app.apk")
+    assert main_apk.exists() and main_apk.stat().st_size > 40_000
+    assert main_apk.read_bytes()[:2] == b"PK"
+
+    cat = json.loads(Path("downloads/catalog.json").read_text(encoding="utf-8"))
+    assert len(cat) == 7
+    assert cat[0]["slug"] == "khatu-universal-app"
+    assert cat[0]["downloadUrl"] == "/downloads/khatu-universal-app.apk"
+    assert cat[0]["preferDirect"] is True
+    for item in cat:
+        assert Path(item["downloadUrl"].lstrip("/")).exists()
+        assert Path(item["iconUrl"].lstrip("/")).exists()
+
+    # 4. softwareHub.js wires .EXE/.APK downloads and flagshipAppsMax.js
+    sh = client.get("/core/softwareHub.js").text
+    assert "flagshipAppsMax.js?v=1" in sh
+    assert "downloadBinary" in sh
+    assert "Windows (.EXE)" in sh
+    assert "Android (.APK)" in sh
+    assert ".html" not in sh.lower()
+
 

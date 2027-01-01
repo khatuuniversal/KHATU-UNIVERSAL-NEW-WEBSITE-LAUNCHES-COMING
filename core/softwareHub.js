@@ -505,6 +505,33 @@
     openInstallGuideModal(item, col);
   }
 
+  function detectPlatform() {
+    const ua = (typeof navigator !== "undefined" && navigator.userAgent) ? navigator.userAgent : "";
+    if (/android/i.test(ua)) return "android";
+    if (/windows|win64|win32/i.test(ua)) return "windows";
+    return "other";
+  }
+
+  function binaryUrlFor(slug, kind) {
+    const safe = String(slug || "").replace(/[^a-z0-9-]/gi, "");
+    const ext = kind === "apk" ? "apk" : "exe";
+    return `/downloads/${safe}.${ext}`;
+  }
+
+  function downloadBinary(slug, kind) {
+    const ext = kind === "apk" ? "apk" : "exe";
+    const safe = String(slug || "").replace(/[^a-z0-9-]/gi, "");
+    const url = binaryUrlFor(safe, ext);
+    const a = document.createElement("a");
+    a.href = url;
+    a.setAttribute("download", `${safe}.${ext}`);
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast(ext === "apk" ? `Downloading Android app (${safe}.apk)...` : `Downloading Windows software (${safe}.exe)...`);
+  }
+
   // Internal app metadata descriptor (NOT downloaded as a code/JSON file to the user)
   function buildLauncherManifest(rec) {
     return {
@@ -842,17 +869,21 @@
         ])
       ]),
       el("div", { style: "display:flex;gap:8px;align-items:center;flex-wrap:wrap;" }, [
+        el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Windows .EXE", onclick: () => downloadBinary(rec.slug, "exe") }, [svg("download", 13)]),
+        el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Android .APK", onclick: () => downloadBinary(rec.slug, "apk") }, [svg("download", 13)]),
         installBtn,
         el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Back to Software Hub", onclick: close }),
         el("button", { type: "button", class: "ku-sw-icon-btn ku-sw-x", "aria-label": "Close software", onclick: close }, [svg("close", 16)])
       ])
     ]);
 
+    const maxSlot = el("div", { class: "ku-sw-panel", id: "ku-sw-max-mount" });
     const videoSlot = (rec.slug === "ai-video-studio-lite" || rec.slug === "script-storyboard-generator" || rec.slug === "audio-voice-studio")
       ? el("div", { class: "ku-sw-panel", id: "ku-sw-video-mount" })
       : null;
 
     const body = el("div", { class: "ku-sw-fp-body" }, [
+      maxSlot,
       videoSlot,
       el("div", { class: "ku-sw-panel" }, [
         el("div", { style: "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;" }, [
@@ -873,6 +904,19 @@
     page.append(head, body);
     document.body.appendChild(page);
     document.body.style.overflow = "hidden";
+
+    const mountMax = () => {
+      if (window.KUFlagshipMax && typeof window.KUFlagshipMax.mount === "function") {
+        window.KUFlagshipMax.mount(maxSlot, rec.slug, { toast });
+      }
+    };
+    if (window.KUFlagshipMax && typeof window.KUFlagshipMax.mount === "function") mountMax();
+    else {
+      const ms = document.createElement("script");
+      ms.src = "/core/flagshipAppsMax.js?v=1";
+      ms.onload = mountMax;
+      document.head.appendChild(ms);
+    }
 
     if (videoSlot) {
       const mountNow = () => {
@@ -953,43 +997,59 @@
     setTimeout(() => keyIn.focus(), 60);
   }
 
-  // Component: Download Complete! Modal with Activation Key & standalone app launch/install (NO JSON / VS Code file!)
+  // Component: Download Complete! Modal with Activation Key & REAL software binary files (.exe / .apk)
   function DownloadModalComponent(rec, col) {
     const { modal, close } = makeModal(col || "#00E5FF");
     const appMeta = findSoftware(rec.slug) || rec;
+    const plat = detectPlatform();
     modal.append(
       el("div", { class: "ku-sw-m-head" }, [
         el("div", { style: "display:flex;align-items:center;gap:10px;" }, [
           appIconEl(rec.slug, rec.name, 44),
           el("div", {}, [
-            el("span", { class: "ku-sw-tag", text: "STANDALONE APP · ZERO CODE FILES" }),
+            el("span", { class: "ku-sw-tag", text: "MAX EDITION · REAL .EXE & .APK SOFTWARE" }),
             el("h3", { text: "Download Complete!" })
           ])
         ]),
         el("button", { type: "button", class: "ku-sw-icon-btn ku-sw-x", "aria-label": "Close modal", onclick: close }, [svg("close", 15)])
       ]),
       el("p", { style: "margin:0;font-size:0.86rem;color:#E2E8F0;font-weight:700;", text: rec.name }),
-      el("div", { style: "font-size:0.74rem;color:#38BDF8;margin-top:4px;font-family:ui-monospace,monospace;", text: `Standalone App Route: ${softwareRoute(rec.slug)}` }),
+      el("div", { style: "font-size:0.74rem;color:#38BDF8;margin-top:4px;font-family:ui-monospace,monospace;", text: `Package: ${rec.slug}.${plat === "android" ? "apk" : "exe"} · Route: ${softwareRoute(rec.slug)}` }),
       el("div", { style: "font-size:0.72rem;color:#94A3B8;margin-top:10px;text-transform:uppercase;letter-spacing:0.06em;font-weight:800;", text: `Your Activation Key: ${rec.activationKey}` }),
       el("div", { class: "ku-sw-key-big", id: "ku-sw-dl-key", text: rec.activationKey }),
       el("p", { style: "margin:0 0 8px;font-size:0.8rem;color:#CBD5E1;line-height:1.48;", text: "This software is saved in your Profile. You can view your key anytime from there." }),
-      el("p", { style: "margin:0 0 13px;font-size:0.76rem;color:#7DD3FC;line-height:1.45;", text: "Ab koi .json ya VS Code code file download nahi hoti. Niche 'Install Standalone App' ya 'Open Standalone App' dabakar seedha alag software window chalayein." }),
+      el("p", { style: "margin:0 0 13px;font-size:0.76rem;color:#7DD3FC;line-height:1.45;", text: "Asli software file (.exe for Windows / .apk for Android) download hoti hai — ZERO code / ZERO VS Code file. Windows par SmartScreen aaye to 'More info -> Run anyway' dabayein." }),
       el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;" }, [
         el("button", {
           type: "button",
           class: "ku-sw-btn",
-          id: "ku-sw-dl-install",
-          "data-ku-sw-install-btn": "1",
-          "data-ready-label": "Install Standalone App",
-          text: isStandaloneApp() ? "Installed App" : "Install Standalone App",
-          disabled: isStandaloneApp() ? "disabled" : null,
-          onclick: () => triggerAppInstall(appMeta, col)
+          id: "ku-sw-dl-exe",
+          text: "Windows (.EXE)",
+          onclick: () => downloadBinary(rec.slug, "exe")
+        }, [svg("download", 13)]),
+        el("button", {
+          type: "button",
+          class: "ku-sw-btn",
+          style: "background:linear-gradient(135deg,#22C55E,#16A34A);color:#FFFFFF;",
+          id: "ku-sw-dl-apk",
+          text: "Android (.APK)",
+          onclick: () => downloadBinary(rec.slug, "apk")
         }, [svg("download", 13)]),
         el("button", {
           type: "button",
           class: "ku-sw-btn-ghost",
+          id: "ku-sw-dl-install",
+          "data-ku-sw-install-btn": "1",
+          "data-ready-label": "Install App",
+          text: isStandaloneApp() ? "Installed App" : "Install App",
+          disabled: isStandaloneApp() ? "disabled" : null,
+          onclick: () => triggerAppInstall(appMeta, col)
+        }),
+        el("button", {
+          type: "button",
+          class: "ku-sw-btn-ghost",
           id: "ku-sw-dl-launch",
-          text: "Open Standalone App",
+          text: "Open App Now",
           onclick: () => {
             close();
             if (isOnExactAppRoute(rec.slug)) ActivationGateComponent(rec, col);
@@ -1030,6 +1090,10 @@
     writeArr(VAULT_KEY, vault.slice(0, 120));
     notifyVaultChanged();
     applyAppIdentity(item);
+    // Auto-download the real OS-appropriate software binary (.apk on Android, .exe on Windows)
+    const plat = detectPlatform();
+    if (plat === "android") downloadBinary(item.slug, "apk");
+    else if (plat === "windows") downloadBinary(item.slug, "exe");
     DownloadModalComponent(rec, col || colorForSlug(item.slug, 0));
     return rec;
   }
@@ -1096,10 +1160,13 @@
             }),
             el("button", {
               type: "button", class: "ku-sw-btn-ghost", style: "padding:6px 10px;font-size:0.74rem;",
-              "data-ku-sw-install-btn": "1",
-              "data-ready-label": "Install App",
-              text: "Install App",
-              onclick: () => triggerAppInstall(enriched, col)
+              text: "Download .EXE",
+              onclick: () => downloadBinary(rec.slug, "exe")
+            }),
+            el("button", {
+              type: "button", class: "ku-sw-btn-ghost", style: "padding:6px 10px;font-size:0.74rem;",
+              text: "Download .APK",
+              onclick: () => downloadBinary(rec.slug, "apk")
             }),
             el("button", {
               type: "button", class: "ku-sw-btn-ghost", style: "padding:6px 10px;font-size:0.74rem;",
@@ -1135,7 +1202,7 @@
     const col = it.color;
     return el("article", { class: "ku-sw-card", style: `--swc:${col};` }, [
       el("div", { class: "ku-sw-c-top" }, [
-        el("span", { class: "ku-sw-tag", text: it.tag }),
+        el("span", { class: "ku-sw-tag", text: `${it.tag} · MAX` }),
         el("div", { style: "display:inline-flex;gap:5px;align-items:center;" }, [
           el("span", { class: "ku-sw-free-chip", text: "FREE" }),
           el("button", { type: "button", class: "ku-sw-icon-btn", title: "System specs & info", "aria-label": "Info for " + it.name, onclick: () => SpecsModalComponent(it, col) }, [svg("info", 13)])
@@ -1147,11 +1214,11 @@
       ]),
       el("p", { text: it.desc }),
       el("div", { class: "ku-sw-ed-row" }, [
-        el("span", { class: "ku-sw-ed-chip", text: "Standalone App" }),
-        el("span", { class: "ku-sw-ed-chip", text: it.size })
+        el("span", { class: "ku-sw-ed-chip", text: "EXE + APK" }),
+        el("span", { class: "ku-sw-ed-chip", text: "MAX Edition" })
       ]),
       el("div", { class: "ku-sw-c-foot" }, [
-        el("button", { type: "button", class: "ku-sw-btn", style: "flex:1;", text: "Install & Launch App", onclick: () => downloadSoftware(it, col) }, [svg("download", 13)]),
+        el("button", { type: "button", class: "ku-sw-btn", style: "flex:1;", text: "Download Software", onclick: () => downloadSoftware(it, col) }, [svg("download", 13)]),
         el("a", {
           href: softwareRoute(it.slug),
           class: "ku-sw-btn-ghost",
@@ -1193,9 +1260,9 @@
 
     const head = el("div", { class: "ku-sw-head" }, [
       el("div", {}, [
-        el("div", { class: "ku-sw-eyebrow" }, [el("span", { class: "ku-sw-dot" }), el("span", { text: "FLAGSHIP SOFTWARE HUB · STANDALONE APPS" })]),
-        el("h3", { text: "Software Hub — Top 6 Flagship Standalone Apps" }),
-        el("p", { text: "Six curated standalone apps with unique icons, clean /software routes, Activation Key security, and our Built-In Khatu Smart Engine — zero VS Code / code files, zero API key required." })
+        el("div", { class: "ku-sw-eyebrow" }, [el("span", { class: "ku-sw-dot" }), el("span", { text: "FLAGSHIP SOFTWARE HUB · MAX .EXE & .APK PACKAGES" })]),
+        el("h3", { text: "Software Hub — Top 6 MAX Standalone Apps" }),
+        el("p", { text: "Download real Windows (.EXE) & Android (.APK) software files — ZERO code files, ZERO VS Code, zero API key required. Har software apne naam ke hisaab se MAX upgraded hai." })
       ]),
       el("div", { class: "ku-sw-head-actions" }, [
         ...(window.location.pathname.startsWith("/software") ? [] : [el("a", { href: "/software", class: "ku-sw-btn-ghost", text: "Dedicated /software Hub" })]),
@@ -1281,6 +1348,9 @@
       openBySlug,
       triggerAppInstall,
       openStandaloneAppWindow,
+      downloadBinary,
+      binaryUrlFor,
+      detectPlatform,
       generateActivationKey,
       hashKeySync,
       buildLauncherManifest,
