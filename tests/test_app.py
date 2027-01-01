@@ -1568,8 +1568,8 @@ def test_v67_compact_gaps_scroll_reveal_no_auto_ny_popup():
 
     for path in ["/", "/about/", "/universe/", "/services/", "/pro/", "/tools/"]:
         html = client.get(path).text
-        assert "/static/css/ku-motion.css?v=1" in html, f"Missing ku-motion.css on {path}"
-        assert "/static/js/ku-motion.js?v=1" in html, f"Missing ku-motion.js on {path}"
+        assert "/static/css/ku-motion.css?v=2" in html, f"Missing ku-motion.css on {path}"
+        assert "/static/js/ku-motion.js?v=2" in html, f"Missing ku-motion.js on {path}"
 
     assert client.get("/static/css/ku-motion.css").status_code == 200
     assert client.get("/static/js/ku-motion.js").status_code == 200

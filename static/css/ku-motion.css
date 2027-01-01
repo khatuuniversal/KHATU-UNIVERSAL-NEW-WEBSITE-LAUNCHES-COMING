@@ -1,15 +1,15 @@
 /* =====================================================================
-   KHATU UNIVERSAL — Site-Wide Compact Spacing & Smooth Scroll-Reveal
-   Applies cleanly across /, /universe, /services, /pro, /tools, /about
+   KHATU UNIVERSAL — Site-Wide Tight Spacing & Smooth Scroll-Reveal (v2)
+   Eliminates excessive vertical gaps across ALL pages & SPA tabs
    ===================================================================== */
 
-/* ---------- 1. Bottom-Up Scroll Reveal Animation ---------- */
+/* ---------- 1. Smooth Bottom-Up Scroll Reveal Animation ---------- */
 .ku-scroll-reveal {
-  opacity: 0.01;
-  transform: translateY(28px);
+  opacity: 0;
+  transform: translateY(22px);
   transition:
-    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--ku-reveal-delay, 0ms);
   will-change: opacity, transform;
 }
@@ -19,18 +19,33 @@
   transform: translateY(0);
 }
 
-/* ---------- 2. Site-Wide Vertical Gap Cleanup (All Pages) ---------- */
-/* Shared eco footer — eliminate bloated empty margin & mobile bottom void */
+/* ---------- 2. Zero Excess Vertical Gaps — All Shared Containers ---------- */
+#page-home.active,
+#page-home,
+#page-search.active,
+#page-search.active:not(.kus-has-query) {
+  min-height: auto !important;
+}
+
+#page-search.active {
+  padding-top: clamp(16px, 3vh, 28px) !important;
+  padding-bottom: 20px !important;
+}
+
+#app-shell:has(#page-search.active) .ku-mega-footer {
+  margin-top: 16px !important;
+}
+
 .ku-mega-footer,
 footer.footer,
 footer.ksh-footer {
-  margin: 22px auto 0 !important;
-  padding: 20px 0 22px !important;
+  margin: 14px auto 0 !important;
+  padding: 16px 0 18px !important;
 }
 
 .ku-mf-grid {
-  gap: 18px !important;
-  margin-bottom: 14px !important;
+  gap: 16px !important;
+  margin-bottom: 12px !important;
 }
 
 .ku-mf-bottom {
@@ -39,52 +54,45 @@ footer.ksh-footer {
   padding-right: 0 !important;
 }
 
-/* Home page only: keep compact bottom clearance just for floating buttons */
+/* Only give compact clearance on Home where floating buttons exist */
 body:has(#ku-wa-float-btn) .ku-mega-footer,
 body:has(#ai-fab) .ku-mega-footer {
-  padding-bottom: 72px !important;
+  padding-bottom: 54px !important;
 }
 
-@media (max-width: 640px) {
-  .ku-mega-footer,
-  footer.footer,
-  footer.ksh-footer {
-    margin: 16px auto 0 !important;
-    padding: 16px 0 18px !important;
-  }
-  .ku-mf-bottom {
-    padding-bottom: 0 !important;
-  }
-  body:has(#ku-wa-float-btn) .ku-mega-footer,
-  body:has(#ai-fab) .ku-mega-footer {
-    padding-bottom: 76px !important;
-  }
+/* Standalone subpages (/universe, /services, /pro, /tools) */
+.ksh-main,
+main.pv-main {
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
 }
 
-/* Subpages (/universe, /services, /pro, /tools) — tighter vertical rhythm */
-.ksh-main {
-  padding-top: 14px !important;
-  padding-bottom: 22px !important;
+.ksh-hero,
+.ku-eco-hero,
+.pv-hero,
+.ku-sw-hero {
+  padding: clamp(14px, 2.2vw, 22px) clamp(10px, 2vw, 18px) clamp(10px, 1.6vw, 14px) !important;
+  margin-bottom: 12px !important;
 }
 
-.ksh-hero {
-  padding: clamp(18px, 3vw, 30px) clamp(12px, 2vw, 22px) clamp(14px, 2vw, 20px) !important;
-  margin-bottom: 14px !important;
+.ku-eco-ctas {
+  margin: 4px auto 14px !important;
+  gap: 10px !important;
 }
 
 .ku-eco-metrics,
 .ksh-stats,
 .pv-stats {
-  margin-top: 14px !important;
-  margin-bottom: 16px !important;
+  margin-top: 10px !important;
+  margin-bottom: 12px !important;
   gap: 10px !important;
 }
 
 .ksh-section,
 .pv-section,
 .ku-sw-section {
-  margin-top: 18px !important;
-  margin-bottom: 18px !important;
+  margin-top: 14px !important;
+  margin-bottom: 14px !important;
   padding-top: 0 !important;
   padding-bottom: 0 !important;
 }
@@ -96,11 +104,29 @@ body:has(#ai-fab) .ku-mega-footer {
   gap: 12px !important;
 }
 
-/* Home SPA pages — tighten oversized vertical margins & search padding */
-#page-search.active {
-  min-height: auto !important;
-  padding-top: clamp(20px, 4vh, 42px) !important;
-  padding-bottom: 36px !important;
+/* Home SPA pages & cards */
+.ku-home-hub {
+  padding: 8px 14px 14px !important;
+}
+
+#ku-flagship-suite.ku-fs-shell {
+  margin-bottom: 14px !important;
+  padding: 16px !important;
+}
+
+.ku-fs-loading {
+  padding: 16px 12px !important;
+}
+
+.ku-faq-shell,
+.ku-cs-shell {
+  padding-bottom: 14px !important;
+  margin-bottom: 10px !important;
+}
+
+header.ks-hero {
+  padding: 18px 18px !important;
+  margin-bottom: 12px !important;
 }
 
 .page > section,
@@ -108,71 +134,97 @@ body:has(#ai-fab) .ku-mega-footer {
 .ku-home-section,
 .ks-wrap,
 .svc-section {
-  margin-top: 16px !important;
-  margin-bottom: 16px !important;
+  margin-top: 12px !important;
+  margin-bottom: 12px !important;
 }
 
 .ks-wrap {
-  padding-top: 14px !important;
-  padding-bottom: 24px !important;
+  padding-top: 12px !important;
+  padding-bottom: 18px !important;
 }
 
-/* About Us page — crisp, cohesive rhythm with zero big blank gaps */
+/* About Us page — tight, crisp, balanced spacing on desktop AND mobile */
 body.ku-about-body .ab-hero {
-  padding: clamp(22px, 3.8vw, 44px) 0 clamp(24px, 3.8vw, 42px) !important;
-  gap: clamp(18px, 3vw, 36px) !important;
+  padding: clamp(16px, 2.5vw, 26px) 0 clamp(16px, 2.5vw, 24px) !important;
+  gap: clamp(16px, 2.6vw, 30px) !important;
+}
+
+body.ku-about-body .ab-hero-sub {
+  margin-bottom: 16px !important;
+}
+
+body.ku-about-body .ab-hero-actions {
+  margin-bottom: 16px !important;
+}
+
+body.ku-about-body .ab-trust-row {
+  padding-top: 14px !important;
+  gap: 12px !important;
 }
 
 body.ku-about-body .ab-manifesto {
-  padding: clamp(28px, 4.2vw, 52px) 0 !important;
+  padding: clamp(20px, 3vw, 28px) 0 !important;
 }
 
 body.ku-about-body .ab-quote {
-  margin: 0 0 clamp(18px, 3vw, 30px) !important;
+  margin: 0 0 clamp(14px, 2.2vw, 20px) !important;
 }
 
 body.ku-about-body .ab-mv-grid {
-  padding-top: clamp(18px, 2.6vw, 26px) !important;
-  gap: clamp(16px, 2.8vw, 34px) !important;
+  padding-top: clamp(14px, 2vw, 18px) !important;
+  gap: clamp(14px, 2.4vw, 28px) !important;
 }
 
-body.ku-about-body .ab-section {
-  padding: clamp(26px, 4vw, 46px) 0 !important;
+body.ku-about-body .ab-section,
+body.ku-about-body .ab-founder-band {
+  padding: clamp(18px, 2.6vw, 26px) 0 !important;
 }
 
 body.ku-about-body .ab-sec-head {
-  margin-bottom: clamp(16px, 2.4vw, 24px) !important;
+  margin-bottom: clamp(12px, 2vw, 18px) !important;
 }
 
-body.ku-about-body .ab-founder-band {
-  padding: clamp(26px, 4vw, 46px) 0 !important;
+body.ku-about-body .ab-pillar {
+  padding: clamp(16px, 2.2vw, 24px) !important;
+}
+
+body.ku-about-body .ab-pillar p,
+body.ku-about-body .ab-p-tags {
+  margin-bottom: 14px !important;
+}
+
+body.ku-about-body .ab-princ {
+  padding-top: 16px !important;
+  padding-bottom: 16px !important;
 }
 
 body.ku-about-body .ab-faq-section {
-  padding: clamp(8px, 2vw, 18px) 0 clamp(14px, 2.4vw, 22px) !important;
+  padding: clamp(8px, 1.5vw, 14px) 0 clamp(10px, 1.8vw, 14px) !important;
 }
 
 body.ku-about-body .ab-faq-list details {
-  padding: 14px 0 !important;
+  padding: 12px 0 !important;
 }
 
 body.ku-about-body .ab-quick-strip {
   margin-top: 0 !important;
-  margin-bottom: 16px !important;
-  padding: 16px 18px !important;
+  margin-bottom: 12px !important;
+  padding: 14px 16px !important;
+  gap: 12px !important;
 }
 
 body.ku-about-body .ab-cta-band {
-  margin-bottom: 8px !important;
-  padding: clamp(22px, 3.5vw, 38px) !important;
+  margin-bottom: 6px !important;
+  padding: clamp(18px, 2.8vw, 28px) !important;
+  gap: 16px !important;
 }
 
 body.ku-about-body .ku-mega-footer {
-  margin: 18px auto 0 !important;
-  padding: 18px 0 20px !important;
+  margin: 10px auto 0 !important;
+  padding: 16px 0 18px !important;
 }
 
-/* Remove accidental empty paragraph / spacer gaps inside cards & sections */
+/* Remove empty accidental spacer paragraphs */
 main p:empty,
 section p:empty,
 .page p:empty {
@@ -180,52 +232,38 @@ section p:empty,
   margin: 0 !important;
 }
 
-/* Mobile-first extra gap tightening */
+/* Mobile-specific final polish */
 @media (max-width: 640px) {
-  .ksh-main {
-    padding-top: 10px !important;
-    padding-bottom: 14px !important;
+  .ku-mega-footer,
+  footer.footer,
+  footer.ksh-footer {
+    margin: 12px auto 0 !important;
+    padding: 14px 0 16px !important;
   }
-  .ksh-hero {
-    padding: 16px 12px 12px !important;
+  body:has(#ku-wa-float-btn) .ku-mega-footer,
+  body:has(#ai-fab) .ku-mega-footer {
+    padding-bottom: 58px !important;
+  }
+  .ksh-main,
+  main.pv-main {
+    padding-top: 8px !important;
+    padding-bottom: 10px !important;
+  }
+  .ksh-hero,
+  .ku-eco-hero,
+  .pv-hero {
+    padding: 12px 10px 10px !important;
     margin-bottom: 10px !important;
   }
-  body.ku-about-body .ab-hero {
-    padding: 18px 0 20px !important;
-    gap: 16px !important;
-  }
-  body.ku-about-body .ab-hero-sub {
-    margin-bottom: 18px !important;
-  }
-  body.ku-about-body .ab-hero-actions {
-    margin-bottom: 18px !important;
-  }
-  body.ku-about-body .ab-section,
-  body.ku-about-body .ab-founder-band,
-  body.ku-about-body .ab-manifesto {
-    padding: 22px 0 !important;
-  }
-  body.ku-about-body .ab-faq-section {
-    padding: 4px 0 12px !important;
-  }
   body.ku-about-body .ab-eco-grid {
-    gap: 12px !important;
+    gap: 10px !important;
   }
-  body.ku-about-body .ab-pillar {
-    padding: 18px 16px !important;
-  }
-  body.ku-about-body .ab-quick-strip {
-    margin-bottom: 12px !important;
-    padding: 14px !important;
-    gap: 12px !important;
-  }
-  body.ku-about-body .ab-cta-band {
-    padding: 22px 18px !important;
-    gap: 16px !important;
+  body.ku-about-body .ab-hero-actions .ab-btn,
+  body.ku-about-body .ab-cta-actions .ab-btn {
+    padding: 11px 18px !important;
   }
 }
 
-/* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   .ku-scroll-reveal {
     opacity: 1 !important;

@@ -4,11 +4,11 @@
 
   var SELECTORS = [
     "main section",
-    "main article",
     "main .ab-quick-strip",
     "main .ab-snapshot",
-    "main .ab-cta-band",
+    "main .ab-pillar",
     "main .ab-princ",
+    "main .ab-cta-band",
     "main .ksh-card",
     "main .ku-eco-metric",
     "main .pv-card",
@@ -16,52 +16,58 @@
     "main .tool-card",
     "main .ks-card",
     "main .faq-item",
-    "main details",
     "footer.ku-mega-footer"
   ].join(",");
 
   var seen = new WeakSet();
   var observer = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
-      if (entry.isIntersecting) {
-        var el = entry.target;
-        el.classList.add("ku-revealed");
-        observer.unobserve(el);
+      if (entry.isIntersecting || entry.boundingClientRect.top < (window.innerHeight || 800)) {
+        entry.target.classList.add("ku-revealed");
+        observer.unobserve(entry.target);
       }
     });
   }, {
-    threshold: 0.06,
-    rootMargin: "0px 0px -28px 0px"
+    threshold: 0.01,
+    rootMargin: "0px 0px 40px 0px"
   });
 
-  function isAboveFold(el) {
-    var rect = el.getBoundingClientRect();
-    var vh = window.innerHeight || document.documentElement.clientHeight || 800;
-    return rect.top < vh * 0.94 && rect.bottom > 0;
+  function hasAnimatedAncestor(el) {
+    var p = el.parentElement;
+    while (p && p !== document.body) {
+      if (p.classList && p.classList.contains("ku-scroll-reveal")) return true;
+      p = p.parentElement;
+    }
+    return false;
   }
 
   function register(root) {
     var nodes = (root || document).querySelectorAll(SELECTORS);
+    var vh = window.innerHeight || document.documentElement.clientHeight || 800;
     var staggerCount = 0;
+
     nodes.forEach(function (el) {
       if (seen.has(el)) return;
-      // Skip already-custom-animated elements or hidden SPA containers
-      if (el.classList.contains("ab-reveal") || el.classList.contains("ku-scroll-reveal")) {
+      if (el.closest("#ku-ny-overlay") || el.closest("#ku-gg-modal") || el.closest("#search-modal") || el.closest("#ku-page-loader")) {
         seen.add(el);
         return;
       }
-      if (el.closest("#ku-ny-overlay") || el.closest("#ku-gg-modal") || el.closest("#search-modal")) {
+      // Avoid double-wrapping inside an already-animated container
+      if (hasAnimatedAncestor(el)) {
         seen.add(el);
         return;
       }
-      // Keep zero-height / display:none items clean until visible
       var rect = el.getBoundingClientRect();
       if (rect.width === 0 && rect.height === 0) return;
 
       seen.add(el);
-      if (isAboveFold(el)) return;
+      // Anything already above or inside the viewport stays immediately visible
+      if (rect.top < vh * 0.98) {
+        el.classList.add("ku-revealed");
+        return;
+      }
 
-      var delay = (staggerCount % 4) * 55;
+      var delay = (staggerCount % 4) * 50;
       staggerCount++;
       el.style.setProperty("--ku-reveal-delay", delay + "ms");
       el.classList.add("ku-scroll-reveal");
@@ -69,11 +75,12 @@
     });
   }
 
-  function revealSafetySweep() {
+  // Sweep any element that entered or was scrolled past so nothing ever stays stuck invisible
+  function sweepVisible() {
     var vh = window.innerHeight || document.documentElement.clientHeight || 800;
     document.querySelectorAll(".ku-scroll-reveal:not(.ku-revealed)").forEach(function (el) {
       var rect = el.getBoundingClientRect();
-      if (rect.top < vh + 40) {
+      if (rect.top < vh + 80) {
         el.classList.add("ku-revealed");
         observer.unobserve(el);
       }
@@ -82,26 +89,34 @@
 
   function init() {
     register(document);
+    sweepVisible();
 
-    // Watch dynamic SPA tab switches & lazy-loaded cards
-    var timer = null;
+    var moTimer = null;
     if ("MutationObserver" in window && document.body) {
       var mo = new MutationObserver(function () {
-        clearTimeout(timer);
-        timer = setTimeout(function () { register(document); }, 140);
+        clearTimeout(moTimer);
+        moTimer = setTimeout(function () {
+          register(document);
+          sweepVisible();
+        }, 120);
       });
       mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
     }
 
-    // Fail-open safety sweep on scroll so nothing ever stays stuck hidden
     var sTimer = null;
     window.addEventListener("scroll", function () {
       if (sTimer) return;
       sTimer = setTimeout(function () {
         sTimer = null;
-        revealSafetySweep();
-      }, 120);
+        sweepVisible();
+      }, 60);
     }, { passive: true });
+
+    window.addEventListener("resize", sweepVisible, { passive: true });
+    window.addEventListener("load", function () {
+      register(document);
+      sweepVisible();
+    });
   }
 
   if (document.readyState === "loading") {

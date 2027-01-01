@@ -50,7 +50,7 @@
 .pv-brand span { display: block; font-size: 0.68rem; color: #FFD700; font-weight: 800; }
 .pv-nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-.pv-main { max-width: 1320px; margin: 0 auto; padding: 24px 16px 60px; position: relative; z-index: 2; }
+.pv-main { max-width: 1320px; margin: 0 auto; padding: 14px 16px 14px; position: relative; z-index: 2; }
 .pv-embed-root {
   margin-top: 18px; padding: 18px; border-radius: 20px;
   background: linear-gradient(160deg, rgba(13, 17, 23, 0.96), rgba(5, 7, 14, 0.98));
