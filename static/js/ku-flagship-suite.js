@@ -490,11 +490,10 @@
   }
   function renderSmartRouter(stage) {
     var FEATURED = [
-      { n: "AI Video Studio Lite", d: "Shot lists, hooks, captions & Reels/YouTube planning.", href: "/software/ai-video-studio-lite", k: "video reels youtube cartoon 3d script short", badges: ["Free", "Fast", "Creator"] },
-      { n: "Script & Storyboard Generator", d: "Timed scenes, dialogues & Hindi/English storyboards.", href: "/software/script-storyboard-generator", k: "script storyboard hindi cartoon story video", badges: ["Free", "Best for Hindi"] },
-      { n: "Image Background & Resizer", d: "Resize, compress & edit photos privately in browser.", href: "/services#img-resizer", k: "remove background photo image resize compress passport", badges: ["Free", "Fast"] },
+      { n: "All-in-One Image Studio", d: "Resize, compress, passport photo & edit photos privately.", href: "/services#img-resizer", k: "remove background photo image resize compress passport", badges: ["Free", "Fast"] },
+      { n: "All-in-One PDF Studio", d: "Merge images, GST invoices & clean PDF reports.", href: "/services#pdf-tools", k: "pdf invoice gst merge document report", badges: ["Free", "Offline"] },
+      { n: "Auto-Reel & Script Studio", d: "Hooks, scripts, audio & Reels/Shorts video maker.", href: "/services#creator-studio", k: "video reels youtube cartoon 3d script short", badges: ["Free", "Best for Hindi"] },
       { n: "UPI Payment QR Builder", d: "Create scannable UPI QR codes locally.", href: "/services#upi-qr-builder", k: "upi qr payment paytm phonepe gpay", badges: ["Free", "Fast"] },
-      { n: "Document & PDF Master", d: "Merge images, GST invoices & clean PDF reports.", href: "/software/document-pdf-master", k: "pdf invoice gst merge document report", badges: ["Free", "Offline"] },
       { n: "Voice-to-Text (Hindi & English)", d: "Instant hands-free browser dictation.", href: "/tools", k: "hindi voice text typing audio dictate", badges: ["Free", "Best for Hindi"] }
     ];
     stage.innerHTML =

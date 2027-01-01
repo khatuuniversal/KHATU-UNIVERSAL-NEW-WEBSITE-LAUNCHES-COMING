@@ -3,13 +3,6 @@
   "use strict";
 
   const QUICK_ITEMS = [
-    { label: "AI Video Studio Lite", tag: "SOFTWARE", href: "/software/ai-video-studio-lite", keys: "video shorts reels youtube" },
-    { label: "Script & Storyboard Generator", tag: "SOFTWARE", href: "/software/script-storyboard-generator", keys: "script storyboard scenes" },
-    { label: "Legacy PC Booster", tag: "SOFTWARE", href: "/software/legacy-pc-booster", keys: "pc booster laptop windows linux slow" },
-    { label: "Document & PDF Master", tag: "SOFTWARE", href: "/software/document-pdf-master", keys: "document pdf invoice report print" },
-    { label: "Audio & Voice Studio", tag: "SOFTWARE", href: "/software/audio-voice-studio", keys: "audio voice podcast tone wpm" },
-    { label: "Code Assistant", tag: "SOFTWARE", href: "/software/code-assistant", keys: "code debug api python review" },
-    { label: "Flagship Software Hub (Top 6)", tag: "HUB", action: "software-hub", keys: "software hub flagship apps" },
     { label: "1.3 Cr+ Tools Universe", tag: "UNIVERSE", href: "/universe", keys: "3 crore universe quantum lab tools" },
     { label: "16 Services Hub", tag: "SERVICES", href: "/services", keys: "1200 services gst emi passport pdf" },
     { label: "KHATU STORE (APK Apps)", tag: "STORE", page: "store", keys: "store apk apps download" },
@@ -86,8 +79,7 @@
         b.addEventListener("mousedown", (e) => {
           e.preventDefault();
           close();
-          if (it.action === "software-hub" && typeof window.openSoftwareHub === "function") window.openSoftwareHub();
-          else if (it.href) window.location.href = it.href;
+          if (it.href) window.location.href = it.href;
           else if (it.page && typeof window.goToPage === "function") window.goToPage(it.page);
         });
         ac.appendChild(b);

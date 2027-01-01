@@ -142,60 +142,6 @@
       color: "#2563EB",
       keywords: ["profile", "account", "google", "sign in", "login", "name", "stats"],
       action: { type: "page", page: "profile" }
-    },
-    {
-      title: "AI Video Studio Lite",
-      desc: "Flagship script-to-scene storyboard, shot timing & video workflow studio.",
-      group: "Software",
-      badge: "Software Hub",
-      color: "#0EA5E9",
-      keywords: ["video", "studio", "ai", "script", "storyboard", "editor", "reel", "youtube", "software"],
-      action: { type: "href", href: "/software/ai-video-studio-lite" }
-    },
-    {
-      title: "Script & Storyboard Generator",
-      desc: "Create hooks, dialogues, camera cues & structured video scripts instantly.",
-      group: "Software",
-      badge: "Software Hub",
-      color: "#7C3AED",
-      keywords: ["script", "storyboard", "youtube", "reels", "shorts", "writer", "dialogue", "ai", "software"],
-      action: { type: "href", href: "/software/script-storyboard-generator" }
-    },
-    {
-      title: "Legacy PC Booster",
-      desc: "Analyze system bottlenecks and generate lightweight optimization checklists.",
-      group: "Software",
-      badge: "Software Hub",
-      color: "#16A34A",
-      keywords: ["pc", "booster", "speed", "windows", "cleanup", "ram", "lag", "optimize", "software"],
-      action: { type: "href", href: "/software/legacy-pc-booster" }
-    },
-    {
-      title: "Document / PDF Master",
-      desc: "Merge, format, convert, and organize PDFs and documents locally.",
-      group: "Software",
-      badge: "Software Hub",
-      color: "#EF4444",
-      keywords: ["document", "pdf", "master", "merge", "split", "convert", "compress", "office", "software"],
-      action: { type: "href", href: "/software/document-pdf-master" }
-    },
-    {
-      title: "Audio / Voice Studio",
-      desc: "Test mics, generate clean tones, and manage voiceover/audio scripts.",
-      group: "Software",
-      badge: "Software Hub",
-      color: "#F59E0B",
-      keywords: ["audio", "voice", "studio", "mic", "sound", "tone", "podcast", "recorder", "software"],
-      action: { type: "href", href: "/software/audio-voice-studio" }
-    },
-    {
-      title: "Code Assistant",
-      desc: "Built-in smart developer helper for snippets, debugging & refactoring.",
-      group: "Software",
-      badge: "Software Hub",
-      color: "#2563EB",
-      keywords: ["code", "assistant", "developer", "debug", "python", "javascript", "snippet", "software"],
-      action: { type: "href", href: "/software/code-assistant" }
     }
   ];
 

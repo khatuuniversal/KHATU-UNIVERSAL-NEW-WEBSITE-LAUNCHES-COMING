@@ -27,7 +27,7 @@
     const html = document.documentElement;
     if (html.classList.contains("ku-dark-mode")) return true;
     const p = window.location.pathname || "";
-    if (p.startsWith("/services") || p.startsWith("/universe") || p.startsWith("/tools") || p.startsWith("/software") || p.startsWith("/pro")) return true;
+    if (p.startsWith("/services") || p.startsWith("/universe") || p.startsWith("/tools") || p.startsWith("/pro")) return true;
     return false;
   }
 

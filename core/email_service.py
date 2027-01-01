@@ -118,9 +118,8 @@ def build_email_template(
         "\n\n--------------------------------------------------\n"
         "KHATU UNIVERSAL — AI-Powered Digital Ecosystem\n"
         "Web: https://www.khatuuniversal.in\n"
-        "Software Hub: https://www.khatuuniversal.in/software\n"
-        "3.3 Cr+ Tools: https://www.khatuuniversal.in/universe\n"
-        "1,200+ Services: https://www.khatuuniversal.in/services\n"
+        "1.3 Cr+ Tools: https://www.khatuuniversal.in/universe\n"
+        "16 Services: https://www.khatuuniversal.in/services\n"
         "Made in India\n"
         "--------------------------------------------------"
     )
@@ -131,16 +130,15 @@ def build_email_template(
             f"Hello {name},\n\n"
             "Welcome to KHATU UNIVERSAL — India's AI-Powered Digital Ecosystem!\n\n"
             "Your workspace is ready with zero API keys required:\n"
-            "  - Software Hub (Top 6 Flagship Apps): https://www.khatuuniversal.in/software\n"
-            "  - 3.3 Cr+ Free Futuristic Tools: https://www.khatuuniversal.in/universe\n"
-            "  - 1,200+ Services Hub: https://www.khatuuniversal.in/services\n"
-            "  - KUS Max Instant Search: https://www.khatuuniversal.in\n\n"
-            "Every app runs our Built-In Khatu Smart Engine right out of the box.\n"
+            "  - 1.3 Cr+ Free Futuristic Tools: https://www.khatuuniversal.in/universe\n"
+            "  - 16 Services Hub: https://www.khatuuniversal.in/services\n"
+            "  - Daily Tools: https://www.khatuuniversal.in/tools\n\n"
+            "Every tool runs right in your browser.\n"
             "If you ever need help, reply via Support on khatuuniversal.in."
             + footer
         )
     elif template_type == "software_activation":
-        route = f"https://www.khatuuniversal.in/software/{app_slug}" if app_slug else "https://www.khatuuniversal.in/software"
+        route = "https://www.khatuuniversal.in/services"
         masked_key = f"KU-ACT-XXXX-XXXX-{key_last4}" if key_last4 else "Saved in Profile -> My Software Vault"
         subj = subject_override or f"Activated: {app_name} — KHATU UNIVERSAL"
         body = (

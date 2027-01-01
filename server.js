@@ -312,18 +312,10 @@ app.get("/api/db-stats", requireAdmin, async (req, res) => {
 });
 
 /* Ecosystem manifest (keeps Node.js and Python FastAPI API parity) */
-const ECOSYSTEM_FLAGSHIP_APPS = [
-  { slug: "ai-video-studio-lite", name: "AI Video Studio Lite", route: "/software/ai-video-studio-lite", category: "Video Studio", engine: "built-in-smart-engine" },
-  { slug: "script-storyboard-generator", name: "Script & Storyboard Generator", route: "/software/script-storyboard-generator", category: "Creator Suite", engine: "built-in-smart-engine" },
-  { slug: "legacy-pc-booster", name: "Legacy PC Booster", route: "/software/legacy-pc-booster", category: "System Utility", engine: "built-in-smart-engine" },
-  { slug: "document-pdf-master", name: "Document & PDF Master", route: "/software/document-pdf-master", category: "Docs & PDF", engine: "built-in-smart-engine" },
-  { slug: "audio-voice-studio", name: "Audio & Voice Studio", route: "/software/audio-voice-studio", category: "Audio Lab", engine: "built-in-smart-engine" },
-  { slug: "code-assistant", name: "Code Assistant", route: "/software/code-assistant", category: "Dev Workspace", engine: "built-in-smart-engine" },
-];
+const ECOSYSTEM_FLAGSHIP_APPS = [];
 const ECOSYSTEM_ROUTES = [
   { name: "Home", route: "/", status: "live" },
-  { name: "Flagship Software Hub (Top 6)", route: "/software", status: "live" },
-  { name: "3.3 Cr+ Tools Universe", route: "/universe", status: "live" },
+  { name: "1.3 Cr+ Tools Universe", route: "/universe", status: "live" },
   { name: "16 Services Hub", route: "/services", status: "live" },
   { name: "Pro Future Vault", route: "/pro", status: "maintenance" },
   { name: "Daily Tools", route: "/tools", status: "live" },
@@ -396,7 +388,6 @@ function buildEmailTemplate(templateType, subjectOverride, variables) {
     "\n\n--------------------------------------------------\n" +
     "KHATU UNIVERSAL\n" +
     "Web: https://www.khatuuniversal.in\n" +
-    "Software Hub: https://www.khatuuniversal.in/software\n" +
     "1.3 Cr+ Tools: https://www.khatuuniversal.in/universe\n" +
     "16 Services: https://www.khatuuniversal.in/services\n" +
     "Made in India\n" +
@@ -408,17 +399,16 @@ function buildEmailTemplate(templateType, subjectOverride, variables) {
     subject = subjectOverride || "Welcome to KHATU UNIVERSAL";
     body =
       `Hello ${name},\n\n` +
-      "Welcome to KHATU UNIVERSAL — India's KHATU UNIVERSAL!\n\n" +
+      "Welcome to KHATU UNIVERSAL — India's Digital Ecosystem!\n\n" +
       "Your workspace is ready with zero API keys required:\n" +
-      "  - Software Hub (Top 6 Flagship Apps): https://www.khatuuniversal.in/software\n" +
-      "  - 3.3 Cr+ Free Futuristic Tools: https://www.khatuuniversal.in/universe\n" +
+      "  - 1.3 Cr+ Free Futuristic Tools: https://www.khatuuniversal.in/universe\n" +
       "  - 16 Services Hub: https://www.khatuuniversal.in/services\n" +
-      "  - KUS Max Instant Search: https://www.khatuuniversal.in\n\n" +
+      "  - Daily Tools: https://www.khatuuniversal.in/tools\n\n" +
       "Every app runs our Built-In Khatu Smart Engine right out of the box.\n" +
       "If you ever need help, reply via Support on khatuuniversal.in." +
       footer;
   } else if (templateType === "software_activation") {
-    const route = appSlug ? `https://www.khatuuniversal.in/software/${appSlug}` : "https://www.khatuuniversal.in/software";
+    const route = "https://www.khatuuniversal.in/services";
     const maskedKey = keyLast4 ? `KU-ACT-XXXX-XXXX-${keyLast4}` : "Saved in Profile -> My Software Vault";
     subject = subjectOverride || `Activated: ${appName} — KHATU UNIVERSAL`;
     body =

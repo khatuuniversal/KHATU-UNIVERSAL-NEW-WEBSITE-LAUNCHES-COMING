@@ -972,115 +972,6 @@ def test_v25_pro_maintenance_jan2_countdown():
     assert "KUProMaintenance.isActive()" in kus
 
 
-def test_v26_intense_software_hub_3m_gemini_activation():
-    import re
-
-    emoji_re = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]")
-
-    # 1. Static files & clean extensionless /software routes served properly
-    r_js = client.get("/core/softwareHub.js")
-    r_css = client.get("/static/css/software-hub.css")
-    r_sw_root = client.get("/software")
-    r_sw_slug = client.get("/software/ai-video-studio-lite")
-    r_sw_html = client.get("/software/ai-video-studio-lite.html")
-    assert r_js.status_code == 200
-    assert r_css.status_code == 200
-    assert r_sw_root.status_code == 200
-    assert r_sw_slug.status_code == 200
-    assert r_sw_html.status_code == 404
-
-    # 2. Mounted inside Services and Profile on main site with direct button (no hash redirect)
-    home = client.get("/").text
-    assert 'id="ku-software-hub-mount"' in home
-    assert 'id="ku-prof-software-vault-mount"' in home
-    assert 'data-open-software-hub' in home
-    assert 'href="#ku-software-hub-mount"' not in home
-    assert "/core/softwareHub.js?v=12" in home
-    assert "/static/css/software-hub.css?v=6" in home
-    assert "/static/js/03-chunk.js?v=17" in home
-    assert "/static/js/kus-boost.js" not in home
-    assert "Software Hub (Top 6)" in home
-    assert "1.3 Cr+ Tools Universe" in home
-    assert "16 Services Hub" in home
-    assert "10L+ Pro Vault" in home
-    assert "KUS Max" not in home
-
-    # 3. Vercel rewrites expose clean /software and /software/:slug routes
-    import json
-    from pathlib import Path
-    vc = json.loads(Path("vercel.json").read_text(encoding="utf-8"))
-    sources = [r["source"] for r in vc.get("rewrites", [])]
-    assert "/software" in sources
-    assert "/software/:slug" in sources
-
-    # 4. Login redirect glitch fix in router (03-chunk.js)
-    c3 = client.get("/static/js/03-chunk.js").text
-    assert "window.openSoftwareHub" in c3
-    assert "ku-software-hub-mount" in c3
-    assert "data-open-software-hub" in c3
-
-    # 5. Existing 3 Crore+ matrix seeds remain intact (nothing deleted!)
-    engines = client.get("/data/seeds/engines.json").json()["engines"]
-    domains = client.get("/data/seeds/domains.json").json()
-    niches = client.get("/data/seeds/niches.json").json()
-    assert len(engines) * len(domains) * len(niches) * 5 == 2_000_000
-
-    # 6. Zero .html references, URLs, exports, OR API key inputs inside Software Hub module & shell
-    sh = r_js.text
-    assert ".html" not in sh.lower(), "Software Hub JS must not contain .html"
-    assert ".html" not in r_sw_root.text.lower(), "/software shell must not expose .html"
-    assert "GEMINI_API_KEY" not in sh, "API key prompt must be removed from Software Hub"
-    assert "-launcher.json" not in sh, "Raw JSON launcher downloads open in VS Code and must stay removed"
-
-    # 7. Curated Top 6 flagship software packages + Built-In Smart Engine + Activation Key gate
-    for pkg in (
-        "AI Video Studio Lite",
-        "Script & Storyboard Generator",
-        "Legacy PC Booster",
-        "Document & PDF Master",
-        "Audio & Voice Studio",
-        "Code Assistant",
-    ):
-        assert pkg in sh, f"Missing curated flagship package: {pkg}"
-    assert "const FLAGSHIP_SOFTWARE = [" in sh
-    assert sh.count('slug: "') == 6
-    for req in (
-        "/software/",
-        "/universe",
-        "/services",
-        "Windows Download",
-        "Mac Download",
-        "Your Activation Key:",
-        "This software is saved in your Profile. You can view your key anytime from there.",
-        "Enter Your Activation Key",
-        "KU-ACT-",
-        "Built-In Khatu Smart Engine",
-        "NO API KEY REQUIRED",
-        "My Software Vault",
-        "ACTIVE",
-        "DEACTIVATED",
-        "Deactivate",
-        "Remove",
-        "Video Generation Workflow",
-        "Script & Storyboard",
-        "Multimodal Analysis",
-        "Task Automation",
-        "ku_software_vault_v1",
-    ):
-        assert req in sh, f"Missing {req}"
-
-    # 8. KUS Max search engine checks (zero eval, autocomplete, math calc, fuzzy match, Wikipedia graph)
-    kus = client.get("/static/js/kus-boost.js").text
-    for kreq in ("kus-ac-dropdown", "safeMathEval", "didYouMean", "fetchWikiSummary", "/software/ai-video-studio-lite"):
-        assert kreq in kus, f"Missing KUS Max feature: {kreq}"
-    assert "eval(" not in kus
-
-    # 9. Security & hygiene: zero eval, zero star polygons, zero emojis, no hardcoded Gemini keys
-    assert "eval(" not in sh
-    assert "12 2 15.09 8.26" not in sh
-    assert "AIza" not in sh
-    assert emoji_re.findall(sh) == []
-
 
 def test_v29_ai_ecosystem_redesign():
     # 1. Python FastAPI /api/ecosystem endpoint returns clean extensionless catalog
@@ -1090,8 +981,8 @@ def test_v29_ai_ecosystem_redesign():
     assert eco["ok"] is True
     assert eco["theme"] == "Digital Platform"
     assert eco["requiresUserApiKeys"] is False
-    assert eco["metrics"]["flagshipApps"] == 6
-    assert len(eco["flagshipApps"]) == 6
+    assert eco["metrics"]["flagshipApps"] == 0
+    assert len(eco["flagshipApps"]) == 0
     for route in eco["routes"]:
         assert ".html" not in route["route"].lower()
     for app_item in eco["flagshipApps"]:
@@ -1138,7 +1029,7 @@ def test_v29_ai_ecosystem_redesign():
     assert "ku-faq-shell" in home
     assert "ku-cs-shell" in home
     assert "ku-bug-history-list" in home
-    assert 'href="/software"' in home or "data-open-software-hub" in home
+    assert 'href="/universe"' in home and 'href="/services"' in home
     assert 'href="/universe"' in home
     assert 'href="/services"' in home
     assert 'href="' in home and '.html"' not in home.lower()
@@ -1168,7 +1059,7 @@ def test_v30_full_redesign_and_email_system(monkeypatch):
     from pathlib import Path
 
     # 1. Full-site unified open layout & clean footer across ALL routes
-    for path in ("/", "/software", "/services/", "/universe/", "/pro/", "/tools/"):
+    for path in ("/", "/services/", "/universe/", "/pro/", "/tools/"):
         html = client.get(path).text
         assert '<html lang="en" class="ku-dark-mode">' not in html, f"Hardcoded dark class found on {path}"
         assert "ku-ecosystem.css?v=16" in html, f"Missing ku-ecosystem.css?v=16 on {path}"
@@ -1280,7 +1171,7 @@ def test_v38_seo_aeo_and_bugfixes():
     assert r_sm.status_code == 200
     assert "xml" in r_sm.headers.get("content-type", "").lower()
     root = _ET.fromstring(r_sm.text)
-    assert len(list(root)) >= 12
+    assert len(list(root)) >= 5
 
     r_llms = client.get("/llms.txt")
     assert r_llms.status_code == 200
@@ -1288,7 +1179,7 @@ def test_v38_seo_aeo_and_bugfixes():
     assert "info@khatuuniversal.in" in r_llms.text
 
     # 2. All 6 pages have canonical, absolute og:image, twitter:image, meta description, non-blocking fonts, and valid JSON-LD
-    for path in ("/", "/software", "/services/", "/universe/", "/pro/", "/tools/"):
+    for path in ("/", "/services/", "/universe/", "/pro/", "/tools/"):
         html = client.get(path).text
         assert 'rel="canonical" href="https://www.khatuuniversal.in/' in html, f"Bad canonical on {path}"
         assert 'property="og:image" content="https://www.khatuuniversal.in/' in html, f"Non-absolute og:image on {path}"
@@ -1357,13 +1248,12 @@ def test_v40_video_studio_back_undo_bright_titles():
     rv = client.get("/core/videoStudioEngine.js")
     assert rv.status_code == 200
     assert "captureStream" in rv.text and "MediaRecorder" in rv.text
-    assert "KUVideoStudio" in Path("core/softwareHub.js").read_text(encoding="utf-8")
     assert "KUVideoStudio" in Path("static/js/ku-flagship-suite.js").read_text(encoding="utf-8")
     assert "KUVideoStudio" in Path("services/hub.js").read_text(encoding="utf-8")
 
     # 2. Global Back + Undo bar loaded across all 6 pages
     assert client.get("/static/js/ku-nav-undo.js").status_code == 200
-    for path in ("/", "/software", "/services/", "/universe/", "/pro/", "/tools/"):
+    for path in ("/", "/services/", "/universe/", "/pro/", "/tools/"):
         html = client.get(path).text
         assert "/static/js/ku-nav-undo.js?v=4" in html, f"Missing Back/Undo bar on {path}"
         assert "ku-ecosystem.css?v=16" in html, f"Missing v14 CSS on {path}"
@@ -1397,9 +1287,7 @@ def test_v42_site_doctor_and_sound_ai_edit():
         assert marker in vg, f"Missing Video Studio v2 feature: {marker}"
     assert "videoStudioEngine.js?v=3" in fs_js
     assert "videoStudioEngine.js?v=3" in hub_js
-    assert "videoStudioEngine.js?v=3" in Path("core/softwareHub.js").read_text(encoding="utf-8")
     assert "videoStudioEngine.js?v=3" in Path("core/matrixEngine.js").read_text(encoding="utf-8")
-    assert "audio-voice-studio" in Path("core/softwareHub.js").read_text(encoding="utf-8").split("videoSlot = ")[1][:200]
     css = Path("static/css/ku-ecosystem.css").read_text(encoding="utf-8")
     assert ".ku-vg-btn-edit" in css and ".ku-vg-edit-panel" in css and ".ku-vg-sound-bar" in css
 
@@ -1426,7 +1314,7 @@ def test_v46_hi_en_only_cloud_copy_and_full_layerbase_sync():
     sync_js = Path("static/js/24-ku-layerbase-cloud-sync-js.js").read_text(encoding="utf-8")
     for k in ("ku_uni_pins_v1", "ku_pro_pins_v1", "ku_software_vault_", "ku_services_favs_v1", "ku_svc_", "ku_flagship_suite_", "__kuLayerbaseWrapped"):
         assert k in sync_js, f"Missing sync key/hook: {k}"
-    for path in ("/", "/universe/", "/services/", "/software", "/pro/", "/tools/"):
+    for path in ("/", "/universe/", "/services/", "/pro/", "/tools/"):
         html = client.get(path).text
         assert "24-ku-layerbase-cloud-sync-js.js?v=3" in html, f"Missing cloud sync v3 on {path}"
         assert "02-ku-api-config.js" in html, f"Missing API config on {path}"
@@ -1459,101 +1347,6 @@ def test_v51_step_by_step_back_undo():
         assert marker in js, f"Missing v51 Back/Undo fix: {marker}"
 
 
-def test_v53_standalone_software_apps_no_vscode_json():
-    import json
-    from pathlib import Path
-
-    sh = client.get("/core/softwareHub.js").text
-    assert "-launcher.json" not in sh
-    assert "triggerManifestDownload" not in sh
-    assert "Re-download JSON" not in sh
-    assert "beforeinstallprompt" in sh
-    assert "triggerAppInstall" in sh
-    assert "/software/sw.js" in sh
-
-    sw = client.get("/software/sw.js")
-    assert sw.status_code == 200
-    assert "javascript" in sw.headers.get("content-type", "")
-    assert "KU_SW_CACHE" in sw.text
-
-    sw_page = client.get("/software").text
-    assert 'id="ku-sw-manifest"' in sw_page
-    assert "/core/softwareHub.js?v=12" in sw_page
-
-    slugs = [
-        "ai-video-studio-lite",
-        "script-storyboard-generator",
-        "legacy-pc-booster",
-        "document-pdf-master",
-        "audio-voice-studio",
-        "code-assistant",
-    ]
-    for slug in slugs:
-        r = client.get(f"/software/manifests/{slug}.webmanifest")
-        assert r.status_code == 200, f"Missing manifest for {slug}"
-        assert "manifest+json" in r.headers.get("content-type", "")
-        data = json.loads(r.text)
-        assert data["display"] == "standalone"
-        assert data["scope"] == f"/software/{slug}"
-        assert data["start_url"].startswith(f"/software/{slug}")
-        sizes = {ic["sizes"] for ic in data["icons"]}
-        assert {"192x192", "512x512"}.issubset(sizes)
-        for ic in data["icons"]:
-            ic_path = Path(ic["src"].lstrip("/"))
-            assert ic_path.exists() and ic_path.stat().st_size > 1000
-    assert client.get("/software/manifests/software-hub.webmanifest").status_code == 200
-
-
-def test_v54_real_exe_apk_store_and_max_studios():
-    import json
-    from pathlib import Path
-
-    # 1. MAX studio JS served cleanly
-    rm = client.get("/core/flagshipAppsMax.js")
-    assert rm.status_code == 200
-    for marker in ("buildVideoStudioMax", "buildStoryboardMax", "buildPcBoosterMax", "buildPdfMasterMax", "buildAudioStudioMax", "buildCodeAssistantMax", "numToWordsINR", "Export .SRT Subtitles", "Live Teleprompter"):
-        assert marker in rm.text, f"Missing MAX feature: {marker}"
-
-    # 2. All 6 flagship apps have real PE32+ Windows .exe and signed Android .apk binaries
-    slugs = [
-        "ai-video-studio-lite",
-        "script-storyboard-generator",
-        "legacy-pc-booster",
-        "document-pdf-master",
-        "audio-voice-studio",
-        "code-assistant",
-    ]
-    for slug in slugs:
-        exe = Path(f"downloads/{slug}.exe")
-        apk = Path(f"downloads/{slug}.apk")
-        assert exe.exists() and exe.stat().st_size > 1_000_000, f"Missing or tiny EXE: {exe}"
-        assert exe.read_bytes()[:2] == b"MZ", f"Invalid PE header: {exe}"
-        assert apk.exists() and apk.stat().st_size > 15_000, f"Missing or tiny APK: {apk}"
-        assert apk.read_bytes()[:2] == b"PK", f"Invalid APK zip header: {apk}"
-
-    # 3. Full A-to-Z KHATU UNIVERSAL website APK published #1 in Khatu Store catalog
-    main_apk = Path("downloads/khatu-universal-app.apk")
-    assert main_apk.exists() and main_apk.stat().st_size > 40_000
-    assert main_apk.read_bytes()[:2] == b"PK"
-
-    cat = json.loads(Path("downloads/catalog.json").read_text(encoding="utf-8"))
-    assert len(cat) == 7
-    assert cat[0]["slug"] == "khatu-universal-app"
-    assert cat[0]["downloadUrl"] == "/downloads/khatu-universal-app.apk"
-    assert cat[0]["preferDirect"] is True
-    for item in cat:
-        assert Path(item["downloadUrl"].lstrip("/")).exists()
-        assert Path(item["iconUrl"].lstrip("/")).exists()
-
-    # 4. softwareHub.js wires Windows Download, Mac Download, Copy Code, and flagshipAppsMax.js
-    sh = client.get("/core/softwareHub.js").text
-    assert "flagshipAppsMax.js?v=2" in sh
-    assert "downloadBinary" in sh
-    assert "Windows Download" in sh
-    assert "Mac Download" in sh
-    assert "Copy Code" in sh
-    assert "Android (.APK)" in sh
-    assert ".html" not in sh.lower()
 
 
 def test_v55_store_uninstall_update_and_least_privilege_permissions():
@@ -1575,12 +1368,7 @@ def test_v55_store_uninstall_update_and_least_privilege_permissions():
     for c in cat:
         assert c["versionCode"] == 2
         assert isinstance(c.get("permissions"), list)
-    assert by_slug["legacy-pc-booster"]["permissions"] == []
-    assert by_slug["code-assistant"]["permissions"] == []
     assert "Notifications (App Alerts)" in by_slug["khatu-universal-app"]["permissions"]
-    assert "Notifications (App Alerts)" not in by_slug["ai-video-studio-lite"]["permissions"]
-    assert "Microphone" in by_slug["audio-voice-studio"]["permissions"]
-    assert "Camera" not in by_slug["audio-voice-studio"]["permissions"]
 
 
 def test_v56_khatu_id_mobile_app_gate():
@@ -1596,97 +1384,50 @@ def test_v56_khatu_id_mobile_app_gate():
 
     home = client.get("/").text
     assert 'id="ku-profile-id-mount"' in home
-    for path in ("/", "/software", "/services/", "/universe/", "/pro/", "/tools/"):
+    for path in ("/", "/services/", "/universe/", "/pro/", "/tools/"):
         html = client.get(path).text
         assert "ku-khatu-id.js?v=1" in html, f"Missing ku-khatu-id.js on {path}"
 
 
-def test_v57_win_icons_mac_zips_and_copy_code():
-    import zipfile
-    from pathlib import Path
-
-    slugs = [
-        "ai-video-studio-lite",
-        "script-storyboard-generator",
-        "legacy-pc-booster",
-        "document-pdf-master",
-        "audio-voice-studio",
-        "code-assistant",
-    ]
-    company_utf16 = "KHATU UNIVERSAL".encode("utf-16le")
-    for slug in slugs:
-        exe = Path(f"downloads/{slug}.exe")
-        raw = exe.read_bytes()
-        assert company_utf16 in raw, f"Missing embedded CompanyName in {exe}"
-
-        mac_zip = Path(f"downloads/{slug}-mac.zip")
-        assert mac_zip.exists() and mac_zip.stat().st_size > 800_000, f"Missing Mac zip: {mac_zip}"
-        with zipfile.ZipFile(mac_zip) as zf:
-            names = zf.namelist()
-            assert any(n.endswith("/Contents/Info.plist") for n in names)
-            assert any(n.endswith("/Contents/Resources/AppIcon.icns") for n in names)
-            macho_name = next(n for n in names if f"/Contents/MacOS/{slug}" in n)
-            assert zf.read(macho_name)[:4] == b"\xca\xfe\xba\xbe", f"Not Universal Fat Mach-O: {slug}"
 
 
-def test_v58_offline_standalone_direct_activation():
-    sh = client.get("/core/softwareHub.js").text
-    for marker in ("verifyKeyChecksum", "isDedicatedAppMode", "applyDedicatedAppChrome", "__KU_LOCAL_APP_SLUG__", "ku_activated_", "Activate & Start Software", "Lock / Change Key", "/__ku_ping"):
-        assert marker in sh, f"Missing offline standalone marker: {marker}"
 
-
-def test_v59_bright_mode_safety_pdf_agent_and_new_tabs():
+def test_v60_software_hub_and_packages_removed():
     import json
     from pathlib import Path
 
-    # 1. Bright Mode & zero-blur performance CSS in software-hub.css
-    css = client.get("/static/css/software-hub.css").text
-    assert "backdrop-filter" not in css
-    assert "#05070E" not in css
-    assert "background: #F1F5F9" in css
-    assert ".ku-sw-safety-box" in css
-
-    # 2. Video Studio 30fps throttling + DOM progress throttling
-    vg = client.get("/core/videoStudioEngine.js").text
-    assert "32" in vg and "160" in vg
-
-    # 3. Document & PDF Master Scan + Silent Background Agent + Undo/Redo + Quick Stamps + SHA-256 + New tabs for all 6 apps + cleanup hooks
-    fm = client.get("/core/flagshipAppsMax.js").text
-    for marker in (
-        "ku-doc-agent-input",
-        "ku-doc-undo",
-        "ku-doc-redo",
-        "ku-doc-reset",
-        "ku-doc-upload-scan",
-        "runBackgroundAgent",
-        "SHA-256 Integrity Hash",
-        "Reels Safe-Zone & Beat Calc",
-        "Cast Sheet & Viral Hooks",
-        "Security & Antivirus Check",
-        "Chapters & Loudness Guide",
-        "Safety & Contrast Checker",
-        "_kuCleanup",
-        "_kuMaxCleanup",
+    # 1. All /software routes & removed assets return 404
+    for path in (
+        "/software",
+        "/software/code-assistant",
+        "/core/softwareHub.js",
+        "/core/flagshipAppsMax.js",
+        "/static/css/software-hub.css",
+        "/downloads/code-assistant.exe",
+        "/downloads/code-assistant-mac.zip",
+        "/downloads/code-assistant.apk",
+        "/downloads/checksums.sha256",
+        "/downloads/security-manifest.json",
     ):
-        assert marker in fm, f"Missing v59 MAX marker: {marker}"
+        assert client.get(path).status_code == 404, f"Expected 404 after removal: {path}"
 
-    # 4. softwareHub.js wires maxStop cleanup + Bright Mode shell + SHA-256 safety manifest
-    sh = client.get("/core/softwareHub.js").text
-    assert "maxStop" in sh
-    assert "security-manifest.json" in sh
-    assert "checksums.sha256" in sh
-    assert "Install App (Avast-Safe / Zero Warning)" in sh
-    assert "background: #F1F5F9 !important" in sh
-    assert ".html" not in sh.lower()
+    # 2. Zero packaged .exe or -mac.zip binaries remain in downloads/
+    dl = Path("downloads")
+    assert not list(dl.glob("*.exe"))
+    assert not list(dl.glob("*-mac.zip"))
+    assert (dl / "khatu-universal-app.apk").exists()
 
-    # 5. Service Worker bumped to v5
-    sw = client.get("/software/sw.js").text
-    assert "ku-software-apps-v5" in sw
+    # 3. catalog.json contains only khatu-universal-app
+    cat = json.loads((dl / "catalog.json").read_text(encoding="utf-8"))
+    assert len(cat) == 1 and cat[0]["slug"] == "khatu-universal-app"
 
-    # 6. Checksums & security manifest exist for all binaries
-    cs = Path("downloads/checksums.sha256")
-    sm = Path("downloads/security-manifest.json")
-    assert cs.exists() and sm.exists()
-    data = json.loads(sm.read_text(encoding="utf-8"))
-    assert data["version"] == "3.1.0"
-    assert len(data["files"]) >= 19
+    # 4. Home page & templates/app.html stay byte-identical without Software Hub links
+    home_bytes = Path("index.html").read_bytes()
+    assert home_bytes == Path("templates/app.html").read_bytes()
+    home = home_bytes.decode("utf-8")
+    for gone in ("softwareHub.js", "software-hub.css", "data-open-software-hub", "ku-software-hub-mount", "ku-prof-software-vault-mount"):
+        assert gone not in home, f"Leftover Software Hub marker in index.html: {gone}"
+
+    # 5. vercel.json contains zero /software rewrites
+    vc = json.loads(Path("vercel.json").read_text(encoding="utf-8"))
+    assert not any("/software" in r.get("source", "") for r in vc.get("rewrites", []))

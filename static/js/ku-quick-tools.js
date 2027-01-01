@@ -5,15 +5,6 @@
 (function () {
   "use strict";
 
-  var SW_APPS = [
-    { name: "AI Video Studio Lite", desc: "Script-to-scene storyboard, shot timing & video workflows.", href: "/software/ai-video-studio-lite", color: "#0EA5E9" },
-    { name: "Script & Storyboard Generator", desc: "Hooks, dialogues, camera cues & structured video scripts.", href: "/software/script-storyboard-generator", color: "#7C3AED" },
-    { name: "Legacy PC Booster", desc: "Bottleneck checks & lightweight cleanup optimization.", href: "/software/legacy-pc-booster", color: "#16A34A" },
-    { name: "Document / PDF Master", desc: "Merge, format, convert & organize documents locally.", href: "/software/document-pdf-master", color: "#EF4444" },
-    { name: "Audio / Voice Studio", desc: "Mic test, pure tone generator & voiceover script desk.", href: "/software/audio-voice-studio", color: "#F59E0B" },
-    { name: "Code Assistant", desc: "Smart developer helper for snippets, debugging & refactoring.", href: "/software/code-assistant", color: "#2563EB" }
-  ];
-
   var UNIVERSE_QUICK = [
     { label: "Quantum Circuit Lab", desc: "2-qubit gates, Bloch sphere & probabilities", href: "/universe#quantum-sim", color: "#0EA5E9" },
     { label: "DNA Helix & Mutation Lab", desc: "Interactive sequence diff & codon view", href: "/universe#dna-helix", color: "#10B981" },
@@ -30,7 +21,6 @@
     "image-resizer": { title: "Image Resizer & Compressor", sub: "Resize & convert JPG/PNG/WebP privately on your device.", fullHref: "/services#img-resizer", fullLabel: "Open Full Tool" },
     "word-counter": { title: "Word Counter", sub: "Live words, characters, sentences & reading time.", fullHref: "/services#word-char-counter", fullLabel: "Open Full Tool" },
     "age": { title: "Age Calculator", sub: "Exact age in years, months, days & next birthday.", fullHref: "/services#age-calculator", fullLabel: "Open Full Tool" },
-    "software": { title: "Software Hub (Top 6)", sub: "Pick a flagship app to open instantly — zero API keys needed.", fullHref: "/software", fullLabel: "Open Software Hub" },
     "universe": { title: "1.3 Cr+ Free Tools", sub: "Quick jump into futuristic labs, calculators & hubs.", fullHref: "/universe", fullLabel: "Open Full Universe" }
   };
 
@@ -546,7 +536,6 @@
     else if (key === "image-resizer") renderImageResizerTool();
     else if (key === "word-counter") renderWordCounterTool();
     else if (key === "age") renderAgeTool();
-    else if (key === "software") renderListTool(SW_APPS);
     else if (key === "universe") renderListTool(UNIVERSE_QUICK);
 
     modal.classList.remove("hidden");

@@ -535,7 +535,7 @@
       return `${agentName} (Platform Guide — 10 Lakh+ Pro Future Vault):\n- Location: Open /pro (also linked from the /universe banner, /services header, and Home Featured Services).\n- Count: 1,000,000+ (10 Lakh) Pro tools across 10 Pro Labs.\n- Plans: One-time payment — Rs 29 single tool or bundles Rs 29 / Rs 49 / Rs 99 / Rs 149 / Rs 299.`;
     }
     if (/3\s*crore|3\s*cr|3\.3|universe|other\s*tool|all\s*tool|where.*tool|how\s*many|kahan|kitne|kaun\s*sa|kaisa|1200|16|catalog|search/.test(q)) {
-      return `${agentName} (Complete KHATU UNIVERSAL Tool Map):\n- Use the Search icon next to Sign In (Ctrl+K) to search ALL 126+ indexed tools with matching #keyword chips.\n1. 1.3 Crore+ Free Futuristic Tools -> /universe (110 engines x 100 domains x 40 niches x 30 modes (Hindi & English)).\n2. 16 Merged Services -> /services (4 categories x 4 merged super-tools).\n3. Top 6 Flagship Software Apps -> /software (zero API keys needed).\n4. Home Quick Tools -> Instant popups right on Home (Password, UPI QR, GST, Image Resizer, Word Counter, Age).`;
+      return `${agentName} (Complete KHATU UNIVERSAL Tool Map):\n- Use the Search icon next to Sign In (Ctrl+K) to search all indexed tools with matching #keyword chips.\n1. 1.3 Crore+ Free Futuristic Tools -> /universe (110 engines x 100 domains x 40 niches x 30 modes (Hindi & English)).\n2. 16 Merged Services -> /services (4 categories x 4 merged super-tools).\n3. Home Quick Tools -> Instant popups right on Home (UPI QR, GST, Image Resizer).`;
     }
     if (/feature|special|khas|highlight|benefit|fayda|faida|capability/.test(q)) {
       return `${agentName} — Key Features of "${sv.name}":\n` + (guide.features || []).map((f, i) => `${i + 1}. ${f}`).join("\n");

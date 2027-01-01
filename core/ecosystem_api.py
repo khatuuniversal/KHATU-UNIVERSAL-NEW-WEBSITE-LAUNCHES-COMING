@@ -8,56 +8,12 @@ from fastapi import APIRouter
 
 router = APIRouter(prefix="/api", tags=["ecosystem"])
 
-FLAGSHIP_APPS: list[dict[str, str]] = [
-    {
-        "slug": "ai-video-studio-lite",
-        "name": "AI Video Studio Lite",
-        "route": "/software/ai-video-studio-lite",
-        "category": "Video Studio",
-        "engine": "built-in-smart-engine",
-    },
-    {
-        "slug": "script-storyboard-generator",
-        "name": "Script & Storyboard Generator",
-        "route": "/software/script-storyboard-generator",
-        "category": "Creator Suite",
-        "engine": "built-in-smart-engine",
-    },
-    {
-        "slug": "legacy-pc-booster",
-        "name": "Legacy PC Booster",
-        "route": "/software/legacy-pc-booster",
-        "category": "System Utility",
-        "engine": "built-in-smart-engine",
-    },
-    {
-        "slug": "document-pdf-master",
-        "name": "Document & PDF Master",
-        "route": "/software/document-pdf-master",
-        "category": "Docs & PDF",
-        "engine": "built-in-smart-engine",
-    },
-    {
-        "slug": "audio-voice-studio",
-        "name": "Audio & Voice Studio",
-        "route": "/software/audio-voice-studio",
-        "category": "Audio Lab",
-        "engine": "built-in-smart-engine",
-    },
-    {
-        "slug": "code-assistant",
-        "name": "Code Assistant",
-        "route": "/software/code-assistant",
-        "category": "Dev Workspace",
-        "engine": "built-in-smart-engine",
-    },
-]
+FLAGSHIP_APPS: list[dict[str, str]] = []
 
 ECOSYSTEM_ROUTES: list[dict[str, Any]] = [
     {"name": "Home", "route": "/", "status": "live"},
-    {"name": "Flagship Software Hub (Top 6)", "route": "/software", "status": "live"},
-    {"name": "3.3 Cr+ Tools Universe", "route": "/universe", "status": "live"},
-    {"name": "1,200+ Services Hub", "route": "/services", "status": "live"},
+    {"name": "1.3 Cr+ Tools Universe", "route": "/universe", "status": "live"},
+    {"name": "16 Services Hub", "route": "/services", "status": "live"},
     {"name": "Pro Future Vault", "route": "/pro", "status": "maintenance"},
     {"name": "Daily Tools", "route": "/tools", "status": "live"},
 ]

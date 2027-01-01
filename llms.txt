@@ -1,22 +1,13 @@
 # KHATU UNIVERSAL
 
-> India's unified digital platform founded by Nitin Srivastava — offering 6 flagship web software apps, 16 free browser-based services, 13,200,000+ (1.3 Cr+) procedural tools, Top 20 utility tools, Khatu Study Lab, and Khatu Store (Android APK/AAB marketplace). Built in India with zero user-provided API keys required.
+> India's unified digital platform founded by Nitin Srivastava — offering 16 free browser-based services, 13,200,000+ (1.3 Cr+) procedural tools, Top 20 utility tools, Khatu Study Lab, and Khatu Store (Android APK marketplace). Built in India with zero user-provided API keys required.
 
 ## Official Website
 - Home: https://www.khatuuniversal.in/
-- Software Hub (Top 6 Flagship Apps): https://www.khatuuniversal.in/software
 - 16 Services Hub: https://www.khatuuniversal.in/services
 - Top 20 Free Utility & Creator Tools: https://www.khatuuniversal.in/tools
 - 1.3 Cr+ Procedural Tools Universe: https://www.khatuuniversal.in/universe
 - 10L+ Pro Future Vault: https://www.khatuuniversal.in/pro
-
-## Flagship Software Apps (Free, Browser-Ready, Zero API Keys)
-- [AI Video Studio Lite](https://www.khatuuniversal.in/software/ai-video-studio-lite): Shot lists, hooks, camera cues, captions, and Shorts/Reels/YouTube planning.
-- [Script & Storyboard Generator](https://www.khatuuniversal.in/software/script-storyboard-generator): Timed scripts, numbered storyboard frames, dialogues, and B-roll callouts.
-- [Legacy PC Booster](https://www.khatuuniversal.in/software/legacy-pc-booster): Safe cleanup commands and startup checklists for Windows and Linux PCs.
-- [Document & PDF Master](https://www.khatuuniversal.in/software/document-pdf-master): Reports, GST-ready summaries, notes, and instant Print/Save-as-PDF export.
-- [Audio & Voice Studio](https://www.khatuuniversal.in/software/audio-voice-studio): WPM reading timer, narration prep, mic/speaker check, and 440 Hz tone test.
-- [Code Assistant](https://www.khatuuniversal.in/software/code-assistant): Code review checklists, debugging blueprints, API/regex helpers, and security audits.
 
 ## Key Platform Capabilities
 - **16 Live Client-Side Services** across 4 categories: Image & Photo, PDF & Document, Creator & YouTube, Text & Writing, Developer & Code, Finance & India GST, Student & Exam, Unit Converters, QR & Security, AI Prompt Hub, Daily Life & India, and Web/Audio Micro-Labs.
