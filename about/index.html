@@ -205,12 +205,14 @@
       border-bottom: 1px solid var(--ab-line);
     }
     .ab-snap-logo {
-      width: 50px;
-      height: 50px;
-      border-radius: 14px;
-      object-fit: cover;
+      width: 66px;
+      height: 44px;
+      padding: 4px;
+      border-radius: 12px;
+      background: #ffffff;
+      object-fit: contain;
       border: 1px solid rgba(15, 23, 42, 0.10);
-      box-shadow: 0 8px 18px rgba(2, 132, 199, 0.16);
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.12);
       flex-shrink: 0;
     }
     .ab-snap-head strong {
@@ -502,32 +504,31 @@
     }
     .ab-founder-grid {
       display: grid;
-      grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
-      gap: clamp(28px, 5vw, 60px);
+      grid-template-columns: minmax(0, 290px) minmax(0, 1fr);
+      gap: clamp(24px, 5vw, 56px);
       align-items: center;
     }
     .ab-founder-visual {
       position: relative;
-      max-width: 240px;
-    }
-    .ab-founder-visual::before {
-      content: "";
-      position: absolute;
-      inset: 14px -14px -14px 14px;
-      border-radius: 28px;
-      background: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 100%);
-      z-index: 0;
+      width: 100%;
+      max-width: 280px;
+      padding: 16px 18px;
+      border-radius: 24px;
+      background: linear-gradient(155deg, #ffffff 0%, #f1f7fd 100%);
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .ab-founder-visual img {
-      position: relative;
-      z-index: 1;
       display: block;
       width: 100%;
-      aspect-ratio: 1 / 1;
-      object-fit: cover;
-      border-radius: 26px;
-      border: 3px solid #ffffff;
-      box-shadow: 0 22px 46px rgba(15, 23, 42, 0.14);
+      height: auto;
+      aspect-ratio: 3 / 2;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #ffffff;
     }
     .ab-founder-role {
       display: inline-block;
@@ -687,18 +688,29 @@
     .ab-faq-list details a:hover { text-decoration: underline; }
 
     /* ---------- 8. QUICK HUB & FINAL CTA ---------- */
+    .ab-faq-section {
+      padding: clamp(44px, 6vw, 72px) 0 clamp(24px, 4vw, 36px);
+    }
+    .ab-faq-list details:last-child {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
     .ab-quick-strip {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 18px;
-      padding: 24px 0;
-      border-top: 1px solid var(--ab-line);
-      margin-bottom: 34px;
+      gap: 16px;
+      padding: 20px 22px;
+      border-radius: 20px;
+      background: #ffffff;
+      border: 1px solid var(--ab-line);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+      margin-bottom: 24px;
     }
     .ab-quick-label {
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 800;
       letter-spacing: 0.14em;
       text-transform: uppercase;
@@ -710,26 +722,28 @@
       gap: 8px;
     }
     .ab-quick-links a {
-      padding: 8px 15px;
+      padding: 8px 14px;
       border-radius: 999px;
-      background: #ffffff;
+      background: var(--ab-canvas);
       border: 1px solid var(--ab-line-strong);
       color: var(--ab-ink);
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 700;
       text-decoration: none;
-      transition: border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+      text-align: center;
+      transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease, transform 0.18s ease;
     }
     .ab-quick-links a:hover {
+      background: var(--ab-accent-soft);
       border-color: var(--ab-accent);
       color: var(--ab-accent-dark);
       transform: translateY(-1px);
     }
 
     .ab-cta-band {
-      margin-bottom: clamp(44px, 6vw, 72px);
-      padding: clamp(32px, 5vw, 52px);
-      border-radius: 30px;
+      margin-bottom: 12px;
+      padding: clamp(28px, 4.5vw, 48px);
+      border-radius: 28px;
       background:
         radial-gradient(ellipse 65% 110% at 88% 20%, rgba(56, 189, 248, 0.28), transparent 62%),
         radial-gradient(ellipse 45% 90% at 10% 95%, rgba(251, 191, 36, 0.18), transparent 62%),
@@ -739,13 +753,13 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 24px;
-      box-shadow: 0 24px 60px rgba(11, 18, 32, 0.20);
+      gap: 22px;
+      box-shadow: 0 22px 54px rgba(11, 18, 32, 0.18);
     }
     .ab-cta-band h2 {
       margin: 0 0 8px;
       font-family: var(--ab-font-head);
-      font-size: clamp(1.55rem, 3vw, 2.25rem);
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
       font-weight: 800;
       letter-spacing: -0.025em;
       color: #ffffff;
@@ -753,7 +767,7 @@
     .ab-cta-band p {
       margin: 0;
       max-width: 540px;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       line-height: 1.62;
       color: rgba(226, 232, 240, 0.90);
     }
@@ -780,12 +794,112 @@
       border-color: rgba(255, 255, 255, 0.50);
     }
 
+    /* ---------- 9. CLEAN SHARED HEADER & FOOTER FIXES ON /about ---------- */
+    body.ku-about-body header.ksh-nav {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.92) !important;
+      backdrop-filter: blur(14px) !important;
+      -webkit-backdrop-filter: blur(14px) !important;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+      padding: 10px 0 !important;
+    }
+    body.ku-about-body header.ksh-nav .ksh-nav-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 clamp(14px, 3vw, 28px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    body.ku-about-body header.ksh-nav .ksh-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: 0 !important;
+      text-decoration: none !important;
+      color: var(--ab-ink) !important;
+      flex-shrink: 0;
+    }
+    body.ku-about-body header.ksh-nav .ksh-brand img {
+      height: 36px !important;
+      max-height: 36px !important;
+      width: auto !important;
+      aspect-ratio: 3 / 2;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 2px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    body.ku-about-body header.ksh-nav .ksh-brand > div {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    body.ku-about-body header.ksh-nav .ksh-brand strong {
+      font-family: var(--ab-font-head);
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--ab-ink) !important;
+      white-space: nowrap;
+    }
+    body.ku-about-body header.ksh-nav .ksh-brand span {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--ab-muted) !important;
+      white-space: nowrap;
+    }
+    body.ku-about-body header.ksh-nav .ksh-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 2px 0;
+    }
+    body.ku-about-body header.ksh-nav .ksh-nav-actions::-webkit-scrollbar { display: none; }
+    body.ku-about-body header.ksh-nav .ku-eco-nav-link {
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-size: 0.78rem;
+      padding: 7px 12px;
+      border-radius: 999px;
+      text-decoration: none;
+    }
+
+    /* Remove excess bottom padding reserved for home page floating AI button */
+    body.ku-about-body .ku-mega-footer {
+      width: min(1160px, calc(100% - 32px)) !important;
+      margin: 28px auto 0 !important;
+      padding: 24px 0 24px !important;
+      border-top: 1px solid var(--ab-line) !important;
+    }
+    body.ku-about-body .ku-mf-brand-row img {
+      width: 52px !important;
+      height: 35px !important;
+      padding: 2px;
+      background: #ffffff;
+      object-fit: contain !important;
+      border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    }
+    body.ku-about-body .ku-mf-bottom {
+      padding-top: 14px !important;
+      padding-right: 0 !important;
+      padding-bottom: 0 !important;
+      border-top: 1px solid var(--ab-line) !important;
+    }
+
     /* ---------- RESPONSIVE ---------- */
     @media (max-width: 960px) {
       .ab-hero { grid-template-columns: 1fr; }
       .ab-span-7, .ab-span-5 { grid-column: span 12; }
       .ab-founder-grid { grid-template-columns: 1fr; }
-      .ab-founder-visual { max-width: 190px; }
+      .ab-founder-visual { max-width: 240px; }
       .ab-principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .ab-princ {
         padding: 22px 18px 22px 0;
@@ -799,6 +913,14 @@
       .ab-princ:nth-child(3),
       .ab-princ:nth-child(4) { border-bottom: none; }
       .ab-faq-split { grid-template-columns: 1fr; }
+      body.ku-about-body header.ksh-nav .ksh-nav-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      body.ku-about-body header.ksh-nav .ksh-nav-actions {
+        width: 100%;
+      }
     }
 
     @media (max-width: 640px) {
@@ -812,9 +934,21 @@
         border-bottom: 1px solid var(--ab-line);
       }
       .ab-princ:last-child { border-bottom: none; }
+      .ab-quick-strip { padding: 16px; }
+      .ab-quick-links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        gap: 8px;
+      }
+      .ab-quick-links a { padding: 9px 10px; }
       .ab-hero-actions .ab-btn,
       .ab-cta-actions .ab-btn { width: 100%; }
       .ab-snap-foot { flex-direction: column; align-items: flex-start; }
+      .ab-founder-visual { max-width: 220px; padding: 12px 14px; }
+      body.ku-about-body .ku-mega-footer {
+        padding: 22px 0 20px !important;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -823,13 +957,13 @@
   </style>
 </head>
 <body class="ku-about-body">
-  <header class="ku-eco-header">
-    <div class="ku-eco-header-inner">
-      <a href="/" class="ku-eco-brand">
-        <img src="/static/img/ku-asset-00e30b8d66.jpg" alt="KHATU UNIVERSAL" width="38" height="38">
+  <header class="ksh-nav">
+    <div class="ksh-nav-inner">
+      <a href="/" class="ksh-brand" aria-label="Back to KHATU UNIVERSAL Home">
+        <img src="/static/img/ku-asset-00e30b8d66.jpg" alt="KHATU UNIVERSAL" width="54" height="36" loading="eager" decoding="sync">
         <div><strong>KHATU UNIVERSAL</strong><span>Made in India</span></div>
       </a>
-      <nav class="ku-eco-nav" aria-label="Primary Navigation">
+      <nav class="ksh-nav-actions" aria-label="Primary Navigation">
         <a href="/" class="ku-eco-nav-link">Home</a>
         <a href="/universe" class="ku-eco-nav-link">1.3 Cr+ Tools</a>
         <a href="/services" class="ku-eco-nav-link">16 Services</a>
@@ -871,7 +1005,7 @@
 
         <aside class="ab-snapshot" aria-label="Platform Highlights">
           <div class="ab-snap-head">
-            <img src="/static/img/ku-asset-00e30b8d66.jpg" alt="KHATU UNIVERSAL Mark" width="50" height="50" class="ab-snap-logo">
+            <img src="/static/img/ku-asset-00e30b8d66.jpg" alt="KHATU UNIVERSAL Mark" width="66" height="44" class="ab-snap-logo">
             <div>
               <strong>KHATU UNIVERSAL</strong>
               <span>Founded by Nitin Srivastava · India</span>
@@ -1009,7 +1143,7 @@
       <div class="ab-wrap">
         <div class="ab-founder-grid ab-reveal">
           <div class="ab-founder-visual">
-            <img src="/static/img/ku-asset-00e30b8d66.jpg" alt="KHATU UNIVERSAL Brand Mark" width="240" height="240">
+            <img src="/static/img/ku-asset-00e30b8d66.jpg" alt="KHATU UNIVERSAL Brand Mark" width="280" height="186">
           </div>
           <div class="ab-founder-body">
             <span class="ab-founder-role">Founder &amp; Creator</span>
@@ -1072,7 +1206,7 @@
     </section>
 
     <!-- 6. Editorial FAQ Split -->
-    <section class="ab-section" style="padding-top:0;" aria-label="Frequently Asked Questions">
+    <section class="ab-faq-section" style="padding-top:0;" aria-label="Frequently Asked Questions">
       <div class="ab-wrap">
         <div class="ab-faq-split">
           <div class="ab-reveal">
@@ -1118,6 +1252,7 @@
           <a href="/tools">Daily Tools</a>
           <a href="/#lab">Study Lab</a>
           <a href="/#store">Khatu Store</a>
+          <a href="/#appstudio">App Studio</a>
         </div>
       </div>
 
@@ -1137,7 +1272,7 @@
   <footer class="ku-mega-footer">
     <div class="ku-mf-grid">
       <div class="ku-mf-brand">
-        <a href="/" class="ku-mf-brand-row"><img src="/static/img/ku-asset-00e30b8d66.jpg" loading="lazy" decoding="async" alt="KHATU UNIVERSAL" width="38" height="38"><strong>KHATU UNIVERSAL</strong></a>
+        <a href="/" class="ku-mf-brand-row"><img src="/static/img/ku-asset-00e30b8d66.jpg" loading="lazy" decoding="async" alt="KHATU UNIVERSAL" width="52" height="35"><strong>KHATU UNIVERSAL</strong></a>
         <p>India's unified digital platform — 1.3 Cr+ free tools, 16 services, Study Lab, and Khatu Store.</p>
         <a href="mailto:info@khatuuniversal.in" class="ku-mf-contact-link"><span>info@khatuuniversal.in</span></a>
         <a href="tel:+917348298038" class="ku-mf-contact-link"><span>Customer Care Number: 7348298038</span></a>
