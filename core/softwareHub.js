@@ -514,22 +514,29 @@
 
   function binaryUrlFor(slug, kind) {
     const safe = String(slug || "").replace(/[^a-z0-9-]/gi, "");
-    const ext = kind === "apk" ? "apk" : "exe";
-    return `/downloads/${safe}.${ext}`;
+    if (kind === "apk") return `/downloads/${safe}.apk`;
+    if (kind === "mac") return `/downloads/${safe}-mac.zip`;
+    return `/downloads/${safe}.exe`;
   }
 
   function downloadBinary(slug, kind) {
-    const ext = kind === "apk" ? "apk" : "exe";
     const safe = String(slug || "").replace(/[^a-z0-9-]/gi, "");
-    const url = binaryUrlFor(safe, ext);
+    const url = binaryUrlFor(safe, kind);
+    const filename = kind === "apk" ? `${safe}.apk` : (kind === "mac" ? `${safe}-mac.zip` : `${safe}.exe`);
     const a = document.createElement("a");
     a.href = url;
-    a.setAttribute("download", `${safe}.${ext}`);
+    a.setAttribute("download", filename);
     a.rel = "noopener";
     document.body.appendChild(a);
     a.click();
     a.remove();
-    toast(ext === "apk" ? `Downloading Android app (${safe}.apk)...` : `Downloading Windows software (${safe}.exe)...`);
+    toast(
+      kind === "apk"
+        ? `Downloading Android app (${filename})...`
+        : kind === "mac"
+          ? `Downloading Mac app (${filename})...`
+          : `Downloading Windows software (${filename})...`
+    );
   }
 
   // Internal app metadata descriptor (NOT downloaded as a code/JSON file to the user)
@@ -870,6 +877,7 @@
       ]),
       el("div", { style: "display:flex;gap:8px;align-items:center;flex-wrap:wrap;" }, [
         el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Windows .EXE", onclick: () => downloadBinary(rec.slug, "exe") }, [svg("download", 13)]),
+        el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Mac .ZIP", onclick: () => downloadBinary(rec.slug, "mac") }, [svg("download", 13)]),
         el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Android .APK", onclick: () => downloadBinary(rec.slug, "apk") }, [svg("download", 13)]),
         installBtn,
         el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Back to Software Hub", onclick: close }),
@@ -997,54 +1005,65 @@
     setTimeout(() => keyIn.focus(), 60);
   }
 
-  // Component: Download Complete! Modal with Activation Key & REAL software binary files (.exe / .apk)
+  // Component: Software Download Modal — Windows Download / Mac Download + Copy Code right below
   function DownloadModalComponent(rec, col) {
     const { modal, close } = makeModal(col || "#00E5FF");
     const appMeta = findSoftware(rec.slug) || rec;
-    const plat = detectPlatform();
+    const companyLogo = el("img", {
+      src: "/static/img/ku-asset-5ba817aa9a.png",
+      alt: "KHATU UNIVERSAL",
+      width: "22",
+      height: "22",
+      style: "width:22px;height:22px;border-radius:6px;object-fit:cover;border:1px solid rgba(56,189,248,0.4);"
+    });
     modal.append(
       el("div", { class: "ku-sw-m-head" }, [
-        el("div", { style: "display:flex;align-items:center;gap:10px;" }, [
-          appIconEl(rec.slug, rec.name, 44),
+        el("div", { style: "display:flex;align-items:center;gap:11px;" }, [
+          appIconEl(rec.slug, rec.name, 48),
           el("div", {}, [
-            el("span", { class: "ku-sw-tag", text: "MAX EDITION · REAL .EXE & .APK SOFTWARE" }),
-            el("h3", { text: "Download Complete!" })
+            el("div", { style: "display:inline-flex;align-items:center;gap:6px;margin-bottom:3px;" }, [
+              companyLogo,
+              el("span", { class: "ku-sw-tag", text: "KHATU UNIVERSAL · MAX EDITION" })
+            ]),
+            el("h3", { text: rec.name })
           ])
         ]),
         el("button", { type: "button", class: "ku-sw-icon-btn ku-sw-x", "aria-label": "Close modal", onclick: close }, [svg("close", 15)])
       ]),
-      el("p", { style: "margin:0;font-size:0.86rem;color:#E2E8F0;font-weight:700;", text: rec.name }),
-      el("div", { style: "font-size:0.74rem;color:#38BDF8;margin-top:4px;font-family:ui-monospace,monospace;", text: `Package: ${rec.slug}.${plat === "android" ? "apk" : "exe"} · Route: ${softwareRoute(rec.slug)}` }),
-      el("div", { style: "font-size:0.72rem;color:#94A3B8;margin-top:10px;text-transform:uppercase;letter-spacing:0.06em;font-weight:800;", text: `Your Activation Key: ${rec.activationKey}` }),
-      el("div", { class: "ku-sw-key-big", id: "ku-sw-dl-key", text: rec.activationKey }),
-      el("p", { style: "margin:0 0 8px;font-size:0.8rem;color:#CBD5E1;line-height:1.48;", text: "This software is saved in your Profile. You can view your key anytime from there." }),
-      el("p", { style: "margin:0 0 13px;font-size:0.76rem;color:#7DD3FC;line-height:1.45;", text: "Asli software file (.exe for Windows / .apk for Android) download hoti hai — ZERO code / ZERO VS Code file. Windows par SmartScreen aaye to 'More info -> Run anyway' dabayein." }),
-      el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;" }, [
+      el("p", { style: "margin:0 0 10px;font-size:0.82rem;color:#CBD5E1;line-height:1.45;", text: "Apna system chunein aur software file download karein (custom icon + KHATU UNIVERSAL branding embedded):" }),
+      // Primary 2-button choice: Windows Download | Mac Download
+      el("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px;" }, [
         el("button", {
           type: "button",
           class: "ku-sw-btn",
           id: "ku-sw-dl-exe",
-          text: "Windows (.EXE)",
+          style: "padding:12px 14px;font-size:0.88rem;justify-content:center;background:linear-gradient(135deg,#0284c7,#2563eb);color:#FFFFFF;",
+          text: "Windows Download",
           onclick: () => downloadBinary(rec.slug, "exe")
-        }, [svg("download", 13)]),
+        }, [svg("download", 15)]),
         el("button", {
           type: "button",
           class: "ku-sw-btn",
-          style: "background:linear-gradient(135deg,#22C55E,#16A34A);color:#FFFFFF;",
-          id: "ku-sw-dl-apk",
-          text: "Android (.APK)",
-          onclick: () => downloadBinary(rec.slug, "apk")
-        }, [svg("download", 13)]),
+          id: "ku-sw-dl-mac",
+          style: "padding:12px 14px;font-size:0.88rem;justify-content:center;background:linear-gradient(135deg,#334155,#0f172a);color:#FFFFFF;border:1px solid rgba(148,163,184,0.45);",
+          text: "Mac Download",
+          onclick: () => downloadBinary(rec.slug, "mac")
+        }, [svg("download", 15)])
+      ]),
+      // Access / Activation Code + prominent Copy Code button right below
+      el("div", { style: "font-size:0.72rem;color:#94A3B8;text-transform:uppercase;letter-spacing:0.06em;font-weight:800;" }, [
+        document.createTextNode(`Your Activation Key: ${rec.activationKey}`)
+      ]),
+      el("div", { class: "ku-sw-key-big", id: "ku-sw-dl-key", text: rec.activationKey }),
+      el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;" }, [
         el("button", {
           type: "button",
-          class: "ku-sw-btn-ghost",
-          id: "ku-sw-dl-install",
-          "data-ku-sw-install-btn": "1",
-          "data-ready-label": "Install App",
-          text: isStandaloneApp() ? "Installed App" : "Install App",
-          disabled: isStandaloneApp() ? "disabled" : null,
-          onclick: () => triggerAppInstall(appMeta, col)
-        }),
+          class: "ku-sw-btn",
+          id: "ku-sw-dl-copy",
+          style: "flex:1;justify-content:center;",
+          text: "Copy Code",
+          onclick: () => copyText(rec.activationKey, "Code copied! (" + rec.activationKey + ")")
+        }, [svg("copy", 14)]),
         el("button", {
           type: "button",
           class: "ku-sw-btn-ghost",
@@ -1055,9 +1074,31 @@
             if (isOnExactAppRoute(rec.slug)) ActivationGateComponent(rec, col);
             else openStandaloneAppWindow(rec.slug);
           }
+        })
+      ]),
+      // Secondary options: Zero-warning standalone install + Android APK
+      el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid rgba(148,163,184,0.2);" }, [
+        el("button", {
+          type: "button",
+          class: "ku-sw-btn-ghost",
+          id: "ku-sw-dl-install",
+          style: "font-size:0.76rem;padding:7px 11px;",
+          "data-ku-sw-install-btn": "1",
+          "data-ready-label": "Install App (No Warning)",
+          text: isStandaloneApp() ? "Installed App" : "Install App (No Warning)",
+          disabled: isStandaloneApp() ? "disabled" : null,
+          onclick: () => triggerAppInstall(appMeta, col)
         }),
-        el("button", { type: "button", class: "ku-sw-btn-ghost", id: "ku-sw-dl-copy", text: "Copy Activation Key", onclick: () => copyText(rec.activationKey, "Activation Key copied!") })
-      ])
+        el("button", {
+          type: "button",
+          class: "ku-sw-btn-ghost",
+          id: "ku-sw-dl-apk",
+          style: "font-size:0.76rem;padding:7px 11px;",
+          text: "Android (.APK)",
+          onclick: () => downloadBinary(rec.slug, "apk")
+        })
+      ]),
+      el("p", { style: "margin:10px 0 0;font-size:0.74rem;color:#94A3B8;line-height:1.45;", text: "This software is saved in your Profile. You can view your key anytime from there. Windows SmartScreen ('Unknown publisher') dikhaye to 'Run anyway' dabayein — bina warning chalane ke liye 'Install App (No Warning)' use karein." })
     );
   }
 
@@ -1090,10 +1131,6 @@
     writeArr(VAULT_KEY, vault.slice(0, 120));
     notifyVaultChanged();
     applyAppIdentity(item);
-    // Auto-download the real OS-appropriate software binary (.apk on Android, .exe on Windows)
-    const plat = detectPlatform();
-    if (plat === "android") downloadBinary(item.slug, "apk");
-    else if (plat === "windows") downloadBinary(item.slug, "exe");
     DownloadModalComponent(rec, col || colorForSlug(item.slug, 0));
     return rec;
   }
@@ -1165,6 +1202,11 @@
             }),
             el("button", {
               type: "button", class: "ku-sw-btn-ghost", style: "padding:6px 10px;font-size:0.74rem;",
+              text: "Download Mac",
+              onclick: () => downloadBinary(rec.slug, "mac")
+            }),
+            el("button", {
+              type: "button", class: "ku-sw-btn-ghost", style: "padding:6px 10px;font-size:0.74rem;",
               text: "Download .APK",
               onclick: () => downloadBinary(rec.slug, "apk")
             }),
@@ -1214,7 +1256,7 @@
       ]),
       el("p", { text: it.desc }),
       el("div", { class: "ku-sw-ed-row" }, [
-        el("span", { class: "ku-sw-ed-chip", text: "EXE + APK" }),
+        el("span", { class: "ku-sw-ed-chip", text: "Win · Mac · APK" }),
         el("span", { class: "ku-sw-ed-chip", text: "MAX Edition" })
       ]),
       el("div", { class: "ku-sw-c-foot" }, [

@@ -995,7 +995,7 @@ def test_v26_intense_software_hub_3m_gemini_activation():
     assert 'id="ku-prof-software-vault-mount"' in home
     assert 'data-open-software-hub' in home
     assert 'href="#ku-software-hub-mount"' not in home
-    assert "/core/softwareHub.js?v=9" in home
+    assert "/core/softwareHub.js?v=10" in home
     assert "/static/css/software-hub.css?v=5" in home
     assert "/static/js/03-chunk.js?v=17" in home
     assert "/static/js/kus-boost.js" not in home
@@ -1048,7 +1048,8 @@ def test_v26_intense_software_hub_3m_gemini_activation():
         "/software/",
         "/universe",
         "/services",
-        "Download Complete!",
+        "Windows Download",
+        "Mac Download",
         "Your Activation Key:",
         "This software is saved in your Profile. You can view your key anytime from there.",
         "Enter Your Activation Key",
@@ -1477,7 +1478,7 @@ def test_v53_standalone_software_apps_no_vscode_json():
 
     sw_page = client.get("/software").text
     assert 'id="ku-sw-manifest"' in sw_page
-    assert "/core/softwareHub.js?v=9" in sw_page
+    assert "/core/softwareHub.js?v=10" in sw_page
 
     slugs = [
         "ai-video-studio-lite",
@@ -1544,11 +1545,13 @@ def test_v54_real_exe_apk_store_and_max_studios():
         assert Path(item["downloadUrl"].lstrip("/")).exists()
         assert Path(item["iconUrl"].lstrip("/")).exists()
 
-    # 4. softwareHub.js wires .EXE/.APK downloads and flagshipAppsMax.js
+    # 4. softwareHub.js wires Windows Download, Mac Download, Copy Code, and flagshipAppsMax.js
     sh = client.get("/core/softwareHub.js").text
     assert "flagshipAppsMax.js?v=1" in sh
     assert "downloadBinary" in sh
-    assert "Windows (.EXE)" in sh
+    assert "Windows Download" in sh
+    assert "Mac Download" in sh
+    assert "Copy Code" in sh
     assert "Android (.APK)" in sh
     assert ".html" not in sh.lower()
 
@@ -1596,6 +1599,35 @@ def test_v56_khatu_id_mobile_app_gate():
     for path in ("/", "/software", "/services/", "/universe/", "/pro/", "/tools/"):
         html = client.get(path).text
         assert "ku-khatu-id.js?v=1" in html, f"Missing ku-khatu-id.js on {path}"
+
+
+def test_v57_win_icons_mac_zips_and_copy_code():
+    import zipfile
+    from pathlib import Path
+
+    slugs = [
+        "ai-video-studio-lite",
+        "script-storyboard-generator",
+        "legacy-pc-booster",
+        "document-pdf-master",
+        "audio-voice-studio",
+        "code-assistant",
+    ]
+    company_utf16 = "KHATU UNIVERSAL".encode("utf-16le")
+    for slug in slugs:
+        exe = Path(f"downloads/{slug}.exe")
+        raw = exe.read_bytes()
+        assert company_utf16 in raw, f"Missing embedded CompanyName in {exe}"
+
+        mac_zip = Path(f"downloads/{slug}-mac.zip")
+        assert mac_zip.exists() and mac_zip.stat().st_size > 800_000, f"Missing Mac zip: {mac_zip}"
+        with zipfile.ZipFile(mac_zip) as zf:
+            names = zf.namelist()
+            assert any(n.endswith("/Contents/Info.plist") for n in names)
+            assert any(n.endswith("/Contents/Resources/AppIcon.icns") for n in names)
+            macho_name = next(n for n in names if f"/Contents/MacOS/{slug}" in n)
+            assert zf.read(macho_name)[:4] == b"\xca\xfe\xba\xbe", f"Not Universal Fat Mach-O: {slug}"
+
 
 
 

@@ -1,9 +1,9 @@
 /* KHATU UNIVERSAL — Software Hub Service Worker (standalone app caching) */
-const KU_SW_CACHE = "ku-software-apps-v2";
+const KU_SW_CACHE = "ku-software-apps-v3";
 const PRECACHE = [
   "/software",
   "/static/css/software-hub.css?v=5",
-  "/core/softwareHub.js?v=9",
+  "/core/softwareHub.js?v=10",
   "/core/flagshipAppsMax.js?v=1",
   "/core/kuCounters.js?v=3",
   "/core/videoStudioEngine.js?v=2",
