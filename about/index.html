@@ -23,263 +23,802 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"AboutPage","name":"About KHATU UNIVERSAL","url":"https://www.khatuuniversal.in/about","description":"KHATU UNIVERSAL is a Made in India digital tools ecosystem founded by Nitin Srivastava, uniting 1.3 Cr+ free tools, 16 super-services, Pro Vault, Study Lab, and Khatu Store.","mainEntity":{"@type":"Organization","name":"KHATU UNIVERSAL","url":"https://www.khatuuniversal.in/","logo":"https://www.khatuuniversal.in/static/img/ku-asset-00e30b8d66.jpg","founder":{"@type":"Person","name":"Nitin Srivastava"},"areaServed":"Worldwide","email":"info@khatuuniversal.in","telephone":"+91-7348298038"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is KHATU UNIVERSAL free to use?","acceptedAnswer":{"@type":"Answer","text":"Yes. The 1.3 Cr+ Tools Universe, 16 Super-Services Hub, Daily Tools, Study Lab, and Khatu Store browsing are completely free with no forced sign-up or API key required."}},{"@type":"Question","name":"Which languages does KHATU UNIVERSAL support?","acceptedAnswer":{"@type":"Answer","text":"The entire tools universe is streamlined specifically for Hindi and English users so discovery is clean, fast, and easy to understand."}},{"@type":"Question","name":"How can I contact KHATU UNIVERSAL support?","acceptedAnswer":{"@type":"Answer","text":"You can email info@khatuuniversal.in, call Customer Care at 7348298038, or submit feedback directly on the Customer Support section of khatuuniversal.in."}}]}</script>
   <style>
+    :root {
+      --ab-ink: #0b1220;
+      --ab-ink-2: #334155;
+      --ab-muted: #64748b;
+      --ab-surface: #ffffff;
+      --ab-canvas: #f7f9fc;
+      --ab-line: rgba(15, 23, 42, 0.10);
+      --ab-line-strong: rgba(15, 23, 42, 0.16);
+      --ab-accent: #0284c7;
+      --ab-accent-dark: #0369a1;
+      --ab-accent-soft: #e0f2fe;
+      --ab-gold: #b45309;
+      --ab-gold-soft: #fef3c7;
+      --ab-font-head: "Outfit", system-ui, -apple-system, sans-serif;
+      --ab-font-body: "Inter", system-ui, -apple-system, sans-serif;
+      --ab-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
     body.ku-about-body {
       margin: 0;
-      background: linear-gradient(180deg, #F0F9FF 0%, #F8FAFC 340px, #F8FAFC 100%);
-      color: #0F172A;
-      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--ab-canvas);
+      color: var(--ab-ink);
+      font-family: var(--ab-font-body);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
-    .ku-ab-main { max-width: 1140px; margin: 0 auto; padding: 30px 18px 68px; }
-    .ku-ab-hero {
-      text-align: center;
-      padding: 46px 24px 40px;
-      border-radius: 26px;
-      background: radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.16), transparent 46%),
-                  radial-gradient(circle at 88% 82%, rgba(14, 165, 233, 0.14), transparent 42%),
-                  #FFFFFF;
-      border: 1.5px solid #CBD5E1;
-      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.06);
-      margin-bottom: 24px;
+
+    /* Ambient top wash */
+    .ab-page {
+      position: relative;
+      background:
+        radial-gradient(ellipse 68% 420px at 82% 40px, rgba(14, 165, 233, 0.11), transparent 70%),
+        radial-gradient(ellipse 52% 360px at 10% 100px, rgba(245, 158, 11, 0.08), transparent 72%),
+        var(--ab-canvas);
     }
-    .ku-ab-pill {
+
+    .ab-wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 clamp(16px, 3vw, 28px);
+    }
+
+    /* Scroll reveal */
+    .ab-reveal {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.65s var(--ab-ease), transform 0.65s var(--ab-ease);
+    }
+    .ab-reveal.ab-prep {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    .ab-reveal.ab-in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ---------- 1. ASYMMETRIC SPLIT HERO ---------- */
+    .ab-hero {
+      padding: clamp(38px, 6vw, 72px) 0 clamp(44px, 6vw, 68px);
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.92fr);
+      gap: clamp(28px, 4.5vw, 56px);
+      align-items: center;
+    }
+
+    .ab-eyebrow {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 14px;
-      border-radius: 999px;
-      background: #E0F2FE;
-      border: 1px solid #7DD3FC;
-      color: #0369A1;
+      gap: 10px;
       font-size: 0.72rem;
       font-weight: 800;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
-      margin-bottom: 12px;
+      color: var(--ab-accent-dark);
+      margin-bottom: 18px;
     }
-    .ku-ab-hero h1 {
-      margin: 0 0 12px;
-      font-family: "Outfit", system-ui, sans-serif;
-      font-size: clamp(2rem, 4.6vw, 3.1rem);
-      line-height: 1.1;
-      letter-spacing: -0.025em;
-      color: #0F172A;
+    .ab-eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--ab-accent), #38bdf8);
     }
-    .ku-ab-hero p {
-      margin: 0 auto;
-      max-width: 740px;
-      color: #334155;
-      font-size: clamp(0.95rem, 1.4vw, 1.06rem);
-      line-height: 1.68;
-    }
-    .ku-ab-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; justify-content: center; }
-    .ku-ab-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 11px 20px;
-      border-radius: 12px;
-      font-size: 0.87rem;
-      font-weight: 800;
-      text-decoration: none;
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
-    }
-    .ku-ab-btn:hover { transform: translateY(-2px); }
-    .ku-ab-btn-p { background: #0284C7; color: #FFFFFF; box-shadow: 0 8px 20px rgba(2, 132, 199, 0.25); }
-    .ku-ab-btn-p:hover { background: #0369A1; }
-    .ku-ab-btn-g { background: #FFFFFF; color: #0F172A; border: 1.5px solid #CBD5E1; }
-    .ku-ab-btn-g:hover { border-color: #0284C7; color: #0369A1; }
 
-    .ku-ab-stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
+    .ab-hero h1 {
+      margin: 0 0 18px;
+      font-family: var(--ab-font-head);
+      font-size: clamp(2.25rem, 5.2vw, 3.85rem);
+      font-weight: 800;
+      line-height: 1.03;
+      letter-spacing: -0.03em;
+      color: var(--ab-ink);
+    }
+    .ab-hero-sub {
       margin: 0 0 28px;
+      max-width: 560px;
+      font-size: clamp(0.98rem, 1.45vw, 1.1rem);
+      line-height: 1.68;
+      color: var(--ab-ink-2);
     }
-    .ku-ab-stat {
-      background: #FFFFFF;
-      border: 1.5px solid #CBD5E1;
-      border-radius: 18px;
-      padding: 18px 16px;
-      text-align: center;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-    }
-    .ku-ab-stat strong {
-      display: block;
-      font-family: "Outfit", system-ui, sans-serif;
-      font-size: clamp(1.55rem, 2.8vw, 2.05rem);
-      color: #0284C7;
-      line-height: 1.15;
-    }
-    .ku-ab-stat span { display: block; margin-top: 4px; font-size: 0.8rem; font-weight: 700; color: #475569; }
 
-    .ku-ab-section { margin-top: 30px; }
-    .ku-ab-sec-head { margin-bottom: 14px; }
-    .ku-ab-sec-head h2 {
-      margin: 0 0 4px;
-      font-family: "Outfit", system-ui, sans-serif;
-      font-size: clamp(1.35rem, 2.5vw, 1.8rem);
-      color: #0F172A;
-      letter-spacing: -0.02em;
-    }
-    .ku-ab-sec-head p { margin: 0; font-size: 0.92rem; color: #475569; line-height: 1.55; }
-
-    .ku-ab-split {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 14px;
-    }
-    .ku-ab-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
-      gap: 14px;
-    }
-    .ku-ab-card {
-      background: #FFFFFF;
-      border: 1.5px solid #CBD5E1;
-      border-radius: 18px;
-      padding: 20px;
-      box-shadow: 0 5px 16px rgba(15, 23, 42, 0.04);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-    }
-    .ku-ab-card:hover { transform: translateY(-2px); border-color: #38BDF8; box-shadow: 0 10px 24px rgba(2, 132, 199, 0.09); }
-    .ku-ab-ico {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: #E0F2FE;
-      color: #0284C7;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .ku-ab-card h3 { margin: 0; font-size: 1.04rem; color: #0F172A; font-family: "Outfit", system-ui, sans-serif; }
-    .ku-ab-card p { margin: 0; font-size: 0.88rem; color: #334155; line-height: 1.6; }
-    .ku-ab-card-link {
-      margin-top: auto;
-      padding-top: 6px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: #0284C7;
-      text-decoration: none;
-    }
-    .ku-ab-card-link:hover { text-decoration: underline; }
-
-    .ku-ab-founder {
+    .ab-hero-actions {
       display: flex;
       flex-wrap: wrap;
+      gap: 12px;
       align-items: center;
-      gap: 20px;
-      background: linear-gradient(135deg, #F0F9FF 0%, #FFFFFF 100%);
-      border: 1.5px solid #7DD3FC;
-      border-radius: 22px;
-      padding: 26px;
-      box-shadow: 0 8px 24px rgba(2, 132, 199, 0.07);
+      margin-bottom: 28px;
     }
-    .ku-ab-founder img {
-      width: 82px;
-      height: 82px;
-      border-radius: 20px;
+    .ab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: -0.005em;
+      text-decoration: none;
+      transition: transform 0.2s var(--ab-ease), box-shadow 0.2s var(--ab-ease), background 0.2s ease, border-color 0.2s ease;
+    }
+    .ab-btn:hover { transform: translateY(-2px); }
+    .ab-btn-dark {
+      background: var(--ab-ink);
+      color: #ffffff;
+      box-shadow: 0 12px 28px rgba(11, 18, 32, 0.20);
+    }
+    .ab-btn-dark:hover {
+      background: #17233b;
+      box-shadow: 0 16px 34px rgba(11, 18, 32, 0.26);
+    }
+    .ab-btn-outline {
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ab-ink);
+      border: 1px solid var(--ab-line-strong);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .ab-btn-outline:hover {
+      border-color: var(--ab-accent);
+      color: var(--ab-accent-dark);
+    }
+
+    .ab-trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      padding-top: 20px;
+      border-top: 1px solid var(--ab-line);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ab-muted);
+    }
+    .ab-trust-row span {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .ab-trust-row svg { color: var(--ab-accent); flex-shrink: 0; }
+
+    /* Hero right architectural snapshot card */
+    .ab-snapshot {
+      position: relative;
+      background: linear-gradient(160deg, #ffffff 0%, #f1f6fc 100%);
+      border: 1px solid rgba(15, 23, 42, 0.11);
+      border-radius: 28px;
+      padding: clamp(22px, 3vw, 30px);
+      box-shadow:
+        0 28px 64px rgba(15, 23, 42, 0.09),
+        0 2px 6px rgba(15, 23, 42, 0.04),
+        inset 0 1px 0 #ffffff;
+    }
+    .ab-snap-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--ab-line);
+    }
+    .ab-snap-logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
       object-fit: cover;
-      border: 2.5px solid #0284C7;
-      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.18);
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      box-shadow: 0 8px 18px rgba(2, 132, 199, 0.16);
       flex-shrink: 0;
     }
-    .ku-ab-founder-body { flex: 1 1 260px; }
-    .ku-ab-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-    .ku-ab-tag {
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #FFFFFF;
-      border: 1px solid #BAE6FD;
-      color: #0369A1;
-      font-size: 0.75rem;
-      font-weight: 700;
+    .ab-snap-head strong {
+      display: block;
+      font-family: var(--ab-font-head);
+      font-size: 1.05rem;
+      letter-spacing: 0.02em;
+      color: var(--ab-ink);
+    }
+    .ab-snap-head span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--ab-muted);
+      margin-top: 2px;
     }
 
-    .ku-ab-values-num {
-      font-family: "Outfit", system-ui, sans-serif;
+    .ab-snap-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .ab-metric {
+      padding: 18px 10px 18px 0;
+      border-bottom: 1px solid var(--ab-line);
+    }
+    .ab-metric:nth-child(even) {
+      padding-left: 18px;
+      padding-right: 0;
+      border-left: 1px solid var(--ab-line);
+    }
+    .ab-metric:nth-child(3),
+    .ab-metric:nth-child(4) {
+      border-bottom: none;
+      padding-bottom: 6px;
+    }
+    .ab-metric strong {
+      display: block;
+      font-family: var(--ab-font-head);
+      font-size: clamp(1.7rem, 3vw, 2.25rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--ab-ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .ab-metric strong.ab-acc { color: var(--ab-accent); }
+    .ab-metric span {
+      display: block;
+      margin-top: 5px;
       font-size: 0.76rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: #0284C7;
-      text-transform: uppercase;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ab-muted);
     }
 
-    .ku-ab-faq { display: flex; flex-direction: column; gap: 10px; }
-    .ku-ab-faq details {
-      background: #FFFFFF;
-      border: 1.5px solid #CBD5E1;
-      border-radius: 14px;
-      padding: 14px 18px;
-      transition: border-color 0.16s ease;
+    .ab-snap-foot {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--ab-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--ab-ink-2);
     }
-    .ku-ab-faq details[open] { border-color: #0284C7; box-shadow: 0 6px 18px rgba(2, 132, 199, 0.07); }
-    .ku-ab-faq summary {
-      cursor: pointer;
+    .ab-snap-foot a {
+      color: var(--ab-accent-dark);
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .ab-snap-foot a:hover { text-decoration: underline; }
+
+    /* ---------- 2. FULL-BLEED EDITORIAL MANIFESTO BAND ---------- */
+    .ab-manifesto {
+      background:
+        radial-gradient(ellipse 60% 100% at 15% 0%, rgba(14, 165, 233, 0.22), transparent 65%),
+        radial-gradient(ellipse 50% 90% at 88% 100%, rgba(245, 158, 11, 0.14), transparent 62%),
+        linear-gradient(155deg, #0b1220 0%, #0f1b33 100%);
+      color: #f8fafc;
+      padding: clamp(50px, 7vw, 84px) 0;
+    }
+    .ab-quote {
+      max-width: 880px;
+      margin: 0 0 clamp(36px, 5vw, 52px);
+      font-family: var(--ab-font-head);
+      font-size: clamp(1.5rem, 3.2vw, 2.45rem);
+      font-weight: 700;
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+    .ab-quote em {
+      font-style: normal;
+      color: #7dd3fc;
+    }
+
+    .ab-mv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(24px, 4vw, 48px);
+      padding-top: clamp(28px, 4vw, 38px);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .ab-mv-item span {
+      display: inline-block;
+      font-size: 0.7rem;
       font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #fde68a;
+      margin-bottom: 10px;
+    }
+    .ab-mv-item h2 {
+      margin: 0 0 10px;
+      font-family: var(--ab-font-head);
+      font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .ab-mv-item p {
+      margin: 0;
+      font-size: 0.96rem;
+      line-height: 1.7;
+      color: rgba(226, 232, 240, 0.88);
+    }
+
+    /* ---------- 3. SHARED SECTION HEADER ---------- */
+    .ab-section {
+      padding: clamp(50px, 7vw, 82px) 0;
+    }
+    .ab-sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: clamp(26px, 4vw, 38px);
+    }
+    .ab-sec-kicker {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ab-accent-dark);
+      margin-bottom: 8px;
+    }
+    .ab-sec-head h2 {
+      margin: 0;
+      font-family: var(--ab-font-head);
+      font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--ab-ink);
+    }
+    .ab-sec-head p {
+      margin: 0;
+      max-width: 400px;
       font-size: 0.94rem;
-      color: #0F172A;
+      line-height: 1.6;
+      color: var(--ab-muted);
+    }
+
+    /* ---------- 4. ASYMMETRIC ECOSYSTEM SHOWCASE ---------- */
+    .ab-eco-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .ab-pillar {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(24px, 3vw, 34px);
+      border-radius: 26px;
+      background: var(--ab-surface);
+      border: 1px solid var(--ab-line);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.045);
+      transition: transform 0.24s var(--ab-ease), box-shadow 0.24s var(--ab-ease), border-color 0.24s ease;
+      overflow: hidden;
+    }
+    .ab-pillar:hover {
+      transform: translateY(-4px);
+      border-color: rgba(2, 132, 199, 0.34);
+      box-shadow: 0 22px 46px rgba(2, 132, 199, 0.10);
+    }
+    .ab-span-7 { grid-column: span 7; }
+    .ab-span-5 { grid-column: span 5; }
+
+    .ab-pillar-wide {
+      background:
+        radial-gradient(circle at 96% 12%, rgba(14, 165, 233, 0.12), transparent 48%),
+        #ffffff;
+    }
+    .ab-pillar-gold {
+      background:
+        radial-gradient(circle at 92% 10%, rgba(251, 191, 36, 0.22), transparent 52%),
+        linear-gradient(155deg, #fffdf7 0%, #fffbeb 100%);
+      border-color: rgba(180, 83, 9, 0.22);
+    }
+    .ab-pillar-gold:hover {
+      border-color: rgba(180, 83, 9, 0.45);
+      box-shadow: 0 22px 46px rgba(180, 83, 9, 0.11);
+    }
+
+    .ab-pillar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .ab-p-ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--ab-accent-soft);
+      color: var(--ab-accent-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ab-pillar-gold .ab-p-ico {
+      background: var(--ab-gold-soft);
+      color: var(--ab-gold);
+    }
+    .ab-p-num {
+      font-family: var(--ab-font-head);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--ab-muted);
+    }
+    .ab-pillar h3 {
+      margin: 0 0 10px;
+      font-family: var(--ab-font-head);
+      font-size: clamp(1.22rem, 2vw, 1.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ab-ink);
+    }
+    .ab-pillar p {
+      margin: 0 0 20px;
+      font-size: 0.93rem;
+      line-height: 1.66;
+      color: var(--ab-ink-2);
+    }
+    .ab-p-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 22px;
+    }
+    .ab-p-tags span {
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.045);
+      color: var(--ab-ink-2);
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .ab-pillar-gold .ab-p-tags span {
+      background: rgba(180, 83, 9, 0.09);
+      color: #78350f;
+    }
+    .ab-p-link {
+      margin-top: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--ab-accent-dark);
+      text-decoration: none;
+    }
+    .ab-pillar-gold .ab-p-link { color: var(--ab-gold); }
+    .ab-p-link svg { transition: transform 0.2s var(--ab-ease); }
+    .ab-p-link:hover svg { transform: translateX(4px); }
+
+    /* ---------- 5. FOUNDER SPOTLIGHT (OPEN EDITORIAL) ---------- */
+    .ab-founder-band {
+      background: #ffffff;
+      border-top: 1px solid var(--ab-line);
+      border-bottom: 1px solid var(--ab-line);
+      padding: clamp(50px, 7vw, 82px) 0;
+    }
+    .ab-founder-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+      gap: clamp(28px, 5vw, 60px);
+      align-items: center;
+    }
+    .ab-founder-visual {
+      position: relative;
+      max-width: 240px;
+    }
+    .ab-founder-visual::before {
+      content: "";
+      position: absolute;
+      inset: 14px -14px -14px 14px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 100%);
+      z-index: 0;
+    }
+    .ab-founder-visual img {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 26px;
+      border: 3px solid #ffffff;
+      box-shadow: 0 22px 46px rgba(15, 23, 42, 0.14);
+    }
+    .ab-founder-role {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ab-accent-dark);
+      margin-bottom: 10px;
+    }
+    .ab-founder-body h2 {
+      margin: 0 0 14px;
+      font-family: var(--ab-font-head);
+      font-size: clamp(1.8rem, 3.2vw, 2.55rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ab-ink);
+    }
+    .ab-founder-body p {
+      margin: 0 0 20px;
+      max-width: 640px;
+      font-size: 1rem;
+      line-height: 1.72;
+      color: var(--ab-ink-2);
+    }
+    .ab-founder-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .ab-founder-chips span {
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--ab-canvas);
+      border: 1px solid var(--ab-line);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ab-ink);
+    }
+    .ab-founder-contact {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-top: 18px;
+      border-top: 1px solid var(--ab-line);
+    }
+    .ab-fc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ab-ink);
+      text-decoration: none;
+    }
+    .ab-fc-link svg { color: var(--ab-accent); }
+    .ab-fc-link:hover { color: var(--ab-accent-dark); }
+
+    /* ---------- 6. HAIRLINE PRINCIPLES STRIP ---------- */
+    .ab-principles {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--ab-line-strong);
+      border-bottom: 1px solid var(--ab-line-strong);
+    }
+    .ab-princ {
+      padding: 28px 22px 28px 0;
+      border-right: 1px solid var(--ab-line);
+      padding-right: 22px;
+      padding-left: 22px;
+    }
+    .ab-princ:first-child { padding-left: 0; }
+    .ab-princ:last-child { border-right: none; padding-right: 0; }
+    .ab-princ-num {
+      font-family: var(--ab-font-head);
+      font-size: 2.3rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: rgba(2, 132, 199, 0.28);
+      margin-bottom: 14px;
+    }
+    .ab-princ h3 {
+      margin: 0 0 8px;
+      font-family: var(--ab-font-head);
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--ab-ink);
+    }
+    .ab-princ p {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.62;
+      color: var(--ab-ink-2);
+    }
+
+    /* ---------- 7. MINIMAL EDITORIAL FAQ ---------- */
+    .ab-faq-split {
+      display: grid;
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+      gap: clamp(28px, 5vw, 60px);
+      align-items: start;
+    }
+    .ab-faq-list {
+      border-top: 1px solid var(--ab-line-strong);
+    }
+    .ab-faq-list details {
+      border-bottom: 1px solid var(--ab-line);
+      padding: 20px 0;
+    }
+    .ab-faq-list summary {
+      cursor: pointer;
       list-style: none;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 16px;
+      font-family: var(--ab-font-head);
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--ab-ink);
     }
-    .ku-ab-faq summary::-webkit-details-marker { display: none; }
-    .ku-ab-faq summary::after { content: "+"; font-size: 1.2rem; color: #0284C7; font-weight: 800; }
-    .ku-ab-faq details[open] summary::after { content: "−"; }
-    .ku-ab-faq details p { margin: 10px 0 0; font-size: 0.88rem; color: #334155; line-height: 1.62; }
+    .ab-faq-list summary::-webkit-details-marker { display: none; }
+    .ab-faq-list summary .ab-plus {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid var(--ab-line-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--ab-accent-dark);
+      flex-shrink: 0;
+      transition: transform 0.22s var(--ab-ease), background 0.2s ease, border-color 0.2s ease;
+    }
+    .ab-faq-list details[open] summary .ab-plus {
+      transform: rotate(45deg);
+      background: var(--ab-ink);
+      border-color: var(--ab-ink);
+      color: #ffffff;
+    }
+    .ab-faq-list details p {
+      margin: 12px 0 0;
+      font-size: 0.92rem;
+      line-height: 1.68;
+      color: var(--ab-ink-2);
+      max-width: 640px;
+    }
+    .ab-faq-list details a {
+      color: var(--ab-accent-dark);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .ab-faq-list details a:hover { text-decoration: underline; }
 
-    .ku-ab-cta {
-      margin-top: 30px;
-      padding: 28px 24px;
-      border-radius: 22px;
-      background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%);
-      color: #FFFFFF;
+    /* ---------- 8. QUICK HUB & FINAL CTA ---------- */
+    .ab-quick-strip {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 18px;
-      box-shadow: 0 12px 28px rgba(2, 132, 199, 0.24);
+      padding: 24px 0;
+      border-top: 1px solid var(--ab-line);
+      margin-bottom: 34px;
     }
-    .ku-ab-cta h2 { margin: 0 0 4px; font-family: "Outfit", system-ui, sans-serif; font-size: clamp(1.3rem, 2.4vw, 1.7rem); color: #FFFFFF; }
-    .ku-ab-cta p { margin: 0; font-size: 0.9rem; color: #E0F2FE; max-width: 560px; line-height: 1.55; }
-    .ku-ab-cta-btn {
-      background: #FFFFFF;
-      color: #0369A1;
-      padding: 11px 20px;
-      border-radius: 12px;
+    .ab-quick-label {
+      font-size: 0.78rem;
       font-weight: 800;
-      font-size: 0.87rem;
-      text-decoration: none;
-      white-space: nowrap;
-      transition: transform 0.15s ease;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ab-muted);
     }
-    .ku-ab-cta-btn:hover { transform: translateY(-2px); }
-
-    .ku-ab-contact-row { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
-    .ku-ab-contact-item {
-      display: inline-flex;
-      align-items: center;
+    .ab-quick-links {
+      display: flex;
+      flex-wrap: wrap;
       gap: 8px;
-      color: #0284C7;
-      font-weight: 700;
-      font-size: 0.9rem;
-      text-decoration: none;
     }
-    .ku-ab-contact-item:hover { text-decoration: underline; }
+    .ab-quick-links a {
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--ab-line-strong);
+      color: var(--ab-ink);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    }
+    .ab-quick-links a:hover {
+      border-color: var(--ab-accent);
+      color: var(--ab-accent-dark);
+      transform: translateY(-1px);
+    }
+
+    .ab-cta-band {
+      margin-bottom: clamp(44px, 6vw, 72px);
+      padding: clamp(32px, 5vw, 52px);
+      border-radius: 30px;
+      background:
+        radial-gradient(ellipse 65% 110% at 88% 20%, rgba(56, 189, 248, 0.28), transparent 62%),
+        radial-gradient(ellipse 45% 90% at 10% 95%, rgba(251, 191, 36, 0.18), transparent 62%),
+        linear-gradient(140deg, #0b1220 0%, #102a4c 100%);
+      color: #ffffff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      box-shadow: 0 24px 60px rgba(11, 18, 32, 0.20);
+    }
+    .ab-cta-band h2 {
+      margin: 0 0 8px;
+      font-family: var(--ab-font-head);
+      font-size: clamp(1.55rem, 3vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+    }
+    .ab-cta-band p {
+      margin: 0;
+      max-width: 540px;
+      font-size: 0.96rem;
+      line-height: 1.62;
+      color: rgba(226, 232, 240, 0.90);
+    }
+    .ab-cta-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .ab-btn-light {
+      background: #ffffff;
+      color: var(--ab-ink);
+    }
+    .ab-btn-light:hover {
+      background: #e0f2fe;
+      color: var(--ab-accent-dark);
+    }
+    .ab-btn-ghost-light {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+    .ab-btn-ghost-light:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.50);
+    }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 960px) {
+      .ab-hero { grid-template-columns: 1fr; }
+      .ab-span-7, .ab-span-5 { grid-column: span 12; }
+      .ab-founder-grid { grid-template-columns: 1fr; }
+      .ab-founder-visual { max-width: 190px; }
+      .ab-principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ab-princ {
+        padding: 22px 18px 22px 0;
+        border-right: none;
+        border-bottom: 1px solid var(--ab-line);
+      }
+      .ab-princ:nth-child(even) {
+        padding-left: 18px;
+        border-left: 1px solid var(--ab-line);
+      }
+      .ab-princ:nth-child(3),
+      .ab-princ:nth-child(4) { border-bottom: none; }
+      .ab-faq-split { grid-template-columns: 1fr; }
+    }
 
     @media (max-width: 640px) {
-      .ku-ab-main { padding: 20px 14px 52px; }
-      .ku-ab-hero { padding: 30px 16px 26px; border-radius: 20px; }
-      .ku-ab-founder { padding: 20px 16px; }
-      .ku-ab-cta { padding: 22px 18px; }
+      .ab-mv-grid { grid-template-columns: 1fr; }
+      .ab-principles { grid-template-columns: 1fr; }
+      .ab-princ,
+      .ab-princ:nth-child(even) {
+        padding: 20px 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: 1px solid var(--ab-line);
+      }
+      .ab-princ:last-child { border-bottom: none; }
+      .ab-hero-actions .ab-btn,
+      .ab-cta-actions .ab-btn { width: 100%; }
+      .ab-snap-foot { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ab-reveal, .ab-reveal.ab-prep { opacity: 1 !important; transform: none !important; transition: none !important; }
     }
   </style>
 </head>
@@ -301,212 +840,298 @@
     </div>
   </header>
 
-  <main class="ku-ab-main">
-    <section class="ku-ab-hero">
-      <span class="ku-ab-pill">Made in India</span>
-      <h1>Building Everyday Digital Tools for Everyone</h1>
-      <p>KHATU UNIVERSAL brings practical Hindi &amp; English tools, 16 all-in-one super-services, a student Study Lab, Mobile App Studio, and the official Khatu Store together inside one fast, bright, clutter-free platform — designed to work smoothly on every phone and desktop.</p>
-      <div class="ku-ab-actions">
-        <a href="/universe" class="ku-ab-btn ku-ab-btn-p">Explore 1.3 Cr+ Free Tools</a>
-        <a href="/services" class="ku-ab-btn ku-ab-btn-g">Open 16 Services</a>
-        <a href="/#appstudio" class="ku-ab-btn ku-ab-btn-g">Mobile App Studio</a>
-        <a href="/#contact" class="ku-ab-btn ku-ab-btn-g">Customer Support</a>
+  <main class="ab-page">
+    <!-- 1. Asymmetric Split Hero -->
+    <div class="ab-wrap">
+      <section class="ab-hero" aria-label="About KHATU UNIVERSAL">
+        <div>
+          <div class="ab-eyebrow">Made in India · Digital Ecosystem</div>
+          <h1>One Fast Platform. Every Everyday Tool.</h1>
+          <p class="ab-hero-sub">KHATU UNIVERSAL unites Hindi &amp; English utilities, 16 focused super-services, a student Study Lab, Mobile App Studio, and the official Khatu Store inside one bright, clutter-free workspace built for phones and desktops.</p>
+          <div class="ab-hero-actions">
+            <a href="/universe" class="ab-btn ab-btn-dark">Explore 1.3 Cr+ Tools <span aria-hidden="true">→</span></a>
+            <a href="/services" class="ab-btn ab-btn-outline">Open 16 Services</a>
+            <a href="/#appstudio" class="ab-btn ab-btn-outline">Mobile App Studio</a>
+          </div>
+          <div class="ab-trust-row">
+            <span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              Hindi &amp; English First
+            </span>
+            <span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              Zero API Key Barriers
+            </span>
+            <span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Free Core Access
+            </span>
+          </div>
+        </div>
+
+        <aside class="ab-snapshot" aria-label="Platform Highlights">
+          <div class="ab-snap-head">
+            <img src="/static/img/ku-asset-00e30b8d66.jpg" alt="KHATU UNIVERSAL Mark" width="50" height="50" class="ab-snap-logo">
+            <div>
+              <strong>KHATU UNIVERSAL</strong>
+              <span>Founded by Nitin Srivastava · India</span>
+            </div>
+          </div>
+          <div class="ab-snap-metrics">
+            <div class="ab-metric">
+              <strong class="ab-acc" data-ab-target="13" data-ab-suffix="M+">1.3 Cr+</strong>
+              <span>Free Hindi &amp; English Tools</span>
+            </div>
+            <div class="ab-metric">
+              <strong data-ab-target="16" data-ab-suffix="">16</strong>
+              <span>Unified Super-Services</span>
+            </div>
+            <div class="ab-metric">
+              <strong data-ab-target="800" data-ab-suffix="+">800+</strong>
+              <span>Organized Studio Utilities</span>
+            </div>
+            <div class="ab-metric">
+              <strong class="ab-acc" data-ab-target="8" data-ab-suffix="">8</strong>
+              <span>One-Time Pro Plans (₹29–₹4,499)</span>
+            </div>
+          </div>
+          <div class="ab-snap-foot">
+            <span>Pro Future Vault scheduled for <strong>2 May 2027</strong></span>
+            <a href="/pro">Preview →</a>
+          </div>
+        </aside>
+      </section>
+    </div>
+
+    <!-- 2. Full-Bleed Editorial Manifesto + Mission & Vision -->
+    <section class="ab-manifesto" aria-label="Mission and Vision">
+      <div class="ab-wrap">
+        <p class="ab-quote ab-reveal">“No scattered bookmarks. No confusing sign-up walls. Just <em>clean, fast digital tools</em> built for real everyday work in India.”</p>
+        <div class="ab-mv-grid">
+          <article class="ab-mv-item ab-reveal">
+            <span>Purpose</span>
+            <h2>Our Mission</h2>
+            <p>To eliminate scattered bookmarks, confusing sign-up walls, and heavy apps by giving creators, students, shop owners, and families one unified platform where everyday digital tasks finish in seconds — in both Hindi and English.</p>
+          </article>
+          <article class="ab-mv-item ab-reveal">
+            <span>Direction</span>
+            <h2>Our Vision</h2>
+            <p>To grow India's most trusted everyday digital ecosystem — where web utilities, Android apps built visually inside Mobile App Studio, and interactive learning live together with clean bright design and honest pricing.</p>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section class="ku-ab-stats" aria-label="Platform Highlights">
-      <div class="ku-ab-stat">
-        <strong data-ab-target="13" data-ab-suffix="M+">1.3 Cr+</strong>
-        <span>Free Hindi &amp; English Tools</span>
-      </div>
-      <div class="ku-ab-stat">
-        <strong data-ab-target="16" data-ab-suffix="">16</strong>
-        <span>Unified Super-Services</span>
-      </div>
-      <div class="ku-ab-stat">
-        <strong data-ab-target="800" data-ab-suffix="+">800+</strong>
-        <span>Organized Studio Utilities</span>
-      </div>
-      <div class="ku-ab-stat">
-        <strong data-ab-target="8" data-ab-suffix="">8</strong>
-        <span>One-Time Pro Plans (₹29–₹4,499)</span>
+    <!-- 3. Asymmetric Ecosystem Bento -->
+    <section class="ab-section" aria-label="Platform Pillars">
+      <div class="ab-wrap">
+        <div class="ab-sec-head ab-reveal">
+          <div>
+            <span class="ab-sec-kicker">Architecture</span>
+            <h2>Inside the Ecosystem</h2>
+          </div>
+          <p>Every hub is engineered around clarity, speed, and real-world usefulness across mobile phones, tablets, and desktops.</p>
+        </div>
+
+        <div class="ab-eco-grid">
+          <article class="ab-pillar ab-pillar-wide ab-span-7 ab-reveal">
+            <div class="ab-pillar-top">
+              <div class="ab-p-ico" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </div>
+              <span class="ab-p-num">01 / UNIVERSE</span>
+            </div>
+            <h3>1.3 Cr+ Free Tools Universe</h3>
+            <p>Curated strictly in Hindi &amp; English so you never wade through foreign-language noise — spanning smart calculators, creator scripts, student helpers, and daily utilities ready in one tap.</p>
+            <div class="ab-p-tags">
+              <span>Hindi &amp; English Only</span>
+              <span>Instant Discovery</span>
+              <span>No Forced Login</span>
+            </div>
+            <a href="/universe" class="ab-p-link">Browse Tools Universe <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+          </article>
+
+          <article class="ab-pillar ab-span-5 ab-reveal">
+            <div class="ab-pillar-top">
+              <div class="ab-p-ico" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              </div>
+              <span class="ab-p-num">02 / STUDIOS</span>
+            </div>
+            <h3>16 Super-Services Hub</h3>
+            <p>Hundreds of overlapping utilities combined into 16 clean studios — Image Studio, PDF Master, Finance &amp; GST, Creator Suite, and Developer helpers.</p>
+            <div class="ab-p-tags">
+              <span>Image &amp; PDF</span>
+              <span>Finance &amp; GST</span>
+              <span>Creator Suite</span>
+            </div>
+            <a href="/services" class="ab-p-link">Open 16 Services <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+          </article>
+
+          <article class="ab-pillar ab-pillar-gold ab-span-5 ab-reveal">
+            <div class="ab-pillar-top">
+              <div class="ab-p-ico" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+              <span class="ab-p-num">03 / PRO VAULT</span>
+            </div>
+            <h3>Pro Future Vault (10 Lakh+)</h3>
+            <p>Transparent one-time plans from ₹29 Starter up to ₹4,499 Alpha with zero monthly subscription lock-in. Scheduled opening on <strong>2 May 2027</strong>.</p>
+            <div class="ab-p-tags">
+              <span>8 One-Time Tiers</span>
+              <span>₹29 – ₹4,499</span>
+            </div>
+            <a href="/pro" class="ab-p-link">View Pro Plans <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+          </article>
+
+          <article class="ab-pillar ab-pillar-wide ab-span-7 ab-reveal">
+            <div class="ab-pillar-top">
+              <div class="ab-p-ico" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              </div>
+              <span class="ab-p-num">04 / APPS &amp; LAB</span>
+            </div>
+            <h3>Khatu Store, Study Lab &amp; App Studio</h3>
+            <p>Official Android APK marketplace with KHATU UNIVERSAL ID sign-in and least-privilege permissions, paired with a visual Mobile App Studio delivering pre-packed `.zip` bundles and an interactive Study Lab.</p>
+            <div class="ab-p-tags">
+              <span>Pre-Packed .ZIP Bundles</span>
+              <span>Least-Privilege APKs</span>
+              <span>Interactive Study Lab</span>
+            </div>
+            <a href="/#store" class="ab-p-link">Open Khatu Store <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section class="ku-ab-section" aria-label="Mission and Vision">
-      <div class="ku-ab-split">
-        <article class="ku-ab-card">
-          <div class="ku-ab-ico" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+    <!-- 4. Founder Spotlight -->
+    <section class="ab-founder-band" aria-label="Founder">
+      <div class="ab-wrap">
+        <div class="ab-founder-grid ab-reveal">
+          <div class="ab-founder-visual">
+            <img src="/static/img/ku-asset-00e30b8d66.jpg" alt="KHATU UNIVERSAL Brand Mark" width="240" height="240">
           </div>
-          <h3>Our Mission</h3>
-          <p>To eliminate scattered bookmarks, confusing sign-up walls, and heavy apps by giving creators, students, shop owners, and families one unified platform where everyday digital tasks finish in seconds — in both Hindi and English.</p>
-        </article>
-        <article class="ku-ab-card">
-          <div class="ku-ab-ico" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-          </div>
-          <h3>Our Vision</h3>
-          <p>To grow India's most trusted everyday digital ecosystem — where web utilities, Android apps built visually inside Mobile App Studio, and interactive learning live together with clean bright design and honest pricing.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="ku-ab-section" aria-label="Platform Pillars">
-      <div class="ku-ab-sec-head">
-        <h2>Inside the Ecosystem</h2>
-        <p>Every section is built around clarity, speed, and real-world usefulness across mobile and desktop.</p>
-      </div>
-      <div class="ku-ab-grid">
-        <article class="ku-ab-card">
-          <div class="ku-ab-ico" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          </div>
-          <h3>1.3 Cr+ Free Tools Universe</h3>
-          <p>Curated strictly in Hindi &amp; English so you never get lost in foreign-language noise — spanning calculators, creator scripts, student helpers, and daily utilities.</p>
-          <a href="/universe" class="ku-ab-card-link">Browse Tools Universe →</a>
-        </article>
-        <article class="ku-ab-card">
-          <div class="ku-ab-ico" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-          </div>
-          <h3>16 Super-Services Hub</h3>
-          <p>Hundreds of overlapping tools merged cleanly into 16 focused studios — All-in-One Image Studio, PDF Master, Finance &amp; GST, Creator Suite, and Developer helpers.</p>
-          <a href="/services" class="ku-ab-card-link">Open 16 Services →</a>
-        </article>
-        <article class="ku-ab-card">
-          <div class="ku-ab-ico" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          </div>
-          <h3>Pro Future Vault (10 Lakh+)</h3>
-          <p>Transparent one-time plans from ₹29 Starter up to ₹4,499 Alpha with zero monthly subscription lock-in. Scheduled opening on <strong>2 May 2027</strong>.</p>
-          <a href="/pro" class="ku-ab-card-link">View Pro Plans →</a>
-        </article>
-        <article class="ku-ab-card">
-          <div class="ku-ab-ico" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-          </div>
-          <h3>Khatu Store, Lab &amp; App Studio</h3>
-          <p>Official Android APK marketplace with KHATU UNIVERSAL ID sign-in, least-privilege permissions, visual Mobile App Studio with pre-packed bundles, and Study Lab.</p>
-          <a href="/#store" class="ku-ab-card-link">Open Khatu Store →</a>
-        </article>
-      </div>
-    </section>
-
-    <section class="ku-ab-section" aria-label="Founder">
-      <div class="ku-ab-founder">
-        <img src="/static/img/ku-asset-00e30b8d66.jpg" alt="KHATU UNIVERSAL Logo" width="82" height="82">
-        <div class="ku-ab-founder-body">
-          <span class="ku-ab-pill" style="margin-bottom:8px;">Founder &amp; Creator</span>
-          <h2 style="margin:0 0 6px;font-family:'Outfit',system-ui,sans-serif;font-size:1.45rem;color:#0F172A;">Nitin Srivastava</h2>
-          <p style="margin:0;color:#334155;font-size:0.93rem;line-height:1.65;">KHATU UNIVERSAL started with one straightforward goal: build a genuinely helpful, fast, bright Indian digital platform that respects users' time. No bloated pop-ups, no confusing API keys for everyday users, and continuous improvements driven directly by real user feedback.</p>
-          <div class="ku-ab-tags">
-            <span class="ku-ab-tag">Made in India</span>
-            <span class="ku-ab-tag">Hindi &amp; English First</span>
-            <span class="ku-ab-tag">User-Driven Updates</span>
-            <span class="ku-ab-tag">Bright Mode Design</span>
+          <div class="ab-founder-body">
+            <span class="ab-founder-role">Founder &amp; Creator</span>
+            <h2>Nitin Srivastava</h2>
+            <p>KHATU UNIVERSAL started with one straightforward goal: build a genuinely helpful, fast, bright Indian digital platform that respects users' time. No bloated pop-ups, no confusing API keys for everyday users, and continuous improvements driven directly by real user feedback.</p>
+            <div class="ab-founder-chips">
+              <span>Made in India</span>
+              <span>Hindi &amp; English First</span>
+              <span>User-Driven Updates</span>
+              <span>Bright Mode Craft</span>
+            </div>
+            <div class="ab-founder-contact">
+              <a href="mailto:info@khatuuniversal.in" class="ab-fc-link">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                info@khatuuniversal.in
+              </a>
+              <a href="tel:+917348298038" class="ab-fc-link">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                Customer Care: 7348298038
+              </a>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="ku-ab-section" aria-label="Our Core Values">
-      <div class="ku-ab-sec-head">
-        <h2>Principles We Build By</h2>
-        <p>Four promises that shape every feature, button, and update across the website.</p>
-      </div>
-      <div class="ku-ab-grid">
-        <article class="ku-ab-card">
-          <span class="ku-ab-values-num">01 · Speed</span>
-          <h3>Instant Everywhere</h3>
-          <p>Lightweight, responsive interfaces engineered to fit mobile screens, tablets, laptops, and wide monitors without lag or horizontal scrolling.</p>
-        </article>
-        <article class="ku-ab-card">
-          <span class="ku-ab-values-num">02 · Clarity</span>
-          <h3>Bright &amp; Easy to Read</h3>
-          <p>High-contrast Bright Mode layout, clear labels, step-by-step Undo/Back navigation, and helpful info details on every tool and service.</p>
-        </article>
-        <article class="ku-ab-card">
-          <span class="ku-ab-values-num">03 · Access</span>
-          <h3>Zero API Key Barriers</h3>
-          <p>Tools, creator workflows, and downloadable mobile app bundles come pre-packed so anyone can start creating immediately.</p>
-        </article>
-        <article class="ku-ab-card">
-          <span class="ku-ab-values-num">04 · Trust</span>
-          <h3>Honest &amp; Secure</h3>
-          <p>Least-privilege Android app permissions, transparent one-time plan pricing, and clear maintenance notices when upgrades are underway.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="ku-ab-section" aria-label="Frequently Asked Questions">
-      <div class="ku-ab-sec-head">
-        <h2>Frequently Asked Questions</h2>
-        <p>Quick answers about how KHATU UNIVERSAL works.</p>
-      </div>
-      <div class="ku-ab-faq">
-        <details open>
-          <summary>Is KHATU UNIVERSAL free to use?</summary>
-          <p>Yes. Browsing and using the 1.3 Cr+ Tools Universe, 16 Super-Services Hub, Daily Tools, Study Lab, Mobile App Studio, and Khatu Store is free — with optional one-time Pro Vault bundles for power users.</p>
-        </details>
-        <details>
-          <summary>How are the 16 Super-Services different from scattered tool sites?</summary>
-          <p>Instead of making you open 50 separate links for image resizing, compression, conversion, or PDF tasks, related tools are combined into clean all-in-one studios so you complete your entire workflow in one place.</p>
-        </details>
-        <details>
-          <summary>How does Mobile App Studio handle builds?</summary>
-          <p>Pick a topic or customize screens, colors, icons, and permissions visually — then download a single pre-packed `.zip` bundle containing your runnable app UI, manifest, service worker, offline page, icons, and project config with zero manual SDK clutter.</p>
-        </details>
-        <details>
-          <summary>When does the Pro Future Vault (10 Lakh+) open?</summary>
-          <p>The Pro Future Vault is currently in final maintenance and is scheduled to open on <strong>2 May 2027</strong>. You can preview all 8 one-time plans (₹29 Starter through ₹4,499 Alpha) anytime on the <a href="/pro" style="color:#0284C7;font-weight:700;">Pro Vault page</a>.</p>
-        </details>
-        <details>
-          <summary>How do I report a bug or reach the team?</summary>
-          <p>Email <a href="mailto:info@khatuuniversal.in" style="color:#0284C7;font-weight:700;">info@khatuuniversal.in</a>, call Customer Care at <a href="tel:+917348298038" style="color:#0284C7;font-weight:700;">7348298038</a>, or submit a bug report directly inside <a href="/#contact" style="color:#0284C7;font-weight:700;">Customer Support</a>.</p>
-        </details>
-      </div>
-    </section>
-
-    <section class="ku-ab-section" aria-label="Contact and Quick Access">
-      <div class="ku-ab-split">
-        <article class="ku-ab-card">
-          <h3>Contact &amp; Customer Care</h3>
-          <p>Have a question, suggestion, or business inquiry? Reach us directly:</p>
-          <div class="ku-ab-contact-row">
-            <a href="mailto:info@khatuuniversal.in" class="ku-ab-contact-item">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-              <span>info@khatuuniversal.in</span>
-            </a>
-            <a href="tel:+917348298038" class="ku-ab-contact-item">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-              <span>Customer Care Number: 7348298038</span>
-            </a>
+    <!-- 5. Hairline Principles Strip -->
+    <section class="ab-section" aria-label="Our Core Values">
+      <div class="ab-wrap">
+        <div class="ab-sec-head ab-reveal">
+          <div>
+            <span class="ab-sec-kicker">Standards</span>
+            <h2>Principles We Build By</h2>
           </div>
-          <p style="margin-top:6px;font-size:0.82rem;color:#64748B;">Origin: Made in India</p>
-        </article>
-        <article class="ku-ab-card">
-          <h3>Quick Links Across KHATU UNIVERSAL</h3>
-          <p>Jump straight into any major hub with one tap:</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
-            <a href="/" class="ku-ab-btn ku-ab-btn-g" style="padding:7px 12px;font-size:0.8rem;">Home</a>
-            <a href="/universe" class="ku-ab-btn ku-ab-btn-g" style="padding:7px 12px;font-size:0.8rem;">1.3 Cr+ Tools</a>
-            <a href="/services" class="ku-ab-btn ku-ab-btn-g" style="padding:7px 12px;font-size:0.8rem;">16 Services</a>
-            <a href="/pro" class="ku-ab-btn ku-ab-btn-g" style="padding:7px 12px;font-size:0.8rem;">Pro Vault</a>
-            <a href="/tools" class="ku-ab-btn ku-ab-btn-g" style="padding:7px 12px;font-size:0.8rem;">Daily Tools</a>
-            <a href="/#lab" class="ku-ab-btn ku-ab-btn-g" style="padding:7px 12px;font-size:0.8rem;">Study Lab</a>
-          </div>
-        </article>
+          <p>Four promises that shape every feature, button, and update across the website.</p>
+        </div>
+        <div class="ab-principles ab-reveal">
+          <article class="ab-princ">
+            <div class="ab-princ-num">01</div>
+            <h3>Instant Everywhere</h3>
+            <p>Lightweight, responsive interfaces engineered to fit mobile screens, tablets, laptops, and wide monitors without lag or horizontal scrolling.</p>
+          </article>
+          <article class="ab-princ">
+            <div class="ab-princ-num">02</div>
+            <h3>Bright &amp; Easy to Read</h3>
+            <p>High-contrast Bright Mode layout, clear labels, step-by-step Undo/Back navigation, and helpful details on every tool and service.</p>
+          </article>
+          <article class="ab-princ">
+            <div class="ab-princ-num">03</div>
+            <h3>Zero API Key Barriers</h3>
+            <p>Tools, creator workflows, and downloadable mobile app bundles come pre-packed so anyone can start creating immediately.</p>
+          </article>
+          <article class="ab-princ">
+            <div class="ab-princ-num">04</div>
+            <h3>Honest &amp; Secure</h3>
+            <p>Least-privilege Android app permissions, transparent one-time plan pricing, and clear maintenance notices when upgrades are underway.</p>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section class="ku-ab-cta" aria-label="Get Started">
-      <div>
-        <h2>Ready to explore KHATU UNIVERSAL?</h2>
-        <p>Start using free Hindi &amp; English tools, all-in-one studios, and the Mobile App Builder right now — no setup required.</p>
+    <!-- 6. Editorial FAQ Split -->
+    <section class="ab-section" style="padding-top:0;" aria-label="Frequently Asked Questions">
+      <div class="ab-wrap">
+        <div class="ab-faq-split">
+          <div class="ab-reveal">
+            <span class="ab-sec-kicker">Answers</span>
+            <h2 style="margin:0 0 10px;font-family:var(--ab-font-head);font-size:clamp(1.7rem,3vw,2.3rem);line-height:1.1;letter-spacing:-0.025em;">Frequently Asked Questions</h2>
+            <p style="margin:0;font-size:0.94rem;line-height:1.62;color:var(--ab-muted);">Quick answers about how KHATU UNIVERSAL works. Still have a question? Reach out through Customer Support anytime.</p>
+          </div>
+          <div class="ab-faq-list ab-reveal">
+            <details open>
+              <summary>Is KHATU UNIVERSAL free to use? <span class="ab-plus" aria-hidden="true">+</span></summary>
+              <p>Yes. Browsing and using the 1.3 Cr+ Tools Universe, 16 Super-Services Hub, Daily Tools, Study Lab, Mobile App Studio, and Khatu Store is free — with optional one-time Pro Vault bundles for power users.</p>
+            </details>
+            <details>
+              <summary>How are the 16 Super-Services different from scattered tool sites? <span class="ab-plus" aria-hidden="true">+</span></summary>
+              <p>Instead of making you open 50 separate links for image resizing, compression, conversion, or PDF tasks, related tools are combined into clean all-in-one studios so you complete your entire workflow in one place.</p>
+            </details>
+            <details>
+              <summary>How does Mobile App Studio handle builds? <span class="ab-plus" aria-hidden="true">+</span></summary>
+              <p>Pick a topic or customize screens, colors, icons, and permissions visually — then download a single pre-packed `.zip` bundle containing your runnable app UI, manifest, service worker, offline page, icons, and project config with zero manual SDK clutter.</p>
+            </details>
+            <details>
+              <summary>When does the Pro Future Vault (10 Lakh+) open? <span class="ab-plus" aria-hidden="true">+</span></summary>
+              <p>The Pro Future Vault is currently in final maintenance and is scheduled to open on <strong>2 May 2027</strong>. You can preview all 8 one-time plans (₹29 Starter through ₹4,499 Alpha) anytime on the <a href="/pro">Pro Vault page</a>.</p>
+            </details>
+            <details>
+              <summary>How do I report a bug or reach the team? <span class="ab-plus" aria-hidden="true">+</span></summary>
+              <p>Email <a href="mailto:info@khatuuniversal.in">info@khatuuniversal.in</a>, call Customer Care at <a href="tel:+917348298038">7348298038</a>, or submit a bug report directly inside <a href="/#contact">Customer Support</a>.</p>
+            </details>
+          </div>
+        </div>
       </div>
-      <a href="/universe" class="ku-ab-cta-btn">Start Exploring Free →</a>
     </section>
+
+    <!-- 7. Quick Links Strip & Final CTA -->
+    <div class="ab-wrap">
+      <div class="ab-quick-strip ab-reveal">
+        <span class="ab-quick-label">Jump Across KHATU UNIVERSAL</span>
+        <div class="ab-quick-links">
+          <a href="/">Home</a>
+          <a href="/universe">1.3 Cr+ Tools</a>
+          <a href="/services">16 Services</a>
+          <a href="/pro">Pro Vault</a>
+          <a href="/tools">Daily Tools</a>
+          <a href="/#lab">Study Lab</a>
+          <a href="/#store">Khatu Store</a>
+        </div>
+      </div>
+
+      <section class="ab-cta-band ab-reveal" aria-label="Get Started">
+        <div>
+          <h2>Ready to explore KHATU UNIVERSAL?</h2>
+          <p>Start using free Hindi &amp; English tools, all-in-one studios, and the Mobile App Studio right now — no setup required.</p>
+        </div>
+        <div class="ab-cta-actions">
+          <a href="/universe" class="ab-btn ab-btn-light">Start Exploring Free →</a>
+          <a href="/#contact" class="ab-btn ab-btn-ghost-light">Customer Support</a>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="ku-mega-footer">
@@ -525,13 +1150,34 @@
 
   <script>
     (function () {
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // Subtle scroll-reveal entrance (fails open so content is never stuck hidden)
+      var reveals = document.querySelectorAll(".ab-reveal");
+      if (!reduce && "IntersectionObserver" in window && reveals.length) {
+        reveals.forEach(function (el) { el.classList.add("ab-prep"); });
+        var rio = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) {
+              e.target.classList.add("ab-in");
+              rio.unobserve(e.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: "0px 0px -24px 0px" });
+        reveals.forEach(function (el) { rio.observe(el); });
+        setTimeout(function () {
+          reveals.forEach(function (el) { el.classList.add("ab-in"); });
+        }, 1200);
+      }
+
+      // Animated metric counters
       var els = document.querySelectorAll("[data-ab-target]");
-      if (!els.length || window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (!els.length || reduce) return;
       function animate(el) {
         var target = Number(el.getAttribute("data-ab-target")) || 0;
         var suffix = el.getAttribute("data-ab-suffix") || "";
         if (!target || target === 13) return;
-        var start = performance.now(), dur = 900;
+        var start = performance.now(), dur = 950;
         function step(now) {
           var p = Math.min(1, (now - start) / dur);
           var ease = 1 - Math.pow(1 - p, 3);
