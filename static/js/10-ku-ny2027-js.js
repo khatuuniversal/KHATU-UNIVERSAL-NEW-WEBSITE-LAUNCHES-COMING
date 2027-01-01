@@ -43,10 +43,14 @@
     ["#fff7ed", "#fdba74", "#fb923c", "#ffffff"]  // Warm Amber
   ];
 
+  const BURST_TEXTS = ["2027", "Happy New Year 2027", "Happy New Year", "2027"];
+
   let W = 0, H = 0, DPR = 1;
   const rockets = [];
   const particles = [];
   const bokeh = [];
+  const textBursts = [];
+  let burstTextIdx = 0;
 
   function resize(){
     if(!canvas) return;
@@ -161,6 +165,28 @@
         });
       }
     }
+
+    // Spawn celebratory floating text ("2027", "Happy New Year 2027", "Happy New Year", "2027")
+    if(textBursts.length < 5 && (textBursts.length === 0 || Math.random() < 0.62)){
+      const label = BURST_TEXTS[burstTextIdx % BURST_TEXTS.length];
+      burstTextIdx++;
+      const padX = isMobile ? 96 : 135;
+      const bx = Math.max(padX, Math.min(Math.max(padX, W - padX), r.x));
+      const by = Math.max(66, Math.min(Math.max(66, H - 96), r.y));
+      textBursts.push({
+        text: label,
+        x: bx,
+        y: by,
+        vy: -0.52 - Math.random() * 0.25,
+        age: 0,
+        maxAge: label.length > 8 ? 115 : 95,
+        baseSize: label === "2027"
+          ? (isMobile ? 28 : 40)
+          : (isMobile ? 16 : 24),
+        color: pal[1] || "#fde047",
+        glow: pal[2] || "#f59e0b"
+      });
+    }
   }
 
   function launchSalvo(n){
@@ -271,6 +297,45 @@
 
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
+
+    // Celebratory floating text bursts ("2027", "Happy New Year 2027", "Happy New Year")
+    if(textBursts.length){
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for(let i=textBursts.length-1;i>=0;i--){
+        const tb = textBursts[i];
+        tb.age++;
+        tb.y += tb.vy;
+        if(tb.age >= tb.maxAge){
+          textBursts.splice(i, 1);
+          continue;
+        }
+        const t = tb.age / tb.maxAge;
+        const fadeIn = Math.min(1, tb.age / 12);
+        const fadeOut = t > 0.65 ? Math.max(0, 1 - (t - 0.65) / 0.35) : 1;
+        const alpha = fadeIn * fadeOut;
+        const popScale = t < 0.14 ? (0.62 + (t / 0.14) * 0.48) : (t < 0.24 ? (1.10 - ((t - 0.14) / 0.10) * 0.10) : 1.0);
+        const px = Math.round(tb.baseSize * popScale);
+
+        ctx.globalAlpha = alpha;
+        ctx.font = `900 ${px}px "Outfit", "Inter", system-ui, sans-serif`;
+        ctx.lineJoin = "round";
+        ctx.lineWidth = Math.max(3, Math.round(px * 0.16));
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.78)";
+        ctx.shadowColor = tb.glow;
+        ctx.shadowBlur = 14;
+        ctx.strokeText(tb.text, tb.x, tb.y);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(tb.text, tb.x, tb.y);
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = tb.color;
+        ctx.globalAlpha = alpha * 0.65;
+        ctx.fillText(tb.text, tb.x, tb.y);
+      }
+      ctx.restore();
+    }
+
     rafId = requestAnimationFrame(frame);
   }
 
@@ -349,6 +414,7 @@
     if(launchTimer){ clearInterval(launchTimer); launchTimer = null; }
     rockets.length = 0;
     particles.length = 0;
+    textBursts.length = 0;
     if(ctx) ctx.clearRect(0, 0, W, H);
   }
 

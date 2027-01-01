@@ -432,7 +432,7 @@ def test_v11_ui_elements_present():
         'id="ma-publish-web-btn"',
         'id="ma-web-slug"',
         "/static/js/store-easy-submit.js?v=12",
-        "/static/js/mobile-app-studio.js?v=12",
+        "/static/js/mobile-app-studio.js?v=13",
     ]:
         assert needle in home, f"Missing {needle} in index.html"
     assert client.get("/static/js/store-easy-submit.js").status_code == 200
@@ -1494,3 +1494,46 @@ def test_v62_about_us_store_app_check_and_may2_pro():
     assert "ku-store-apps-list" in js
     assert "#dc2626" in js
     assert "Ye app Khatu Store mein nahi hai" in js
+
+
+def test_v63_about_upgrade_app_studio_zip_and_ny2027_text():
+    from pathlib import Path
+
+    # 1. Upgraded About Us page has no launch date text at top or in JSON-LD
+    ra = client.get("/about/")
+    assert ra.status_code == 200
+    assert "22 December 2026" not in ra.text
+    assert "Launched 22 December" not in ra.text
+    assert "Our Mission" in ra.text
+    assert "Our Vision" in ra.text
+    assert "FAQPage" in ra.text
+    assert "Frequently Asked Questions" in ra.text
+    assert "Nitin Srivastava" in ra.text
+
+    # 2. Mobile App Studio removes APK SDK controls and delivers pre-packed .ZIP bundle
+    home = client.get("/").text
+    assert Path("index.html").read_bytes() == Path("templates/app.html").read_bytes()
+    assert 'id="ma-minsdk"' not in home
+    assert 'id="ma-tgtsdk"' not in home
+    assert 'id="ma-packed-summary"' in home
+    assert "Download Pre-Packed Bundle (.ZIP)" in home
+    assert "/static/js/mobile-app-studio.js?v=13" in home
+    assert "/static/js/10-ku-ny2027-js.js?v=4" in home
+
+    ms = client.get("/static/js/mobile-app-studio.js").text
+    assert "buildZipBlob" in ms
+    assert "buildPrePackedFiles" in ms
+    assert "KHATU STORE / APK" in ms
+    assert '"Mobile App"' not in ms
+    assert "clearBuildTimers" in ms
+    assert "ma-packed-summary" in ms
+    assert "AbortController" in ms
+
+    # 3. NY2027 fireworks include 2027 & Happy New Year text bursts
+    ny = client.get("/static/js/10-ku-ny2027-js.js").text
+    assert "BURST_TEXTS" in ny
+    assert '"Happy New Year 2027"' in ny
+    assert '"Happy New Year"' in ny
+    assert '"2027"' in ny
+    assert "textBursts" in ny
+

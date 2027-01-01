@@ -2069,7 +2069,7 @@
         <div class="page-title-row">
           <div>
             <h2>Mobile App Development Studio</h2>
-            <p>Enter any app topic to generate your Android app visually — no raw code clutter on screen. Configure screens, permissions, SDK targets, build an APK-ready package, and learn how to create your own Custom Android OS step by step.</p>
+            <p>Enter any app topic to generate your mobile app visually — no raw code clutter and zero manual SDK setup. Configure screens, permissions, branding, download a complete pre-packed <strong>.ZIP</strong> app bundle, and learn how to build your own Custom Android OS step by step.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-ghost btn-sm" id="ma-save-bp">Save Draft</button>
@@ -2119,14 +2119,8 @@
             </div>
 
             <div class="ku-app-form-grid">
-              <div class="field" style="margin:0;"><label for="ma-minsdk">Min Android SDK</label>
-                <select id="ma-minsdk"><option value="24">API 24 (Android 7.0)</option><option value="26">API 26 (Android 8.0)</option><option value="28">API 28 (Android 9.0)</option></select>
-              </div>
-              <div class="field" style="margin:0;"><label for="ma-tgtsdk">Target Android SDK</label>
-                <select id="ma-tgtsdk"><option value="35" selected>API 35 (Android 15)</option><option value="34">API 34 (Android 14)</option></select>
-              </div>
               <div class="field" style="margin:0;"><label for="ma-sign">Build / Signing Mode</label>
-                <select id="ma-sign"><option value="release">Release (Signed-Ready)</option><option value="debug">Debug (Testing)</option></select>
+                <select id="ma-sign"><option value="release">Release (Pre-Packed)</option><option value="debug">Debug (Testing)</option></select>
               </div>
               <div class="field" style="margin:0;"><label for="ma-vcode">Version Code</label><input id="ma-vcode" type="number" min="1" value="1"></div>
             </div>
@@ -2188,12 +2182,12 @@
             </div>
 
             <div class="ma-action-bar">
-              <button type="button" class="btn btn-accent" id="ma-build-apk-btn">Build APK Project</button>
-              <button type="button" class="btn btn-ghost btn-sm" id="ma-dl-bundle-btn">Download Full Bundle</button>
+              <button type="button" class="btn btn-accent" id="ma-build-apk-btn">Build Pre-Packed App</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="ma-dl-bundle-btn">Download Pre-Packed Bundle (.ZIP)</button>
               <button type="button" class="btn btn-ghost btn-sm" id="ma-request-apk">Request Signed APK</button>
             </div>
             <p style="font-size:0.76rem;color:var(--ku-ice-muted);margin:10px 0 0;">
-              Source code is generated cleanly inside the build popup (kept hidden here for a distraction-free builder). Note: browsers generate complete Kotlin/Manifest/Gradle/Flutter/PWA project files; final signed <code>.apk</code> binary compilation runs in Android Studio / Gradle or via <strong>Request Signed APK</strong>.
+              Every build automatically delivers a complete <strong>pre-packed .ZIP bundle</strong> — runnable mobile app UI, <code>manifest.json</code>, <code>service-worker.js</code>, offline page, custom SVG icon, permissions config, Android wrapper files, and quick-start guide included. Zero manual SDK setup needed!
             </p>
           </div>
 
@@ -2595,7 +2589,7 @@
 
 <button type="button" id="ku-ny-reopen" title="Open Happy New Year 2027 Celebration"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg> New Year 2027</button>
 
-<script src="/static/js/10-ku-ny2027-js.js?v=3"></script>
+<script src="/static/js/10-ku-ny2027-js.js?v=4"></script>
 
 <!-- ============================================================
      GOLDEN BOX — Free NEW YEAR 2027 -> 2028 COMMENT & PHOTO VAULT
@@ -2957,20 +2951,21 @@
 </div>
 
 <!-- BUILD / CODING GENERATION POPUP MODAL (body-level for true viewport centering) -->
-<div id="ma-build-modal" role="dialog" aria-modal="true" aria-label="App Code Generation Progress">
+<div id="ma-build-modal" role="dialog" aria-modal="true" aria-label="App Build Progress">
   <div class="ma-build-card">
     <h3 id="ma-build-title">Creating Your Mobile App...</h3>
-    <p id="ma-build-sub">Generating architecture, screens, permissions, and Android APK project files.</p>
+    <p id="ma-build-sub">Pre-packing app UI, icons, offline files, permissions, and project configuration.</p>
     <div class="ma-build-track"><div class="ma-build-fill" id="ma-build-fill"></div></div>
     <div class="ma-build-steps" id="ma-build-steps">
       <div data-ms="1">1. Analyzing app topic &amp; user flows...</div>
       <div data-ms="2">2. Designing interactive screens &amp; navigation...</div>
-      <div data-ms="3">3. Generating Kotlin, Manifest, Gradle &amp; Flutter code...</div>
-      <div data-ms="4">4. Applying Android SDK, security &amp; signing checklist...</div>
-      <div data-ms="5">5. App blueprint &amp; build bundle ready!</div>
+      <div data-ms="3">3. Building runnable app UI, manifest, icon &amp; offline engine...</div>
+      <div data-ms="4">4. Pre-packing permissions, config &amp; Android wrapper files...</div>
+      <div data-ms="5">5. Complete pre-packed app bundle (.ZIP) ready!</div>
     </div>
+    <div id="ma-packed-summary" style="display:none;margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:rgba(14,165,233,0.12);border:1px solid rgba(56,189,248,0.35);font-size:0.78rem;line-height:1.55;color:#e0f2fe;text-align:left;"></div>
     <div id="ma-build-done-actions" style="display:none;gap:8px;flex-wrap:wrap;">
-      <button type="button" class="btn btn-accent btn-sm" id="ma-modal-dl-btn">Download APK Bundle</button>
+      <button type="button" class="btn btn-accent btn-sm" id="ma-modal-dl-btn">Download Pre-Packed Bundle (.ZIP)</button>
       <button type="button" class="btn btn-ghost btn-sm" id="ma-modal-store-btn" style="color:#fff!important;border-color:rgba(125,211,252,0.45)!important;">Publish to Khatu Store</button>
       <button type="button" class="btn btn-ghost btn-sm" id="ma-modal-close-btn" style="color:#fff!important;border-color:rgba(148,163,184,0.4)!important;">Done</button>
     </div>
@@ -2983,7 +2978,7 @@
   <script src="/static/js/services-3cr-embed.js?v=4" defer></script>
   <script src="/static/js/lab-notebook-pro.js?v=12" defer></script>
   <script src="/static/js/ku-guardian-100.js?v=12" defer></script>
-  <script src="/static/js/mobile-app-studio.js?v=12" defer></script>
+  <script src="/static/js/mobile-app-studio.js?v=13" defer></script>
   <script src="/static/js/store-easy-submit.js?v=12" defer></script>
   <script src="/core/proFutureVault.js?v=10" defer></script>
   <script src="/static/js/ku-ecosystem.js?v=1" defer></script>
