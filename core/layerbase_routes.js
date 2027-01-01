@@ -284,9 +284,11 @@ async function initExtendedSchema(pool) {
       khatu_id TEXT PRIMARY KEY,
       account_key TEXT DEFAULT 'guest',
       display_name TEXT DEFAULT 'Member',
+      app_name TEXT DEFAULT '',
       created_at TIMESTAMPTZ DEFAULT NOW(),
       last_login_at TIMESTAMPTZ DEFAULT NOW()
     );
+    ALTER TABLE khatu_ids ADD COLUMN IF NOT EXISTS app_name TEXT DEFAULT '';
   `);
 }
 
@@ -453,12 +455,12 @@ function registerLayerbaseRoutes(app, deps) {
       const acct = (req.kuSession && req.kuSession.sub) || String(req.query.accountKey || "").trim().slice(0, 140);
       if (!acct) return res.json({ ok: true, khatuId: "" });
       const r = await pool.query(
-        "SELECT khatu_id, display_name, created_at FROM khatu_ids WHERE account_key = $1 ORDER BY created_at DESC LIMIT 1",
+        "SELECT khatu_id, display_name, app_name, created_at FROM khatu_ids WHERE account_key = $1 ORDER BY created_at DESC LIMIT 1",
         [acct]
       );
       if (!r.rows.length) return res.json({ ok: true, khatuId: "" });
       const row = r.rows[0];
-      res.json({ ok: true, khatuId: row.khatu_id, displayName: row.display_name, createdAt: row.created_at });
+      res.json({ ok: true, khatuId: row.khatu_id, displayName: row.display_name, appName: row.app_name || "", createdAt: row.created_at });
     } catch {
       res.status(500).json({ ok: false, error: "Database error." });
     }
@@ -469,13 +471,14 @@ function registerLayerbaseRoutes(app, deps) {
       const b = req.body || {};
       const rawCustom = String(b.customId || b.khatuId || "").trim();
       const displayName = String(b.displayName || "Member").trim().slice(0, 60) || "Member";
+      const appName = String(b.appName || "").trim().slice(0, 60);
       const acct = (req.kuSession && req.kuSession.sub) || String(b.accountKey || "guest").trim().slice(0, 140) || "guest";
-      if (isUnsafeInput && (isUnsafeInput(rawCustom) || isUnsafeInput(displayName))) {
+      if (isUnsafeInput && (isUnsafeInput(rawCustom) || isUnsafeInput(displayName) || isUnsafeInput(appName))) {
         return res.status(400).json({ ok: false, error: "Invalid characters." });
       }
       let candidate = rawCustom ? normalizeKuId(rawCustom) : randomKuId();
       if (!KU_ID_RE.test(candidate)) {
-        return res.status(400).json({ ok: false, error: "ID must be 4-18 letters, numbers or underscore (e.g. KU-NITIN27)." });
+        return res.status(400).json({ ok: false, error: "ID must be 4-18 letters, numbers or underscore (e.g. KU-RAHUL27)." });
       }
       if (!rawCustom) {
         for (let i = 0; i < 6; i++) {
@@ -493,13 +496,13 @@ function registerLayerbaseRoutes(app, deps) {
         }
       }
       await pool.query(
-        `INSERT INTO khatu_ids (khatu_id, account_key, display_name, created_at, last_login_at)
-         VALUES ($1, $2, $3, NOW(), NOW())
-         ON CONFLICT (khatu_id) DO UPDATE SET display_name = EXCLUDED.display_name, last_login_at = NOW()`,
-        [candidate, acct, displayName]
+        `INSERT INTO khatu_ids (khatu_id, account_key, display_name, app_name, created_at, last_login_at)
+         VALUES ($1, $2, $3, $4, NOW(), NOW())
+         ON CONFLICT (khatu_id) DO UPDATE SET display_name = EXCLUDED.display_name, app_name = EXCLUDED.app_name, last_login_at = NOW()`,
+        [candidate, acct, displayName, appName]
       );
-      await logActivity(acct, "khatu_id_created", candidate);
-      res.json({ ok: true, khatuId: candidate, displayName, synced: "layerbase" });
+      await logActivity(acct, "khatu_id_created", candidate + (appName ? `:${appName}` : ""));
+      res.json({ ok: true, khatuId: candidate, displayName, appName, synced: "layerbase" });
     } catch {
       res.status(500).json({ ok: false, error: "Could not save KHATU UNIVERSAL ID." });
     }
@@ -512,7 +515,7 @@ function registerLayerbaseRoutes(app, deps) {
         return res.status(400).json({ ok: false, valid: false, error: "Valid KHATU UNIVERSAL ID enter karein (e.g. KU-XXXXXX)." });
       }
       const r = await pool.query(
-        "UPDATE khatu_ids SET last_login_at = NOW() WHERE khatu_id = $1 RETURNING khatu_id, display_name, created_at",
+        "UPDATE khatu_ids SET last_login_at = NOW() WHERE khatu_id = $1 RETURNING khatu_id, display_name, app_name, created_at",
         [id]
       );
       if (!r.rows.length) {
@@ -523,7 +526,7 @@ function registerLayerbaseRoutes(app, deps) {
         });
       }
       const row = r.rows[0];
-      res.json({ ok: true, valid: true, khatuId: row.khatu_id, displayName: row.display_name, createdAt: row.created_at });
+      res.json({ ok: true, valid: true, khatuId: row.khatu_id, displayName: row.display_name, appName: row.app_name || "", createdAt: row.created_at });
     } catch {
       res.status(500).json({ ok: false, valid: false, error: "Verification server busy. Kripya thodi der baad try karein." });
     }

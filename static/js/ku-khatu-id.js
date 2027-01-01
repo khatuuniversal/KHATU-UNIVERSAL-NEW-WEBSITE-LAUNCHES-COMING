@@ -1,5 +1,5 @@
 /* KHATU UNIVERSAL — KHATU UNIVERSAL ID System
- * - Official website & Windows (.EXE) software keep Sign in with Google untouched.
+ * - Official website keeps Sign in with Google untouched.
  * - Mobile Android APKs (KhatuUniversalApp/ UA or ?app=1) HIDE Sign in with Google
  *   and require the user's KHATU UNIVERSAL ID (created in Profile on khatuuniversal.in).
  */
@@ -37,6 +37,13 @@
     return s.slice(0, 21);
   }
 
+  function sanitizeFirstName(raw) {
+    const first = String(raw || "").trim().split(/[\s@._-]+/)[0] || "";
+    const clean = first.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 14);
+    if (!clean || clean === "MEMBER" || clean === "GUEST") return "";
+    return clean;
+  }
+
   function readJson(k) {
     try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; }
   }
@@ -47,18 +54,24 @@
   function currentAccount() {
     const prof = readJson("khatu_universal_profile_v1");
     if (prof && prof.user && prof.user.email) {
+      const dn = String(prof.user.displayName || prof.user.name || "").trim();
+      const first = sanitizeFirstName(dn || prof.user.email);
       return {
         accountKey: String(prof.user.email).trim().toLowerCase(),
-        displayName: String(prof.user.displayName || prof.user.name || "Member").trim().slice(0, 60)
+        displayName: (dn || first || "Member").slice(0, 60),
+        firstName: first
       };
     }
     if (prof && prof.user && prof.user.name) {
+      const dn = String(prof.user.name).trim();
+      const first = sanitizeFirstName(dn);
       return {
-        accountKey: "user:" + String(prof.user.name).trim().toLowerCase().replace(/\s+/g, "_").slice(0, 48),
-        displayName: String(prof.user.name).trim().slice(0, 60)
+        accountKey: "user:" + dn.toLowerCase().replace(/\s+/g, "_").slice(0, 48),
+        displayName: dn.slice(0, 60),
+        firstName: first
       };
     }
-    return { accountKey: "guest", displayName: "Member" };
+    return { accountKey: "guest", displayName: "Member", firstName: "" };
   }
 
   function copyStr(val, msg) {
@@ -104,12 +117,14 @@
     const st = document.createElement("style");
     st.id = "ku-khatu-id-css";
     st.textContent = `
-      .ku-id-card{background:linear-gradient(135deg,#ffffff 0%,#f0f9ff 100%);border:1.5px solid #bae6fd;border-radius:18px;padding:18px;margin:0 0 16px;box-shadow:0 10px 28px rgba(2,132,199,0.08);color:#0f172a;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;}
+      .ku-id-card{background:linear-gradient(135deg,#ffffff 0%,#f0f9ff 100%);border:1.5px solid #bae6fd;border-radius:18px;padding:18px;margin:14px 0 16px;box-shadow:0 10px 28px rgba(2,132,199,0.08);color:#0f172a;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;}
       .ku-id-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
       .ku-id-badge{display:inline-flex;align-items:center;gap:6px;background:#0284c7;color:#fff;font-size:0.72rem;font-weight:800;letter-spacing:0.06em;padding:4px 10px;border-radius:999px;text-transform:uppercase;}
       .ku-id-pill{display:inline-block;background:#0f172a;color:#38bdf8;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1.25rem;font-weight:900;letter-spacing:0.1em;padding:10px 18px;border-radius:12px;margin:6px 0;}
-      .ku-id-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;}
-      .ku-id-input{flex:1;min-width:170px;background:#fff;color:#0f172a;border:1.5px solid #94a3b8;border-radius:10px;padding:10px 12px;font-size:0.94rem;font-weight:700;letter-spacing:0.05em;}
+      .ku-id-meta{font-size:0.82rem;color:#334155;font-weight:700;margin:4px 0 6px;}
+      .ku-id-label{display:block;font-size:0.76rem;font-weight:800;color:#0369a1;text-transform:uppercase;letter-spacing:0.04em;margin:10px 0 4px;}
+      .ku-id-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;}
+      .ku-id-input{flex:1;min-width:170px;width:100%;box-sizing:border-box;background:#fff;color:#0f172a;border:1.5px solid #94a3b8;border-radius:10px;padding:10px 12px;font-size:0.94rem;font-weight:700;letter-spacing:0.03em;}
       .ku-id-input:focus{outline:none;border-color:#0284c7;box-shadow:0 0 0 3px rgba(2,132,199,0.18);}
       .ku-id-btn{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:0.86rem;font-weight:800;cursor:pointer;}
       .ku-id-btn:disabled{opacity:0.6;cursor:wait;}
@@ -171,7 +186,8 @@
       authMode: "khatu_id",
       user: Object.assign({}, prof.user || {}, {
         name: savedAuth.displayName || (prof.user && prof.user.name) || "Member",
-        khatuId: savedAuth.khatuId
+        khatuId: savedAuth.khatuId,
+        appName: savedAuth.appName || ""
       })
     }));
   }
@@ -234,13 +250,13 @@
       inp.value = id;
       if (!ID_RE.test(id)) {
         err.style.color = "#fca5a5";
-        err.textContent = "Sahi ID daalein (example: KU-NITIN27 ya KU-482917).";
+        err.textContent = "Sahi ID daalein (example: KU-RAHUL27 ya KU-482917).";
         return;
       }
       btn.disabled = true;
       btn.textContent = "Verifying...";
       err.style.color = "#7dd3fc";
-      err.textContent = "Checking your KHATU UNIVERSAL ID on Cloud...";
+      err.textContent = "Checking your KHATU UNIVERSAL ID...";
       try {
         const res = await fetchWithTimeout(apiBaseUrl("/api/khatu-id/verify?id=" + encodeURIComponent(id)), {}, 45000);
         const d = await res.json().catch(() => ({}));
@@ -249,7 +265,12 @@
           err.textContent = d.error || "Ye ID nahi mili. Pehle khatuuniversal.in ke Profile mein jakar ID banayein.";
           return;
         }
-        const saved = { khatuId: d.khatuId || id, displayName: d.displayName || "Member", verifiedAt: new Date().toISOString() };
+        const saved = {
+          khatuId: d.khatuId || id,
+          displayName: d.displayName || "Member",
+          appName: d.appName || "",
+          verifiedAt: new Date().toISOString()
+        };
         writeJson(APP_AUTH_KEY, saved);
         writeJson(ID_KEY, saved);
         unlockMobileShell(saved);
@@ -279,6 +300,7 @@
     host.innerHTML = "";
 
     const apkMode = isMobileApp();
+    const acct = currentAccount();
     const saved = apkMode ? (readJson(APP_AUTH_KEY) || readJson(ID_KEY)) : readJson(ID_KEY);
 
     const card = document.createElement("div");
@@ -291,7 +313,7 @@
     title.textContent = "KHATU UNIVERSAL ID (For Mobile Apps)";
     const badge = document.createElement("span");
     badge.className = "ku-id-badge";
-    badge.textContent = apkMode ? "MOBILE APP ID" : (saved && saved.khatuId ? "READY & SYNCED" : "CREATE ID");
+    badge.textContent = apkMode ? "MOBILE APP ID" : (saved && saved.khatuId ? "READY" : "CREATE ID");
     head.append(title, badge);
     card.appendChild(head);
 
@@ -300,12 +322,19 @@
       desc.style.cssText = "margin:0 0 6px;font-size:0.84rem;color:#334155;";
       desc.textContent = apkMode
         ? "Aap apne KHATU UNIVERSAL ID se mobile app mein logged in hain."
-        : "Kisi bhi KHATU UNIVERSAL mobile APK (Store ya Top 6 Apps) mein login karne ke liye yehi ID daalein.";
+        : "Apne mobile app mein login karne ke liye yehi ID daalein.";
 
       const pill = document.createElement("div");
       pill.className = "ku-id-pill";
       pill.id = "ku-profile-id-value";
       pill.textContent = saved.khatuId;
+
+      const meta = document.createElement("div");
+      meta.className = "ku-id-meta";
+      const parts = [];
+      if (saved.appName) parts.push("Your App: " + saved.appName);
+      if (saved.displayName && saved.displayName !== "Member") parts.push("Username: " + saved.displayName);
+      meta.textContent = parts.join(" · ");
 
       const row = document.createElement("div");
       row.className = "ku-id-row";
@@ -339,15 +368,34 @@
         row.appendChild(regenBtn);
       }
 
-      card.append(desc, pill, row);
+      card.append(desc, pill);
+      if (meta.textContent) card.appendChild(meta);
+      card.appendChild(row);
       host.appendChild(card);
       return;
     }
 
-    // Create ID form on official website / Windows software
+    // Create ID form on official website (Your App first, then Username pre-filled from logged-in user's first name)
     const desc = document.createElement("p");
     desc.style.cssText = "margin:0;font-size:0.84rem;color:#334155;line-height:1.48;";
-    desc.textContent = "Website aur Windows (.EXE) software mein Sign in with Google chalta rahega. Mobile APK ke liye apni unique KHATU UNIVERSAL ID yahan banayein:";
+    desc.textContent = "Apne mobile app mein login karne ke liye pehle Your App ka naam daalein, phir apne username se apni unique KHATU UNIVERSAL ID banayein:";
+
+    const appLbl = document.createElement("label");
+    appLbl.className = "ku-id-label";
+    appLbl.setAttribute("for", "ku-create-id-app");
+    appLbl.textContent = "Your App";
+
+    const appInp = document.createElement("input");
+    appInp.type = "text";
+    appInp.id = "ku-create-id-app";
+    appInp.className = "ku-id-input";
+    appInp.placeholder = "Enter your app name (e.g. Khatu Store)";
+    appInp.maxLength = 60;
+
+    const userLbl = document.createElement("label");
+    userLbl.className = "ku-id-label";
+    userLbl.setAttribute("for", "ku-create-id-input");
+    userLbl.textContent = "Username";
 
     const row = document.createElement("div");
     row.className = "ku-id-row";
@@ -356,7 +404,9 @@
     inp.type = "text";
     inp.id = "ku-create-id-input";
     inp.className = "ku-id-input";
-    inp.placeholder = "Custom handle (optional, e.g. NITIN27)";
+    // Auto-fill from the logged-in user's first name (never hardcoded)
+    if (acct.firstName) inp.value = acct.firstName;
+    inp.placeholder = "Enter username (e.g. RAHUL27)";
     inp.maxLength = 18;
 
     const createBtn = document.createElement("button");
@@ -376,35 +426,49 @@
     msg.className = "ku-id-msg";
 
     const doCreate = async (customRaw) => {
-      const acct = currentAccount();
+      const appName = appInp.value.trim();
+      if (!appName) {
+        msg.style.color = "#dc2626";
+        msg.textContent = "Pehle 'Your App' mein apna app name daalein.";
+        appInp.focus();
+        return;
+      }
+      const curAcct = currentAccount();
+      const chosenHandle = customRaw || curAcct.firstName || "";
       createBtn.disabled = true;
       autoBtn.disabled = true;
       msg.style.color = "#0284c7";
-      msg.textContent = "Creating your KHATU UNIVERSAL ID in Cloud...";
+      msg.textContent = "Creating your KHATU UNIVERSAL ID...";
       try {
         const res = await fetchWithTimeout(apiBaseUrl("/api/khatu-id/create"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
           body: JSON.stringify({
-            customId: customRaw ? normalizeId(customRaw) : "",
-            displayName: acct.displayName,
-            accountKey: acct.accountKey
+            customId: chosenHandle ? normalizeId(chosenHandle) : "",
+            displayName: curAcct.firstName || curAcct.displayName,
+            appName: appName,
+            accountKey: curAcct.accountKey
           })
         }, 45000);
         const d = await res.json().catch(() => ({}));
         if (!res.ok || !d.ok || !d.khatuId) {
           msg.style.color = "#dc2626";
-          msg.textContent = d.error || "ID create nahi ho payi. Doosri handle try karein.";
+          msg.textContent = d.error || "ID create nahi ho payi. Doosra username try karein.";
           return;
         }
-        const savedObj = { khatuId: d.khatuId, displayName: d.displayName || acct.displayName, createdAt: new Date().toISOString() };
+        const savedObj = {
+          khatuId: d.khatuId,
+          displayName: d.displayName || curAcct.firstName || curAcct.displayName,
+          appName: d.appName || appName,
+          createdAt: new Date().toISOString()
+        };
         writeJson(ID_KEY, savedObj);
         toast("KHATU UNIVERSAL ID created: " + d.khatuId);
         renderProfileCard();
       } catch (_) {
         msg.style.color = "#dc2626";
-        msg.textContent = "Cloud server slow/busy hai. 10 seconds baad dubara try karein.";
+        msg.textContent = "Server slow/busy hai. 10 seconds baad dubara try karein.";
       } finally {
         createBtn.disabled = false;
         autoBtn.disabled = false;
@@ -415,17 +479,16 @@
     autoBtn.addEventListener("click", () => doCreate(""));
 
     row.append(inp, createBtn, autoBtn);
-    card.append(desc, row, msg);
+    card.append(desc, appLbl, appInp, userLbl, row, msg);
     host.appendChild(card);
 
-    // Sync existing ID from Cloud if already created for this account
-    const acct = currentAccount();
+    // Sync existing ID if already created for this account
     if (acct.accountKey && acct.accountKey !== "guest") {
       fetchWithTimeout(apiBaseUrl("/api/khatu-id/me?accountKey=" + encodeURIComponent(acct.accountKey)), { credentials: "include" }, 15000)
         .then((r) => r.json())
         .then((d) => {
           if (d && d.ok && d.khatuId && !readJson(ID_KEY)) {
-            writeJson(ID_KEY, { khatuId: d.khatuId, displayName: d.displayName || acct.displayName });
+            writeJson(ID_KEY, { khatuId: d.khatuId, displayName: d.displayName || acct.displayName, appName: d.appName || "" });
             renderProfileCard();
           }
         })

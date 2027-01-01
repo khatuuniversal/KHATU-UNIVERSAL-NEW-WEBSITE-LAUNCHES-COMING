@@ -764,14 +764,14 @@ def test_v19_pro_future_vault_1m_upi_utr_google_gate():
 
     # 3. Verify 5 pricing tiers & merchant UPI ID
     assert seed["merchant"]["upiId"] == "demo.user@upi"
-    assert [p["price"] for p in seed["plans"]] == [29, 49, 99, 149, 299]
-    assert [p["limit"] for p in seed["plans"]] == [100000, 250000, 500000, 750000, 1000000]
-    assert [p["badgeColor"] for p in seed["plans"]] == ["#00E5FF", "#00E676", "#448AFF", "#B388FF", "#FFD700"]
+    assert [p["price"] for p in seed["plans"]] == [29, 49, 99, 149, 299, 499, 1199, 4499]
+    assert [p["limit"] for p in seed["plans"]] == [100000, 200000, 350000, 500000, 650000, 800000, 950000, 1000000]
+    assert [p["name"] for p in seed["plans"]] == ["Starter", "Plus", "Creator", "Quantum", "Pro", "Business", "Enterprise", "Alpha"]
 
     # 4. Verify Profile Dashboard mount on main site
     home = client.get("/").text
     assert 'id="ku-prof-pro-vault-mount"' in home
-    assert "/core/proFutureVault.js?v=8" in home
+    assert "/core/proFutureVault.js?v=9" in home
     assert "/static/css/pro-vault.css?v=4" in home
 
     # 5. Security & hygiene checks
@@ -871,7 +871,7 @@ def test_v21_auth_fix_real_upi_qr_and_onetime_pricing():
     assert "ku_pro_single_tools_v1" in pfv
     assert "ONE-TIME PAYMENT (NO MONTHLY FEE)" in pro_html
     assert "₹29 per single tool" in pro_html
-    assert "proFutureVault.js?v=8" in pro_html
+    assert "proFutureVault.js?v=9" in pro_html
     assert "pro-vault.css?v=4" in pro_html
 
 
@@ -1386,7 +1386,7 @@ def test_v56_khatu_id_mobile_app_gate():
     assert 'id="ku-profile-id-mount"' in home
     for path in ("/", "/services/", "/universe/", "/pro/", "/tools/"):
         html = client.get(path).text
-        assert "ku-khatu-id.js?v=1" in html, f"Missing ku-khatu-id.js on {path}"
+        assert "ku-khatu-id.js?v=2" in html, f"Missing ku-khatu-id.js on {path}"
 
 
 
@@ -1431,3 +1431,34 @@ def test_v60_software_hub_and_packages_removed():
     # 5. vercel.json contains zero /software rewrites
     vc = json.loads(Path("vercel.json").read_text(encoding="utf-8"))
     assert not any("/software" in r.get("source", "") for r in vc.get("rewrites", []))
+
+
+def test_v61_profile_id_app_name_and_8_pro_plans():
+    from pathlib import Path
+
+    # 1. Profile Cloud Sync bar removed above KHATU UNIVERSAL ID mount
+    home = client.get("/").text
+    assert 'id="ku-cloud-sync-bar"' not in home
+    assert 'id="ku-profile-id-mount"' in home
+    assert Path("index.html").read_bytes() == Path("templates/app.html").read_bytes()
+
+    # 2. ku-khatu-id.js has Your App field, auto first-name username, zero Nitin/Windows EXE/Software/Cloud text
+    js = client.get("/static/js/ku-khatu-id.js").text
+    assert "ku-create-id-app" in js and "Your App" in js
+    assert "sanitizeFirstName" in js
+    assert "Username" in js
+    for banned in ("NITIN", "Nitin", "Windows (.EXE)", "Top 6 Apps", "Cloud"):
+        assert banned not in js, f"Banned legacy text in ku-khatu-id.js: {banned}"
+
+    # 3. 8 Pro Plans with exact prices, escalating freeTools & Alpha flagship
+    seed = client.get("/data/seeds/proFutureSeeds.json").json()
+    plans = seed["plans"]
+    assert len(plans) == 8
+    assert [x["price"] for x in plans] == [29, 49, 99, 149, 299, 499, 1199, 4499]
+    assert plans[0]["freeTools"] == 3
+    assert plans[1]["freeTools"] == 4
+    assert plans[2]["freeTools"] == 5
+    assert plans[4]["freeTools"] == 50
+    assert plans[-1]["name"] == "Alpha" and plans[-1]["flagship"] is True
+    assert "₹29–₹4,499" in client.get("/core/proFutureVault.js").text
+    assert "₹29–₹4,499" in client.get("/pro/").text

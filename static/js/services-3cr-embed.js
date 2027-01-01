@@ -82,14 +82,14 @@
           const catEngines = (proSeeds.engines || []).filter((eng) => eng.cat === c.id).slice(0, 2).map((eng) => eng.name).join(" · ");
           gridEl.appendChild(el("article", { class: "ku-3cr-card", style: `--cc:${col};` }, [
             el("div", { class: "ku-3cr-card-top" }, [
-              el("span", { class: "ku-3cr-tag", text: "PRO VAULT · ₹29–₹299" }),
+              el("span", { class: "ku-3cr-tag", text: "PRO VAULT · ₹29–₹4,499" }),
               el("span", { style: `font-size:0.68rem;font-weight:800;color:${col};`, text: `${(perCat / 1e5).toFixed(0)}L+ Tools` })
             ]),
             el("h4", { text: c.name }),
             el("p", { text: catEngines ? `Includes: ${catEngines} and more across 50 domains × 20 modes × 20 formats.` : "Ultra-futuristic Pro Future Vault category unlocked via Google Sign-In & UPI plans." }),
             el("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;" }, [
               el("a", { class: "ku-3cr-open", href: `/pro#${c.id}`, text: "Open 10L+ Pro Vault" }),
-              el("a", { href: "/pro", style: `font-size:0.72rem;font-weight:700;color:${col};text-decoration:none;`, text: "₹29–₹299" })
+              el("a", { href: "/pro", style: `font-size:0.72rem;font-weight:700;color:${col};text-decoration:none;`, text: "₹29–₹4,499" })
             ])
           ]));
         });

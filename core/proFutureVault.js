@@ -992,11 +992,10 @@
     };
 
     const requiredPlanForIdx = (flatIdx) => {
-      if (flatIdx < 100000) return plans[0];
-      if (flatIdx < 250000) return plans[1];
-      if (flatIdx < 500000) return plans[2];
-      if (flatIdx < 750000) return plans[3];
-      return plans[4];
+      for (let i = 0; i < plans.length; i++) {
+        if (flatIdx < (plans[i].limit || 0)) return plans[i];
+      }
+      return plans[plans.length - 1];
     };
 
     const openTool = (e, d, m, f, flatIdx, col) => {
@@ -1107,7 +1106,7 @@
       viewReceipts.classList.toggle("pv-hidden", tab !== "receipts");
     };
 
-    [["plans", "One-Time Bundles (₹29–₹299)"], ["vault", `Pro Vault (${total.toLocaleString("en-IN")}+ · ₹29/Tool)`], ["receipts", "My Receipts"]].forEach(([id, lbl]) => {
+    [["plans", "One-Time Bundles (₹29–₹4,499)"], ["vault", `Pro Vault (${total.toLocaleString("en-IN")}+ · ₹29/Tool)`], ["receipts", "My Receipts"]].forEach(([id, lbl]) => {
       tabRow.appendChild(el("button", { type: "button", class: "pv-tab", "data-tab": id, text: lbl, onclick: () => switchTab(id) }));
     });
 
