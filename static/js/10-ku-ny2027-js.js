@@ -3,7 +3,8 @@
   const START_MS       = Date.parse("2026-12-31T00:00:00+05:30"); // 31 Dec 2026, 12:00 AM IST
   const NY_MIDNIGHT_MS = Date.parse("2027-01-01T00:00:00+05:30"); // 1 Jan 2027, 12:00 AM IST
   const END_MS         = Date.parse("2027-01-05T00:00:00+05:30"); // 5 Jan 2027, 12:00 AM IST (auto off)
-  const SESSION_KEY    = "ku_ny2027_popup_dismissed_v2";
+  const SESSION_KEY     = "ku_ny2027_popup_dismissed_v2";
+  const AUTO_OPEN_POPUP = false;
 
   const reducedMotion = Boolean(
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -23,7 +24,7 @@
   } catch (e) {}
 
   let active = false;
-  let userDismissedOverlay = forcePreview ? false : hasDismissedInSession;
+  let userDismissedOverlay = forcePreview ? false : (!AUTO_OPEN_POPUP || hasDismissedInSession);
   let isTabHidden = document.hidden === true;
   let rafId = null;
   let launchTimer = null;

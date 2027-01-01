@@ -1518,7 +1518,7 @@ def test_v63_about_upgrade_app_studio_zip_and_ny2027_text():
     assert 'id="ma-packed-summary"' in home
     assert "Download Pre-Packed Bundle (.ZIP)" in home
     assert "/static/js/mobile-app-studio.js?v=13" in home
-    assert "/static/js/10-ku-ny2027-js.js?v=5" in home
+    assert "/static/js/10-ku-ny2027-js.js?v=6" in home
 
     ms = client.get("/static/js/mobile-app-studio.js").text
     assert "buildZipBlob" in ms
@@ -1544,7 +1544,7 @@ def test_v64_ny2027_advanced_popup_fireworks():
     home = client.get("/").text
     assert Path("index.html").read_bytes() == Path("templates/app.html").read_bytes()
     assert "/static/css/ku-ny2027.css?v=1" in home
-    assert "/static/js/10-ku-ny2027-js.js?v=5" in home
+    assert "/static/js/10-ku-ny2027-js.js?v=6" in home
     assert 'id="ku-ny-fg-canvas"' in home
     assert 'id="ku-ny-sound-btn"' in home
     assert "नव वर्ष 2027 की हार्दिक शुभकामनाएँ" in home
@@ -1558,4 +1558,20 @@ def test_v64_ny2027_advanced_popup_fireworks():
     assert ny.status_code == 200
     for token in ["crossette", "brocade", "heart", "spawnConfettiBurst", "playBurstSound", "openGoldenGuard", "ku_ny2027_popup_dismissed_v2"]:
         assert token in ny.text, f"Missing {token} in 10-ku-ny2027-js.js"
+
+
+def test_v67_compact_gaps_scroll_reveal_no_auto_ny_popup():
+    from pathlib import Path
+
+    ny = client.get("/static/js/10-ku-ny2027-js.js").text
+    assert "AUTO_OPEN_POPUP = false" in ny
+
+    for path in ["/", "/about/", "/universe/", "/services/", "/pro/", "/tools/"]:
+        html = client.get(path).text
+        assert "/static/css/ku-motion.css?v=1" in html, f"Missing ku-motion.css on {path}"
+        assert "/static/js/ku-motion.js?v=1" in html, f"Missing ku-motion.js on {path}"
+
+    assert client.get("/static/css/ku-motion.css").status_code == 200
+    assert client.get("/static/js/ku-motion.js").status_code == 200
+    assert Path("index.html").read_bytes() == Path("templates/app.html").read_bytes()
 

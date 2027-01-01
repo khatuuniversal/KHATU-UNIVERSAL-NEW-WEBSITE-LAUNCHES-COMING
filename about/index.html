@@ -20,6 +20,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap"></noscript>
   <link rel="stylesheet" href="/static/css/ku-ecosystem.css?v=16">
+  <link rel="stylesheet" href="/static/css/ku-motion.css?v=1">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"AboutPage","name":"About KHATU UNIVERSAL","url":"https://www.khatuuniversal.in/about","description":"KHATU UNIVERSAL is a Made in India digital tools ecosystem founded by Nitin Srivastava, uniting 1.3 Cr+ free tools, 16 super-services, Pro Vault, Study Lab, and Khatu Store.","mainEntity":{"@type":"Organization","name":"KHATU UNIVERSAL","url":"https://www.khatuuniversal.in/","logo":"https://www.khatuuniversal.in/static/img/ku-asset-00e30b8d66.jpg","founder":{"@type":"Person","name":"Nitin Srivastava"},"areaServed":"Worldwide","email":"info@khatuuniversal.in","telephone":"+91-7348298038"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is KHATU UNIVERSAL free to use?","acceptedAnswer":{"@type":"Answer","text":"Yes. The 1.3 Cr+ Tools Universe, 16 Super-Services Hub, Daily Tools, Study Lab, and Khatu Store browsing are completely free with no forced sign-up or API key required."}},{"@type":"Question","name":"Which languages does KHATU UNIVERSAL support?","acceptedAnswer":{"@type":"Answer","text":"The entire tools universe is streamlined specifically for Hindi and English users so discovery is clean, fast, and easy to understand."}},{"@type":"Question","name":"How can I contact KHATU UNIVERSAL support?","acceptedAnswer":{"@type":"Answer","text":"You can email info@khatuuniversal.in, call Customer Care at 7348298038, or submit feedback directly on the Customer Support section of khatuuniversal.in."}}]}</script>
   <style>
@@ -75,7 +76,7 @@
     }
     .ab-reveal.ab-prep {
       opacity: 0;
-      transform: translateY(20px);
+      transform: translateY(28px);
     }
     .ab-reveal.ab-in {
       opacity: 1;
@@ -1301,8 +1302,11 @@
         }, { threshold: 0.12, rootMargin: "0px 0px -24px 0px" });
         reveals.forEach(function (el) { rio.observe(el); });
         setTimeout(function () {
-          reveals.forEach(function (el) { el.classList.add("ab-in"); });
-        }, 1200);
+          var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+          reveals.forEach(function (el) {
+            if (el.getBoundingClientRect().top < vh + 40) el.classList.add("ab-in");
+          });
+        }, 900);
       }
 
       // Animated metric counters
@@ -1335,5 +1339,6 @@
   <script src="/static/js/ku-loader.js?v=3" defer></script>
   <script src="/static/js/ku-nav-undo.js?v=4" defer></script>
   <script src="/static/js/ku-khatu-id.js?v=3" defer></script>
+  <script src="/static/js/ku-motion.js?v=1" defer></script>
 </body>
 </html>
