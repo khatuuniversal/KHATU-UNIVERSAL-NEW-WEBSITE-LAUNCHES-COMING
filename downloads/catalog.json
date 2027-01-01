@@ -4,10 +4,10 @@
     "name": "KHATU UNIVERSAL (Full A-to-Z App)",
     "developer": "KHATU UNIVERSAL",
     "category": "All-in-One",
-    "versionName": "1.0.0",
-    "versionCode": 1,
+    "versionName": "1.1.0",
+    "versionCode": 2,
     "packageName": "in.khatuuniversal.app",
-    "sizeLabel": "61 KB APK",
+    "sizeLabel": "60 KB APK",
     "filename": "khatu-universal-app.apk",
     "downloadUrl": "/downloads/khatu-universal-app.apk",
     "iconUrl": "/static/img/sw-icons/khatu-universal-app-192.png",
@@ -17,17 +17,25 @@
     "reviewCount": 1,
     "downloads": 1,
     "preferDirect": true,
-    "status": "live"
+    "status": "live",
+    "sizeBytes": 61950,
+    "permissions": [
+      "Camera",
+      "Microphone",
+      "Gallery (Photos & Videos)",
+      "Notifications (App Alerts)"
+    ],
+    "changelog": "Added exact least-privilege permissions only (camera, gallery, mic, or notifications strictly where needed)."
   },
   {
     "slug": "ai-video-studio-lite",
     "name": "AI Video Studio Lite",
     "developer": "KHATU UNIVERSAL",
     "category": "Creator",
-    "versionName": "2.0.0",
-    "versionCode": 1,
+    "versionName": "2.1.0",
+    "versionCode": 2,
     "packageName": "in.khatuuniversal.videostudio",
-    "sizeLabel": "25 KB APK",
+    "sizeLabel": "24 KB APK",
     "filename": "ai-video-studio-lite.apk",
     "downloadUrl": "/downloads/ai-video-studio-lite.apk",
     "iconUrl": "/static/img/sw-icons/ai-video-studio-lite-192.png",
@@ -37,17 +45,24 @@
     "reviewCount": 1,
     "downloads": 1,
     "preferDirect": true,
-    "status": "live"
+    "status": "live",
+    "sizeBytes": 25086,
+    "permissions": [
+      "Camera",
+      "Microphone",
+      "Gallery (Photos & Videos)"
+    ],
+    "changelog": "Added exact least-privilege permissions only (camera, gallery, mic, or notifications strictly where needed)."
   },
   {
     "slug": "script-storyboard-generator",
     "name": "Script & Storyboard Generator",
     "developer": "KHATU UNIVERSAL",
     "category": "Creator",
-    "versionName": "2.0.0",
-    "versionCode": 1,
+    "versionName": "2.1.0",
+    "versionCode": 2,
     "packageName": "in.khatuuniversal.storyboard",
-    "sizeLabel": "25 KB APK",
+    "sizeLabel": "24 KB APK",
     "filename": "script-storyboard-generator.apk",
     "downloadUrl": "/downloads/script-storyboard-generator.apk",
     "iconUrl": "/static/img/sw-icons/script-storyboard-generator-192.png",
@@ -57,17 +72,23 @@
     "reviewCount": 1,
     "downloads": 1,
     "preferDirect": true,
-    "status": "live"
+    "status": "live",
+    "sizeBytes": 25086,
+    "permissions": [
+      "Camera",
+      "Gallery (Photos)"
+    ],
+    "changelog": "Added exact least-privilege permissions only (camera, gallery, mic, or notifications strictly where needed)."
   },
   {
     "slug": "legacy-pc-booster",
     "name": "Legacy PC Booster",
     "developer": "KHATU UNIVERSAL",
     "category": "Tools",
-    "versionName": "2.0.0",
-    "versionCode": 1,
+    "versionName": "2.1.0",
+    "versionCode": 2,
     "packageName": "in.khatuuniversal.pcbooster",
-    "sizeLabel": "29 KB APK",
+    "sizeLabel": "28 KB APK",
     "filename": "legacy-pc-booster.apk",
     "downloadUrl": "/downloads/legacy-pc-booster.apk",
     "iconUrl": "/static/img/sw-icons/legacy-pc-booster-192.png",
@@ -77,17 +98,20 @@
     "reviewCount": 1,
     "downloads": 1,
     "preferDirect": true,
-    "status": "live"
+    "status": "live",
+    "sizeBytes": 29182,
+    "permissions": [],
+    "changelog": "Added exact least-privilege permissions only (camera, gallery, mic, or notifications strictly where needed)."
   },
   {
     "slug": "document-pdf-master",
     "name": "Document & PDF Master",
     "developer": "KHATU UNIVERSAL",
     "category": "Productivity",
-    "versionName": "2.0.0",
-    "versionCode": 1,
+    "versionName": "2.1.0",
+    "versionCode": 2,
     "packageName": "in.khatuuniversal.pdfmaster",
-    "sizeLabel": "25 KB APK",
+    "sizeLabel": "24 KB APK",
     "filename": "document-pdf-master.apk",
     "downloadUrl": "/downloads/document-pdf-master.apk",
     "iconUrl": "/static/img/sw-icons/document-pdf-master-192.png",
@@ -97,17 +121,23 @@
     "reviewCount": 1,
     "downloads": 1,
     "preferDirect": true,
-    "status": "live"
+    "status": "live",
+    "sizeBytes": 25086,
+    "permissions": [
+      "Camera (Scan Docs)",
+      "Gallery (Photos)"
+    ],
+    "changelog": "Added exact least-privilege permissions only (camera, gallery, mic, or notifications strictly where needed)."
   },
   {
     "slug": "audio-voice-studio",
     "name": "Audio & Voice Studio",
     "developer": "KHATU UNIVERSAL",
     "category": "Creator",
-    "versionName": "2.0.0",
-    "versionCode": 1,
+    "versionName": "2.1.0",
+    "versionCode": 2,
     "packageName": "in.khatuuniversal.audiostudio",
-    "sizeLabel": "25 KB APK",
+    "sizeLabel": "24 KB APK",
     "filename": "audio-voice-studio.apk",
     "downloadUrl": "/downloads/audio-voice-studio.apk",
     "iconUrl": "/static/img/sw-icons/audio-voice-studio-192.png",
@@ -117,17 +147,23 @@
     "reviewCount": 1,
     "downloads": 1,
     "preferDirect": true,
-    "status": "live"
+    "status": "live",
+    "sizeBytes": 25086,
+    "permissions": [
+      "Microphone",
+      "Audio Files"
+    ],
+    "changelog": "Added exact least-privilege permissions only (camera, gallery, mic, or notifications strictly where needed)."
   },
   {
     "slug": "code-assistant",
     "name": "Code Assistant",
     "developer": "KHATU UNIVERSAL",
     "category": "Productivity",
-    "versionName": "2.0.0",
-    "versionCode": 1,
+    "versionName": "2.1.0",
+    "versionCode": 2,
     "packageName": "in.khatuuniversal.codeassist",
-    "sizeLabel": "25 KB APK",
+    "sizeLabel": "24 KB APK",
     "filename": "code-assistant.apk",
     "downloadUrl": "/downloads/code-assistant.apk",
     "iconUrl": "/static/img/sw-icons/code-assistant-192.png",
@@ -137,6 +173,9 @@
     "reviewCount": 1,
     "downloads": 1,
     "preferDirect": true,
-    "status": "live"
+    "status": "live",
+    "sizeBytes": 25086,
+    "permissions": [],
+    "changelog": "Added exact least-privilege permissions only (camera, gallery, mic, or notifications strictly where needed)."
   }
 ]

@@ -1553,3 +1553,31 @@ def test_v54_real_exe_apk_store_and_max_studios():
     assert ".html" not in sh.lower()
 
 
+def test_v55_store_uninstall_update_and_least_privilege_permissions():
+    import json
+    from pathlib import Path
+
+    js = client.get("/static/js/29-ku-store-js.js").text
+    assert "function uninstallApp(" in js
+    assert "data-ks-uninst" in js
+    assert "ks-md-uninstall" in js
+    assert "Permissions (Only What This App Needs)" in js
+    assert "Download Again" not in js
+
+    home = client.get("/").text
+    assert "/static/js/29-ku-store-js.js?v=13" in home
+
+    cat = json.loads(Path("downloads/catalog.json").read_text(encoding="utf-8"))
+    by_slug = {c["slug"]: c for c in cat}
+    for c in cat:
+        assert c["versionCode"] == 2
+        assert isinstance(c.get("permissions"), list)
+    assert by_slug["legacy-pc-booster"]["permissions"] == []
+    assert by_slug["code-assistant"]["permissions"] == []
+    assert "Notifications (App Alerts)" in by_slug["khatu-universal-app"]["permissions"]
+    assert "Notifications (App Alerts)" not in by_slug["ai-video-studio-lite"]["permissions"]
+    assert "Microphone" in by_slug["audio-voice-studio"]["permissions"]
+    assert "Camera" not in by_slug["audio-voice-studio"]["permissions"]
+
+
+

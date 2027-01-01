@@ -73,8 +73,19 @@
     }
     empty.classList.add("hidden");
     grid.innerHTML = filtered.map(a => {
-      const hasUpd = inst[a.slug] && Number(a.versionCode) > Number(inst[a.slug]);
-      const btnLabel = hasUpd ? "Update" : (inst[a.slug] ? "Download Again" : "Install APK");
+      const hasUpd = Boolean(inst[a.slug] && Number(a.versionCode) > Number(inst[a.slug]));
+      const isInst = Boolean(inst[a.slug]);
+      let actionsHtml = "";
+      if(!isInst){
+        actionsHtml = `<button type="button" class="ks-install-btn" data-ks-dl="${esc(a.slug)}" data-ks-vc="${Number(a.versionCode)}">Install APK</button>`;
+      } else if(hasUpd){
+        actionsHtml = `<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+          <button type="button" class="ks-install-btn upd" data-ks-dl="${esc(a.slug)}" data-ks-vc="${Number(a.versionCode)}">Update</button>
+          <button type="button" class="ks-install-btn" style="background:#fff;color:#dc2626;border:1px solid #fca5a5;" data-ks-uninst="${esc(a.slug)}" data-ks-name="${esc(a.name)}">Uninstall</button>
+        </div>`;
+      } else {
+        actionsHtml = `<button type="button" class="ks-install-btn" style="background:#fff;color:#dc2626;border:1px solid #fca5a5;" data-ks-uninst="${esc(a.slug)}" data-ks-name="${esc(a.name)}">Uninstall</button>`;
+      }
       return `<article class="ks-card" data-ks-slug="${esc(a.slug)}">
         <div class="ks-card-top">
           <div class="ks-icon">${iconHtml(a)}</div>
@@ -90,15 +101,15 @@
         </div>
         <p class="ks-card-desc">${esc(a.shortDesc || a.description || "Verified Android APK on KHATU STORE.")}</p>
         <div class="ks-card-foot">
-          <span class="ks-ver-tag ${hasUpd ? "upd" : ""}">${hasUpd ? "UPDATE AVAILABLE · " : ""}v${esc(a.versionName)}</span>
-          <button type="button" class="ks-install-btn ${hasUpd ? "upd" : ""}" data-ks-dl="${esc(a.slug)}" data-ks-vc="${Number(a.versionCode)}">${btnLabel}</button>
+          <span class="ks-ver-tag ${hasUpd ? "upd" : ""}">${hasUpd ? "UPDATE AVAILABLE · " : (isInst ? "INSTALLED · " : "")}v${esc(a.versionName)}</span>
+          ${actionsHtml}
         </div>
       </article>`;
     }).join("");
 
     grid.querySelectorAll(".ks-card").forEach(card => {
       card.addEventListener("click", ev => {
-        if(ev.target.closest("[data-ks-dl]")) return;
+        if(ev.target.closest("[data-ks-dl]") || ev.target.closest("[data-ks-uninst]")) return;
         openDetailModal(card.getAttribute("data-ks-slug"));
       });
     });
@@ -108,11 +119,30 @@
         triggerApkDownload(btn.getAttribute("data-ks-dl"), btn.getAttribute("data-ks-vc"));
       });
     });
+    grid.querySelectorAll("[data-ks-uninst]").forEach(btn => {
+      btn.addEventListener("click", ev => {
+        ev.stopPropagation();
+        uninstallApp(btn.getAttribute("data-ks-uninst"), btn.getAttribute("data-ks-name"));
+      });
+    });
   }
 
   const DEFAULT_STORE_APPS = [];
   const LOCAL_REV_KEY = "ku_store_local_reviews_v1";
   let backendOnline = false;
+
+  function uninstallApp(slug, appName){
+    if(!slug) return;
+    try {
+      const m = getInstalled();
+      delete m[slug];
+      localStorage.setItem(INSTALLED_KEY, JSON.stringify(m));
+    } catch {}
+    renderGrid();
+    if(typeof showToast === "function"){
+      showToast(`${appName || "App"} uninstalled from Store list. Phone se remove karne ke liye app icon long-press -> Uninstall karein.`);
+    }
+  }
 
   function getLocalReviews(slug){
     try {
@@ -144,6 +174,7 @@
     a.click();
     a.remove();
     markInstalled(slug, verCode || 1);
+    renderGrid();
     if(typeof showToast === "function") showToast("Downloading real APK from Khatu Store...");
     if(backendOnline) setTimeout(loadStore, 900);
   }
@@ -197,8 +228,25 @@
         return;
       }
       const inst = getInstalled();
-      const hasUpd = inst[a.slug] && Number(a.versionCode) > Number(inst[a.slug]);
+      const isInst = Boolean(inst[a.slug]);
+      const hasUpd = Boolean(isInst && Number(a.versionCode) > Number(inst[a.slug]));
       const latest = (a.versions && a.versions[0]) || null;
+      const perms = Array.isArray(a.permissions) ? a.permissions : [];
+      const permHtml = perms.length
+        ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">${perms.map(p => `<span style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:999px;padding:3px 10px;font-size:0.76rem;font-weight:700;">${esc(p)}</span>`).join("")}</div>`
+        : `<p style="margin:4px 0 0;font-size:0.84rem;color:#059669;font-weight:600;">No camera, mic, gallery, or notification permission required — Internet only.</p>`;
+
+      let mdActions = "";
+      if(!isInst){
+        mdActions = `<button type="button" class="ks-btn-primary" id="ks-md-install" style="width:100%;font-size:0.96rem;padding:12px;">↓ Install APK (v${esc(a.versionName)})</button>`;
+      } else if(hasUpd){
+        mdActions = `<div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="ks-btn-primary" id="ks-md-install" style="flex:1;font-size:0.95rem;padding:12px;">↑ Update to v${esc(a.versionName)}</button>
+          <button type="button" class="ks-btn-primary" id="ks-md-uninstall" style="flex:1;background:#fff;color:#dc2626;border:1.5px solid #fca5a5;font-size:0.95rem;padding:12px;">Uninstall</button>
+        </div>`;
+      } else {
+        mdActions = `<button type="button" class="ks-btn-primary" id="ks-md-uninstall" style="width:100%;background:#fff;color:#dc2626;border:1.5px solid #fca5a5;font-size:0.96rem;padding:12px;">Uninstall</button>`;
+      }
 
       body.innerHTML = `
         <div class="ks-detail-head">
@@ -214,10 +262,12 @@
           <div><strong>${latest ? esc(latest.sizeLabel) : "APK"}</strong><span>v${esc(a.versionName)}</span></div>
           <div><strong>${fmtDownloads(a.downloads)}</strong><span>Downloads</span></div>
         </div>
-        <button type="button" class="ks-btn-primary" id="ks-md-install" style="width:100%;font-size:0.96rem;padding:12px;">
-          ${hasUpd ? "↑ Update to v" + esc(a.versionName) : "↓ Download APK (v" + esc(a.versionName) + ")"}
-        </button>
+        ${mdActions}
         ${latest && latest.sha256 ? `<div class="ks-sha">SHA-256: ${esc(latest.sha256)}</div>` : ""}
+        <div style="margin-top:14px;">
+          <h4 style="margin:0 0 4px;">Permissions (Only What This App Needs)</h4>
+          ${permHtml}
+        </div>
         <div style="margin-top:14px;">
           <h4 style="margin:0 0 6px;">About this app</h4>
           <p style="margin:0;font-size:0.9rem;line-height:1.55;color:#334155;white-space:pre-line;">${esc(a.description || a.shortDesc || "Official Android application hosted on KHATU STORE.")}</p>
@@ -250,7 +300,14 @@
         });
       });
 
-      document.getElementById("ks-md-install")?.addEventListener("click", () => triggerApkDownload(a.slug, a.versionCode));
+      document.getElementById("ks-md-install")?.addEventListener("click", () => {
+        triggerApkDownload(a.slug, a.versionCode);
+        setTimeout(() => openDetailModal(a.slug), 150);
+      });
+      document.getElementById("ks-md-uninstall")?.addEventListener("click", () => {
+        uninstallApp(a.slug, a.name);
+        setTimeout(() => openDetailModal(a.slug), 120);
+      });
       document.getElementById("ks-rev-submit")?.addEventListener("click", async () => {
         const msgEl = document.getElementById("ks-rev-msg");
         const comment = (document.getElementById("ks-rev-text")?.value || "").trim();
