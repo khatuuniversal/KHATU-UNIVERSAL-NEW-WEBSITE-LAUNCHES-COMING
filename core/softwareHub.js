@@ -285,6 +285,9 @@
   // Clean History API Router for /software and /software/<slug>
   let previousUrl = null;
   function parseSoftwareSlugFromPath() {
+    if (typeof window !== "undefined" && window.__KU_LOCAL_APP_SLUG__) {
+      return String(window.__KU_LOCAL_APP_SLUG__).toLowerCase();
+    }
     const path = (window.location.pathname || "/").replace(/\/+$/, "");
     const m = path.match(/^\/software\/([a-z0-9-]+)$/i);
     return m ? m[1].toLowerCase() : "";
@@ -308,18 +311,7 @@
     } catch (_) {}
   }
 
-  // Cryptographically random Activation Key generator: KU-ACT-XXXX-XXXX-XXXX
-  function generateActivationKey() {
-    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    const bytes = new Uint8Array(12);
-    if (window.crypto && window.crypto.getRandomValues) {
-      window.crypto.getRandomValues(bytes);
-    } else {
-      for (let i = 0; i < 12; i++) bytes[i] = Math.floor(Math.random() * 256);
-    }
-    const chars = Array.from(bytes).map((b) => alphabet[b % alphabet.length]);
-    return `KU-ACT-${chars.slice(0, 4).join("")}-${chars.slice(4, 8).join("")}-${chars.slice(8, 12).join("")}`;
-  }
+  const ACT_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
   function hashKeySync(raw) {
     const s = String(raw || "").trim().toUpperCase();
@@ -335,7 +327,65 @@
     return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, "0");
   }
 
+  function keyChecksum2(part10, slug) {
+    const h = hashKeySync(`KU::${String(slug || "").toLowerCase()}::${String(part10 || "").toUpperCase()}::2027`);
+    const v1 = parseInt(h.slice(0, 4), 16) % ACT_ALPHABET.length;
+    const v2 = parseInt(h.slice(4, 8), 16) % ACT_ALPHABET.length;
+    return ACT_ALPHABET[v1] + ACT_ALPHABET[v2];
+  }
+
+  // Cryptographically random Activation Key with embedded offline checksum: KU-ACT-XXXX-XXXX-XXXX
+  function generateActivationKey(slug) {
+    const bytes = new Uint8Array(10);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(bytes);
+    } else {
+      for (let i = 0; i < 10; i++) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    const part10 = Array.from(bytes).map((b) => ACT_ALPHABET[b % ACT_ALPHABET.length]).join("");
+    const full12 = part10 + keyChecksum2(part10, slug || "global");
+    return `KU-ACT-${full12.slice(0, 4)}-${full12.slice(4, 8)}-${full12.slice(8, 12)}`;
+  }
+
+  function verifyKeyChecksum(entered, slug) {
+    const norm = String(entered || "").trim().toUpperCase();
+    const m = norm.match(/^KU-ACT-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
+    if (!m) return false;
+    const raw12 = m[1] + m[2] + m[3];
+    const part10 = raw12.slice(0, 10);
+    const tail2 = raw12.slice(10, 12);
+    return keyChecksum2(part10, slug || "global") === tail2 || keyChecksum2(part10, "global") === tail2;
+  }
+
+  function isDedicatedAppMode() {
+    if (typeof window === "undefined") return false;
+    if (window.__KU_LOCAL_APP_SLUG__) return true;
+    const qs = window.location.search || "";
+    if (/[?&](standalone|app)=1\b/.test(qs)) return true;
+    return isStandaloneApp();
+  }
+
+  function applyDedicatedAppChrome() {
+    if (document.getElementById("ku-sw-dedicated-css")) return;
+    const st = document.createElement("style");
+    st.id = "ku-sw-dedicated-css";
+    st.textContent = `
+      header.ku-sw-topnav, footer.ku-mega-footer, #ku-software-hub-mount,
+      #ku-prof-software-vault-mount, #ku-nav-undo-bar, #ku-global-nav-bar,
+      .ku-sw-standalone-main, #ku-page-loader {
+        display: none !important;
+      }
+      html, body {
+        margin: 0 !important; padding: 0 !important;
+        background: #05070E !important; color: #F8FAFC !important;
+        overflow: hidden !important; height: 100% !important;
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
   function appIconUrl(slug, size) {
+    if (typeof window !== "undefined" && window.__KU_LOCAL_APP_SLUG__) return "/icon.png";
     const safe = String(slug || "ai-video-studio-lite").replace(/[^a-z0-9-]/gi, "");
     const sz = size === 512 ? 512 : 192;
     return `/static/img/sw-icons/${safe}-${sz}.png`;
@@ -867,22 +917,36 @@
           onclick: () => triggerAppInstall(rec, col)
         }, [svg("download", 13)]);
 
+    const dedicated = isDedicatedAppMode();
+    const headActions = dedicated
+      ? [
+          el("span", { class: "ku-sw-free-chip", text: "ACTIVATED" }),
+          el("button", {
+            type: "button", class: "ku-sw-btn-ghost", text: "Lock / Change Key",
+            onclick: () => {
+              try { localStorage.removeItem("ku_activated_" + rec.slug); } catch (_) {}
+              ActivationGateComponent(rec, col);
+            }
+          })
+        ]
+      : [
+          el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Windows .EXE", onclick: () => downloadBinary(rec.slug, "exe") }, [svg("download", 13)]),
+          el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Mac .ZIP", onclick: () => downloadBinary(rec.slug, "mac") }, [svg("download", 13)]),
+          el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Android .APK", onclick: () => downloadBinary(rec.slug, "apk") }, [svg("download", 13)]),
+          installBtn,
+          el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Back to Software Hub", onclick: close }),
+          el("button", { type: "button", class: "ku-sw-icon-btn ku-sw-x", "aria-label": "Close software", onclick: close }, [svg("close", 16)])
+        ];
+
     const head = el("header", { class: "ku-sw-fp-head" }, [
       el("div", { style: "display:flex;align-items:center;gap:11px;" }, [
         appIconEl(rec.slug, rec.name, 42),
         el("div", {}, [
-          el("span", { class: "ku-sw-tag", text: `${softwareRoute(rec.slug)} · STANDALONE APP` }),
+          el("span", { class: "ku-sw-tag", text: dedicated ? "MAX EDITION · STANDALONE SOFTWARE" : `${softwareRoute(rec.slug)} · STANDALONE APP` }),
           el("h2", { text: rec.name })
         ])
       ]),
-      el("div", { style: "display:flex;gap:8px;align-items:center;flex-wrap:wrap;" }, [
-        el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Windows .EXE", onclick: () => downloadBinary(rec.slug, "exe") }, [svg("download", 13)]),
-        el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Mac .ZIP", onclick: () => downloadBinary(rec.slug, "mac") }, [svg("download", 13)]),
-        el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Android .APK", onclick: () => downloadBinary(rec.slug, "apk") }, [svg("download", 13)]),
-        installBtn,
-        el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Back to Software Hub", onclick: close }),
-        el("button", { type: "button", class: "ku-sw-icon-btn ku-sw-x", "aria-label": "Close software", onclick: close }, [svg("close", 16)])
-      ])
+      el("div", { style: "display:flex;gap:8px;align-items:center;flex-wrap:wrap;" }, headActions)
     ]);
 
     const maxSlot = el("div", { class: "ku-sw-panel", id: "ku-sw-max-mount" });
@@ -942,14 +1006,16 @@
     }
   }
 
-  // Component: Locked Activation Key Gate
+  // Component: Locked Activation Key Gate (direct software start — works 100% offline!)
   function ActivationGateComponent(rec, col) {
     if (rec.status === "DEACTIVATED") {
       toast("This software is deactivated. Reactivate it in Profile -> My Software Vault.");
       return;
     }
-    pushSoftwareRoute(rec.slug);
-    const { modal, close } = makeModal(col || "#00E5FF");
+    const dedicated = isDedicatedAppMode();
+    if (dedicated) applyDedicatedAppChrome();
+    else pushSoftwareRoute(rec.slug);
+    const { modal, close } = makeModal(col || rec.color || "#00E5FF");
     const keyIn = el("input", {
       type: "text",
       class: "ku-sw-input",
@@ -962,13 +1028,16 @@
     const errEl = el("div", { class: "ku-sw-err", id: "ku-sw-act-err" });
     const tryUnlock = () => {
       const entered = keyIn.value.trim().toUpperCase();
-      if (hashKeySync(entered) !== hashKeySync(rec.activationKey)) {
-        errEl.textContent = "Invalid Activation Key. View your key in Profile -> My Software Vault.";
+      const matchVault = rec.activationKey && hashKeySync(entered) === hashKeySync(rec.activationKey);
+      const matchChecksum = verifyKeyChecksum(entered, rec.slug);
+      if (!matchVault && !matchChecksum) {
+        errEl.textContent = "Invalid Activation Key for this software. Copy your exact KU-ACT-XXXX-XXXX-XXXX code from the Download window or Profile -> My Software Vault.";
         return;
       }
+      try { localStorage.setItem("ku_activated_" + rec.slug, entered); } catch (_) {}
       close();
-      WorkspaceComponent(rec, col);
-      toast(`${rec.name} unlocked!`);
+      WorkspaceComponent(Object.assign({}, rec, { activationKey: entered }), col || rec.color);
+      toast(`${rec.name} activated!`);
       try {
         const prof = JSON.parse(localStorage.getItem("khatu_universal_profile_v1") || "null");
         const em = prof && prof.authMode === "google" && prof.user && prof.user.email ? prof.user.email : "";
@@ -978,7 +1047,7 @@
             name: nm,
             app_name: rec.name,
             app_slug: rec.slug,
-            key_last4: rec.activationKey ? rec.activationKey.slice(-4) : ""
+            key_last4: entered.slice(-4)
           });
         }
       } catch (_) {}
@@ -987,20 +1056,23 @@
 
     modal.append(
       el("div", { class: "ku-sw-m-head" }, [
-        el("div", {}, [
-          el("span", { class: "ku-sw-tag", text: `SECURITY LOCK · ${softwareRoute(rec.slug)}` }),
-          el("h3", { text: "Enter Your Activation Key" })
+        el("div", { style: "display:flex;align-items:center;gap:11px;" }, [
+          appIconEl(rec.slug, rec.name, 46),
+          el("div", {}, [
+            el("span", { class: "ku-sw-tag", text: dedicated ? `${rec.name.toUpperCase()} · ACTIVATION` : `SECURITY LOCK · ${softwareRoute(rec.slug)}` }),
+            el("h3", { text: "Enter Your Activation Key" })
+          ])
         ]),
-        el("button", { type: "button", class: "ku-sw-icon-btn ku-sw-x", "aria-label": "Close gate", onclick: close }, [svg("close", 15)])
+        dedicated ? null : el("button", { type: "button", class: "ku-sw-icon-btn ku-sw-x", "aria-label": "Close gate", onclick: close }, [svg("close", 15)])
       ]),
-      el("p", { style: "margin:0 0 10px;font-size:0.82rem;color:#CBD5E1;line-height:1.48;", text: `Unlock "${rec.name}" (${softwareRoute(rec.slug)}) by entering the unique key generated when you downloaded it.` }),
+      el("p", { style: "margin:0 0 10px;font-size:0.82rem;color:#CBD5E1;line-height:1.48;", text: dedicated ? `Activate "${rec.name}" using your KU-ACT key to start the full standalone software immediately.` : `Unlock "${rec.name}" (${softwareRoute(rec.slug)}) by entering the unique key generated when you downloaded it.` }),
       keyIn,
       errEl,
       el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;" }, [
-        el("button", { type: "button", class: "ku-sw-btn", id: "ku-sw-act-unlock", style: "flex:1;", text: "Unlock & Launch Software", onclick: tryUnlock }),
-        el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Cancel", onclick: close })
+        el("button", { type: "button", class: "ku-sw-btn", id: "ku-sw-act-unlock", style: "flex:1;justify-content:center;padding:11px;", text: dedicated ? "Activate & Start Software" : "Unlock & Launch Software", onclick: tryUnlock }),
+        dedicated ? null : el("button", { type: "button", class: "ku-sw-btn-ghost", text: "Cancel", onclick: close })
       ]),
-      el("p", { style: "margin:11px 0 0;font-size:0.74rem;color:#94A3B8;text-align:center;", text: "Lost your key? Open Profile -> My Software Vault to reveal and copy it anytime." })
+      el("p", { style: "margin:11px 0 0;font-size:0.74rem;color:#94A3B8;text-align:center;", text: "Apna code bhool gaye? Website par Download Software popup ya Profile -> My Software Vault se copy karein." })
     );
     setTimeout(() => keyIn.focus(), 60);
   }
@@ -1106,7 +1178,7 @@
   function notifyVaultChanged() { vaultRenderers.forEach((fn) => { try { fn(); } catch (_) {} }); }
 
   function downloadSoftware(item, col) {
-    const key = generateActivationKey();
+    const key = generateActivationKey(item.slug);
     const rec = {
       id: `sw_${Date.now()}_${Math.floor(Math.random() * 9999)}`,
       slug: item.slug,
@@ -1350,13 +1422,62 @@
   function init() {
     setupInstallHooks();
 
+    // Heartbeat so embedded desktop launcher exits cleanly when window closes
+    if (window.__KU_LOCAL_APP_SLUG__) {
+      setInterval(() => { fetch("/__ku_ping").catch(() => {}); }, 3000);
+      fetch("/__ku_ping").catch(() => {});
+    }
+
+    const initialSlug = parseSoftwareSlugFromPath();
+    const dedicated = isDedicatedAppMode();
+
+    if (dedicated && initialSlug) {
+      const initialItem = findSoftware(initialSlug);
+      if (initialItem) {
+        applyDedicatedAppChrome();
+        applyAppIdentity(initialItem);
+        let activatedKey = "";
+        try { activatedKey = localStorage.getItem("ku_activated_" + initialSlug) || ""; } catch (_) {}
+        const rec = Object.assign({}, initialItem, { activationKey: activatedKey, status: "ACTIVE" });
+        setTimeout(() => {
+          if (activatedKey) {
+            WorkspaceComponent(rec, initialItem.color);
+          } else {
+            ActivationGateComponent(rec, initialItem.color);
+          }
+        }, 40);
+        window.KUSoftwareHub = {
+          TOTAL: FLAGSHIP_SOFTWARE.length,
+          SOFTWARE: FLAGSHIP_SOFTWARE,
+          routeFor: softwareRoute,
+          appIconUrl,
+          isStandaloneApp,
+          isDedicatedAppMode,
+          verifyKeyChecksum,
+          openBySlug,
+          triggerAppInstall,
+          openStandaloneAppWindow,
+          downloadBinary,
+          binaryUrlFor,
+          detectPlatform,
+          generateActivationKey,
+          hashKeySync,
+          buildLauncherManifest,
+          runSmartEngine,
+          downloadSoftware,
+          openActivationGate: ActivationGateComponent,
+          refreshVault: notifyVaultChanged
+        };
+        return;
+      }
+    }
+
     const vaultHost = document.getElementById("ku-prof-software-vault-mount");
     if (vaultHost) VaultComponent(vaultHost);
 
     const hubHost = document.getElementById("ku-software-hub-mount");
     if (hubHost) HubComponent(hubHost);
 
-    const initialSlug = parseSoftwareSlugFromPath();
     if (initialSlug) {
       const initialItem = findSoftware(initialSlug);
       if (initialItem) applyAppIdentity(initialItem);
@@ -1387,6 +1508,8 @@
       routeFor: softwareRoute,
       appIconUrl,
       isStandaloneApp,
+      isDedicatedAppMode,
+      verifyKeyChecksum,
       openBySlug,
       triggerAppInstall,
       openStandaloneAppWindow,

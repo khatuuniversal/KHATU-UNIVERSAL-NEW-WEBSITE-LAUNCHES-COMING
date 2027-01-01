@@ -995,7 +995,7 @@ def test_v26_intense_software_hub_3m_gemini_activation():
     assert 'id="ku-prof-software-vault-mount"' in home
     assert 'data-open-software-hub' in home
     assert 'href="#ku-software-hub-mount"' not in home
-    assert "/core/softwareHub.js?v=10" in home
+    assert "/core/softwareHub.js?v=11" in home
     assert "/static/css/software-hub.css?v=5" in home
     assert "/static/js/03-chunk.js?v=17" in home
     assert "/static/js/kus-boost.js" not in home
@@ -1478,7 +1478,7 @@ def test_v53_standalone_software_apps_no_vscode_json():
 
     sw_page = client.get("/software").text
     assert 'id="ku-sw-manifest"' in sw_page
-    assert "/core/softwareHub.js?v=10" in sw_page
+    assert "/core/softwareHub.js?v=11" in sw_page
 
     slugs = [
         "ai-video-studio-lite",
@@ -1627,6 +1627,13 @@ def test_v57_win_icons_mac_zips_and_copy_code():
             assert any(n.endswith("/Contents/Resources/AppIcon.icns") for n in names)
             macho_name = next(n for n in names if f"/Contents/MacOS/{slug}" in n)
             assert zf.read(macho_name)[:4] == b"\xca\xfe\xba\xbe", f"Not Universal Fat Mach-O: {slug}"
+
+
+def test_v58_offline_standalone_direct_activation():
+    sh = client.get("/core/softwareHub.js").text
+    for marker in ("verifyKeyChecksum", "isDedicatedAppMode", "applyDedicatedAppChrome", "__KU_LOCAL_APP_SLUG__", "ku_activated_", "Activate & Start Software", "Lock / Change Key", "/__ku_ping"):
+        assert marker in sh, f"Missing offline standalone marker: {marker}"
+
 
 
 
