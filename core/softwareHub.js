@@ -293,6 +293,7 @@
     return m ? m[1].toLowerCase() : "";
   }
   function pushSoftwareRoute(slug) {
+    if (typeof window !== "undefined" && window.__KU_LOCAL_APP_SLUG__) return;
     try {
       const target = softwareRoute(slug);
       if (window.location.pathname !== target) {
@@ -302,6 +303,7 @@
     } catch (_) {}
   }
   function restorePreviousRoute() {
+    if (typeof window !== "undefined" && window.__KU_LOCAL_APP_SLUG__) return;
     try {
       const backTo = previousUrl || (window.location.pathname.startsWith("/software/") ? "/software" : null);
       previousUrl = null;
