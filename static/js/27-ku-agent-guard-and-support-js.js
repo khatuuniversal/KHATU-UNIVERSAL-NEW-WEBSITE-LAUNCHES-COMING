@@ -131,11 +131,11 @@
 
   // 4. Upgraded AI Support + Live Ticket replies (updated with all 2026-2027 features)
   const KB = [
-    ["10 lakh", "10 Lakh+ (1,000,000+) Pro Future Vault is live at /pro, on the Services 3.3Cr+ showcase, and in the /universe banner! 50 engines × 50 domains × 20 modes × 20 formats across 10 Pro Labs. Plans: ₹29 (1L) / ₹49 (2.5L) / ₹99 (5L) / ₹149 (7.5L) / ₹299 MEGA EMPIRE (ALL 10L+). Requires Google Sign-In & UPI (demo.user@upi) + 12-digit UTR."],
-    ["10l", "10 Lakh+ Pro Future Vault (/pro): 1,000,000+ next-gen tools across 10 Pro Labs (Swarm, Quantum Decision, Post-Quantum Vault, Spatial UI, Binaural Synth, Genetic, Media, Code, Pricing, Space/DNA). Tiers: ₹29 to ₹299."],
+    ["10 lakh", "10 Lakh+ (1,000,000+) Pro Future Vault is live at /pro! 8 One-Time Plans: ₹29 Starter (3 Free Tools), ₹49 Plus (4 Free Tools + extras), ₹99 Creator (5 Free Tools + extras), ₹149 Quantum (15 Free Tools), ₹299 Pro (50 Free Tools), ₹499 Business (150 Free Tools), ₹1,199 Enterprise (500 Free Tools), and ₹4,499 Alpha (ALL 10L+ Tools)."],
+    ["10l", "10 Lakh+ Pro Future Vault (/pro): 1,000,000+ next-gen tools across 10 Pro Labs. 8 One-Time Tiers: ₹29 Starter to ₹4,499 Alpha."],
     ["vault", "The Pro Future Vault (1,000,000+ tools) lives at /pro and is linked on #page-services, /universe, /services, and your Profile. Free 1.3 Crore+ tools remain 100% open at /universe."],
-    ["pro", "Pro Future Vault (/pro) adds 1,000,000+ (10 Lakh) tools with 5 colored Profile Badge tiers: ₹29 Cyan, ₹49 Emerald, ₹99 Royal Blue, ₹149 Electric Purple, ₹299 Gold Crown (all 10L+). Checkout requires Google Sign-In + UPI demo.user@upi + 12-digit UTR."],
-    ["pricing", "Pro Future Vault pricing: ₹29 Starter Spark (1L tools), ₹49 Pulse Lite (2.5L), ₹99 Creator Pro (5L), ₹149 Quantum Plus (7.5L), ₹299 MEGA EMPIRE (ALL 10L+ tools). Free 1.3 Cr+ tools at /universe & 16 at /services stay 100% free!"],
+    ["pro", "Pro Future Vault (/pro) offers 8 colored Profile Badge tiers: ₹29 Starter, ₹49 Plus, ₹99 Creator, ₹149 Quantum, ₹299 Pro, ₹499 Business, ₹1,199 Enterprise, and ₹4,499 Alpha (ALL 10L+ tools)."],
+    ["pricing", "Pro Future Vault one-time pricing (no monthly fee): ₹29 Starter (3 Free Tools), ₹49 Plus (4 + extras), ₹99 Creator (5 + extras), ₹149 Quantum (15), ₹299 Pro (50), ₹499 Business (150), ₹1,199 Enterprise (500), ₹4,499 Alpha (ALL 10L+ tools)."],
     ["upi", "Pro Vault checkout uses direct UPI (demo.user@upi, Khatu Universal) with a mandatory 12-digit UTR verification gate and Google Sign-In only."],
     ["utr", "After paying via UPI to demo.user@upi, enter your unique 12-digit UTR number at /pro (or Profile -> Pro Future Vault) to activate your plan (pending merchant ledger audit)."],
     ["3 crore", "1.3 Crore+ (13,200,000+) FREE Futuristic Tools live at /universe! Powered by 110 engines (100 core + 10 Century-Ahead 2076–2126 Labs) × 100 domains × 60 niches × 50 modes."],

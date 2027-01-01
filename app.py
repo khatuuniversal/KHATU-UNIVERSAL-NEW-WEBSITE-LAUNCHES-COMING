@@ -654,6 +654,9 @@ if CORE_DIR.exists():
 PRO_DIR = BASE_DIR / "pro"
 if PRO_DIR.exists():
     app.mount("/pro", StaticFiles(directory=str(PRO_DIR), html=True), name="pro")
+ABOUT_DIR = BASE_DIR / "about"
+if ABOUT_DIR.exists():
+    app.mount("/about", StaticFiles(directory=str(ABOUT_DIR), html=True), name="about")
 
 
 try:

@@ -1,12 +1,12 @@
 /* KHATU UNIVERSAL — 10 Lakh+ Pro Future Vault Scheduled Maintenance Gate
- * Blocks access with an "Under Maintenance · Open from 2 January" popup & live IST countdown timer
- * until 2027-01-02T00:00:00+05:30 (2 January 2027, 12:00 AM IST).
+ * Blocks access with an "Under Maintenance · Open from 2 May" popup & live IST countdown timer
+ * until 2027-05-02T00:00:00+05:30 (2 May 2027, 12:00 AM IST).
  * Automatically unlocks everything on/after that timestamp with zero redeploy needed.
  */
 (function () {
   "use strict";
 
-  const UNLOCK_ISO = "2027-01-02T00:00:00+05:30";
+  const UNLOCK_ISO = "2027-05-02T00:00:00+05:30";
   const UNLOCK_MS = Date.parse(UNLOCK_ISO);
 
   function isActive() {
@@ -152,7 +152,7 @@
     overlay.id = "ku-pro-maintenance-modal";
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
-    overlay.setAttribute("aria-label", "Under Maintenance — Open from 2 January");
+    overlay.setAttribute("aria-label", "Under Maintenance — Open from 2 May");
 
     const card = el("div", "ku-pm-card");
     const closeBtn = el("button", "ku-pm-x");
@@ -171,9 +171,9 @@
     const label = featureName ? `${featureName} is currently under maintenance. ` : "The 10 Lakh+ Pro Future Vault is currently under maintenance. ";
     sub.appendChild(document.createTextNode(label));
     const strong = document.createElement("strong");
-    strong.textContent = "Open from 2 January";
+    strong.textContent = "Open from 2 May";
     sub.appendChild(strong);
-    sub.appendChild(document.createTextNode(" (2 January 2027 · 12:00 AM IST)."));
+    sub.appendChild(document.createTextNode(" (2 May 2027 · 12:00 AM IST)."));
 
     const timer = el("div", "ku-pm-timer");
     timer.id = "ku-pm-countdown";
@@ -229,8 +229,8 @@
     wrap.id = "ku-pro-maintenance-banner";
     const left = el("div");
     left.append(
-      el("strong", "", "Under Maintenance — Open from 2 January"),
-      el("span", "", "10 Lakh+ Pro Future Vault opens automatically on 2 January 2027 at 12:00 AM IST.")
+      el("strong", "", "Under Maintenance — Open from 2 May"),
+      el("span", "", "10 Lakh+ Pro Future Vault opens automatically on 2 May 2027 at 12:00 AM IST.")
     );
     const chip = el("div", "ku-pm-inline-time");
     chip.id = "ku-pm-banner-time";

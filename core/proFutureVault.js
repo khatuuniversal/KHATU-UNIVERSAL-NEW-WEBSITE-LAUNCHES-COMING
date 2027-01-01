@@ -1123,10 +1123,7 @@
     renderCats();
     renderReceipts();
     renderGrid(true);
-    switchTab(compactMode ? "plans" : "vault");
-    if (!compactMode && window.KUProMaintenance && window.KUProMaintenance.isActive()) {
-      setTimeout(() => window.KUProMaintenance.open("10 Lakh+ Pro Future Vault"), 180);
-    }
+    switchTab("plans");
 
     // Expose live refresh so /api/auth/me sync updates status bar immediately without re-login prompt
     rootEl._pvRefreshAll = () => { refreshStatus(); renderPlans(); renderReceipts(); renderGrid(true); };
@@ -1135,7 +1132,7 @@
   async function init() {
     let seeds = null;
     try {
-      const r = await fetch("/data/seeds/proFutureSeeds.json?v=3");
+      const r = await fetch("/data/seeds/proFutureSeeds.json?v=4", { cache: "no-store" });
       seeds = await r.json();
     } catch (_) { return; }
 

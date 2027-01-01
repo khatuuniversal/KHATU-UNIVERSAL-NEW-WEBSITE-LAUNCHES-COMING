@@ -383,13 +383,18 @@
     const appLbl = document.createElement("label");
     appLbl.className = "ku-id-label";
     appLbl.setAttribute("for", "ku-create-id-app");
-    appLbl.textContent = "Your App";
+    appLbl.textContent = "Your App (Must be available in Khatu Store)";
+
+    const appListId = "ku-store-apps-list";
+    const appDataList = document.createElement("datalist");
+    appDataList.id = appListId;
 
     const appInp = document.createElement("input");
     appInp.type = "text";
     appInp.id = "ku-create-id-app";
     appInp.className = "ku-id-input";
-    appInp.placeholder = "Enter your app name (e.g. Khatu Store)";
+    appInp.setAttribute("list", appListId);
+    appInp.placeholder = "Search app in Khatu Store (e.g. KHATU UNIVERSAL)";
     appInp.maxLength = 60;
 
     const userLbl = document.createElement("label");
@@ -425,14 +430,120 @@
     msg.id = "ku-create-id-msg";
     msg.className = "ku-id-msg";
 
+    // Live Khatu Store catalog search & verification
+    let storeApps = [];
+    let catalogLoaded = false;
+
+    const normalizeAppText = (s) => String(s || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const findStoreApp = (raw) => {
+      const q = normalizeAppText(raw);
+      if (!q) return null;
+      return storeApps.find((a) => {
+        const nm = normalizeAppText(a.name);
+        const sl = normalizeAppText(a.slug);
+        if (!nm && !sl) return false;
+        if (nm === q || sl === q) return true;
+        if (q.length >= 3 && (nm.includes(q) || sl.includes(q))) return true;
+        return false;
+      }) || null;
+    };
+
+    const setCreateBlockedState = (blocked, text) => {
+      if (blocked) {
+        createBtn.style.setProperty("background", "#dc2626", "important");
+        createBtn.style.setProperty("background-image", "none", "important");
+        createBtn.style.setProperty("border-color", "#dc2626", "important");
+        createBtn.style.setProperty("color", "#ffffff", "important");
+        createBtn.dataset.blocked = "1";
+        msg.style.color = "#dc2626";
+        if (text) msg.textContent = text;
+      } else {
+        createBtn.style.removeProperty("background");
+        createBtn.style.removeProperty("background-image");
+        createBtn.style.removeProperty("border-color");
+        createBtn.style.removeProperty("color");
+        createBtn.dataset.blocked = "";
+        if (text) {
+          msg.style.color = "#15803d";
+          msg.textContent = text;
+        }
+      }
+    };
+
+    const validateAppInput = (forceMsg) => {
+      const val = appInp.value.trim();
+      if (!val) {
+        if (forceMsg) {
+          setCreateBlockedState(true, "Pehle 'Your App' mein apna app name daalein.");
+        } else {
+          setCreateBlockedState(false, "");
+          msg.textContent = "";
+        }
+        return null;
+      }
+      if (!catalogLoaded) return null;
+      const hit = findStoreApp(val);
+      if (!hit) {
+        setCreateBlockedState(true, "Ye app Khatu Store mein nahi hai — iske liye ID create nahi ho sakti.");
+        return null;
+      }
+      setCreateBlockedState(false, "App verified in Khatu Store: " + hit.name);
+      return hit;
+    };
+
+    const loadStoreApps = async () => {
+      const map = new Map();
+      const addList = (arr) => {
+        if (!Array.isArray(arr)) return;
+        arr.forEach((item) => {
+          if (!item || typeof item !== "object") return;
+          const slug = String(item.slug || item.id || item.name || "").trim();
+          const name = String(item.name || item.title || slug).trim();
+          if (!name) return;
+          const k = normalizeAppText(slug || name);
+          if (!map.has(k)) map.set(k, { slug, name });
+        });
+      };
+      try {
+        const r = await fetch("/downloads/catalog.json?v=2", { cache: "no-store" });
+        if (r.ok) addList(await r.json());
+      } catch (_) {}
+      try {
+        const r2 = await fetchWithTimeout(apiBaseUrl("/api/apps"), {}, 6000);
+        if (r2.ok) {
+          const d2 = await r2.json().catch(() => null);
+          addList(Array.isArray(d2) ? d2 : (d2 && d2.apps));
+        }
+      } catch (_) {}
+      storeApps = Array.from(map.values());
+      catalogLoaded = true;
+      appDataList.innerHTML = "";
+      storeApps.forEach((a) => {
+        const opt = document.createElement("option");
+        opt.value = a.name;
+        appDataList.appendChild(opt);
+      });
+      if (appInp.value.trim()) validateAppInput(false);
+    };
+
+    appInp.addEventListener("input", () => validateAppInput(false));
+    loadStoreApps();
+
     const doCreate = async (customRaw) => {
       const appName = appInp.value.trim();
       if (!appName) {
-        msg.style.color = "#dc2626";
-        msg.textContent = "Pehle 'Your App' mein apna app name daalein.";
+        setCreateBlockedState(true, "Pehle 'Your App' mein apna app name daalein.");
         appInp.focus();
         return;
       }
+      if (!catalogLoaded) await loadStoreApps();
+      const matchedApp = findStoreApp(appName);
+      if (!matchedApp) {
+        setCreateBlockedState(true, "Ye app Khatu Store mein nahi hai — iske liye ID create nahi ho sakti.");
+        appInp.focus();
+        return;
+      }
+      setCreateBlockedState(false, "");
       const curAcct = currentAccount();
       const chosenHandle = customRaw || curAcct.firstName || "";
       createBtn.disabled = true;
@@ -447,7 +558,7 @@
           body: JSON.stringify({
             customId: chosenHandle ? normalizeId(chosenHandle) : "",
             displayName: curAcct.firstName || curAcct.displayName,
-            appName: appName,
+            appName: matchedApp.name,
             accountKey: curAcct.accountKey
           })
         }, 45000);
@@ -479,7 +590,7 @@
     autoBtn.addEventListener("click", () => doCreate(""));
 
     row.append(inp, createBtn, autoBtn);
-    card.append(desc, appLbl, appInp, userLbl, row, msg);
+    card.append(desc, appLbl, appInp, appDataList, userLbl, row, msg);
     host.appendChild(card);
 
     // Sync existing ID if already created for this account

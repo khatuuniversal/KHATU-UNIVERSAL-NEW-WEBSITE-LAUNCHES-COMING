@@ -771,7 +771,7 @@ def test_v19_pro_future_vault_1m_upi_utr_google_gate():
     # 4. Verify Profile Dashboard mount on main site
     home = client.get("/").text
     assert 'id="ku-prof-pro-vault-mount"' in home
-    assert "/core/proFutureVault.js?v=9" in home
+    assert "/core/proFutureVault.js?v=10" in home
     assert "/static/css/pro-vault.css?v=4" in home
 
     # 5. Security & hygiene checks
@@ -871,7 +871,7 @@ def test_v21_auth_fix_real_upi_qr_and_onetime_pricing():
     assert "ku_pro_single_tools_v1" in pfv
     assert "ONE-TIME PAYMENT (NO MONTHLY FEE)" in pro_html
     assert "₹29 per single tool" in pro_html
-    assert "proFutureVault.js?v=9" in pro_html
+    assert "proFutureVault.js?v=10" in pro_html
     assert "pro-vault.css?v=4" in pro_html
 
 
@@ -953,14 +953,14 @@ def test_v25_pro_maintenance_jan2_countdown():
     r_pm = client.get("/core/proMaintenance.js")
     assert r_pm.status_code == 200
     pm = r_pm.text
-    assert "2027-01-02T00:00:00+05:30" in pm
+    assert "2027-05-02T00:00:00+05:30" in pm
     assert "Under Maintenance" in pm
-    assert "Open from 2 January" in pm
+    assert "Open from 2 May" in pm
     assert "ku-pm-countdown" in pm
     assert "eval(" not in pm
 
     for route in ("/", "/services/", "/universe/", "/pro/"):
-        assert "/core/proMaintenance.js?v=1" in client.get(route).text, route
+        assert "/core/proMaintenance.js?v=2" in client.get(route).text, route
 
     # 2. Pro Vault gates Google Gate, Checkout, and Tool opens behind KUProMaintenance.isActive()
     pfv = Path("core/proFutureVault.js").read_text(encoding="utf-8")
@@ -1386,7 +1386,7 @@ def test_v56_khatu_id_mobile_app_gate():
     assert 'id="ku-profile-id-mount"' in home
     for path in ("/", "/services/", "/universe/", "/pro/", "/tools/"):
         html = client.get(path).text
-        assert "ku-khatu-id.js?v=2" in html, f"Missing ku-khatu-id.js on {path}"
+        assert "ku-khatu-id.js?v=3" in html, f"Missing ku-khatu-id.js on {path}"
 
 
 
@@ -1462,3 +1462,35 @@ def test_v61_profile_id_app_name_and_8_pro_plans():
     assert plans[-1]["name"] == "Alpha" and plans[-1]["flagship"] is True
     assert "₹29–₹4,499" in client.get("/core/proFutureVault.js").text
     assert "₹29–₹4,499" in client.get("/pro/").text
+
+
+def test_v62_about_us_store_app_check_and_may2_pro():
+    from pathlib import Path
+
+    # 1. About Us page served cleanly and linked from Home footer
+    ra = client.get("/about/")
+    assert ra.status_code == 200
+    assert "About KHATU UNIVERSAL" in ra.text
+    assert "Nitin Srivastava" in ra.text
+    assert "info@khatuuniversal.in" in ra.text
+    assert "7348298038" in ra.text
+    assert 'href="/about"' in client.get("/").text
+    assert "https://www.khatuuniversal.in/about" in Path("sitemap.xml").read_text(encoding="utf-8")
+
+    # 2. Pro Vault maintenance date bumped to 2 May 2027 + seeds cache busted (?v=4 no-store)
+    pm = client.get("/core/proMaintenance.js").text
+    assert "2027-05-02T00:00:00+05:30" in pm
+    assert "Open from 2 May" in pm
+    assert "2 January" not in pm
+    pv = client.get("/core/proFutureVault.js").text
+    assert 'proFutureSeeds.json?v=4' in pv and 'cache: "no-store"' in pv
+    assert 'switchTab("plans")' in pv
+
+    # 3. KHATU UNIVERSAL ID validates Your App against Khatu Store catalog & blocks missing apps in RED
+    js = client.get("/static/js/ku-khatu-id.js").text
+    assert "findStoreApp" in js
+    assert "loadStoreApps" in js
+    assert "/downloads/catalog.json" in js
+    assert "ku-store-apps-list" in js
+    assert "#dc2626" in js
+    assert "Ye app Khatu Store mein nahi hai" in js
