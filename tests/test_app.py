@@ -1044,7 +1044,7 @@ def test_v29_ai_ecosystem_redesign():
     assert "Lock Golden Box" in gg_js
     assert "payRef" not in gg_js
     assert "ku-gg-pay-box" not in gg_js
-    assert "let userDismissedOverlay = true;" in client.get("/static/js/10-ku-ny2027-js.js").text
+    assert "ku_ny2027_popup_dismissed_v2" in client.get("/static/js/10-ku-ny2027-js.js").text
     assert "estimator-card" not in home
     assert "7839363405@ptyes" not in home
     assert client.get("/static/js/ku-loader.js").status_code == 200
@@ -1518,7 +1518,7 @@ def test_v63_about_upgrade_app_studio_zip_and_ny2027_text():
     assert 'id="ma-packed-summary"' in home
     assert "Download Pre-Packed Bundle (.ZIP)" in home
     assert "/static/js/mobile-app-studio.js?v=13" in home
-    assert "/static/js/10-ku-ny2027-js.js?v=4" in home
+    assert "/static/js/10-ku-ny2027-js.js?v=5" in home
 
     ms = client.get("/static/js/mobile-app-studio.js").text
     assert "buildZipBlob" in ms
@@ -1536,4 +1536,26 @@ def test_v63_about_upgrade_app_studio_zip_and_ny2027_text():
     assert '"Happy New Year"' in ny
     assert '"2027"' in ny
     assert "textBursts" in ny
+
+
+def test_v64_ny2027_advanced_popup_fireworks():
+    from pathlib import Path
+
+    home = client.get("/").text
+    assert Path("index.html").read_bytes() == Path("templates/app.html").read_bytes()
+    assert "/static/css/ku-ny2027.css?v=1" in home
+    assert "/static/js/10-ku-ny2027-js.js?v=5" in home
+    assert 'id="ku-ny-fg-canvas"' in home
+    assert 'id="ku-ny-sound-btn"' in home
+    assert "नव वर्ष 2027 की हार्दिक शुभकामनाएँ" in home
+
+    css = client.get("/static/css/ku-ny2027.css")
+    assert css.status_code == 200
+    assert "#ku-ny-fg-canvas" in css.text
+    assert "kuNyGoldFlow" in css.text
+
+    ny = client.get("/static/js/10-ku-ny2027-js.js")
+    assert ny.status_code == 200
+    for token in ["crossette", "brocade", "heart", "spawnConfettiBurst", "playBurstSound", "openGoldenGuard", "ku_ny2027_popup_dismissed_v2"]:
+        assert token in ny.text, f"Missing {token} in 10-ku-ny2027-js.js"
 

@@ -1,0 +1,568 @@
+/* =====================================================================
+   KHATU UNIVERSAL — Advanced Happy New Year 2027 Celebration Styles
+   Loaded after app.css & ku-ecosystem.css to ensure clean luxury styling
+   ===================================================================== */
+
+/* Backdrop overlay — deep midnight sky with warm golden horizon glow */
+#ku-ny-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(14px, 3vw, 28px);
+  background:
+    radial-gradient(ellipse 80% 45% at 50% 108%, rgba(245, 158, 11, 0.24) 0%, rgba(180, 83, 9, 0.08) 42%, transparent 72%),
+    radial-gradient(circle at 18% 22%, rgba(56, 189, 248, 0.10) 0%, transparent 45%),
+    radial-gradient(circle at 82% 20%, rgba(251, 113, 133, 0.10) 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(10, 15, 34, 0.56) 0%, rgba(2, 6, 20, 0.88) 100%);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-y: auto;
+  cursor: crosshair;
+}
+
+#ku-ny-overlay.open {
+  display: flex;
+  opacity: 1;
+}
+
+/* Vivid full-brightness fireworks canvas when modal is open */
+html.ku-ny2027-active #ku-ny-canvas {
+  display: block !important;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 10052;
+  pointer-events: none;
+  opacity: 1 !important;
+}
+
+/* When overlay is closed, keep background canvas subtle & non-intrusive */
+html.ku-ny2027-active body:not(.ku-ny-modal-open) #ku-ny-canvas {
+  z-index: 10040;
+  opacity: 0.72 !important;
+}
+
+/* Foreground sparkle & confetti canvas (renders bursts cleanly in front of card edges) */
+#ku-ny-fg-canvas {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 10058;
+  pointer-events: none;
+}
+
+html.ku-ny2027-active body.ku-ny-modal-open #ku-ny-fg-canvas {
+  display: block;
+}
+
+/* Main popup card — translucent obsidian glass so surrounding fireworks shine through */
+html #ku-ny-overlay .ku-ny-card,
+html:not(.ku-dark-mode) #ku-ny-overlay .ku-ny-card {
+  position: relative;
+  z-index: 10055;
+  width: 100%;
+  max-width: 590px;
+  padding: clamp(28px, 4.5vw, 42px) clamp(20px, 4vw, 38px) clamp(22px, 3.5vw, 30px);
+  border-radius: 30px;
+  text-align: center;
+  overflow: hidden;
+  cursor: default;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -8%, rgba(253, 224, 71, 0.22) 0%, rgba(245, 158, 11, 0.06) 45%, transparent 72%),
+    radial-gradient(ellipse 70% 40% at 50% 108%, rgba(251, 191, 36, 0.14) 0%, transparent 65%),
+    linear-gradient(162deg, rgba(13, 19, 39, 0.80) 0%, rgba(6, 10, 24, 0.88) 100%) !important;
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border: 1px solid rgba(253, 224, 71, 0.44) !important;
+  box-shadow:
+    0 32px 96px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+    0 1px 0 rgba(254, 249, 195, 0.35) inset,
+    0 0 64px rgba(251, 191, 36, 0.18);
+  color: #f8fafc !important;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  transform-origin: center center;
+  animation: kuNyCardEntrance 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes kuNyCardEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.92);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.012);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Soft diagonal champagne sheen sweep across card */
+html #ku-ny-overlay .ku-ny-card::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(254, 240, 138, 0.09) 48%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(254, 240, 138, 0.07) 52%,
+    transparent 62%
+  );
+  background-size: 260% 260%;
+  animation: kuNyCardSheen 7s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes kuNyCardSheen {
+  0%, 15% { transform: translateX(-65%); }
+  65%, 100% { transform: translateX(65%); }
+}
+
+/* Ensure card content sits cleanly above sheen */
+html #ku-ny-overlay .ku-ny-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Top-right floating icon toolbar (Sound + Close) */
+html #ku-ny-overlay .ku-ny-topbar {
+  position: absolute !important;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 5 !important;
+}
+
+html #ku-ny-overlay .ku-ny-icon-btn,
+html #ku-ny-overlay .ku-ny-close-x {
+  position: static !important;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 224, 71, 0.34);
+  background: rgba(15, 23, 42, 0.62);
+  color: #fef3c7 !important;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
+}
+
+html #ku-ny-overlay .ku-ny-icon-btn:hover {
+  background: rgba(251, 191, 36, 0.22);
+  border-color: rgba(253, 224, 71, 0.68);
+  transform: scale(1.06);
+}
+
+html #ku-ny-overlay .ku-ny-icon-btn.active {
+  background: rgba(245, 158, 11, 0.26);
+  border-color: rgba(253, 224, 71, 0.85);
+  color: #fde047 !important;
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.35);
+}
+
+html #ku-ny-overlay .ku-ny-close-x:hover {
+  background: rgba(251, 191, 36, 0.22);
+  border-color: rgba(253, 224, 71, 0.72);
+  transform: rotate(90deg);
+}
+
+/* Ornamental starburst crest above headline */
+.ku-ny-crest {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(253, 224, 71, 0.22) 0%, rgba(245, 158, 11, 0.06) 70%, transparent 100%);
+  border: 1px solid rgba(253, 224, 71, 0.38);
+  box-shadow: 0 0 28px rgba(251, 191, 36, 0.28);
+  color: #fde047;
+  animation: kuNyCrestGlow 3.2s ease-in-out infinite;
+}
+
+@keyframes kuNyCrestGlow {
+  0%, 100% {
+    box-shadow: 0 0 22px rgba(251, 191, 36, 0.24);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 38px rgba(253, 224, 71, 0.48);
+    transform: scale(1.06);
+  }
+}
+
+.ku-ny-crest svg {
+  animation: kuNySlowSpin 18s linear infinite;
+}
+
+@keyframes kuNySlowSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Subtle eyebrow label */
+html #ku-ny-overlay .ku-ny-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 15px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #fef08a !important;
+  background: rgba(251, 191, 36, 0.10) !important;
+  border: 1px solid rgba(253, 224, 71, 0.36) !important;
+  margin-bottom: 12px;
+}
+
+/* Headline */
+html #ku-ny-overlay .ku-ny-title {
+  margin: 0;
+  font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: clamp(1.35rem, 4vw, 2.05rem);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fef9c3 !important;
+  text-shadow: 0 2px 18px rgba(251, 191, 36, 0.28);
+}
+
+/* Monumental metallic gold 2027 display numeral */
+html #ku-ny-overlay .ku-ny-year {
+  margin: 2px 0 8px;
+  font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: clamp(3.9rem, 13.5vw, 6.4rem);
+  font-weight: 900;
+  line-height: 0.94;
+  letter-spacing: 0.08em;
+  background: linear-gradient(
+    115deg,
+    #fffdf5 0%,
+    #fde68a 20%,
+    #f59e0b 40%,
+    #fffbeb 54%,
+    #fbbf24 72%,
+    #b45309 92%,
+    #fef08a 100%
+  );
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  filter: drop-shadow(0 8px 30px rgba(245, 158, 11, 0.42));
+  animation: kuNyGoldFlow 5s linear infinite;
+  user-select: none;
+}
+
+@keyframes kuNyGoldFlow {
+  0% { background-position: 0% center; }
+  100% { background-position: 240% center; }
+}
+
+/* Warm festive sub-copy */
+html #ku-ny-overlay .ku-ny-hindi {
+  margin: 0 auto 6px;
+  font-size: clamp(0.86rem, 2.2vw, 0.98rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fde68a !important;
+}
+
+html #ku-ny-overlay .ku-ny-sub {
+  margin: 0 auto 20px;
+  max-width: 440px;
+  font-size: clamp(0.84rem, 2.1vw, 0.92rem);
+  line-height: 1.58;
+  color: rgba(226, 232, 240, 0.92) !important;
+}
+
+html #ku-ny-overlay .ku-ny-sub strong {
+  color: #fffbeb !important;
+  font-weight: 700;
+}
+
+/* Timer header */
+html #ku-ny-overlay .ku-ny-timer-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(253, 230, 138, 0.88) !important;
+  margin-bottom: 10px;
+}
+
+/* Frosted countdown tiles */
+html #ku-ny-overlay .ku-ny-timer {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(6px, 2vw, 11px);
+  max-width: 430px;
+  margin: 0 auto 22px;
+}
+
+html #ku-ny-overlay .ku-ny-box {
+  padding: clamp(9px, 2.2vw, 13px) 6px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid rgba(253, 224, 71, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 10px 24px rgba(0, 0, 0, 0.34);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+html #ku-ny-overlay .ku-ny-box:hover {
+  transform: translateY(-2px);
+  border-color: rgba(253, 224, 71, 0.56);
+}
+
+html #ku-ny-overlay .ku-ny-num {
+  display: block;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: clamp(1.45rem, 4.8vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: #fef9c3 !important;
+  text-shadow: 0 0 18px rgba(251, 191, 36, 0.42);
+}
+
+html #ku-ny-overlay .ku-ny-num.ku-ny-tick {
+  animation: kuNyTickPop 0.32s ease;
+}
+
+@keyframes kuNyTickPop {
+  0% { transform: scale(1.12); color: #ffffff; }
+  100% { transform: scale(1); }
+}
+
+html #ku-ny-overlay .ku-ny-unit {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(203, 213, 225, 0.85) !important;
+}
+
+/* Action buttons */
+html #ku-ny-overlay .ku-ny-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+}
+
+html #ku-ny-overlay .ku-ny-btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none !important;
+  border-radius: 999px;
+  padding: 12px 22px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  color: #1c1917 !important;
+  background: linear-gradient(135deg, #fef08a 0%, #fbbf24 48%, #d97706 100%) !important;
+  box-shadow:
+    0 10px 26px rgba(245, 158, 11, 0.40),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+html #ku-ny-overlay .ku-ny-btn-gold:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 14px 32px rgba(245, 158, 11, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78) !important;
+}
+
+html #ku-ny-overlay .ku-ny-btn-gold:active {
+  transform: translateY(0) scale(0.97);
+}
+
+html #ku-ny-overlay #ku-ny-gg-btn {
+  color: #fef3c7 !important;
+  background: rgba(245, 158, 11, 0.14) !important;
+  border: 1px solid rgba(253, 224, 71, 0.48) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28) !important;
+}
+
+html #ku-ny-overlay #ku-ny-gg-btn:hover {
+  background: rgba(245, 158, 11, 0.26) !important;
+  border-color: rgba(253, 224, 71, 0.80) !important;
+  color: #ffffff !important;
+}
+
+html #ku-ny-overlay .ku-ny-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid rgba(226, 232, 240, 0.26) !important;
+  border-radius: 999px;
+  padding: 12px 22px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: #e2e8f0 !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease, color 0.18s ease;
+}
+
+html #ku-ny-overlay .ku-ny-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(253, 224, 71, 0.45) !important;
+  color: #ffffff !important;
+  transform: translateY(-2px);
+}
+
+/* Interactive sky tip + date window note */
+html #ku-ny-overlay .ku-ny-tip {
+  margin-top: 16px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(253, 230, 138, 0.82) !important;
+  letter-spacing: 0.03em;
+}
+
+html #ku-ny-overlay .ku-ny-window-note {
+  margin-top: 5px;
+  font-size: 0.65rem;
+  color: rgba(148, 163, 184, 0.85) !important;
+  letter-spacing: 0.04em;
+}
+
+/* Floating Reopen Pill — luxurious midnight & gold pill */
+html #ku-ny-reopen,
+html:not(.ku-dark-mode) #ku-ny-reopen {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 10045;
+  display: none;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 158, 11, 0.58) !important;
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%) !important;
+  color: #fef08a !important;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow:
+    0 10px 26px rgba(2, 6, 23, 0.42),
+    0 0 18px rgba(245, 158, 11, 0.24) !important;
+  backdrop-filter: blur(10px);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  animation: kuNyPillPulse 3.2s ease-in-out infinite;
+}
+
+html #ku-ny-reopen svg,
+html:not(.ku-dark-mode) #ku-ny-reopen svg {
+  stroke: #fde047 !important;
+}
+
+@keyframes kuNyPillPulse {
+  0%, 100% { box-shadow: 0 10px 26px rgba(2, 6, 23, 0.42), 0 0 14px rgba(245, 158, 11, 0.22); }
+  50% { box-shadow: 0 10px 28px rgba(2, 6, 23, 0.48), 0 0 26px rgba(251, 191, 36, 0.46); }
+}
+
+html #ku-ny-reopen:hover {
+  transform: translateY(-2px) scale(1.04);
+}
+
+html.ku-ny2027-active #ku-ny-reopen.show {
+  display: inline-flex;
+}
+
+/* Mobile refinements */
+@media (max-width: 540px) {
+  #ku-ny-overlay {
+    padding: 12px;
+    align-items: center;
+  }
+  html #ku-ny-overlay .ku-ny-card,
+  html:not(.ku-dark-mode) #ku-ny-overlay .ku-ny-card {
+    padding: 30px 16px 22px;
+    border-radius: 24px;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+  html #ku-ny-overlay .ku-ny-topbar {
+    top: 10px;
+    right: 10px;
+    gap: 6px;
+  }
+  html #ku-ny-overlay .ku-ny-icon-btn,
+  html #ku-ny-overlay .ku-ny-close-x {
+    width: 34px;
+    height: 34px;
+  }
+  .ku-ny-crest {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 10px;
+  }
+  html #ku-ny-overlay .ku-ny-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+  html #ku-ny-overlay .ku-ny-btn-gold,
+  html #ku-ny-overlay .ku-ny-btn-ghost {
+    width: 100%;
+  }
+  html #ku-ny-reopen {
+    left: 12px;
+    bottom: 12px;
+    padding: 8px 14px;
+    font-size: 0.7rem;
+  }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html #ku-ny-overlay .ku-ny-card,
+  html #ku-ny-overlay .ku-ny-card::before,
+  html #ku-ny-overlay .ku-ny-year,
+  .ku-ny-crest,
+  .ku-ny-crest svg,
+  html #ku-ny-reopen {
+    animation: none !important;
+  }
+}
