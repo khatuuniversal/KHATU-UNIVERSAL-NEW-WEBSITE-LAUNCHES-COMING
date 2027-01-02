@@ -168,18 +168,14 @@ def test_home_contains_khatu_store_ui():
     assert "ku-wa-congrats-modal" not in res.text
 
 
-def test_kus_search_blocks_xss_and_validates_query():
-    assert client.get("/api/search?q=").status_code == 422
-    assert client.get("/api/search?q=<script>alert(1)</script>").status_code == 400
+def test_kus_search_removed():
+    assert client.get("/api/search?q=test").status_code == 404
 
 
 def test_static_css_and_js_served():
     r_css = client.get("/static/css/app.css")
     assert r_css.status_code == 200
     assert "ku-floating-dock-fix" in r_css.text
-    r_js = client.get("/static/js/kus-boost.js")
-    assert r_js.status_code == 200
-    assert "KUS INSTANT CONVERTER" in r_js.text
 
 
 def test_new_winter_theme_and_no_old_xmas():
@@ -813,14 +809,8 @@ def test_v20_10l_visible_search_and_ai_support():
     assert "10L+ Pro Vault" in svc_html
     assert 'href="/pro"' in svc_html
 
-    # 3. Khatu Search indexes /pro, /universe, and /services with href navigation
-    kus = Path("static/js/kus-boost.js").read_text(encoding="utf-8")
-    assert 'href: "/pro"' in kus
-    assert 'href: "/universe"' in kus
-    assert 'href: "/services"' in kus
-    assert "10 lakh" in kus and "3 crore" in kus
-    assert "window.location.href = sc.href" in kus
-    assert "eval(" not in kus
+    # 3. Khatu Search engine removed per user request (v78)
+    assert not Path("static/js/kus-boost.js").exists()
 
     # 4. All 3 AI Support handlers explain 3.3 Cr+ free, 1,200+ services, and 10L+ Pro Vault
     for fp in (
@@ -967,9 +957,8 @@ def test_v25_pro_maintenance_jan2_countdown():
     assert pfv.count("KUProMaintenance.isActive()") >= 4
     assert "KUProMaintenance.createBanner()" in pfv
 
-    # 3. Khatu Search /pro shortcut checks maintenance gate
-    kus = Path("static/js/kus-boost.js").read_text(encoding="utf-8")
-    assert "KUProMaintenance.isActive()" in kus
+    # 3. Khatu Search removed per user request (v78)
+    assert not Path("static/js/kus-boost.js").exists()
 
 
 
@@ -1217,7 +1206,7 @@ def test_v39_layerbase_parity_and_flagship_suite():
     assert "registerLayerbaseRoutes" in srv and "initExtendedSchema" in srv
     for tbl in ("store_apps", "store_app_versions", "store_reviews", "store_download_logs", "store_submissions", "published_web_apps", "github_repo_sync"):
         assert tbl in lb and tbl in srv, f"Missing table parity: {tbl}"
-    for ep in ("/api/auth/google", "/api/auth/me", "/api/profile", "/api/workspace", "/api/experiments", "/api/agent-builds", "/api/store/apps", "/api/store/submissions", "/api/web-apps", "/api/site-audit", "/api/search", "/apps/:slug"):
+    for ep in ("/api/auth/google", "/api/auth/me", "/api/profile", "/api/workspace", "/api/experiments", "/api/agent-builds", "/api/store/apps", "/api/store/submissions", "/api/web-apps", "/api/site-audit", "/apps/:slug"):
         assert ep in lb, f"Missing route in server.js Layerbase module: {ep}"
 
     # 2. Frontend cloud sync covers all site keys + Bug Report posts to /api/tickets
@@ -1758,6 +1747,20 @@ def test_v77_about_single_scrollbar():
     about = Path("about/index.html").read_text(encoding="utf-8")
     assert "overflow-x: clip;" in about
     assert "overflow-x: hidden;" not in about
+
+
+def test_v78_khatu_search_removed():
+    from pathlib import Path
+
+    assert Path("index.html").read_bytes() == Path("templates/app.html").read_bytes()
+    home = client.get("/").text
+    for tok in ['data-go="search"', 'id="page-search"', 'id="khatu-search-form"', 'id="kus-train-modal"', "13-ku-inpage-search-js.js", "15-ku-search-only-mode-js.js", "kus-boost.js"]:
+        assert tok not in home, f"Stale search token found in index.html: {tok}"
+    for fp in ("static/js/13-ku-inpage-search-js.js", "static/js/15-ku-search-only-mode-js.js", "static/js/kus-boost.js"):
+        assert not Path(fp).exists(), f"Deleted search file still exists: {fp}"
+    assert "/api/search" not in Path("app.py").read_text(encoding="utf-8")
+    assert client.get("/api/search?q=test").status_code == 404
+
 
 
 

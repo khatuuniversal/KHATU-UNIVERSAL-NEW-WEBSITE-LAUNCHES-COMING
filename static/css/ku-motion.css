@@ -21,19 +21,8 @@
 
 /* ---------- 2. Zero Excess Vertical Gaps — All Shared Containers ---------- */
 #page-home.active,
-#page-home,
-#page-search.active,
-#page-search.active:not(.kus-has-query) {
+#page-home {
   min-height: auto !important;
-}
-
-#page-search.active {
-  padding-top: clamp(16px, 3vh, 28px) !important;
-  padding-bottom: 20px !important;
-}
-
-#app-shell:has(#page-search.active) .ku-mega-footer {
-  margin-top: 16px !important;
 }
 
 .ku-mega-footer,

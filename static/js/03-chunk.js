@@ -214,7 +214,6 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
 
     const PAGE_TITLES = {
       home: "KHATU UNIVERSAL OFFICIAL WEBSITE",
-      search: "Search / KHATU UNIVERSAL OFFICIAL WEBSITE",
       services: "Services / KHATU UNIVERSAL OFFICIAL WEBSITE",
       tools: "Daily Tools / KHATU UNIVERSAL OFFICIAL WEBSITE",
       lab: "Study Lab / KHATU UNIVERSAL OFFICIAL WEBSITE",
@@ -229,7 +228,7 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
     };
     function goToPage(page, fromHash) {
       if (page === "process") page = "faq";
-      const valid=["home","search","store","appstudio","profile","services","tools","lab","coder","runner","faq","contact"];
+      const valid=["home","store","appstudio","profile","services","tools","lab","coder","runner","faq","contact"];
       const target=valid.includes(page)?page:"home"; state.page=target;
       document.body.classList.toggle("ku-on-home", target === "home");
       document.title = PAGE_TITLES[target] || "KHATU UNIVERSAL OFFICIAL WEBSITE";
@@ -608,7 +607,6 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
       {title:"Saved Notebook (Study Lab)",desc:"Write, edit, search, export custom study notes & saved reactions",page:"lab",badge:"Notebook",tags:"notebook save notes study lab chemistry observation export markdown"},
       {title:"Google NotebookLM",desc:"Link your NotebookLM URL & export Study Lab notes as .md sources",page:"lab",badge:"Google AI",tags:"notebooklm google ai study notes audio overview source connect"},
       {title:"Google Gemini App",desc:"Quick-launch Gemini App, copy notes, or link your favorite Gem URL",page:"lab",badge:"Google AI",tags:"gemini google ai app gem connect api key notes"},
-      {title:"Khatu Search",desc:"Search live world knowledge & site tools",page:"search",badge:"Search",tags:"search web engine world find lookup"},
       {title:"Customer Support & Bug Report",desc:"Direct Customer Care, AI Support, WhatsApp & Bug Report form",page:"contact",badge:"Support",tags:"customer support bug report help care phone 7348298038 whatsapp issue fix"}
     ];
     const sm=document.getElementById("search-modal"),si=document.getElementById("global-search-input"),sr=document.getElementById("search-results");
@@ -746,8 +744,7 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
             return {
               text: `${oRaw} → ${dRaw}: लगभग ${roadKm.toLocaleString("en-IN")} किमी (सड़क मार्ग का अनुमानित समय: ${hrs} घंटे ${mins} मिनट)। सटीक लाइव रूट देखने के लिए नीचे Google Maps खोलें:`,
               actions: [
-                { label: "Open Google Maps →", href: gDir },
-                { label: "Full Route in KUS", onClick: () => { goToPage("search"); if (typeof runKhatuSearch === "function") { const inp = document.getElementById("kus-search-input") || document.getElementById("se-input"); if (inp) inp.value = text; runKhatuSearch(text); } aiPanel.classList.add("hidden"); } }
+                { label: "Open Google Maps →", href: gDir }
               ]
             };
           }
@@ -785,8 +782,8 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
       if (typeof SE_KB !== "undefined" && Array.isArray(SE_KB)) {
         const hit = SE_KB.find(it => it.keys.some(k => q.includes(k.toLowerCase())));
         if (hit) {
-          const acts = [{ label: "More in KUS Search →", onClick: () => { goToPage("search"); if (typeof runKhatuSearch === "function") { const inp = document.getElementById("kus-search-input") || document.getElementById("se-input"); if (inp) inp.value = text; runKhatuSearch(text); } aiPanel.classList.add("hidden"); } }];
-          if (hit.go) acts.unshift({ label: "Open Page", onClick: () => { goToPage(hit.go); aiPanel.classList.add("hidden"); } });
+          const acts = [];
+          if (hit.go && hit.go !== "search") acts.push({ label: "Open Page", onClick: () => { goToPage(hit.go); aiPanel.classList.add("hidden"); } });
           return { text: `${hit.title}: ${hit.body}`, actions: acts };
         }
       }
@@ -826,11 +823,11 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
         return { text: "Opened the Support & Contact form — please send your message there." };
       }
 
-      // 7. Mobile-friendly smart fallback (NO Ctrl+K!)
+      // 7. Mobile-friendly smart fallback
       return {
-        text: `"${text}" के लिए पूरा लाइव जवाब, इमेज और वेब लिंक देखने के लिए नीचे एक टैप में KUS Search खोलें:`,
+        text: `Explore Services or Study Lab below for "${text}":`,
         actions: [
-          { label: "Search in KUS →", onClick: () => { goToPage("search"); if (typeof runKhatuSearch === "function") { const inp = document.getElementById("kus-search-input") || document.getElementById("se-input"); if (inp) inp.value = text; runKhatuSearch(text); } aiPanel.classList.add("hidden"); } },
+          { label: "Open Services", onClick: () => { goToPage("services"); aiPanel.classList.add("hidden"); } },
           { label: "Open Study Lab", onClick: () => { goToPage("lab"); aiPanel.classList.add("hidden"); } }
         ]
       };
@@ -1373,41 +1370,35 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
       btn.addEventListener("click", () => {
         seTab = btn.getAttribute("data-setab");
         document.querySelectorAll("[data-setab]").forEach(b => b.classList.toggle("active", b === btn));
-        if (seInput.value.trim()) runKhatuSearch(seInput.value.trim());
+        if (seInput && seInput.value.trim()) runKhatuSearch(seInput.value.trim());
       });
     });
     document.querySelectorAll("[data-qchip]").forEach(c => {
       c.addEventListener("click", () => {
         const q = c.getAttribute("data-qchip");
-        seInput.value = q;
-        runKhatuSearch(q);
+        if (seInput) { seInput.value = q; runKhatuSearch(q); }
       });
     });
 
     const homeSeForm = document.getElementById("home-search-form");
     const homeSeInput = document.getElementById("home-search-input");
-    if (homeSeForm) {
+    if (homeSeForm && homeSeInput) {
       homeSeForm.addEventListener("submit", (e) => {
         e.preventDefault();
         const q = homeSeInput.value.trim();
         if (!q) return;
-        const hi = document.getElementById("home-inline-results");
-        if (hi) hi.classList.add("hidden");
-        goToPage("search");
-        seInput.value = q;
-        runKhatuSearch(q);
+        window.location.href = "/services?q=" + encodeURIComponent(q);
       });
     }
     document.querySelectorAll("[data-hsearch]").forEach(c => {
       c.addEventListener("click", () => {
         const q = c.getAttribute("data-hsearch");
-        goToPage("search");
-        seInput.value = q;
-        runKhatuSearch(q);
+        if (q) window.location.href = "/services?q=" + encodeURIComponent(q);
       });
     });
 
     async function runKhatuSearch(q) {
+      if (!seInput || !seResults) return;
       q = String(q || "").trim().slice(0, 160);
       if (!q) return;
       if (khatuIsAttackPayload(q)) {
@@ -1603,10 +1594,12 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
         } catch {}
       }
     }
-    seForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      runKhatuSearch(seInput.value.trim());
-    });
+    if (seForm && seInput) {
+      seForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        runKhatuSearch(seInput.value.trim());
+      });
+    }
 
     /* Lab Stopwatch Timer */
     let labTimerInt = null, labTimerMs = 0, labTimerStart = 0;

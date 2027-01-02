@@ -126,7 +126,6 @@
 
   const ACTIONS = [
     { label: "Home Hub", hint: "Page", run: function(){ jumpTo("home"); } },
-    { label: "KHATU UNIVERSAL SEARCH", hint: "Search Engine", run: function(){ jumpTo("search"); } },
     { label: "Services & Upcoming", hint: "Page", run: function(){ jumpTo("services"); } },
     { label: "Daily & Worker Tools", hint: "Page", run: function(){ jumpTo("tools"); } },
     { label: "Khatu Study Lab", hint: "Page", run: function(){ jumpTo("lab"); } },

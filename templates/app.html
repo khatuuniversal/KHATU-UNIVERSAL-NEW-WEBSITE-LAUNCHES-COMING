@@ -66,7 +66,7 @@
   <link rel="stylesheet" href="/static/css/winter-theme.css?v=14">
   <link rel="stylesheet" href="/static/css/pro-vault.css?v=4">
   <link rel="stylesheet" href="/static/css/ku-ecosystem.css?v=16">
-  <link rel="stylesheet" href="/static/css/ku-motion.css?v=2">
+  <link rel="stylesheet" href="/static/css/ku-motion.css?v=3">
   <link rel="stylesheet" href="/static/css/ku-ny2027.css?v=1">
   <link rel="dns-prefetch" href="//fonts.googleapis.com">
   <link rel="dns-prefetch" href="//fonts.gstatic.com">
@@ -136,7 +136,6 @@
 
         <ul class="nav-links" role="navigation" aria-label="Primary navigation">
           <li><button type="button" class="nav-link active" data-go="home">Home</button></li>
-          <li><button type="button" class="nav-link" data-go="search">Search</button></li>
           <li><button type="button" class="nav-link" data-go="services">Services</button></li>
           <li><button type="button" class="nav-link" data-go="faq">FAQ &amp; Process</button></li>
           <li><button type="button" class="nav-link" data-go="contact">Customer Support</button></li>
@@ -150,7 +149,6 @@
             <div class="dot-menu-rail align-right">
               <div class="dot-menu-title">KHATU UNIVERSAL Menu</div>
               <button type="button" class="dot-rail-item" data-go="home"><span>Home</span><span class="dot-rail-tag">Start</span></button>
-              <button type="button" class="dot-rail-item" data-go="search"><span>Khatu Search</span><span class="dot-rail-tag">Web</span></button>
               <button type="button" class="dot-rail-item" data-go="profile"><span>Your Profile</span><span class="dot-rail-tag">Account</span></button>
               <button type="button" class="dot-rail-item" data-go="services"><span>Services</span><span class="dot-rail-tag">Methods</span></button>
               <button type="button" class="dot-rail-item" data-go="tools"><span>Daily Tools</span><span class="dot-rail-tag">Counter</span></button>
@@ -174,7 +172,6 @@
       <div id="mobile-drawer" class="mobile-drawer">
         <div class="mobile-drawer-grid">
           <button type="button" class="nav-link active" data-go="home">Home</button>
-          <button type="button" class="nav-link" data-go="search">Search</button>
           <button type="button" class="nav-link" data-go="services">Services</button>
           <button type="button" class="nav-link" data-go="tools">Daily Tools</button>
           <button type="button" class="nav-link" data-go="store">Khatu Store</button>
@@ -500,10 +497,6 @@
                 <span class="ku-pro-stat-lbl">Connected AI Models</span>
               </div>
               <div class="ku-pro-stat-tile">
-                <span class="ku-pro-stat-num" id="ku-stat-searches">0</span>
-                <span class="ku-pro-stat-lbl">Search Queries</span>
-              </div>
-              <div class="ku-pro-stat-tile">
                 <span class="ku-pro-stat-num" id="ku-stat-lab">0</span>
                 <span class="ku-pro-stat-lbl">Lab Experiments</span>
               </div>
@@ -551,44 +544,6 @@
             </ul>
           </div>
         </div>
-      </section>
-
-      <!-- KHATU SEARCH ENGINE (Google-Style SERP) -->
-      <section class="page-view" id="page-search">
-        <div id="kus-chrome-hero" style="text-align:center;padding:24px 12px 14px;">
-          <h2 class="ku-pro-wordmark" style="margin:0;font-size:clamp(1.65rem,5vw,2.75rem)!important;letter-spacing:-0.02em!important;">KHATU UNIVERSAL SEARCH</h2>
-          <p style="margin:6px 0 0;font-size:0.86rem;opacity:0.78;font-weight:600;">Access Khatu Search Engine — Instant Knowledge, AI Models &amp; Self-Learning Brain</p>
-        </div>
-        <div class="serp-top" style="justify-content:center;gap:10px;flex-wrap:wrap;">
-          <span class="serp-brand" data-go="home">KUS</span>
-          <form id="khatu-search-form" class="ref-pill-search" style="flex:1;min-width:220px;max-width:680px;">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2.3" stroke-linecap="round" style="flex-shrink:0;"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input id="khatu-search-input" maxlength="160" type="search" placeholder="Access Khatu Search Engine..." autocomplete="off">
-            <button type="button" id="se-mic-btn" class="mic-btn" aria-label="Voice search" title="Voice Search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="8" y1="21" x2="16" y2="21"/></svg></button>
-            <button type="submit" class="ref-search-submit" aria-label="Search">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            </button>
-          </form>
-          <button type="button" id="kus-open-train-btn" class="btn btn-sm" style="border-radius:999px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#1c1917;font-weight:800;border:none;white-space:nowrap;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2z"/></svg> Train Khatu AI</button>
-        </div>
-
-        <div class="serp-tabs" role="tablist">
-          <button type="button" class="serp-tab active" data-setab="all">All</button>
-          <button type="button" class="serp-tab" data-setab="ai">AI Overview</button>
-          <button type="button" class="serp-tab" data-setab="web">Web</button>
-          <button type="button" class="serp-tab" data-setab="site">Site Tools</button>
-          <button type="button" class="serp-tab" data-setab="images">Images</button>
-          <button type="button" class="serp-tab" data-setab="videos">Videos</button>
-          <button type="button" class="serp-tab" data-setab="news">News</button>
-        </div>
-
-        <div id="se-recent-bar" class="se-recent-bar hidden"></div>
-        <div id="khatu-search-status" class="serp-meta-line">Type a question to see AI Overview, Knowledge Panel, and web results.</div>
-        <div class="serp-layout">
-          <div class="serp-col-main" id="khatu-search-results"></div>
-          <aside id="khatu-knowledge-panel"></aside>
-        </div>
-        <div id="khatu-search-ext" class="se-ext-row hidden"></div>
       </section>
 
       <!-- SERVICES -->
@@ -790,10 +745,6 @@
         <div id="ku-svc-all-tiles-hub" style="margin-bottom:22px;">
           <div class="ref-divider"><span>Services</span></div>
         <div class="icon-tile-grid">
-          <button type="button" class="icon-tile" data-go="search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <strong>Khatu Search</strong>
-          </button>
           <button type="button" class="icon-tile" data-go="lab">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/></svg>
             <strong>Study Lab</strong>
@@ -2350,7 +2301,7 @@
     </div>
   </div>
 
-  <script src="/static/js/03-chunk.js?v=17"></script>
+  <script src="/static/js/03-chunk.js?v=18"></script>
 <div id="cf-gate-overlay" class="cf-gate-bg hidden" role="dialog" aria-modal="true" aria-labelledby="cf-gate-title">
   <div class="cf-gate-card" id="cf-gate-card">
     <div class="cf-gate-ico">
@@ -2681,23 +2632,6 @@
 
 <script src="/static/js/12-ku-mega-fix-js.js?v=12"></script>
 
-<!-- KHATU SEARCH IN-PAGE SELF-LEARNING TRAINER & THEME POLISH -->
-
-<div id="kus-train-modal" role="dialog" aria-modal="true" aria-label="Train Khatu Search Engine">
-  <div class="kus-train-card">
-    <h3 style="margin:0 0 6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2z"/></svg> Train Khatu Search Engine</h3>
-    <p style="margin:0 0 10px;font-size:0.82rem;opacity:0.82;">Save your own question and answer — next time you search it, Khatu Search answers instantly from its trained brain!</p>
-    <input type="text" id="kus-tr-key" placeholder="Keyword / Topic (e.g. Khatu Vision)" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.45);margin-bottom:8px;">
-    <textarea id="kus-tr-ans" placeholder="Exact answer to show..." style="width:100%;box-sizing:border-box;min-height:90px;padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.45);resize:vertical;"></textarea>
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
-      <button type="button" id="kus-tr-cancel" class="btn btn-ghost btn-sm">Cancel</button>
-      <button type="button" id="kus-tr-save" class="btn btn-sm" style="background:#2563eb;color:#fff;font-weight:800;border:none;">Save &amp; Train</button>
-    </div>
-  </div>
-</div>
-
-<script src="/static/js/13-ku-inpage-search-js.js?v=12"></script>
-
 <!-- ============================================================
      1. KHATU UNIVERSAL AI TRADE / CUSTOM AI MODEL TRAINER (6-Month Limit)
      2. PRIVATE CUSTOM AI AGENT CHAT (Visible only to creator)
@@ -2774,8 +2708,6 @@
 
 <script src="/static/js/14-ku-suite-v3-js.js?v=12"></script>
 
-<script src="/static/js/15-ku-search-only-mode-js.js?v=12"></script>
-
 <script src="/static/js/16-ku-google-clean-hero-js.js?v=12"></script>
 
 <div id="kua-addmodel-modal" role="dialog" aria-modal="true" aria-label="Add Custom AI Model">
@@ -2826,12 +2758,12 @@
 
 <div id="ku-cmdk-modal" role="dialog" aria-modal="true" aria-label="Quick Jump Command Palette">
   <div class="ku-cmdk-card">
-    <input type="text" id="ku-cmdk-input" class="ku-cmdk-input" placeholder="Type a page or action (Home, Search, Agent, Profile, Theme)...">
+    <input type="text" id="ku-cmdk-input" class="ku-cmdk-input" placeholder="Type a page or action (Home, Services, Agent, Profile, Theme)...">
     <div class="ku-cmdk-list" id="ku-cmdk-list"></div>
   </div>
 </div>
 
-<script src="/static/js/20-ku-pro-upgrade-js.js?v=12"></script>
+<script src="/static/js/20-ku-pro-upgrade-js.js?v=13"></script>
 
 <script src="/static/js/21-ku-services-filter-js.js?v=12"></script>
 
@@ -2904,7 +2836,7 @@
   </div>
 </div>
 
-<script src="/static/js/27-ku-agent-guard-and-support-js.js?v=2"></script>
+<script src="/static/js/27-ku-agent-guard-and-support-js.js?v=3"></script>
 
 <script src="/static/js/28-ku-contrast-fix.js?v=12"></script>
 
@@ -3020,7 +2952,7 @@
   <script src="/static/js/mobile-app-studio.js?v=13" defer></script>
   <script src="/static/js/store-easy-submit.js?v=13" defer></script>
   <script src="/core/proFutureVault.js?v=10" defer></script>
-  <script src="/static/js/ku-ecosystem.js?v=1" defer></script>
+  <script src="/static/js/ku-ecosystem.js?v=2" defer></script>
   <script src="/static/js/ku-tools-search.js?v=2" defer></script>
   <script src="/static/js/ku-quick-tools.js?v=2" defer></script>
   <script src="/static/js/ku-loader.js?v=3" defer></script>

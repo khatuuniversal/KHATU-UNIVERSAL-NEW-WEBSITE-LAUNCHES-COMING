@@ -30,15 +30,7 @@
   function runFullSearch(query) {
     const q = String(query || "").trim();
     if (!q) return;
-    if (typeof window.goToPage === "function") window.goToPage("search");
-    setTimeout(() => {
-      const inp = document.getElementById("khatu-search-input");
-      const form = document.getElementById("khatu-search-form");
-      if (inp && form) {
-        inp.value = q;
-        form.requestSubmit();
-      }
-    }, 120);
+    window.location.href = "/services?q=" + encodeURIComponent(q);
   }
 
   function initHeroSearch() {
