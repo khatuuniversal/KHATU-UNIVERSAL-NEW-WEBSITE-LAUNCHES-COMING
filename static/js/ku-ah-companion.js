@@ -154,18 +154,17 @@
   // 2. TEST DEVICE HOVER / SCROLL LEFT-SIDE LIVE PREVIEW POPOVER
   // ------------------------------------------------------------------
   const DEVICE_META = {
-    pixel9:   { name: "Test · Pixel 9 Pro",   spec: "1280×2856 · API 35 · 12 GB", cls: "" },
-    galaxy25: { name: "Test · Galaxy S25",    spec: "1080×2340 · API 35 · 12 GB", cls: "" },
-    medium:   { name: "Test · Medium Phone",  spec: "1080×2400 · API 34 · 4 GB",  cls: "" },
-    tablet:   { name: "Test · Tablet 10.1\"", spec: "1600×2560 · API 35 · 8 GB",  cls: "tablet" },
-    foldable: { name: "Test · Foldable 7.6\"",spec: "1812×2176 · API 35 · 6 GB",  cls: "foldable" },
-    wear:     { name: "Test · Wear OS Round", spec: "454×454 · API 34 · 2 GB",    cls: "wear" }
+    pixel9:    { name: "Test · Pixel 9 Pro",    spec: "1280×2856 · API 35 · 12 GB" },
+    galaxy25:  { name: "Test · Galaxy S25",     spec: "1080×2340 · API 35 · 12 GB" },
+    oneplus13: { name: "Test · OnePlus 13",     spec: "1440×3168 · API 35 · 12 GB" },
+    redmi14:   { name: "Test · Redmi Note 14",  spec: "1080×2400 · API 34 · 8 GB"  },
+    medium:    { name: "Test · Medium Phone",   spec: "1080×2400 · API 34 · 4 GB"  }
   };
 
   function renderMiniPreview(devId) {
     const st = hub()?.getState();
     if (!st) return;
-    const meta = DEVICE_META[devId] || { name: "Test Device", spec: "API 35 · Simulated", cls: "" };
+    const meta = DEVICE_META[devId] || DEVICE_META.pixel9;
     const phone = $("ah-mini-phone");
     const scr = $("ah-mini-screen");
     const bar = $("ah-mini-bar");
@@ -174,14 +173,14 @@
     const metaEl = $("ah-dev-pop-meta");
     if (!phone || !scr || !bar || !body) return;
 
-    phone.className = "ah-mini-phone" + (meta.cls ? " " + meta.cls : "");
+    phone.className = "ah-mini-phone";
     scr.style.background = st.appDark ? "#0f172a" : "#f8fafc";
     bar.style.background = st.primary || "#2563eb";
     bar.textContent = st.appName || "MyKhatuApp";
     if (cap) cap.textContent = meta.name;
     if (metaEl) metaEl.textContent = `${meta.spec} · Live Preview`;
 
-    const widgets = (st.widgets || []).slice(0, meta.cls === "wear" ? 2 : 5);
+    const widgets = (st.widgets || []).slice(0, 5);
     body.innerHTML = widgets.map(w => {
       if (w.type === "Button") return `<div class="ah-mini-w btn" style="background:${esc(w.bg || st.primary || "#2563eb")};">${esc(w.text || "Button")}</div>`;
       return `<div class="ah-mini-w" style="${st.appDark ? "background:#1e293b;color:#f1f5f9;border-color:#334155;" : ""}">${esc(w.text || w.type)}</div>`;
@@ -562,24 +561,24 @@
         if (o > c) {
           issues.push({
             id: "brace:" + k, file: k,
-            msg: `${o - c} closing brace '}' missing है`,
-            fixLabel: "Missing '}' जोड़ना",
+            msg: `${o - c} closing brace '}' is missing`,
+            fixLabel: "Append missing '}'",
             fix: s => { s.files[k] = String(s.files[k] || "") + "\n" + "}".repeat(o - c) + "\n"; }
           });
         }
         if (/!!/.test(text)) {
           issues.push({
             id: "bang:" + k, file: k,
-            msg: "Unsafe '!!' force-unwrap मिला (Null crash का खतरा)",
-            fixLabel: "Safe call '?.' से बदलना",
+            msg: "Unsafe '!!' force-unwrap detected (possible NullPointerException)",
+            fixLabel: "Replace '!!' with safe call '?.'",
             fix: s => { s.files[k] = String(s.files[k] || "").replace(/!!/g, "?.let { it }"); }
           });
         }
         if (/Thread\.sleep\s*\(/.test(text)) {
           issues.push({
             id: "sleep:" + k, file: k,
-            msg: "Main UI thread पर Thread.sleep() मिला (app hang हो सकता है)",
-            fixLabel: "Blocking Thread.sleep को comment/safe बनाना",
+            msg: "Blocking Thread.sleep() detected on main UI thread",
+            fixLabel: "Comment out blocking Thread.sleep()",
             fix: s => { s.files[k] = String(s.files[k] || "").replace(/Thread\.sleep\([^)]*\)/g, "// Removed blocking Thread.sleep"); }
           });
         }
@@ -590,8 +589,8 @@
         if (opens > closes && k === "app/res/layout/activity_main.xml") {
           issues.push({
             id: "xml:" + k, file: k,
-            msg: "XML layout में कोई tag सही से बंद नहीं हुआ है",
-            fixLabel: "activity_main.xml को दोबारा साफ generate करना",
+            msg: "Unclosed XML tag found in layout file",
+            fixLabel: "Regenerate clean activity_main.xml",
             fix: s => { s.files[k] = hub().generateLayoutXml(s.widgets, s.primary); }
           });
         }
@@ -601,40 +600,40 @@
     if (mf && !mf.includes("android:exported")) {
       issues.push({
         id: "exported", file: mfPath,
-        msg: "Launcher Activity में android:exported=\"true\" गायब है",
-        fixLabel: "AndroidManifest.xml में android:exported=\"true\" जोड़ना",
+        msg: "Launcher Activity is missing android:exported=\"true\"",
+        fixLabel: "Add android:exported=\"true\" in AndroidManifest.xml",
         fix: s => { s.files[mfPath] = String(s.files[mfPath] || "").replace(/<activity\s+android:name="\.MainActivity"/, `<activity android:name=".MainActivity" android:exported="true"`); }
       });
     }
     if (mf && !mf.includes("INTERNET")) {
       issues.push({
         id: "internet", file: mfPath,
-        msg: "android.permission.INTERNET परमिशन नहीं लगी है",
-        fixLabel: "INTERNET परमिशन जोड़ना",
+        msg: "Missing android.permission.INTERNET in Manifest",
+        fixLabel: "Add INTERNET permission",
         fix: s => { s.files[mfPath] = String(s.files[mfPath] || "").replace(/(<manifest[^>]*>)/, `$1\n    <uses-permission android:name="android.permission.INTERNET" />`); }
       });
     }
     if (mf && mf.includes('usesCleartextTraffic="true"')) {
       issues.push({
         id: "cleartext", file: mfPath,
-        msg: "Insecure HTTP (usesCleartextTraffic=true) चालू है",
-        fixLabel: "HTTPS enforce करना (false सेट करना)",
+        msg: "Insecure HTTP traffic enabled (usesCleartextTraffic=true)",
+        fixLabel: "Enforce HTTPS (set false)",
         fix: s => { s.files[mfPath] = String(s.files[mfPath] || "").replace(/usesCleartextTraffic="true"/g, 'usesCleartextTraffic="false"'); }
       });
     }
     if (!str.includes('name="app_name"')) {
       issues.push({
         id: "appname", file: strPath,
-        msg: "strings.xml में app_name मौजूद नहीं है",
-        fixLabel: "app_name restore करना",
+        msg: "Missing app_name entry in strings.xml",
+        fixLabel: "Restore app_name resource",
         fix: s => { s.files[strPath] = `<resources>\n    <string name="app_name">${esc(s.appName)}</string>\n</resources>\n`; }
       });
     }
     if (gr && /targetSdk\s*=\s*(2\d|3[0-4])\b/.test(gr)) {
       issues.push({
         id: "sdk35", file: grPath,
-        msg: "targetSdk Android 15 (API 35) से कम है",
-        fixLabel: "targetSdk = 35 अपडेट करना",
+        msg: "targetSdk is below Android 15 (API 35)",
+        fixLabel: "Upgrade targetSdk to 35",
         fix: s => { s.files[grPath] = String(s.files[grPath] || "").replace(/targetSdk\s*=\s*\d+/, "targetSdk = 35"); }
       });
     }
@@ -668,18 +667,12 @@
   function updateAgentBadge(issueCount) {
     const fab = $("ah-agent-fab");
     const lbl = $("ah-agent-fab-lbl");
-    const d1 = $("ah-agent-dot");
-    const d2 = $("ah-agent-hd-dot");
     if (issueCount > 0) {
       fab?.classList.add("alert");
-      d1?.classList.add("warn");
-      d2?.classList.add("warn");
-      if (lbl) lbl.textContent = `Sentinel AI · ${issueCount} Issue`;
+      if (lbl) lbl.textContent = `Chat KAI · ${issueCount} Issue`;
     } else {
       fab?.classList.remove("alert");
-      d1?.classList.remove("warn");
-      d2?.classList.remove("warn");
-      if (lbl) lbl.textContent = "Sentinel AI · OK";
+      if (lbl) lbl.textContent = "Chat KAI";
     }
   }
 
@@ -704,12 +697,15 @@
     setQuickBtns([]);
     pushAgentMsg(
       autoTriggered
-        ? `सर, आपने अभी तक <strong>${esc(issue.file)}</strong> की गलती ठीक नहीं की थी — इसलिए मैंने बैकग्राउंड में अपने-आप सही कर दिया (<em>${esc(issue.fixLabel)}</em>)। +10 XP`
-        : `हो गया सर! मैंने <strong>${esc(issue.file)}</strong> में <em>${esc(issue.fixLabel)}</em> कर दिया है। प्रोजेक्ट अब साफ है! +10 XP`,
+        ? `Notice: The issue in <strong>${esc(issue.file)}</strong> remained unresolved, so Chat KAI automatically fixed it in the background (<em>${esc(issue.fixLabel)}</em>). +10 XP`
+        : `Done! I applied <em>${esc(issue.fixLabel)}</em> in <strong>${esc(issue.file)}</strong>. Your project is clean now. +10 XP`,
       "bot ok"
     );
-    hub().addLog("I", "SentinelAI", `Auto-fixed '${issue.id}' in ${issue.file}`);
+    hub().addLog("I", "ChatKAI", `Auto-fixed '${issue.id}' in ${issue.file}`);
   }
+
+  // Always-on background auto-fix policy (company-managed, no user toggle shown)
+  const AUTO_FIX_ALWAYS_ON = true;
 
   function runSentinelScan(manual) {
     if (!hub()) return;
@@ -723,9 +719,12 @@
       watching.clear();
       autoTimers.forEach(t => clearTimeout(t));
       autoTimers.clear();
-      setQuickBtns([["Scan Again", "", () => runSentinelScan(true)], ["Status", "", () => pushAgentMsg("सर, सब कुछ एकदम सही चल रहा है! बैकग्राउंड में Kotlin, XML, Manifest, Gradle और Security चेक चालू हैं।", "bot ok")]]);
+      setQuickBtns([
+        ["Scan Again", "", () => runSentinelScan(true)],
+        ["Status", "", () => pushAgentMsg("Everything looks clean! Background checks for Kotlin, XML, Manifest, Gradle, and Security are active.", "bot ok")]
+      ]);
       if (manual) {
-        pushAgentMsg("सर, पूरा प्रोजेक्ट स्कैन कर लिया — <strong>कोई गलती नहीं मिली!</strong> मैं बैकग्राउंड में नजर रख रहा हूँ।", "bot ok");
+        pushAgentMsg("Full project scan complete — <strong>no issues found!</strong> I'm continuing to monitor in the background.", "bot ok");
       }
       return;
     }
@@ -736,26 +735,25 @@
     if (shouldPrompt) {
       notified.add(first.id);
       pushAgentMsg(
-        `सर, आपकी फाइल <strong>${esc(first.file)}</strong> में मुझे एक गलती दिखी है:<br><strong>${esc(first.msg)}</strong>.<br>अगर आप खुद सही कर रहे हैं तो ठीक है — नहीं तो बताइए, क्या मैं इसे अभी ठीक कर दूं?`,
+        `I spotted an issue in <strong>${esc(first.file)}</strong>:<br><strong>${esc(first.msg)}</strong>.<br>If you are fixing it yourself, that's great — otherwise would you like me to fix it right now?`,
         "bot warn"
       );
       setQuickBtns([
-        ["हाँ, ठीक कर दो (Fix)", "fix", () => applyAgentFix(first, false)],
-        ["नहीं, मैं खुद करूंगा", "", () => {
+        ["Yes, Fix It", "fix", () => applyAgentFix(first, false)],
+        ["No, I'll Fix It", "", () => {
           watching.add(first.id);
           if (autoTimers.has(first.id)) { clearTimeout(autoTimers.get(first.id)); autoTimers.delete(first.id); }
-          pushAgentMsg("नहीं, मैं खुद करूंगा", "user");
-          pushAgentMsg("ओके सर, आप खुद सही कीजिए — मैं बैकग्राउंड में चुपचाप देख रहा हूँ। अगर जरूरत हो तो बता देना!", "bot ok");
-          setQuickBtns([["अब ठीक कर दो", "fix", () => applyAgentFix(first, false)]]);
+          pushAgentMsg("No, I'll fix it myself", "user");
+          pushAgentMsg("Okay, go ahead — I'll keep watching quietly in the background. Let me know anytime if you'd like me to fix it!", "bot ok");
+          setQuickBtns([["Fix It Now", "fix", () => applyAgentFix(first, false)]]);
         }]
       ]);
 
-      // Gentle background auto-heal ONLY when user leaves the toggle ON & hasn't chosen "खुद करूंगा"
-      const autoOn = $("ah-agent-autofix")?.checked;
-      if (autoOn && !watching.has(first.id) && !autoTimers.has(first.id)) {
+      // Always-on background auto-fix when user hasn't chosen to fix it manually
+      if (AUTO_FIX_ALWAYS_ON && !watching.has(first.id) && !autoTimers.has(first.id)) {
         autoTimers.set(first.id, setTimeout(() => {
           autoTimers.delete(first.id);
-          if (!$("ah-agent-autofix")?.checked || watching.has(first.id)) return;
+          if (watching.has(first.id)) return;
           const stillThere = scanIssues(hub().getState()).find(x => x.id === first.id);
           if (stillThere) applyAgentFix(stillThere, true);
         }, 18000));
@@ -773,7 +771,7 @@
     if (!fab || !box) return;
 
     pushAgentMsg(
-      "नमस्ते सर! मैं <strong>Sentinel Guard AI</strong> हूँ। मैं बैकग्राउंड में आपके कोड (Kotlin, XML, Manifest, Gradle, Security &amp; Low-RAM checks) पर लगातार नज़र रख रहा हूँ। कोई भी गलती दिखेगी तो मैं पहले आपसे पूछूंगा — या Auto-Fix ऑन रहने पर खुद संभाल लूंगा।",
+      "Hi! I'm <strong>Chat KAI</strong>, your always-on background code assistant. I monitor Kotlin, XML, Manifest, Gradle, and Security checks continuously. If I catch an error, I'll ask before fixing it — or resolve unaddressed issues automatically in the background.",
       "bot ok"
     );
 
@@ -792,27 +790,30 @@
       pushAgentMsg(esc(txt), "user");
       const low = txt.toLowerCase();
 
-      if (/^(haan|han|ha|yes|fix|kar do|thik|theek|ok fix|do it|हाँ|ठीक|कर दो)/i.test(low)) {
+      if (/^(yes|fix|ok fix|do it|please fix|fix it|haan|kar do|thik)/i.test(low)) {
         if (lastActiveIssue) applyAgentFix(lastActiveIssue, false);
         else {
           const hit = scanIssues(hub().getState())[0];
           if (hit) applyAgentFix(hit, false);
-          else pushAgentMsg("सर, अभी कोई गलती नहीं दिख रही — सब कुछ ठीक है!", "bot ok");
+          else pushAgentMsg("No issues detected right now — everything looks clean!", "bot ok");
         }
-      } else if (/nahi|nahin|no|khud|self|manual|नहीं|खुद|मैं करूँगा/i.test(low)) {
+      } else if (/^(no|nope|i'll|ill|myself|self|manual|nahi|khud)/i.test(low)) {
         if (lastActiveIssue) {
           watching.add(lastActiveIssue.id);
           if (autoTimers.has(lastActiveIssue.id)) { clearTimeout(autoTimers.get(lastActiveIssue.id)); autoTimers.delete(lastActiveIssue.id); }
         }
-        pushAgentMsg("ओके सर, आप खुद कीजिए — मैं बैकग्राउंड में देख रहा हूँ। जरूरत हो तो 'fix' लिख देना!", "bot ok");
+        pushAgentMsg("Okay, you've got this — I'll keep watching in the background. Type 'fix' anytime if you need help!", "bot ok");
       } else if (/scan|check|error|bug|glit/i.test(low)) {
         runSentinelScan(true);
+      } else if (/status/i.test(low)) {
+        const count = scanIssues(hub().getState()).length;
+        pushAgentMsg(count ? `${count} active issue(s) detected. Type 'fix' to apply the quick fix.` : "All systems normal — 0 issues detected across your project.", "bot ok");
       } else if (/timer|study|focus/i.test(low)) {
         openStudentTool("timer");
       } else if (/quiz|test|learn/i.test(low)) {
         openStudentTool("quiz");
       } else {
-        pushAgentMsg("सर, मैं लाइव एरर चेक करता हूँ। आप लिख सकते हैं: <code>fix</code>, <code>खुद करूंगा</code>, <code>scan</code>, <code>timer</code> या <code>quiz</code>।", "bot");
+        pushAgentMsg("Try commands like <code>fix</code>, <code>I'll fix it</code>, <code>scan</code>, <code>status</code>, <code>timer</code>, or <code>quiz</code>.", "bot");
       }
     });
 

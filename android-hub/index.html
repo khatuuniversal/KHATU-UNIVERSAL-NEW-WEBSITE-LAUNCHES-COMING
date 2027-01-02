@@ -11,10 +11,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/ku-android-hub.css?v=3">
+  <link rel="stylesheet" href="/static/css/ku-android-hub.css?v=4">
   <link rel="stylesheet" href="/static/css/ku-android-hub-pro.css?v=3">
   <link rel="stylesheet" href="/static/css/ku-ah-nextgen.css?v=3">
-  <link rel="stylesheet" href="/static/css/ku-ah-companion.css?v=1">
+  <link rel="stylesheet" href="/static/css/ku-ah-companion.css?v=2">
   <script src="/static/js/02-ku-api-config.js?v=12" defer></script>
 </head>
 <body class="ah-body">
@@ -102,14 +102,14 @@
         </button>
 
         <div class="ah-dev-pick-wrap" id="ah-dev-pick-wrap">
-          <select class="ah-select" id="ah-device-select" aria-label="Target Test Device">
+          <select class="ah-select" id="ah-device-select" aria-label="Target Test Mobile Device">
             <option value="pixel9">Test · Pixel 9 Pro · API 35</option>
             <option value="galaxy25">Test · Galaxy S25 · API 35</option>
+            <option value="oneplus13">Test · OnePlus 13 · API 35</option>
+            <option value="redmi14">Test · Redmi Note 14 · API 34</option>
             <option value="medium">Test · Medium Phone · API 34</option>
-            <option value="tablet">Test · Tablet 10.1" · API 35</option>
-            <option value="wear">Test · Wear OS Round · API 34</option>
           </select>
-          <button type="button" class="ah-ic-btn ah-dev-prev-trig" id="ah-dev-preview-btn" title="Hover &amp; Preview Test Devices" aria-label="Hover and preview test devices">
+          <button type="button" class="ah-ic-btn ah-dev-prev-trig" id="ah-dev-preview-btn" title="Hover &amp; Preview Test Mobile Devices" aria-label="Hover and preview test mobile devices">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
@@ -447,20 +447,19 @@
     </div>
   </div>
 
-  <!-- Bottom-Right AI Sentinel Guard Agent Pill & Interactive Chat Box -->
-  <button type="button" class="ah-agent-fab" id="ah-agent-fab" title="Open Sentinel Guard Agent Chat" aria-label="Open Sentinel Guard Agent">
-    <span class="ah-agent-dot" id="ah-agent-dot"></span>
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-    <span id="ah-agent-fab-lbl">Sentinel AI · OK</span>
+  <!-- Chat KAI — Always-On Background Assistant Pill & Chat Box -->
+  <button type="button" class="ah-agent-fab" id="ah-agent-fab" title="Open Chat KAI" aria-label="Open Chat KAI">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span id="ah-agent-fab-lbl">Chat KAI</span>
   </button>
 
-  <section class="ah-agent-box" id="ah-agent-box" aria-label="Sentinel Guard Assistant">
+  <section class="ah-agent-box" id="ah-agent-box" aria-label="Chat KAI Assistant">
     <div class="ah-agent-head">
       <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-        <span class="ah-agent-dot" id="ah-agent-hd-dot"></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         <div style="min-width:0;">
-          <strong>Sentinel Guard AI</strong>
-          <small id="ah-agent-sub">Live Checks · Kotlin, XML, Manifest, Gradle</small>
+          <strong>Chat KAI</strong>
+          <small id="ah-agent-sub">Always-On Background Code Assistant</small>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:4px;">
@@ -470,14 +469,10 @@
         <button type="button" class="ah-mini-btn" id="ah-agent-min" title="Minimize">_</button>
       </div>
     </div>
-    <label class="ah-agent-auto-row">
-      <span>Auto-fix ignored errors in background</span>
-      <input type="checkbox" id="ah-agent-autofix" checked>
-    </label>
     <div class="ah-agent-msgs" id="ah-agent-msgs"></div>
     <div class="ah-agent-quick" id="ah-agent-quick"></div>
     <form class="ah-agent-form" id="ah-agent-form">
-      <input type="text" id="ah-agent-in" placeholder="बोलें: हाँ ठीक कर दो / खुद करूँगा / status…" autocomplete="off">
+      <input type="text" id="ah-agent-in" placeholder="Type: fix, I'll fix it, scan, status…" autocomplete="off">
       <button type="submit" class="ah-ic-btn primary">Send</button>
     </form>
   </section>
@@ -489,9 +484,9 @@
     <button type="button" class="ah-mini-btn" id="ah-timer-pip-close" title="Close">×</button>
   </div>
 
-  <script src="/static/js/ku-android-hub.js?v=4"></script>
+  <script src="/static/js/ku-android-hub.js?v=5"></script>
   <script src="/static/js/ku-android-hub-pro.js?v=4"></script>
-  <script src="/static/js/ku-ah-nextgen.js?v=3"></script>
-  <script src="/static/js/ku-ah-companion.js?v=1"></script>
+  <script src="/static/js/ku-ah-nextgen.js?v=4"></script>
+  <script src="/static/js/ku-ah-companion.js?v=2"></script>
 </body>
 </html>

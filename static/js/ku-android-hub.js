@@ -385,20 +385,35 @@ kotlin.code.style=official
       counter: 0,
       sdk: SDK_PACKAGES.map(s => ({ ...s })),
       avds: [
-        { id: "pixel9", name: "Test · Pixel 9 Pro", api: "API 35", res: "1280×2856", ram: "4 GB" },
-        { id: "galaxy25", name: "Test · Galaxy S25", api: "API 35", res: "1080×2340", ram: "4 GB" },
-        { id: "medium", name: "Test · Medium Phone", api: "API 34", res: "1080×2400", ram: "2 GB" },
-        { id: "tablet", name: "Test · Tablet 10.1\"", api: "API 35", res: "2560×1600", ram: "4 GB" },
-        { id: "wear", name: "Test · Wear OS Round", api: "API 34", res: "454×454", ram: "1.5 GB" }
+        { id: "pixel9", name: "Test · Pixel 9 Pro", api: "API 35", res: "1280×2856", ram: "12 GB" },
+        { id: "galaxy25", name: "Test · Galaxy S25", api: "API 35", res: "1080×2340", ram: "12 GB" },
+        { id: "oneplus13", name: "Test · OnePlus 13", api: "API 35", res: "1440×3168", ram: "12 GB" },
+        { id: "redmi14", name: "Test · Redmi Note 14", api: "API 34", res: "1080×2400", ram: "8 GB" },
+        { id: "medium", name: "Test · Medium Phone", api: "API 34", res: "1080×2400", ram: "4 GB" }
       ]
     };
   }
 
   function normalizeTestDeviceNames(st) {
-    if (st && Array.isArray(st.avds)) {
-      st.avds.forEach(a => {
-        if (a && a.name && !/^Test\s*·/i.test(a.name)) a.name = "Test · " + a.name;
-      });
+    const mobilePresets = [
+      { id: "pixel9", name: "Test · Pixel 9 Pro", api: "API 35", res: "1280×2856", ram: "12 GB" },
+      { id: "galaxy25", name: "Test · Galaxy S25", api: "API 35", res: "1080×2340", ram: "12 GB" },
+      { id: "oneplus13", name: "Test · OnePlus 13", api: "API 35", res: "1440×3168", ram: "12 GB" },
+      { id: "redmi14", name: "Test · Redmi Note 14", api: "API 34", res: "1080×2400", ram: "8 GB" },
+      { id: "medium", name: "Test · Medium Phone", api: "API 34", res: "1080×2400", ram: "4 GB" }
+    ];
+    if (st) {
+      const blocked = new Set(["tablet", "wear", "foldable"]);
+      if (!Array.isArray(st.avds) || st.avds.some(a => blocked.has(a?.id))) {
+        st.avds = mobilePresets;
+      } else {
+        st.avds = st.avds.filter(a => a && !blocked.has(a.id));
+        mobilePresets.forEach(p => { if (!st.avds.some(a => a.id === p.id)) st.avds.push(p); });
+        st.avds.forEach(a => {
+          if (a && a.name && !/^Test\s*·/i.test(a.name)) a.name = "Test · " + a.name;
+        });
+      }
+      if (blocked.has(st.device) || !st.avds.some(a => a.id === st.device)) st.device = "pixel9";
     }
     return st;
   }
@@ -860,10 +875,7 @@ kotlin.code.style=official
     if (!dev || !scr || !bar || !body) return;
 
     dev.className = "ah-device";
-    if (state.device === "tablet") dev.classList.add("tablet");
-    if (state.device === "wear") dev.classList.add("wear");
-    if (state.device === "foldable") dev.classList.add("foldable");
-    if (state.landscape && state.device !== "wear") dev.classList.add("landscape");
+    if (state.landscape) dev.classList.add("landscape");
     if (state.emuZoom) dev.classList.add("zoomed");
 
     scr.classList.toggle("dark-app", Boolean(state.appDark));
@@ -1384,12 +1396,16 @@ kotlin.code.style=official
   }
 
   function syncEmuRestoreBtn() {
+    const app = $("ah-app");
     const emu = $("ah-emulator");
     const btn = $("ah-btn-restore-emu");
+    const wrap = $("ah-dev-pick-wrap");
     const sel = $("ah-device-select");
     const hidden = Boolean(emu && emu.classList.contains("collapsed"));
+    if (app) app.classList.toggle("emu-collapsed", hidden);
     if (btn) btn.style.display = hidden ? "inline-flex" : "none";
-    if (sel) sel.style.display = hidden ? "none" : "";
+    if (wrap) wrap.style.display = hidden ? "none" : "inline-flex";
+    else if (sel) sel.style.display = hidden ? "none" : "";
   }
 
   function closeMenus() {

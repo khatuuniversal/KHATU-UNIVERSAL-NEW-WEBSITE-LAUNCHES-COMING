@@ -1582,8 +1582,8 @@ def test_v69_khatu_android_hub():
     r = client.get("/android-hub/")
     assert r.status_code == 200
     assert "Khatu Android Hub" in r.text
-    assert "/static/css/ku-android-hub.css?v=3" in r.text
-    assert "/static/js/ku-android-hub.js?v=4" in r.text
+    assert "/static/css/ku-android-hub.css?v=4" in r.text
+    assert "/static/js/ku-android-hub.js?v=5" in r.text
     assert client.get("/static/css/ku-android-hub.css").status_code == 200
     assert client.get("/static/js/ku-android-hub.js").status_code == 200
     assert 'href="/android-hub"' in client.get("/").text
@@ -1594,7 +1594,7 @@ def test_v70_android_hub_pro_suite():
     r = client.get("/android-hub/")
     assert r.status_code == 200
     assert "/static/css/ku-android-hub-pro.css?v=3" in r.text
-    assert "/static/js/ku-android-hub.js?v=4" in r.text
+    assert "/static/js/ku-android-hub.js?v=5" in r.text
     assert "/static/js/ku-android-hub-pro.js?v=4" in r.text
     assert "/static/js/02-ku-api-config.js?v=12" in r.text
     assert client.get("/static/css/ku-android-hub-pro.css").status_code == 200
@@ -1631,7 +1631,7 @@ def test_v72_android_hub_nextgen_phase1():
     r = client.get("/android-hub/")
     assert r.status_code == 200
     assert "/static/css/ku-ah-nextgen.css?v=3" in r.text
-    assert "/static/js/ku-ah-nextgen.js?v=3" in r.text
+    assert "/static/js/ku-ah-nextgen.js?v=4" in r.text
     assert client.get("/static/css/ku-ah-nextgen.css").status_code == 200
 
     ng = client.get("/static/js/ku-ah-nextgen.js").text
@@ -1644,7 +1644,7 @@ def test_v72_android_hub_nextgen_phase1():
         "openFutureLab",
         "UpiPaymentHelper",
         "indexedDB",
-        "foldable",
+        "ensureMobileOnlyDevices",
     ]:
         assert tok in ng, f"Missing {tok} in ku-ah-nextgen.js"
 
@@ -1680,15 +1680,14 @@ def test_v73_android_hub_polish():
     assert "Play Store Check" not in pro
 
     ng = client.get("/static/js/ku-ah-nextgen.js").text
-    assert 'Test · Foldable 7.6"' in ng
     assert "Khatu Store Compliance Guard" in ng
 
 
 def test_v74_android_hub_companion():
     r = client.get("/android-hub/")
     assert r.status_code == 200
-    assert "/static/css/ku-ah-companion.css?v=1" in r.text
-    assert "/static/js/ku-ah-companion.js?v=1" in r.text
+    assert "/static/css/ku-ah-companion.css?v=2" in r.text
+    assert "/static/js/ku-ah-companion.js?v=2" in r.text
     for tok in [
         "ah-dev-hover-pop",
         "ah-emu-expand",
@@ -1708,6 +1707,27 @@ def test_v74_android_hub_companion():
     comp = client.get("/static/js/ku-ah-companion.js").text
     for tok in ["setupDeviceHoverPreview", "setupBigEmulator", "openStudentTool", "runSentinelScan", "applyAgentFix", "burstConfetti"]:
         assert tok in comp, f"Missing {tok} in ku-ah-companion.js"
+
+
+def test_v75_mobile_only_and_chat_kai():
+    r = client.get("/android-hub/")
+    assert r.status_code == 200
+    html = r.text
+    assert "Chat KAI" in html
+    assert "ah-agent-dot" not in html
+    assert "ah-agent-autofix" not in html
+    assert "Test · OnePlus 13" in html
+    assert "Test · Redmi Note 14" in html
+    assert 'value="tablet"' not in html
+    assert 'value="wear"' not in html
+    assert 'value="foldable"' not in html
+
+    comp = client.get("/static/js/ku-ah-companion.js").text
+    assert "AUTO_FIX_ALWAYS_ON = true" in comp
+    assert "Yes, Fix It" in comp
+    assert "No, I'll Fix It" in comp
+    assert "ah-agent-dot" not in comp
+
 
 
 

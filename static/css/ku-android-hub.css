@@ -879,10 +879,6 @@ button, input, select, textarea { font-family: inherit; }
 .ah-device::before { top: 108px; height: 48px; }
 .ah-device::after  { top: 170px; height: 34px; }
 .ah-device.landscape { width: 332px; height: 206px; min-height: 196px; border-radius: 26px; }
-.ah-device.tablet { width: 326px; height: min(500px, calc(100% - 6px)); min-height: 360px; border-radius: 22px; }
-.ah-device.foldable { width: 334px; height: min(468px, calc(100% - 6px)); min-height: 340px; border-radius: 20px; }
-.ah-device.wear { width: 244px; height: 244px; min-height: 244px; border-radius: 999px; padding: 15px; }
-.ah-device.wear::before, .ah-device.wear::after { display: none; }
 
 @media (min-width: 1460px) {
   .ah-emulator { width: 392px; }

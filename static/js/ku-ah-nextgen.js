@@ -629,35 +629,20 @@ jobs:
     } catch (_) {}
   }
 
-  // Add Test · Foldable 7.6" preset to Emulator (#7)
-  function addFoldablePreset() {
+  // Keep Test Devices strictly mobile phones only (remove legacy tablet/foldable/wear entries)
+  function ensureMobileOnlyDevices() {
     const sel = $("ah-device-select");
     if (sel) {
-      let opt = sel.querySelector('option[value="foldable"]');
-      if (!opt) {
-        opt = document.createElement("option");
-        opt.value = "foldable";
-        sel.appendChild(opt);
-      }
-      opt.textContent = 'Test · Foldable 7.6" · API 35';
+      ["tablet", "wear", "foldable"].forEach(id => sel.querySelector(`option[value="${id}"]`)?.remove());
     }
     const st = hub().getState();
     if (Array.isArray(st.avds)) {
-      const existing = st.avds.find(a => a.id === "foldable");
-      if (!existing) {
-        st.avds.push({ id: "foldable", name: 'Test · Foldable 7.6"', api: "API 35", res: "1812×2176", ram: "6 GB" });
-        hub().save();
-      } else if (!existing.name.startsWith("Test")) {
-        existing.name = 'Test · ' + existing.name;
+      const cleaned = st.avds.filter(a => a && !["tablet", "wear", "foldable"].includes(a.id));
+      if (cleaned.length !== st.avds.length) {
+        st.avds = cleaned;
         hub().save();
       }
     }
-    sel?.addEventListener("change", () => {
-      setTimeout(() => {
-        const dev = $("ah-device");
-        if (dev) dev.classList.toggle("foldable", sel.value === "foldable");
-      }, 20);
-    });
   }
 
   function mountNextGenBar() {
@@ -688,7 +673,7 @@ jobs:
 
   function init() {
     if (!hub()) return setTimeout(init, 80);
-    addFoldablePreset();
+    ensureMobileOnlyDevices();
     mountNextGenBar();
     checkSharedSnapshot();
     saveIdbSnapshot();

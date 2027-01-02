@@ -57,8 +57,8 @@
 
 .ah-dev-pop {
   position: fixed;
-  top: 46px;
-  right: 16px;
+  top: 44px;
+  right: 120px;
   z-index: 165;
   display: none;
   flex-direction: row-reverse;
@@ -142,9 +142,6 @@
   display: flex;
   transition: width 0.2s ease, height 0.2s ease, border-radius 0.2s ease;
 }
-.ah-mini-phone.tablet { width: 178px; height: 224px; border-radius: 13px; }
-.ah-mini-phone.foldable { width: 190px; height: 206px; border-radius: 12px; }
-.ah-mini-phone.wear { width: 136px; height: 136px; border-radius: 999px; padding: 7px; }
 .ah-mini-screen {
   flex: 1;
   border-radius: 13px;
@@ -154,7 +151,6 @@
   display: flex;
   flex-direction: column;
 }
-.ah-mini-phone.wear .ah-mini-screen { border-radius: 999px; text-align: center; }
 .ah-mini-bar {
   padding: 6px 8px;
   background: #2563eb;
@@ -237,39 +233,27 @@
   width: 356px;
   height: min(720px, calc(100vh - 96px));
 }
-.ah-big-emu-stage .ah-device.tablet {
-  width: min(640px, 90vw);
-  height: min(460px, calc(100vh - 108px));
-}
-.ah-big-emu-stage .ah-device.foldable {
-  width: min(560px, 90vw);
-  height: min(600px, calc(100vh - 108px));
-}
-.ah-big-emu-stage .ah-device.wear {
-  width: 300px;
-  height: 300px;
-}
 
-/* ---------- 4. Bottom-Right Sentinel Guard Agent Pill & Chat Box ---------- */
+/* ---------- 4. Chat KAI — Positioned Left of the Phone Emulator ---------- */
 .ah-agent-fab {
   position: fixed;
-  right: 16px;
+  right: 376px;
   bottom: 34px;
   z-index: 140;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  height: 38px;
+  height: 36px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid rgba(61, 220, 132, 0.45);
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.96));
+  border: 1px solid rgba(53, 116, 240, 0.55);
+  background: linear-gradient(135deg, #0f172a, #1e293b);
   color: #f8fafc;
   font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.46);
-  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  transition: transform 0.16s ease, border-color 0.16s ease, right 0.2s ease, box-shadow 0.16s ease;
 }
 .ah-agent-fab:hover {
   transform: translateY(-2px);
@@ -277,30 +261,21 @@
 }
 .ah-agent-fab.alert {
   border-color: #f59e0b;
-  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22), 0 12px 32px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22), 0 12px 28px rgba(0, 0, 0, 0.5);
   animation: ahAgentPulse 1.8s ease-in-out infinite;
 }
 @keyframes ahAgentPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35), 0 12px 32px rgba(0, 0, 0, 0.5); }
-  50%      { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.08), 0 12px 32px rgba(0, 0, 0, 0.5); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35), 0 12px 28px rgba(0, 0, 0, 0.5); }
+  50%      { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.08), 0 12px 28px rgba(0, 0, 0, 0.5); }
 }
-
-.ah-agent-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: #3ddc84;
-  flex-shrink: 0;
-}
-.ah-agent-dot.warn { background: #f59e0b; }
 
 .ah-agent-box {
   position: fixed;
-  right: 16px;
-  bottom: 80px;
+  right: 376px;
+  bottom: 78px;
   z-index: 145;
   width: min(350px, calc(100vw - 24px));
-  max-height: min(440px, calc(100vh - 120px));
+  max-height: min(430px, calc(100vh - 120px));
   display: none;
   flex-direction: column;
   border-radius: 14px;
@@ -309,8 +284,17 @@
   border: 1px solid var(--ah-border);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
   color: var(--ah-text);
+  transition: right 0.2s ease;
 }
 .ah-agent-box.open { display: flex; }
+
+@media (min-width: 1460px) {
+  .ah-agent-fab, .ah-agent-box { right: 412px; }
+}
+.ah-app.emu-collapsed ~ .ah-agent-fab,
+.ah-app.emu-collapsed ~ .ah-agent-box {
+  right: 24px;
+}
 
 .ah-agent-head {
   display: flex;
@@ -318,24 +302,11 @@
   justify-content: space-between;
   gap: 8px;
   padding: 10px 12px;
-  background: linear-gradient(90deg, rgba(53, 116, 240, 0.16), rgba(61, 220, 132, 0.10));
+  background: linear-gradient(90deg, rgba(53, 116, 240, 0.16), rgba(56, 189, 248, 0.10));
   border-bottom: 1px solid var(--ah-border);
 }
 .ah-agent-head strong { display: block; font-size: 0.8rem; line-height: 1.2; }
 .ah-agent-head small { display: block; font-size: 0.65rem; color: var(--ah-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-.ah-agent-auto-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 12px;
-  font-size: 0.69rem;
-  color: var(--ah-text-2);
-  background: var(--ah-panel-2);
-  border-bottom: 1px solid var(--ah-border-soft);
-  cursor: pointer;
-}
 
 .ah-agent-msgs {
   flex: 1;
@@ -511,6 +482,10 @@
   pointer-events: none;
 }
 
+@media (max-width: 1024px) {
+  .ah-agent-fab { right: 16px; bottom: 32px; }
+  .ah-agent-box { right: 16px; bottom: 76px; }
+}
 @media (max-width: 640px) {
   .ah-dev-pop {
     flex-direction: column;
@@ -519,7 +494,7 @@
   }
   .ah-dev-pop-list { width: 100%; border-left: 0; border-bottom: 1px solid var(--ah-border); max-height: 190px; }
   .ah-dev-pop-preview { width: 100%; }
-  .ah-agent-fab { bottom: 32px; right: 10px; height: 34px; padding: 0 11px; }
-  .ah-agent-box { bottom: 72px; right: 10px; }
+  .ah-agent-fab { bottom: 32px; right: 12px; height: 34px; padding: 0 12px; }
+  .ah-agent-box { bottom: 72px; right: 12px; }
   .ah-timer-pip { left: 10px; bottom: 72px; }
 }
