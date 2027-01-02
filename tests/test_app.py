@@ -1582,8 +1582,8 @@ def test_v69_khatu_android_hub():
     r = client.get("/android-hub/")
     assert r.status_code == 200
     assert "Khatu Android Hub" in r.text
-    assert "/static/css/ku-android-hub.css?v=2" in r.text
-    assert "/static/js/ku-android-hub.js?v=3" in r.text
+    assert "/static/css/ku-android-hub.css?v=3" in r.text
+    assert "/static/js/ku-android-hub.js?v=4" in r.text
     assert client.get("/static/css/ku-android-hub.css").status_code == 200
     assert client.get("/static/js/ku-android-hub.js").status_code == 200
     assert 'href="/android-hub"' in client.get("/").text
@@ -1593,9 +1593,9 @@ def test_v69_khatu_android_hub():
 def test_v70_android_hub_pro_suite():
     r = client.get("/android-hub/")
     assert r.status_code == 200
-    assert "/static/css/ku-android-hub-pro.css?v=2" in r.text
-    assert "/static/js/ku-android-hub.js?v=3" in r.text
-    assert "/static/js/ku-android-hub-pro.js?v=3" in r.text
+    assert "/static/css/ku-android-hub-pro.css?v=3" in r.text
+    assert "/static/js/ku-android-hub.js?v=4" in r.text
+    assert "/static/js/ku-android-hub-pro.js?v=4" in r.text
     assert "/static/js/02-ku-api-config.js?v=12" in r.text
     assert client.get("/static/css/ku-android-hub-pro.css").status_code == 200
     js = client.get("/static/js/ku-android-hub-pro.js")
@@ -1630,8 +1630,8 @@ def test_v72_android_hub_nextgen_phase1():
 
     r = client.get("/android-hub/")
     assert r.status_code == 200
-    assert "/static/css/ku-ah-nextgen.css?v=2" in r.text
-    assert "/static/js/ku-ah-nextgen.js?v=2" in r.text
+    assert "/static/css/ku-ah-nextgen.css?v=3" in r.text
+    assert "/static/js/ku-ah-nextgen.js?v=3" in r.text
     assert client.get("/static/css/ku-ah-nextgen.css").status_code == 200
 
     ng = client.get("/static/js/ku-ah-nextgen.js").text
@@ -1682,5 +1682,32 @@ def test_v73_android_hub_polish():
     ng = client.get("/static/js/ku-ah-nextgen.js").text
     assert 'Test · Foldable 7.6"' in ng
     assert "Khatu Store Compliance Guard" in ng
+
+
+def test_v74_android_hub_companion():
+    r = client.get("/android-hub/")
+    assert r.status_code == 200
+    assert "/static/css/ku-ah-companion.css?v=1" in r.text
+    assert "/static/js/ku-ah-companion.js?v=1" in r.text
+    for tok in [
+        "ah-dev-hover-pop",
+        "ah-emu-expand",
+        "ah-emu-big-bg",
+        "ah-agent-fab",
+        "ah-agent-box",
+        "data-rail-tool=\"learn\"",
+        "data-rail-tool=\"practice\"",
+        "data-rail-tool=\"colors\"",
+        "data-rail-tool=\"timer\"",
+        "data-rail-tool=\"keys\"",
+        "data-rail-tool=\"quiz\"",
+    ]:
+        assert tok in r.text, f"Missing {tok} in /android-hub/"
+
+    assert client.get("/static/css/ku-ah-companion.css").status_code == 200
+    comp = client.get("/static/js/ku-ah-companion.js").text
+    for tok in ["setupDeviceHoverPreview", "setupBigEmulator", "openStudentTool", "runSentinelScan", "applyAgentFix", "burstConfetti"]:
+        assert tok in comp, f"Missing {tok} in ku-ah-companion.js"
+
 
 

@@ -828,9 +828,9 @@ button, input, select, textarea { font-family: inherit; }
   font-size: 11.5px;
 }
 
-/* ---------- 5. Right Emulator Panel ---------- */
+/* ---------- 5. Right Emulator Panel (Full-Scale Realistic Test Phone) ---------- */
 .ah-emulator {
-  width: 310px;
+  width: 356px;
   background: var(--ah-panel-2);
   border-left: 1px solid var(--ah-border);
   display: flex;
@@ -845,30 +845,49 @@ button, input, select, textarea { font-family: inherit; }
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px;
+  padding: 12px 10px;
   overflow: auto;
   background:
-    radial-gradient(circle at 50% 0%, rgba(53, 116, 240, 0.08), transparent 60%),
+    radial-gradient(circle at 50% 8%, rgba(53, 116, 240, 0.14), transparent 62%),
     var(--ah-bg);
 }
 
 .ah-device {
-  width: 248px;
-  height: 492px;
-  border-radius: 32px;
-  padding: 9px;
-  background: linear-gradient(145deg, #1b1d22, #0d0e11);
-  border: 2px solid #3f434a;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  width: 294px;
+  height: min(636px, calc(100% - 6px));
+  min-height: 440px;
+  border-radius: 38px;
+  padding: 10px;
+  background: linear-gradient(155deg, #272b33 0%, #101216 55%, #07080a 100%);
+  border: 2px solid #4b515c;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
   position: relative;
-  transition: width 0.22s ease, height 0.22s ease, border-radius 0.22s ease;
+  transition: width 0.24s ease, height 0.24s ease, border-radius 0.24s ease, transform 0.22s ease;
   flex-shrink: 0;
 }
-.ah-device.landscape { width: 290px; height: 196px; border-radius: 22px; }
-.ah-device.tablet { width: 274px; height: 390px; border-radius: 18px; }
-.ah-device.wear { width: 212px; height: 212px; border-radius: 999px; padding: 14px; }
+.ah-device::before,
+.ah-device::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #525866;
+}
+.ah-device::before { top: 108px; height: 48px; }
+.ah-device::after  { top: 170px; height: 34px; }
+.ah-device.landscape { width: 332px; height: 206px; min-height: 196px; border-radius: 26px; }
+.ah-device.tablet { width: 326px; height: min(500px, calc(100% - 6px)); min-height: 360px; border-radius: 22px; }
+.ah-device.foldable { width: 334px; height: min(468px, calc(100% - 6px)); min-height: 340px; border-radius: 20px; }
+.ah-device.wear { width: 244px; height: 244px; min-height: 244px; border-radius: 999px; padding: 15px; }
+.ah-device.wear::before, .ah-device.wear::after { display: none; }
+
+@media (min-width: 1460px) {
+  .ah-emulator { width: 392px; }
+  .ah-device { width: 318px; height: min(670px, calc(100% - 6px)); }
+}
 
 .ah-screen {
   flex: 1;

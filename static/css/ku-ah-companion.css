@@ -1,0 +1,525 @@
+/* =====================================================================
+   KHATU ANDROID HUB — Companion Polish (v74)
+   - Device Hover/Scroll Left-Side Live Preview Popover
+   - Full-Size Phone Showcase Modal
+   - Student Vertical Rail Tools & XP Indicator
+   - Sentinel Guard AI Background Monitor & Chat Box
+   - Floating Focus Timer & Lightweight Confetti Canvas
+   ===================================================================== */
+
+/* ---------- 1. Left Rail Student Tools ---------- */
+.ah-rail {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+.ah-rail::-webkit-scrollbar { display: none; }
+.ah-rail-sep {
+  width: 22px;
+  height: 1px;
+  background: var(--ah-border);
+  margin: 2px 0;
+  flex-shrink: 0;
+}
+.ah-stu-btn {
+  transition: transform 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+.ah-stu-btn:hover {
+  background: rgba(53, 116, 240, 0.18);
+  color: #60a5fa;
+  transform: translateY(-1px);
+}
+.ah-xp-rail-btn {
+  color: #f59e0b;
+}
+.ah-xp-rail-btn:hover {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+}
+
+/* ---------- 2. Device Picker Hover/Scroll Left-Side Live Preview ---------- */
+.ah-dev-pick-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.ah-dev-prev-trig {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--ah-border-soft);
+}
+.ah-dev-prev-trig.active {
+  background: var(--ah-active);
+  color: #fff;
+  border-color: rgba(53, 116, 240, 0.55);
+}
+
+.ah-dev-pop {
+  position: fixed;
+  top: 46px;
+  right: 16px;
+  z-index: 165;
+  display: none;
+  flex-direction: row-reverse;
+  gap: 0;
+  background: var(--ah-panel);
+  border: 1px solid var(--ah-border);
+  border-radius: 14px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  max-width: calc(100vw - 24px);
+}
+.ah-dev-pop.open { display: flex; }
+
+.ah-dev-pop-list {
+  width: 230px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--ah-panel);
+  border-left: 1px solid var(--ah-border);
+  max-height: 360px;
+  overflow-y: auto;
+}
+.ah-dev-opt {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ah-text);
+  border-radius: 8px;
+  padding: 8px 10px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.ah-dev-opt strong { font-size: 0.76rem; line-height: 1.2; }
+.ah-dev-opt span { font-size: 0.66rem; color: var(--ah-text-2); }
+.ah-dev-opt:hover,
+.ah-dev-opt.focus {
+  background: var(--ah-accent-soft);
+  border-color: rgba(53, 116, 240, 0.55);
+}
+.ah-dev-opt.selected strong { color: var(--ah-android); }
+
+/* Left side live phone preview inside popover */
+.ah-dev-pop-preview {
+  width: 236px;
+  padding: 12px 14px;
+  background:
+    radial-gradient(circle at 50% 10%, rgba(53, 116, 240, 0.16), transparent 65%),
+    var(--ah-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.ah-dev-pop-cap {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--ah-text);
+  text-align: center;
+}
+.ah-dev-pop-meta {
+  font-size: 0.66rem;
+  color: var(--ah-text-2);
+  text-align: center;
+}
+
+.ah-mini-phone {
+  width: 124px;
+  height: 236px;
+  padding: 5px;
+  border-radius: 18px;
+  background: linear-gradient(150deg, #2b303a, #0e1014);
+  border: 1.5px solid #525866;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.52);
+  display: flex;
+  transition: width 0.2s ease, height 0.2s ease, border-radius 0.2s ease;
+}
+.ah-mini-phone.tablet { width: 178px; height: 224px; border-radius: 13px; }
+.ah-mini-phone.foldable { width: 190px; height: 206px; border-radius: 12px; }
+.ah-mini-phone.wear { width: 136px; height: 136px; border-radius: 999px; padding: 7px; }
+.ah-mini-screen {
+  flex: 1;
+  border-radius: 13px;
+  background: #f8fafc;
+  color: #0f172a;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.ah-mini-phone.wear .ah-mini-screen { border-radius: 999px; text-align: center; }
+.ah-mini-bar {
+  padding: 6px 8px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ah-mini-body {
+  flex: 1;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow: hidden;
+}
+.ah-mini-w {
+  border-radius: 5px;
+  padding: 4px 6px;
+  font-size: 0.55rem;
+  line-height: 1.25;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ah-mini-w.btn {
+  background: #2563eb;
+  color: #fff;
+  border: 0;
+  text-align: center;
+  font-weight: 700;
+}
+
+/* ---------- 3. Full-Size Phone Showcase Modal ---------- */
+.ah-big-emu-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  background: rgba(5, 9, 18, 0.86);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.ah-big-emu-bg.open { display: flex; }
+.ah-big-emu-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-height: 95vh;
+  max-width: 96vw;
+}
+.ah-big-emu-head {
+  width: 100%;
+  min-width: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #f8fafc;
+  font-family: var(--ah-head);
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+.ah-big-emu-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 8px;
+}
+.ah-big-emu-stage .ah-device {
+  width: 356px;
+  height: min(720px, calc(100vh - 96px));
+}
+.ah-big-emu-stage .ah-device.tablet {
+  width: min(640px, 90vw);
+  height: min(460px, calc(100vh - 108px));
+}
+.ah-big-emu-stage .ah-device.foldable {
+  width: min(560px, 90vw);
+  height: min(600px, calc(100vh - 108px));
+}
+.ah-big-emu-stage .ah-device.wear {
+  width: 300px;
+  height: 300px;
+}
+
+/* ---------- 4. Bottom-Right Sentinel Guard Agent Pill & Chat Box ---------- */
+.ah-agent-fab {
+  position: fixed;
+  right: 16px;
+  bottom: 34px;
+  z-index: 140;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(61, 220, 132, 0.45);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.96));
+  color: #f8fafc;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.46);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.ah-agent-fab:hover {
+  transform: translateY(-2px);
+  border-color: #38bdf8;
+}
+.ah-agent-fab.alert {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22), 0 12px 32px rgba(0, 0, 0, 0.5);
+  animation: ahAgentPulse 1.8s ease-in-out infinite;
+}
+@keyframes ahAgentPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35), 0 12px 32px rgba(0, 0, 0, 0.5); }
+  50%      { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.08), 0 12px 32px rgba(0, 0, 0, 0.5); }
+}
+
+.ah-agent-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #3ddc84;
+  flex-shrink: 0;
+}
+.ah-agent-dot.warn { background: #f59e0b; }
+
+.ah-agent-box {
+  position: fixed;
+  right: 16px;
+  bottom: 80px;
+  z-index: 145;
+  width: min(350px, calc(100vw - 24px));
+  max-height: min(440px, calc(100vh - 120px));
+  display: none;
+  flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--ah-panel);
+  border: 1px solid var(--ah-border);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  color: var(--ah-text);
+}
+.ah-agent-box.open { display: flex; }
+
+.ah-agent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: linear-gradient(90deg, rgba(53, 116, 240, 0.16), rgba(61, 220, 132, 0.10));
+  border-bottom: 1px solid var(--ah-border);
+}
+.ah-agent-head strong { display: block; font-size: 0.8rem; line-height: 1.2; }
+.ah-agent-head small { display: block; font-size: 0.65rem; color: var(--ah-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.ah-agent-auto-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 0.69rem;
+  color: var(--ah-text-2);
+  background: var(--ah-panel-2);
+  border-bottom: 1px solid var(--ah-border-soft);
+  cursor: pointer;
+}
+
+.ah-agent-msgs {
+  flex: 1;
+  min-height: 150px;
+  max-height: 230px;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--ah-bg);
+}
+.ah-ag-msg {
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 0.74rem;
+  line-height: 1.48;
+  max-width: 92%;
+  word-break: break-word;
+}
+.ah-ag-msg.bot {
+  align-self: flex-start;
+  background: var(--ah-panel);
+  border: 1px solid var(--ah-border-soft);
+  color: var(--ah-text);
+}
+.ah-ag-msg.user {
+  align-self: flex-end;
+  background: var(--ah-accent);
+  color: #fff;
+}
+.ah-ag-msg.ok {
+  border-color: rgba(61, 220, 132, 0.45);
+  background: rgba(61, 220, 132, 0.08);
+}
+.ah-ag-msg.warn {
+  border-color: rgba(245, 158, 11, 0.5);
+  background: rgba(245, 158, 11, 0.10);
+}
+
+.ah-agent-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 7px 10px;
+  border-top: 1px solid var(--ah-border-soft);
+  background: var(--ah-panel-2);
+}
+.ah-agent-quick:empty { display: none; }
+.ah-ag-qbtn {
+  border: 1px solid var(--ah-border);
+  background: var(--ah-panel);
+  color: var(--ah-text);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.69rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ah-ag-qbtn.fix {
+  background: rgba(61, 220, 132, 0.16);
+  border-color: rgba(61, 220, 132, 0.45);
+  color: var(--ah-android);
+}
+.ah-ag-qbtn:hover { border-color: var(--ah-accent); }
+
+.ah-agent-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--ah-border);
+  background: var(--ah-panel);
+}
+.ah-agent-form input {
+  flex: 1;
+  height: 29px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid var(--ah-border);
+  background: var(--ah-bg);
+  color: var(--ah-text);
+  font-size: 0.74rem;
+  outline: none;
+}
+
+/* ---------- 5. Student Tool Cards, Quiz, Timer & XP ---------- */
+.ah-stu-card {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--ah-panel-2);
+  border: 1px solid var(--ah-border-soft);
+  margin-bottom: 8px;
+}
+.ah-stu-card h4 { margin: 0 0 4px; font-size: 0.84rem; color: var(--ah-text); }
+.ah-stu-card p { margin: 0 0 6px; font-size: 0.73rem; line-height: 1.48; color: var(--ah-text-2); }
+.ah-stu-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 8px;
+}
+.ah-stu-theme {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--ah-border);
+  background: var(--ah-panel-2);
+  color: var(--ah-text);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ah-stu-theme:hover { border-color: var(--ah-accent); transform: translateY(-1px); }
+.ah-stu-dot { width: 18px; height: 18px; border-radius: 999px; flex-shrink: 0; }
+
+.ah-quiz-opt {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--ah-border);
+  background: var(--ah-bg);
+  color: var(--ah-text);
+  font-size: 0.76rem;
+  cursor: pointer;
+  margin-bottom: 5px;
+}
+.ah-quiz-opt:hover { border-color: var(--ah-accent); }
+.ah-quiz-opt.right { background: rgba(61, 220, 132, 0.16); border-color: #3ddc84; }
+.ah-quiz-opt.wrong { background: rgba(247, 84, 100, 0.16); border-color: #f75464; }
+
+.ah-xp-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--ah-bg);
+  border: 1px solid var(--ah-border);
+  overflow: hidden;
+  margin: 8px 0;
+}
+.ah-xp-bar > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #3ddc84);
+  transition: width 0.3s ease;
+}
+
+.ah-timer-pip {
+  position: fixed;
+  left: 52px;
+  bottom: 34px;
+  z-index: 138;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--ah-panel);
+  border: 1px solid var(--ah-accent);
+  color: var(--ah-text);
+  font-family: var(--ah-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+}
+.ah-timer-pip.open { display: inline-flex; }
+
+.ah-confetti-cv {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .ah-dev-pop {
+    flex-direction: column;
+    left: 12px;
+    right: 12px;
+  }
+  .ah-dev-pop-list { width: 100%; border-left: 0; border-bottom: 1px solid var(--ah-border); max-height: 190px; }
+  .ah-dev-pop-preview { width: 100%; }
+  .ah-agent-fab { bottom: 32px; right: 10px; height: 34px; padding: 0 11px; }
+  .ah-agent-box { bottom: 72px; right: 10px; }
+  .ah-timer-pip { left: 10px; bottom: 72px; }
+}

@@ -11,9 +11,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/ku-android-hub.css?v=2">
-  <link rel="stylesheet" href="/static/css/ku-android-hub-pro.css?v=2">
-  <link rel="stylesheet" href="/static/css/ku-ah-nextgen.css?v=2">
+  <link rel="stylesheet" href="/static/css/ku-android-hub.css?v=3">
+  <link rel="stylesheet" href="/static/css/ku-android-hub-pro.css?v=3">
+  <link rel="stylesheet" href="/static/css/ku-ah-nextgen.css?v=3">
+  <link rel="stylesheet" href="/static/css/ku-ah-companion.css?v=1">
   <script src="/static/js/02-ku-api-config.js?v=12" defer></script>
 </head>
 <body class="ah-body">
@@ -100,13 +101,18 @@
           <span>Show Device</span>
         </button>
 
-        <select class="ah-select" id="ah-device-select" aria-label="Target Test Device">
-          <option value="pixel9">Test · Pixel 9 Pro · API 35</option>
-          <option value="galaxy25">Test · Galaxy S25 · API 35</option>
-          <option value="medium">Test · Medium Phone · API 34</option>
-          <option value="tablet">Test · Tablet 10.1" · API 35</option>
-          <option value="wear">Test · Wear OS Round · API 34</option>
-        </select>
+        <div class="ah-dev-pick-wrap" id="ah-dev-pick-wrap">
+          <select class="ah-select" id="ah-device-select" aria-label="Target Test Device">
+            <option value="pixel9">Test · Pixel 9 Pro · API 35</option>
+            <option value="galaxy25">Test · Galaxy S25 · API 35</option>
+            <option value="medium">Test · Medium Phone · API 34</option>
+            <option value="tablet">Test · Tablet 10.1" · API 35</option>
+            <option value="wear">Test · Wear OS Round · API 34</option>
+          </select>
+          <button type="button" class="ah-ic-btn ah-dev-prev-trig" id="ah-dev-preview-btn" title="Hover &amp; Preview Test Devices" aria-label="Hover and preview test devices">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
 
         <button type="button" class="ah-ic-btn run" id="ah-btn-run" title="Run 'app' (Shift+F10)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
@@ -153,7 +159,29 @@
         <button type="button" class="ah-rail-btn" data-side="gradle" title="Gradle Tasks">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
         </button>
+        <span class="ah-rail-sep" aria-hidden="true"></span>
+        <button type="button" class="ah-rail-btn ah-stu-btn" data-rail-tool="learn" title="Student Notes: Kotlin &amp; XML Cheat Sheet">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </button>
+        <button type="button" class="ah-rail-btn ah-stu-btn" data-rail-tool="practice" title="Student Practice Challenges &amp; Tasks">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </button>
+        <button type="button" class="ah-rail-btn ah-stu-btn" data-rail-tool="colors" title="1-Click Material Theme Colors">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        </button>
+        <button type="button" class="ah-rail-btn ah-stu-btn" data-rail-tool="timer" title="Student Focus Timer (Pomodoro 25m)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+        </button>
+        <button type="button" class="ah-rail-btn ah-stu-btn" data-rail-tool="keys" title="IDE Shortcuts &amp; Formulas">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>
+        </button>
+        <button type="button" class="ah-rail-btn ah-stu-btn" data-rail-tool="quiz" title="Android &amp; Kotlin Quick Quiz">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </button>
         <div class="ah-rail-spacer"></div>
+        <button type="button" class="ah-rail-btn ah-xp-rail-btn" id="ah-rail-xp" title="Builder Level &amp; XP Progress">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </button>
         <button type="button" class="ah-rail-btn" id="ah-rail-avd" title="Device Manager (AVD)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
         </button>
@@ -276,7 +304,12 @@
       <aside class="ah-emulator" id="ah-emulator" aria-label="Test Device Emulator">
         <div class="ah-pane-head">
           <span id="ah-emu-title">Test · Pixel 9 Pro</span>
-          <button type="button" class="ah-mini-btn" id="ah-collapse-emu" title="Hide Test Device (Restore from top bar)">×</button>
+          <div style="display:flex;align-items:center;gap:2px;">
+            <button type="button" class="ah-mini-btn" id="ah-emu-expand" title="Open Full-Size Phone Showcase" aria-label="Expand Phone">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
+            <button type="button" class="ah-mini-btn" id="ah-collapse-emu" title="Hide Test Device (Restore from top bar)">×</button>
+          </div>
         </div>
         <div class="ah-emu-stage">
           <div class="ah-device" id="ah-device">
@@ -388,8 +421,77 @@
     </div>
   </div>
 
-  <script src="/static/js/ku-android-hub.js?v=3"></script>
-  <script src="/static/js/ku-android-hub-pro.js?v=3"></script>
-  <script src="/static/js/ku-ah-nextgen.js?v=2"></script>
+  <!-- Device Hover / Scroll Live Preview Popover (appears on left side of device picker) -->
+  <div class="ah-dev-pop" id="ah-dev-hover-pop" aria-hidden="true">
+    <div class="ah-dev-pop-list" id="ah-dev-pop-list"></div>
+    <div class="ah-dev-pop-preview" id="ah-dev-pop-preview">
+      <div class="ah-dev-pop-cap" id="ah-dev-pop-cap">Hover any device to preview</div>
+      <div class="ah-mini-phone" id="ah-mini-phone">
+        <div class="ah-mini-screen" id="ah-mini-screen">
+          <div class="ah-mini-bar" id="ah-mini-bar">MyKhatuApp</div>
+          <div class="ah-mini-body" id="ah-mini-body"></div>
+        </div>
+      </div>
+      <div class="ah-dev-pop-meta" id="ah-dev-pop-meta">API 35 · Live Preview</div>
+    </div>
+  </div>
+
+  <!-- Full-Size Phone Showcase Overlay -->
+  <div class="ah-big-emu-bg" id="ah-emu-big-bg" aria-hidden="true">
+    <div class="ah-big-emu-wrap">
+      <div class="ah-big-emu-head">
+        <span id="ah-big-emu-title">Test · Pixel 9 Pro — Full View</span>
+        <button type="button" class="ah-ic-btn" id="ah-emu-big-close">Close</button>
+      </div>
+      <div class="ah-big-emu-stage" id="ah-big-emu-stage"></div>
+    </div>
+  </div>
+
+  <!-- Bottom-Right AI Sentinel Guard Agent Pill & Interactive Chat Box -->
+  <button type="button" class="ah-agent-fab" id="ah-agent-fab" title="Open Sentinel Guard Agent Chat" aria-label="Open Sentinel Guard Agent">
+    <span class="ah-agent-dot" id="ah-agent-dot"></span>
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <span id="ah-agent-fab-lbl">Sentinel AI · OK</span>
+  </button>
+
+  <section class="ah-agent-box" id="ah-agent-box" aria-label="Sentinel Guard Assistant">
+    <div class="ah-agent-head">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <span class="ah-agent-dot" id="ah-agent-hd-dot"></span>
+        <div style="min-width:0;">
+          <strong>Sentinel Guard AI</strong>
+          <small id="ah-agent-sub">Live Checks · Kotlin, XML, Manifest, Gradle</small>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;">
+        <button type="button" class="ah-mini-btn" id="ah-agent-scan" title="Scan Project Now">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+        <button type="button" class="ah-mini-btn" id="ah-agent-min" title="Minimize">_</button>
+      </div>
+    </div>
+    <label class="ah-agent-auto-row">
+      <span>Auto-fix ignored errors in background</span>
+      <input type="checkbox" id="ah-agent-autofix" checked>
+    </label>
+    <div class="ah-agent-msgs" id="ah-agent-msgs"></div>
+    <div class="ah-agent-quick" id="ah-agent-quick"></div>
+    <form class="ah-agent-form" id="ah-agent-form">
+      <input type="text" id="ah-agent-in" placeholder="बोलें: हाँ ठीक कर दो / खुद करूँगा / status…" autocomplete="off">
+      <button type="submit" class="ah-ic-btn primary">Send</button>
+    </form>
+  </section>
+
+  <!-- Floating Student Focus Timer Mini-Widget -->
+  <div class="ah-timer-pip" id="ah-timer-pip" aria-hidden="true">
+    <span id="ah-timer-pip-val">25:00</span>
+    <button type="button" class="ah-mini-btn" id="ah-timer-pip-toggle" title="Pause / Resume">||</button>
+    <button type="button" class="ah-mini-btn" id="ah-timer-pip-close" title="Close">×</button>
+  </div>
+
+  <script src="/static/js/ku-android-hub.js?v=4"></script>
+  <script src="/static/js/ku-android-hub-pro.js?v=4"></script>
+  <script src="/static/js/ku-ah-nextgen.js?v=3"></script>
+  <script src="/static/js/ku-ah-companion.js?v=1"></script>
 </body>
 </html>
