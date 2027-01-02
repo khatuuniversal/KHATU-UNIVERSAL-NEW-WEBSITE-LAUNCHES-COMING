@@ -5,8 +5,8 @@
    3. 6 Student Tools on Left Vertical Rail (below Gradle wrench icon):
       Learn Notes · Practice Challenges · Theme Colors · Study Timer ·
       Shortcuts · Android Quiz
-   4. Sentinel Guard AI — Real-time background error monitor + polite
-      Hinglish/Hindi chat box ("सर, गलती दिखी है — ठीक कर दूं या खुद करेंगे?")
+   4. Chat KAI — Always-on background error monitor + polite English
+      chat box ("I spotted an issue — would you like me to fix it?")
       with 1-click Auto-Fix, Watch Mode, and optional background auto-heal
    5. Fun Builder Delights: XP & Level tracker, lightweight confetti,
       opt-in gentle Web Audio chime
@@ -380,7 +380,7 @@
     if (tool === "learn") {
       hub().openModal(
         "Student Notes — Kotlin & XML Cheat Sheet",
-        `<p style="font-size:0.78rem;color:var(--ah-text-2);margin:0 0 10px;">सीखने वाले छात्रों के लिए आसान कोड उदाहरण — एक क्लिक में कॉपी करें या सीधे एडिटर में डालें।</p>` +
+        `<p style="font-size:0.78rem;color:var(--ah-text-2);margin:0 0 10px;">Easy Kotlin and XML code examples for learners — copy in one click or insert straight into your editor.</p>` +
         CHEAT_NOTES.map(([t, code], i) => `<div class="ah-stu-card"><h4>${esc(t)}</h4><div class="ah-snippet-box" style="margin:4px 0 6px;">${esc(code)}</div><div style="display:flex;gap:6px;"><button type="button" class="ah-ic-btn" data-sn-copy="${i}" style="border:1px solid var(--ah-border);">Copy</button><button type="button" class="ah-ic-btn primary" data-sn-ins="${i}">Insert into Active File</button></div></div>`).join("")
       );
       document.querySelectorAll("[data-sn-copy]").forEach(b => b.addEventListener("click", () => {
@@ -404,7 +404,7 @@
       const done = loadChallenges();
       hub().openModal(
         "Student Practice Challenges",
-        `<p style="font-size:0.78rem;color:var(--ah-text-2);margin:0 0 10px;">हर पूरा किया गया टास्क आपको XP देगा — क्लिक करके पूरा मार्क करें:</p>` +
+        `<p style="font-size:0.78rem;color:var(--ah-text-2);margin:0 0 10px;">Complete each hands-on task to earn Builder XP — check off items as you finish them:</p>` +
         CHALLENGES.map(c => {
           const isDone = done.includes(c.id);
           return `<label class="ah-stu-card" style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
@@ -435,7 +435,7 @@
       ];
       hub().openModal(
         "1-Click Material Theme Colors",
-        `<p style="font-size:0.78rem;color:var(--ah-text-2);margin:0 0 10px;">किसी भी रंग पर क्लिक करें — आपके ऐप बार और लाइव मोबाइल स्क्रीन का थीम तुरंत बदल जाएगा।</p>
+        `<p style="font-size:0.78rem;color:var(--ah-text-2);margin:0 0 10px;">Click any color swatch to update your app bar, buttons, and live mobile preview instantly.</p>
          <div class="ah-stu-swatches">${palettes.map(([n, hex]) => `<button type="button" class="ah-stu-theme" data-pal-hex="${hex}"><span class="ah-stu-dot" style="background:${hex};"></span><span>${n}</span></button>`).join("")}</div>`
       );
       document.querySelectorAll("[data-pal-hex]").forEach(b => b.addEventListener("click", () => {
@@ -539,7 +539,7 @@
   // 5. SENTINEL GUARD AI — BACKGROUND MONITOR & POLITE HINGLISH CHAT
   // ------------------------------------------------------------------
   const notified = new Set();
-  const watching = new Set(); // User said "मैं खुद करूंगा"
+  const watching = new Set(); // User chose "No, I'll fix it myself"
   const autoTimers = new Map();
   let lastActiveIssue = null;
 

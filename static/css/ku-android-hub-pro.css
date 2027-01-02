@@ -50,9 +50,9 @@
   color: #fff;
 }
 .ah-pro-chip.live {
-  background: linear-gradient(135deg, #d97706, #f59e0b);
+  background: linear-gradient(135deg, #c2410c, #ea580c);
   border-color: transparent;
-  color: #111827;
+  color: #ffffff;
 }
 .ah-pro-chip.guide {
   border-color: rgba(56, 189, 248, 0.45);

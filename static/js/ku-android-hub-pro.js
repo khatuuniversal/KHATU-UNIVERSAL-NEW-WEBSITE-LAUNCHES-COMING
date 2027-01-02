@@ -137,7 +137,7 @@ jobs:
   // ------------------------------------------------------------------
   const AI_ARCHETYPES = [
     {
-      match: /kirana|dukan|shop|store|bill|dukaan|grocery|ecom|product|दुकान|किराना|बिल/i,
+      match: /kirana|dukan|shop|store|bill|dukaan|grocery|ecom|product/i,
       color: "#d97706",
       widgets: (name) => [
         { id: "ai1", type: "Chip", text: "GST & Billing Ready", bg: "#fef3c7", fg: "#92400e" },
@@ -150,7 +150,7 @@ jobs:
       features: ["Quick Billing", "Order Tracker", "WhatsApp Receipt", "Offline Mode"]
     },
     {
-      match: /school|study|exam|quiz|class|student|attendance|notes|स्कूल|पढ़ाई|नोट्स|क्विज़/i,
+      match: /school|study|exam|quiz|class|student|attendance|notes/i,
       color: "#0284c7",
       widgets: (name) => [
         { id: "ai1", type: "Chip", text: "Student Smart App", bg: "#e0f2fe", fg: "#0369a1" },
@@ -163,7 +163,7 @@ jobs:
       features: ["Chapter Notes", "Daily Quiz", "Attendance Log", "Study Timer"]
     },
     {
-      match: /gym|fit|health|workout|yoga|water|diet|हेल्थ|जिम|योग/i,
+      match: /gym|fit|health|workout|yoga|water|diet/i,
       color: "#16a34a",
       widgets: (name) => [
         { id: "ai1", type: "Chip", text: "Fitness Tracker", bg: "#dcfce7", fg: "#166534" },
@@ -176,7 +176,7 @@ jobs:
       features: ["Workout Log", "Water Reminder", "BMI Helper", "Streak Tracker"]
     },
     {
-      match: /bhajan|music|audio|song|radio|podcast|mandi|news|भजन|गाना|न्यूज़|खबर/i,
+      match: /bhajan|music|audio|song|radio|podcast|mandi|news/i,
       color: "#7c3aed",
       widgets: (name) => [
         { id: "ai1", type: "Chip", text: "Media & Audio Hub", bg: "#ede9fe", fg: "#5b21b6" },
@@ -188,10 +188,10 @@ jobs:
       features: ["Audio Playlist", "Favorites", "Offline Cache", "Share Track"]
     },
     {
-      match: /expense|money|budget|wallet|hisab|khata|kharcha|खर्च|हिसाब|बजट/i,
+      match: /expense|money|budget|wallet|hisab|khata|kharcha/i,
       color: "#0f766e",
       widgets: (name) => [
-        { id: "ai1", type: "Chip", text: "Smart Hisab & Budget", bg: "#ccfbf1", fg: "#0f766e" },
+        { id: "ai1", type: "Chip", text: "Smart Budget & Ledger", bg: "#ccfbf1", fg: "#0f766e" },
         { id: "ai2", type: "TextView", text: name, size: 19, color: "#0f172a", bold: true },
         { id: "ai3", type: "CardView", text: "Monthly Balance", sub: "Income vs Expense · Simple Daily Entries" },
         { id: "ai4", type: "EditText", label: "Amount (INR)", text: "Enter amount e.g. 250" },
@@ -204,7 +204,7 @@ jobs:
   function estimateBuildTime(topic) {
     const t = String(topic || "").trim();
     const len = t.length;
-    const complexHits = (t.match(/ecom|chat|payment|upi|video|map|backend|admin|firebase|login|auth|database|multi|social|ai|delivery|booking|ऑनलाइन|पेमेंट|डिलीवरी|चैट|वीडियो/gi) || []).length;
+    const complexHits = (t.match(/ecom|chat|payment|upi|video|map|backend|admin|firebase|login|auth|database|multi|social|ai|delivery|booking/gi) || []).length;
     const score = len + complexHits * 55;
     if (score <= 25) return { label: "Est. ~1 min", fullScope: "1 minute (Lite single-screen app)" };
     if (score <= 65) return { label: "Est. ~5 min", fullScope: "5 minutes (Standard app)" };
@@ -415,10 +415,10 @@ jobs:
   function openAiBuilder() {
     makeWideModal(
       `${svg("spark", 16)} AI No-Code App Builder (No Coding Required)`,
-      `<span class="ah-status-pill ok">${svg("check", 12)} Free · Zero API Key Needed · Hindi &amp; English</span>
-       <p style="font-size:0.8rem;color:var(--ah-text-2);margin:0 0 10px;">बस अपना ऐप टॉपिक लिखें — AI पूरा Kotlin, XML, UI डिज़ाइन, लाइव टेस्ट डिवाइस और APK-रेडी प्रोजेक्ट खुद तैयार कर देगा।</p>
+      `<span class="ah-status-pill ok">${svg("check", 12)} Free · Zero API Key Needed · English</span>
+       <p style="font-size:0.8rem;color:var(--ah-text-2);margin:0 0 10px;">Just describe your app idea — AI generates Kotlin, XML, Material UI design, live test device preview, and an APK-ready project automatically.</p>
        <div class="ah-form-row">
-         <label>What app do you want to build? (हिंदी या English में लिखें)</label>
+         <label>What app do you want to build?</label>
          <textarea id="ah-ai-topic" class="ah-input" rows="3" style="width:100%;height:auto;padding:9px 11px;resize:vertical;" placeholder="e.g. Kirana Dukaan Billing App with customer credit ledger, UPI payment button, daily sales summary and WhatsApp bill share..."></textarea>
        </div>
        <div id="ah-ai-eta-hint" style="font-size:0.74rem;color:var(--ah-info);margin:-4px 0 8px;">Estimated Build Scope: <strong>Est. ~5 min</strong> (updates as you type)</div>
@@ -635,7 +635,7 @@ dependencies {
        </div>
        <div class="ah-form-row"><label>Or Wrap Any Website URL (optional)</label><input id="ah-conv-url" placeholder="https://www.khatuuniversal.in"></div>
        <p style="font-size:0.73rem;color:var(--ah-text-2);margin:6px 0 0;line-height:1.5;">
-         <strong>Easy APK Method (बिना PC / बिना SDK):</strong> डाउनलोड हुए ZIP को GitHub पर अपलोड करें — इसमें <code>.github/workflows/build-apk.yml</code> पहले से जुड़ा है, जो क्लाउड में अपने आप असली इंस्टॉल होने वाली <strong>.APK</strong> फाइल बना देगा!
+         <strong>Easy APK Method (No PC / No SDK):</strong> Upload the downloaded ZIP to a GitHub repo — it already includes <code>.github/workflows/build-apk.yml</code>, which compiles a real installable <strong>.APK</strong> automatically in the cloud!
        </p>`,
       [
         { label: "Close", cls: "ah-ic-btn", fn: () => hub().closeModal() },
@@ -748,11 +748,11 @@ dependencies {
       `<div class="ah-pro-grid" style="margin-bottom:12px;">
          <div class="ah-pro-card" style="border-color:rgba(53,116,240,0.45);">
            <h4 style="display:flex;align-items:center;gap:6px;">${svg("globe", 14)} Web Deploy</h4>
-           <p>Live Web App सीधे <strong>khatuuniversal.in/apps/…</strong> पर पब्लिश करें और Profile में सेव करें।</p>
+           <p>Publish your live Web App straight to <strong>khatuuniversal.in/apps/…</strong> and save it in your Profile.</p>
          </div>
          <div class="ah-pro-card" style="border-color:rgba(61,220,132,0.45);">
            <h4 style="display:flex;align-items:center;gap:6px;">${svg("phone", 14)} App Deploy (Khatu Store)</h4>
-           <p>सीधा <strong>खाटू स्टोर</strong> पर जाएं जहाँ आप <code>.apk / .aab</code> डिप्लॉय व अपडेट कर सकते हैं — नाम/विवरण अपने आप भर जाएगा!</p>
+           <p>Go directly to <strong>Khatu Store</strong> to deploy or update your <code>.apk / .aab</code> with name and details prefilled!</p>
          </div>
        </div>
        ${allowed
@@ -870,7 +870,7 @@ dependencies {
 
     makeWideModal(
       `${svg("store", 16)} Publish Your App by Khatu Store`,
-      `<p style="font-size:0.78rem;color:var(--ah-text-2);margin:0 0 10px;">अपना ऐप <strong>खाटू स्टोर</strong> पर लाइव करने से पहले डेवलपर का नाम भरें और सभी Terms &amp; Conditions ध्यान से पढ़ें व स्वीकार करें।</p>
+      `<p style="font-size:0.78rem;color:var(--ah-text-2);margin:0 0 10px;">Before publishing your app live on <strong>Khatu Store</strong>, enter your Developer Name and carefully read &amp; accept the Terms &amp; Conditions below.</p>
        <div class="ah-pro-grid">
          <div class="ah-form-row"><label>Developer / Owner Full Name *</label><input id="ah-kp-dev" placeholder="e.g. Rahul Sharma"></div>
          <div class="ah-form-row"><label>App Name *</label><input id="ah-kp-name" value="${esc(st.appName)}"></div>
@@ -883,7 +883,7 @@ dependencies {
          <div class="ah-form-row"><label>Short Description *</label><input id="ah-kp-desc" value="${esc(st.aiTagline || "Published via Khatu Android Hub")}"></div>
          <div class="ah-form-row"><label>Contact Email / Phone (optional)</label><input id="ah-kp-contact" placeholder="you@example.com"></div>
        </div>
-       <div class="ah-form-row" style="margin-bottom:6px;"><label>Khatu Store — Terms &amp; Conditions (कृपया पूरा पढ़ें)</label></div>
+       <div class="ah-form-row" style="margin-bottom:6px;"><label>Khatu Store — Terms &amp; Conditions (Please read carefully)</label></div>
        <div class="ah-terms-box" id="ah-kp-terms">
          <strong>1. Ownership &amp; Originality:</strong> You confirm that you own or hold full legal permission for this app, its name, code, logo, and assets. Copying copyrighted apps without permission is strictly prohibited.<br><br>
          <strong>2. Safe &amp; Honest Content:</strong> Apps published via Khatu Store must NOT contain malware, spyware, phishing forms, deceptive ads, fake earnings claims, illegal content, or harmful scripts.<br><br>
@@ -895,7 +895,7 @@ dependencies {
        </div>
        <label style="display:flex;align-items:flex-start;gap:8px;font-size:0.77rem;color:var(--ah-text);cursor:pointer;margin:6px 0 8px;">
          <input type="checkbox" id="ah-kp-agree" style="margin-top:2px;">
-         <span>I have read and agree to the <strong>Khatu Store Terms &amp; Conditions</strong> (मैंने सभी नियम व शर्तें पढ़ ली हैं और मैं सहमत हूँ).</span>
+         <span>I have read and agree to the <strong>Khatu Store Terms &amp; Conditions</strong>.</span>
        </label>
        <div id="ah-kp-result" style="font-size:0.8rem;"></div>`,
       [
@@ -998,42 +998,31 @@ dependencies {
   }
 
   // ------------------------------------------------------------------
-  // 5. BILINGUAL INTERACTIVE USER GUIDE (हिंदी / English)
+  // 5. INTERACTIVE BEGINNER USER GUIDE (English Only)
   // ------------------------------------------------------------------
-  let guideLang = "hi";
   function openUserGuide() {
-    const stepsHi = [
-      ["कोड नहीं आता? AI Builder से ऐप बनाएं", "बस अपना ऐप टॉपिक हिंदी या English में लिखें — पूरा कोड, UI और टेस्ट डिवाइस अपने आप तैयार।", "ai", "AI Builder खोलें"],
-      ["डिज़ाइन और कोड एक साथ देखें", "Code, Split या Design मोड चुनें। विजेट जोड़ें और तुरंत XML व फ़ोन स्क्रीन में बदलाव देखें।", "design", "Design खोलें"],
-      ["HTML या ZIP को APK प्रोजेक्ट में बदलें", "कोई भी HTML या ZIP अपलोड करें — Cloud APK workflow (.yml) वाला Android प्रोजेक्ट तुरंत डाउनलोड करें।", "conv", "Converter खोलें"],
-      ["अपना ऐप आइकन व परमिशन सेट करें", "Studio+ Extras से 512px ऐप आइकन, सुरक्षित Permissions और Khatu Store Check करें।", "extras", "Extras खोलें"],
-      ["Khatu Store पर लाइव पब्लिश करें", "Live Deploy या Publish by Khatu Store दबाकर नाम और नियम स्वीकार करें और अपना ऐप लाइव करें।", "pub", "Publish खोलें"]
-    ];
-    const stepsEn = [
-      ["No coding? Start with AI Builder", "Type any topic in Hindi or English — get Kotlin, XML, widgets, and live test device instantly.", "ai", "Open AI Builder"],
+    const steps = [
+      ["No coding? Start with AI Builder", "Describe any app idea in English — get Kotlin, XML, widgets, and a live test device preview instantly.", "ai", "Open AI Builder"],
       ["Edit Code & Visual UI Together", "Switch between Code, Split, and Design modes. Add widgets and watch XML + emulator sync live.", "design", "Open Design"],
       ["Convert HTML or ZIP into APK Project", "Upload any HTML/ZIP file to generate an Android WebView project with Cloud APK GitHub workflow.", "conv", "Open Converter"],
       ["Customize Icon, Permissions & Check", "Create a 512px launcher icon, review least-privilege permissions, and run Khatu Store Check.", "extras", "Open Extras"],
       ["Publish Live on Khatu Store", "Use Live Deploy or Publish by Khatu Store to enter Developer Name, accept Terms, and publish.", "pub", "Open Publish"]
     ];
-    const glossary = guideLang === "hi"
-      ? [["APK", "Android फ़ोन पर इंस्टॉल होने वाली ऐप फाइल।"], ["Gradle", "कोड और रिसोर्स जोड़कर APK बनाने वाला सिस्टम।"], ["Manifest", "ऐप का नाम, आइकन और परमिशन बताने वाली फाइल।"], ["Logcat", "ऐप चलते समय आने वाले लॉग और एरर दिखाने वाला पैनल।"], ["Test AVD", "ब्राउज़र में चलने वाला टेस्ट Android फ़ोन (असली फ़ोन नहीं)।"], ["WebView", "वेबसाइट/HTML को Android ऐप के अंदर चलाने वाला व्यू।"]]
-      : [["APK", "The installable Android app package file."], ["Gradle", "Build system that compiles code into an APK."], ["Manifest", "Config file listing app name, icon & permissions."], ["Logcat", "Live console showing runtime logs & errors."], ["Test AVD", "Simulated Android test device inside the browser."], ["WebView", "Native component that wraps HTML/web apps."]];
+    const glossary = [
+      ["APK", "The installable Android app package file."],
+      ["Gradle", "Build system that compiles code into an APK."],
+      ["Manifest", "Config file listing app name, icon & permissions."],
+      ["Logcat", "Live console showing runtime logs & errors."],
+      ["Test Device", "Simulated Android mobile phone inside the browser."],
+      ["WebView", "Native component that wraps HTML/web apps."]
+    ];
 
-    const steps = guideLang === "hi" ? stepsHi : stepsEn;
     makeWideModal(
-      `${svg("book", 16)} ${guideLang === "hi" ? "खाटू एंड्रॉइड हब — यूज़र गाइड" : "Khatu Android Hub — Beginner Guide"}`,
-      `<div class="ah-guide-lang">
-         <button type="button" data-gl="hi" class="${guideLang === "hi" ? "active" : ""}">हिंदी</button>
-         <button type="button" data-gl="en" class="${guideLang === "en" ? "active" : ""}">English</button>
-       </div>
-       ${steps.map((s, i) => `<div class="ah-step-card"><div style="display:flex;gap:10px;"><span class="ah-step-num">${i + 1}</span><div><strong style="font-size:0.84rem;">${s[0]}</strong><div style="font-size:0.75rem;color:var(--ah-text-2);margin-top:2px;">${s[1]}</div></div></div><button type="button" class="ah-ic-btn" data-gjump="${s[2]}" style="border:1px solid var(--ah-border);flex-shrink:0;">${s[3]}</button></div>`).join("")}
-       <h4 style="margin:14px 0 8px;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--ah-text-2);">${guideLang === "hi" ? "आसान शब्दकोश (Glossary)" : "Quick Android Glossary"}</h4>
+      `${svg("book", 16)} Khatu Android Hub — Beginner Guide`,
+      `${steps.map((s, i) => `<div class="ah-step-card"><div style="display:flex;gap:10px;"><span class="ah-step-num">${i + 1}</span><div><strong style="font-size:0.84rem;">${s[0]}</strong><div style="font-size:0.75rem;color:var(--ah-text-2);margin-top:2px;">${s[1]}</div></div></div><button type="button" class="ah-ic-btn" data-gjump="${s[2]}" style="border:1px solid var(--ah-border);flex-shrink:0;">${s[3]}</button></div>`).join("")}
+       <h4 style="margin:14px 0 8px;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--ah-text-2);">Quick Android Glossary</h4>
        <div class="ah-pro-grid">${glossary.map(([k, v]) => `<div class="ah-pro-card"><h4>${k}</h4><p>${v}</p></div>`).join("")}</div>`
     );
-    document.querySelectorAll("[data-gl]").forEach(b => {
-      b.addEventListener("click", () => { guideLang = b.dataset.gl; openUserGuide(); });
-    });
     document.querySelectorAll("[data-gjump]").forEach(b => {
       b.addEventListener("click", () => {
         const t = b.dataset.gjump;
@@ -1211,7 +1200,7 @@ dependencies {
       ${btnRow("conv", "box", "HTML / ZIP to APK")}
       ${btnRow("live", "rocket", "Live Deploy (Web &amp; App)")}
       ${btnRow("pub", "store", "Publish Your App by Khatu Store")}
-      ${btnRow("guide", "book", "User Guide (हिंदी / EN)")}
+      ${btnRow("guide", "book", "User Guide")}
       ${btnRow("icon", "palette", "Icon Maker (512px)")}
       ${btnRow("perms", "shield", "Permissions Advisor")}
       ${btnRow("score", "check", "Khatu Store Check")}
@@ -1308,7 +1297,7 @@ dependencies {
       <button type="button" class="ah-pro-chip apk" id="ah-pb-conv">${svg("box", 13)}<span>HTML/ZIP → APK</span></button>
       <button type="button" class="ah-pro-chip live" id="ah-pb-live">${svg("rocket", 13)}<span>Live Deploy</span></button>
       <button type="button" class="ah-pro-chip khatu-pub" id="ah-pb-khatupub">${svg("store", 13)}<span>Publish by Khatu Store</span></button>
-      <button type="button" class="ah-pro-chip guide" id="ah-pb-guide">${svg("book", 13)}<span>User Guide (हिंदी/EN)</span></button>
+      <button type="button" class="ah-pro-chip guide" id="ah-pb-guide">${svg("book", 13)}<span>User Guide</span></button>
       <button type="button" class="ah-pro-chip" id="ah-pb-icon">${svg("palette", 13)}<span>Icon Maker</span></button>
       <button type="button" class="ah-pro-chip" id="ah-pb-perms">${svg("shield", 13)}<span>Permissions</span></button>
       <button type="button" class="ah-pro-chip" id="ah-pb-score">${svg("check", 13)}<span>Khatu Store Check</span></button>

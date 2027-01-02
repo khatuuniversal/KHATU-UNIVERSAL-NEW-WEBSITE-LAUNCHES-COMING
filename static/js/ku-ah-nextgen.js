@@ -148,7 +148,7 @@ jobs:
     const queue = loadQueue();
     openWide(
       `${svg("cloud", 16)} Zero-RAM Cloud Gradle Builder (Phase 1)`,
-      `<p style="font-size:0.78rem;color:var(--ah-text-2);margin:0 0 10px;">ऑफलोड करें भारी Gradle कंपाइलेशन क्लाउड रनर पर — आपका लैपटॉप/फ़ोन <strong>0 MB अतिरिक्त RAM</strong> में फास्ट चलेगा।</p>
+      `<p style="font-size:0.78rem;color:var(--ah-text-2);margin:0 0 10px;">Offload heavy Gradle compilation to cloud runners so your laptop or phone stays fast with <strong>0 MB extra local RAM</strong>.</p>
        <div class="ah-ng-kv">
          <div class="ah-ng-stat"><strong class="ok">0 MB</strong><span>Local Gradle RAM</span></div>
          <div class="ah-ng-stat"><strong>${queue.length}</strong><span>Queued / Done Jobs</span></div>
@@ -334,7 +334,7 @@ jobs:
     const st = hub().getState();
     openWide(
       `${svg("heal", 16)} Self-Healing AI Build Engine (Phase 1)`,
-      `<p style="font-size:0.78rem;color:var(--ah-text-2);margin:0 0 8px;">कोई भी Gradle, Kotlin, Java या XML एरर नीचे पेस्ट करें — या सीधा <strong>Scan Active Project</strong> दबाएं। इंजन रूट कॉज़ पकड़कर 1 क्लिक में फिक्स करेगा और बिल्ड दोबारा चलाएगा।</p>
+      `<p style="font-size:0.78rem;color:var(--ah-text-2);margin:0 0 8px;">Paste any Gradle, Kotlin, Java, or XML error below — or click <strong>Diagnose &amp; Scan</strong> to detect root causes and apply one-click fixes automatically.</p>
        <textarea class="ah-ng-textarea" id="ng-heal-in" placeholder="Paste build error here (e.g. Unresolved reference: R, OutOfMemoryError, Missing android:exported, Duplicate class…)"></textarea>
        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;">
          <button type="button" class="ah-ic-btn primary" id="ng-heal-scan">Diagnose &amp; Scan</button>
@@ -387,7 +387,7 @@ jobs:
     let uploadedHtml = "";
     openWide(
       `${svg("globe", 16)} 1-Click Web-to-Native APK Converter (Phase 1)`,
-      `<p style="font-size:0.78rem;color:var(--ah-text-2);margin:0 0 10px;">किसी भी URL या HTML फाइल को Splash Screen, Pull-to-Refresh, Hardware Back और Offline पेज के साथ Native Kotlin APK प्रोजेक्ट में बदलें।</p>
+      `<p style="font-size:0.78rem;color:var(--ah-text-2);margin:0 0 10px;">Convert any website URL or HTML file into a native Kotlin APK project with Splash Screen, Pull-to-Refresh, Hardware Back, and Offline fallback.</p>
        <div class="ah-pro-grid">
          <div class="ah-form-row"><label>App Name</label><input id="ng-wn-name" value="${esc(st.appName)}"></div>
          <div class="ah-form-row"><label>Package ID</label><input id="ng-wn-pkg" value="${esc(st.pkg)}"></div>
@@ -517,10 +517,10 @@ jobs:
     openWide(
       `${svg("rocket", 16)} Future Lab — AI & Next-Gen Tools (Features 4–15)`,
       `<div class="ah-pro-card" style="margin-bottom:10px;">
-         <h4 style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${svg("mic", 14)} #4 Hinglish / Hindi Voice-to-App <span class="ah-ng-pill-tag beta">Beta Live</span></h4>
-         <p style="margin-bottom:8px;">बोलें या लिखें (e.g. <em>"Ek Login button add karo"</em>, <em>"Add Card"</em>, <em>"Add Switch"</em>) — UI तुरंत बनेगा!</p>
+         <h4 style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${svg("mic", 14)} #4 Voice-to-App Command Bar <span class="ah-ng-pill-tag beta">Beta Live</span></h4>
+         <p style="margin-bottom:8px;">Speak or type a command (e.g. <em>"Add Button Login"</em>, <em>"Add Card"</em>, <em>"Add Switch"</em>) to generate UI live!</p>
          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-           <input id="ng-voice-in" class="ah-input" style="flex:1;min-width:160px;" placeholder="Command: Add button Pay Now / Ek card add karo">
+           <input id="ng-voice-in" class="ah-input" style="flex:1;min-width:160px;" placeholder="Command: Add Button Pay Now / Add Card Summary">
            <button type="button" class="ah-ic-btn" id="ng-voice-mic" style="border:1px solid var(--ah-border);">${svg("mic", 13)} Speak</button>
            <button type="button" class="ah-ic-btn primary" id="ng-voice-run">Run</button>
          </div>
@@ -562,11 +562,11 @@ jobs:
       const cmd = String(raw || "").trim();
       if (!cmd) return;
       const lower = cmd.toLowerCase();
-      let type = "Button", label = cmd.replace(/^(add|ek|banao|create|new)\s+(button|card|switch|text|input)\s*/i, "").trim() || "Action";
-      if (/card|कार्ड/i.test(lower)) type = "CardView";
-      else if (/switch|toggle|स्विच/i.test(lower)) type = "Switch";
-      else if (/input|edit|box|फॉर्म/i.test(lower)) type = "EditText";
-      else if (/text|heading|title|नाम/i.test(lower)) type = "TextView";
+      let type = "Button", label = cmd.replace(/^(add|create|new)\s+(button|card|switch|text|input)\s*/i, "").trim() || "Action";
+      if (/card/i.test(lower)) type = "CardView";
+      else if (/switch|toggle/i.test(lower)) type = "Switch";
+      else if (/input|edit|box|form/i.test(lower)) type = "EditText";
+      else if (/text|heading|title|label/i.test(lower)) type = "TextView";
       const w = { id: "v" + Date.now().toString().slice(-4), type, text: label.slice(0, 28), bg: st.primary, fg: "#fff", sub: "Added via Voice-to-App", toast: `${label} clicked!`, bold: true, checked: true };
       st.widgets.push(w);
       st.files["app/res/layout/activity_main.xml"] = hub().generateLayoutXml(st.widgets, st.primary);
@@ -580,8 +580,8 @@ jobs:
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) { $("ng-voice-st").textContent = "Speech API not available here — type your command instead!"; return; }
       const rec = new SR();
-      rec.lang = "hi-IN";
-      $("ng-voice-st").innerHTML = `<span class="ah-ng-voice-pulse"></span> Listening (Hindi/English)…`;
+      rec.lang = "en-US";
+      $("ng-voice-st").innerHTML = `<span class="ah-ng-voice-pulse"></span> Listening (English)…`;
       rec.onresult = e => {
         const t = e.results?.[0]?.[0]?.transcript || "";
         $("ng-voice-in").value = t;

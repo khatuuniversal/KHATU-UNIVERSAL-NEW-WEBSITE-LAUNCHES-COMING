@@ -579,14 +579,16 @@ button, input, select, textarea { font-family: inherit; }
 .ah-code-pane.hidden { display: none; }
 
 .ah-gutter {
-  width: 44px;
-  padding: 10px 6px 10px 0;
+  width: 46px;
+  padding: 10px 8px 10px 0;
   background: var(--ah-panel-2);
   border-right: 1px solid var(--ah-border-soft);
   color: var(--ah-muted);
   font-family: var(--ah-mono);
-  font-size: 12px;
+  font-size: 12.2px;
   line-height: 1.62;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
   text-align: right;
   user-select: none;
   overflow: hidden;

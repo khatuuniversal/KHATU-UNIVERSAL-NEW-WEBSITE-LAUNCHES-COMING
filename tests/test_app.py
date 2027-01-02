@@ -1582,7 +1582,7 @@ def test_v69_khatu_android_hub():
     r = client.get("/android-hub/")
     assert r.status_code == 200
     assert "Khatu Android Hub" in r.text
-    assert "/static/css/ku-android-hub.css?v=4" in r.text
+    assert "/static/css/ku-android-hub.css?v=5" in r.text
     assert "/static/js/ku-android-hub.js?v=5" in r.text
     assert client.get("/static/css/ku-android-hub.css").status_code == 200
     assert client.get("/static/js/ku-android-hub.js").status_code == 200
@@ -1593,9 +1593,9 @@ def test_v69_khatu_android_hub():
 def test_v70_android_hub_pro_suite():
     r = client.get("/android-hub/")
     assert r.status_code == 200
-    assert "/static/css/ku-android-hub-pro.css?v=3" in r.text
+    assert "/static/css/ku-android-hub-pro.css?v=4" in r.text
     assert "/static/js/ku-android-hub.js?v=5" in r.text
-    assert "/static/js/ku-android-hub-pro.js?v=4" in r.text
+    assert "/static/js/ku-android-hub-pro.js?v=5" in r.text
     assert "/static/js/02-ku-api-config.js?v=12" in r.text
     assert client.get("/static/css/ku-android-hub-pro.css").status_code == 200
     js = client.get("/static/js/ku-android-hub-pro.js")
@@ -1631,7 +1631,7 @@ def test_v72_android_hub_nextgen_phase1():
     r = client.get("/android-hub/")
     assert r.status_code == 200
     assert "/static/css/ku-ah-nextgen.css?v=3" in r.text
-    assert "/static/js/ku-ah-nextgen.js?v=4" in r.text
+    assert "/static/js/ku-ah-nextgen.js?v=5" in r.text
     assert client.get("/static/css/ku-ah-nextgen.css").status_code == 200
 
     ng = client.get("/static/js/ku-ah-nextgen.js").text
@@ -1687,7 +1687,7 @@ def test_v74_android_hub_companion():
     r = client.get("/android-hub/")
     assert r.status_code == 200
     assert "/static/css/ku-ah-companion.css?v=2" in r.text
-    assert "/static/js/ku-ah-companion.js?v=2" in r.text
+    assert "/static/js/ku-ah-companion.js?v=3" in r.text
     for tok in [
         "ah-dev-hover-pop",
         "ah-emu-expand",
@@ -1727,6 +1727,30 @@ def test_v75_mobile_only_and_chat_kai():
     assert "Yes, Fix It" in comp
     assert "No, I'll Fix It" in comp
     assert "ah-agent-dot" not in comp
+
+
+def test_v76_gutter_and_english_only():
+    import re
+    from pathlib import Path
+
+    css = Path("static/css/ku-android-hub.css").read_text(encoding="utf-8")
+    assert "white-space: pre;" in css
+    assert "tabular-nums" in css
+
+    for fp in [
+        "android-hub/index.html",
+        "static/js/ku-android-hub.js",
+        "static/js/ku-android-hub-pro.js",
+        "static/js/ku-ah-nextgen.js",
+        "static/js/ku-ah-companion.js",
+        "static/css/ku-android-hub.css",
+        "static/css/ku-android-hub-pro.css",
+        "static/css/ku-ah-nextgen.css",
+        "static/css/ku-ah-companion.css",
+    ]:
+        txt = Path(fp).read_text(encoding="utf-8")
+        assert not re.search(r"[\u0900-\u097F]", txt), f"Devanagari found in {fp}"
+
 
 
 
