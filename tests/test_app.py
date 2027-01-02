@@ -1831,3 +1831,19 @@ def test_v81_passcode_1234_and_studio_pro():
 
     for fp in ["core/androidHubLock.js", "android-hub/index.html", "static/css/ku-ah-studio-pro.css", "static/js/ku-ah-studio-pro.js"]:
         assert not re.search(r"[\u0900-\u097F]", Path(fp).read_text(encoding="utf-8")), fp
+
+
+def test_v82_india_max_hub():
+    import re
+    from pathlib import Path
+
+    ah = client.get("/android-hub/").text
+    assert "/static/css/ku-ah-india-max.css?v=1" in ah
+    assert "/static/js/ku-ah-india-max.js?v=1" in ah
+
+    js = client.get("/static/js/ku-ah-india-max.js").text
+    for tok in ["UpiCheckout", "LANGS", "DpdpConsentDialog", "GstInvoiceHelper", "OfflineSyncManager", "computeLowRamAudit", "SmsRetrieverOtp", "WhatsAppShareHelper", "FEST_THEMES", "STORE_LISTING.md", "MULTI_STORE_RELEASE.md", "drawMatrixPreview", "jsonToKotlin", "POSTMORTEM.md", "INTERVIEW_QS"]:
+        assert tok in js, f"Missing {tok} in ku-ah-india-max.js"
+
+    for fp in ["static/css/ku-ah-india-max.css", "static/js/ku-ah-india-max.js", "android-hub/index.html"]:
+        assert not re.search(r"[\u0900-\u097F]", Path(fp).read_text(encoding="utf-8")), fp
