@@ -1583,9 +1583,23 @@ def test_v69_khatu_android_hub():
     assert r.status_code == 200
     assert "Khatu Android Hub" in r.text
     assert "/static/css/ku-android-hub.css?v=1" in r.text
-    assert "/static/js/ku-android-hub.js?v=1" in r.text
+    assert "/static/js/ku-android-hub.js?v=2" in r.text
     assert client.get("/static/css/ku-android-hub.css").status_code == 200
     assert client.get("/static/js/ku-android-hub.js").status_code == 200
     assert 'href="/android-hub"' in client.get("/").text
     assert "https://www.khatuuniversal.in/android-hub" in Path("sitemap.xml").read_text(encoding="utf-8")
+
+
+def test_v70_android_hub_pro_suite():
+    r = client.get("/android-hub/")
+    assert r.status_code == 200
+    assert "/static/css/ku-android-hub-pro.css?v=1" in r.text
+    assert "/static/js/ku-android-hub.js?v=2" in r.text
+    assert "/static/js/ku-android-hub-pro.js?v=1" in r.text
+    assert "/static/js/02-ku-api-config.js?v=12" in r.text
+    assert client.get("/static/css/ku-android-hub-pro.css").status_code == 200
+    js = client.get("/static/js/ku-android-hub-pro.js")
+    assert js.status_code == 200
+    for tok in ["openAiBuilder", "openConverterModal", "openLivePushModal", "openUserGuide", "openExtrasModal", "khatuuniversal.in", "/api/web-apps", "build-apk.yml"]:
+        assert tok in js.text, f"Missing {tok} in ku-android-hub-pro.js"
 

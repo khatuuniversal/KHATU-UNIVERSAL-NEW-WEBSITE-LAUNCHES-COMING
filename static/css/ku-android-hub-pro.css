@@ -1,0 +1,277 @@
+/* =====================================================================
+   KHATU ANDROID HUB v2 — AI Builder, HTML/ZIP->APK Converter,
+   Live Web App Push, Bilingual User Guide & Studio+ Tools
+   ===================================================================== */
+
+.ah-pro-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  background: linear-gradient(90deg, rgba(53, 116, 240, 0.14) 0%, rgba(61, 220, 132, 0.10) 55%, rgba(245, 158, 11, 0.10) 100%);
+  border-bottom: 1px solid var(--ah-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+.ah-pro-bar::-webkit-scrollbar { display: none; }
+
+.ah-pro-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--ah-border);
+  background: var(--ah-panel);
+  color: var(--ah-text);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+.ah-pro-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--ah-accent);
+  color: #fff;
+  background: var(--ah-accent);
+}
+.ah-pro-chip.ai {
+  background: linear-gradient(135deg, #2563eb, #0284c7);
+  border-color: transparent;
+  color: #fff;
+}
+.ah-pro-chip.apk {
+  background: linear-gradient(135deg, #059669, #10b981);
+  border-color: transparent;
+  color: #fff;
+}
+.ah-pro-chip.live {
+  background: linear-gradient(135deg, #d97706, #f59e0b);
+  border-color: transparent;
+  color: #111827;
+}
+.ah-pro-chip.guide {
+  border-color: rgba(56, 189, 248, 0.45);
+}
+.ah-pro-label {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ah-text-2);
+  margin-right: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Pro wide modal */
+.ah-modal.wide {
+  width: min(740px, 100%);
+}
+
+.ah-pro-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.ah-pro-card {
+  padding: 12px 13px;
+  border-radius: 10px;
+  background: var(--ah-panel-2);
+  border: 1px solid var(--ah-border-soft);
+}
+.ah-pro-card h4 {
+  margin: 0 0 4px;
+  font-family: var(--ah-head);
+  font-size: 0.88rem;
+  color: var(--ah-text);
+}
+.ah-pro-card p {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--ah-text-2);
+}
+
+.ah-idea-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 12px;
+}
+.ah-idea-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ah-border);
+  background: var(--ah-bg);
+  color: var(--ah-text-2);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ah-idea-btn:hover {
+  border-color: var(--ah-accent);
+  color: var(--ah-text);
+  background: var(--ah-accent-soft);
+}
+
+.ah-dropzone {
+  border: 1.5px dashed var(--ah-accent);
+  border-radius: 12px;
+  padding: 20px 16px;
+  text-align: center;
+  background: var(--ah-accent-soft);
+  cursor: pointer;
+  margin-bottom: 12px;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+.ah-dropzone:hover, .ah-dropzone.dragover {
+  background: rgba(53, 116, 240, 0.25);
+  border-color: #60a5fa;
+}
+.ah-dropzone strong {
+  display: block;
+  font-size: 0.88rem;
+  margin-bottom: 4px;
+  color: var(--ah-text);
+}
+.ah-dropzone span {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--ah-text-2);
+}
+
+.ah-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.ah-status-pill.ok {
+  background: rgba(61, 220, 132, 0.16);
+  color: var(--ah-android);
+  border: 1px solid rgba(61, 220, 132, 0.4);
+}
+.ah-status-pill.lock {
+  background: rgba(245, 158, 11, 0.16);
+  color: var(--ah-warn);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.ah-guide-lang {
+  display: inline-flex;
+  background: var(--ah-bg);
+  border: 1px solid var(--ah-border);
+  border-radius: 999px;
+  padding: 2px;
+  margin-bottom: 12px;
+}
+.ah-guide-lang button {
+  border: 0;
+  background: transparent;
+  color: var(--ah-text-2);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.ah-guide-lang button.active {
+  background: var(--ah-accent);
+  color: #fff;
+}
+
+.ah-step-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--ah-panel-2);
+  border: 1px solid var(--ah-border-soft);
+  margin-bottom: 8px;
+}
+.ah-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--ah-accent);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.ah-score-ring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 999px;
+  border: 4px solid var(--ah-android);
+  font-family: var(--ah-head);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--ah-text);
+  flex-shrink: 0;
+}
+
+.ah-snippet-box {
+  background: var(--ah-bg);
+  border: 1px solid var(--ah-border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-family: var(--ah-mono);
+  font-size: 0.72rem;
+  white-space: pre-wrap;
+  max-height: 120px;
+  overflow: auto;
+  color: var(--ah-text);
+  margin: 6px 0;
+}
+
+.ah-icon-preview {
+  width: 112px;
+  height: 112px;
+  border-radius: 24px;
+  border: 1px solid var(--ah-border);
+  background: #fff;
+  display: block;
+}
+
+.ah-live-url-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(61, 220, 132, 0.10);
+  border: 1px solid rgba(61, 220, 132, 0.42);
+  margin-top: 10px;
+}
+.ah-live-url-box a {
+  color: var(--ah-android);
+  font-weight: 700;
+  font-size: 0.82rem;
+  word-break: break-all;
+}
+
+@media (max-width: 640px) {
+  .ah-pro-grid { grid-template-columns: 1fr; }
+  .ah-pro-label { display: none; }
+}

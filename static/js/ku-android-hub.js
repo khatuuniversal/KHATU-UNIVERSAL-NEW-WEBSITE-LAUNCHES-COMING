@@ -1542,6 +1542,26 @@ kotlin.code.style=official
     }, 30000);
   }
 
+  window.KUAndroidHub = {
+    getState: () => state,
+    setState: (next) => { state = next; saveState(); refreshAll(); },
+    save: saveState,
+    refresh: refreshAll,
+    openFile,
+    runGradle: runGradleTask,
+    addLog,
+    addBuild,
+    showToast,
+    openModal,
+    closeModal,
+    makeZipBlob,
+    buildFilesFromMeta,
+    generateLayoutXml,
+    setMobileView,
+    runLinter,
+    switchBottomTab
+  };
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot);
   } else {
