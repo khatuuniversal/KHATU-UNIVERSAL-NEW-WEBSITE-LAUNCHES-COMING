@@ -1554,7 +1554,7 @@ def test_v67_compact_gaps_scroll_reveal_no_auto_ny_popup():
 
     for path in ["/", "/about/", "/universe/", "/services/", "/pro/", "/tools/"]:
         html = client.get(path).text
-        assert "/static/css/ku-motion.css?v=5" in html, f"Missing ku-motion.css on {path}"
+        assert "/static/css/ku-motion.css?v=6" in html, f"Missing ku-motion.css on {path}"
         assert "/static/js/ku-motion.js?v=3" in html, f"Missing ku-motion.js on {path}"
 
     assert client.get("/static/css/ku-motion.css").status_code == 200
@@ -1568,7 +1568,7 @@ def test_v69_khatu_android_hub():
     r = client.get("/android-hub/")
     assert r.status_code == 200
     assert "Khatu Android Hub" in r.text
-    assert "/static/css/ku-android-hub.css?v=6" in r.text
+    assert "/static/css/ku-android-hub.css?v=7" in r.text
     assert "/static/js/ku-android-hub.js?v=7" in r.text
     assert client.get("/static/css/ku-android-hub.css").status_code == 200
     assert client.get("/static/js/ku-android-hub.js").status_code == 200
@@ -1873,3 +1873,26 @@ def test_v83_android_hub_save_layerbase_and_no_clear_cache():
     assert "Clear Storage" not in home
     assert Path("index.html").read_bytes() == Path("templates/app.html").read_bytes()
     assert "prof-clear-cache-btn" not in client.get("/static/js/03-chunk.js").text
+
+
+def test_v85_full_audit_animations_and_200_agents():
+    from pathlib import Path
+
+    # 1. Offscreen drawer & mobile topbar overflow fixes
+    app_css = Path("static/css/app.css").read_text(encoding="utf-8")
+    assert "visibility: hidden;" in app_css
+    ah_css = Path("static/css/ku-android-hub.css").read_text(encoding="utf-8")
+    assert "@media (max-width: 760px)" in ah_css and ".ah-tb-right" in ah_css
+
+    # 2. Smooth GPU-light animations & wrap safety
+    mot = Path("static/css/ku-motion.css").read_text(encoding="utf-8")
+    assert "kuTabFadeIn" in mot and "overflow-wrap: break-word;" in mot
+
+    # 3. 200-Agent 24/7 Self-Healing Guardian loaded across all main pages
+    gd = client.get("/static/js/ku-guardian-100.js").text
+    assert "200 Agents" in gd and "15000" in gd and "requestIdleCallback" in gd
+    for path in ("/", "/about/", "/universe/", "/services/", "/pro/", "/tools/"):
+        html = client.get(path).text
+        assert "ku-guardian-100.js?v=13" in html, f"Missing 24/7 Guardian on {path}"
+        assert "ku-motion.css?v=6" in html, f"Missing ku-motion.css?v=6 on {path}"
+    assert Path("index.html").read_bytes() == Path("templates/app.html").read_bytes()

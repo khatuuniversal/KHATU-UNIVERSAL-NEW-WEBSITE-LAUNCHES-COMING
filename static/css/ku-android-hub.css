@@ -1104,6 +1104,13 @@ button, input, select, textarea { font-family: inherit; }
   .ah-select { max-width: 118px; }
 }
 
+@media (max-width: 760px) {
+  .ah-topbar { height: auto; min-height: 44px; flex-wrap: wrap; padding: 6px 8px; gap: 6px; }
+  .ah-tb-left { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
+  .ah-tb-right { width: 100%; flex-wrap: wrap; gap: 4px; }
+  .ah-pro-bar { flex-wrap: wrap !important; height: auto !important; padding: 4px 8px !important; }
+}
+
 @media (max-width: 600px) {
   .ah-proj-pill { display: none; }
   .ah-sb-hide-sm { display: none; }

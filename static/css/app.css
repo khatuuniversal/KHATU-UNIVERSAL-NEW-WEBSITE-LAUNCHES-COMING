@@ -3048,10 +3048,12 @@ html, body {
     display: flex;
     flex-direction: column;
     transform: translateX(102%);
-    transition: transform 0.2s ease;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.2s ease, visibility 0.2s ease;
     box-shadow: -16px 0 44px rgba(0, 0, 0, 0.6);
   }
-  #ku-mt-drawer.open { transform: translateX(0); }
+  #ku-mt-drawer.open { transform: translateX(0); visibility: visible; pointer-events: auto; }
   .ku-mt-drawer-head {
     padding: 16px 18px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.14);
