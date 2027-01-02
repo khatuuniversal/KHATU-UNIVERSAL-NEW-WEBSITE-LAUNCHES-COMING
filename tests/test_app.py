@@ -1752,6 +1752,15 @@ def test_v76_gutter_and_english_only():
         assert not re.search(r"[\u0900-\u097F]", txt), f"Devanagari found in {fp}"
 
 
+def test_v77_about_single_scrollbar():
+    from pathlib import Path
+
+    about = Path("about/index.html").read_text(encoding="utf-8")
+    assert "overflow-x: clip;" in about
+    assert "overflow-x: hidden;" not in about
+
+
+
 
 
 
