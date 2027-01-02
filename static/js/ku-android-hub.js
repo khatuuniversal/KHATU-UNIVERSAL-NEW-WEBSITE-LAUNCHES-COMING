@@ -1510,6 +1510,7 @@ kotlin.code.style=official
       saveState(); renderEmulator();
       addLog("I", "AVD", `Switched test device to ${state.device}`);
     });
+    $("ah-btn-save")?.addEventListener("click", () => handleAction("save-all"));
     $("ah-btn-run")?.addEventListener("click", () => {
       $("ah-emulator")?.classList.remove("collapsed");
       syncEmuRestoreBtn();

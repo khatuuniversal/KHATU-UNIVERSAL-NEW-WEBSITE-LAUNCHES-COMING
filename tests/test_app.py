@@ -1568,8 +1568,8 @@ def test_v69_khatu_android_hub():
     r = client.get("/android-hub/")
     assert r.status_code == 200
     assert "Khatu Android Hub" in r.text
-    assert "/static/css/ku-android-hub.css?v=5" in r.text
-    assert "/static/js/ku-android-hub.js?v=6" in r.text
+    assert "/static/css/ku-android-hub.css?v=6" in r.text
+    assert "/static/js/ku-android-hub.js?v=7" in r.text
     assert client.get("/static/css/ku-android-hub.css").status_code == 200
     assert client.get("/static/js/ku-android-hub.js").status_code == 200
     assert 'href="/android-hub"' in client.get("/").text
@@ -1580,7 +1580,7 @@ def test_v70_android_hub_pro_suite():
     r = client.get("/android-hub/")
     assert r.status_code == 200
     assert "/static/css/ku-android-hub-pro.css?v=4" in r.text
-    assert "/static/js/ku-android-hub.js?v=6" in r.text
+    assert "/static/js/ku-android-hub.js?v=7" in r.text
     assert "/static/js/ku-android-hub-pro.js?v=5" in r.text
     assert "/static/js/02-ku-api-config.js?v=12" in r.text
     assert client.get("/static/css/ku-android-hub-pro.css").status_code == 200
@@ -1862,7 +1862,8 @@ def test_v83_android_hub_save_layerbase_and_no_clear_cache():
 
     ah = client.get("/android-hub/").text
     assert "/static/js/24-ku-layerbase-cloud-sync-js.js?v=4" in ah
-    assert "/static/js/ku-android-hub.js?v=6" in ah
+    assert "/static/js/ku-android-hub.js?v=7" in ah
+    assert 'id="ah-btn-save"' in ah
     assert not re.search(r"[\u0900-\u097F]", ah)
     assert not re.search(r"[\u0900-\u097F]", hub_js)
 

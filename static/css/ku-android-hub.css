@@ -243,6 +243,8 @@ button, input, select, textarea { font-family: inherit; }
 .ah-ic-btn:hover { background: var(--ah-hover); color: var(--ah-text); }
 .ah-ic-btn.run { color: var(--ah-android); }
 .ah-ic-btn.run:hover { background: rgba(61, 220, 132, 0.16); border-color: rgba(61, 220, 132, 0.4); }
+.ah-ic-btn.save { background: linear-gradient(135deg, #16a34a, #15803d); border-color: rgba(74, 222, 128, 0.65); color: #ffffff; font-weight: 800; padding: 0 13px; min-width: 74px; box-shadow: 0 2px 10px rgba(22, 163, 74, 0.28); }
+.ah-ic-btn.save:hover { filter: brightness(1.1); }
 .ah-ic-btn.stop { color: var(--ah-err); }
 .ah-ic-btn.primary {
   background: var(--ah-accent);
