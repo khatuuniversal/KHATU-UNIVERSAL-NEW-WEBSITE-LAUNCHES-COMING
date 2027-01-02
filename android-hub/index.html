@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Khatu Android Hub — Browser Android Studio IDE | KHATU UNIVERSAL</title>
+  <meta name="description" content="Khatu Android Hub (खाटू एंड्रॉइड हब) — a full Android Studio-style browser IDE with Kotlin/XML editor, Visual Layout Designer, Live Emulator, Gradle Build, Logcat, Terminal, AVD & SDK Manager, and real project ZIP export.">
+  <link rel="canonical" href="https://www.khatuuniversal.in/android-hub">
+  <link rel="icon" href="/static/img/ku-asset-00e30b8d66.jpg" type="image/jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/ku-android-hub.css?v=1">
+</head>
+<body class="ah-body">
+  <div class="ah-app" id="ah-app" data-mview="editor">
+    <!-- 1. Top Toolbar & Menu Bar -->
+    <header class="ah-topbar">
+      <div class="ah-tb-left">
+        <a href="/" class="ah-brand" title="Back to KHATU UNIVERSAL Home">
+          <span class="ah-brand-ico" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.463 11.463 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
+          </span>
+          <span class="txt">Khatu Android Hub</span>
+        </a>
+
+        <button type="button" class="ah-proj-pill" id="ah-proj-btn" title="Project Settings">
+          <span class="ah-proj-badge" id="ah-proj-badge">KA</span>
+          <span id="ah-proj-name">MyKhatuApp</span>
+        </button>
+
+        <nav class="ah-menubar" aria-label="IDE Menu">
+          <div class="ah-menu-wrap">
+            <button type="button" class="ah-menu-btn" data-menu="file">File</button>
+            <div class="ah-dropdown" id="ah-menu-file">
+              <button type="button" class="ah-dd-item" data-act="new-project">New Project… <span class="k">Ctrl+N</span></button>
+              <button type="button" class="ah-dd-item" data-act="new-file">New File / Activity…</button>
+              <div class="ah-dd-sep"></div>
+              <button type="button" class="ah-dd-item" data-act="save-all">Save All <span class="k">Ctrl+S</span></button>
+              <button type="button" class="ah-dd-item" data-act="export-zip">Export Android Studio ZIP…</button>
+              <div class="ah-dd-sep"></div>
+              <button type="button" class="ah-dd-item" data-act="go-home">Exit to Website</button>
+            </div>
+          </div>
+          <div class="ah-menu-wrap">
+            <button type="button" class="ah-menu-btn" data-menu="edit">Edit</button>
+            <div class="ah-dropdown" id="ah-menu-edit">
+              <button type="button" class="ah-dd-item" data-act="find">Find in File <span class="k">Ctrl+F</span></button>
+              <button type="button" class="ah-dd-item" data-act="format">Reformat Code <span class="k">Ctrl+Alt+L</span></button>
+              <button type="button" class="ah-dd-item" data-act="copy-code">Copy Active File</button>
+            </div>
+          </div>
+          <div class="ah-menu-wrap">
+            <button type="button" class="ah-menu-btn" data-menu="view">View</button>
+            <div class="ah-dropdown" id="ah-menu-view">
+              <button type="button" class="ah-dd-item" data-act="toggle-sidebar">Toggle Project Explorer</button>
+              <button type="button" class="ah-dd-item" data-act="toggle-emu">Toggle Emulator Panel</button>
+              <button type="button" class="ah-dd-item" data-act="toggle-bottom">Toggle Bottom Console</button>
+              <div class="ah-dd-sep"></div>
+              <button type="button" class="ah-dd-item" data-act="toggle-theme">Switch IDE Dark / Light</button>
+            </div>
+          </div>
+          <div class="ah-menu-wrap">
+            <button type="button" class="ah-menu-btn" data-menu="build">Build</button>
+            <div class="ah-dropdown" id="ah-menu-build">
+              <button type="button" class="ah-dd-item" data-act="sync-gradle">Sync Project with Gradle Files</button>
+              <button type="button" class="ah-dd-item" data-act="build-debug">Assemble Debug (make)</button>
+              <button type="button" class="ah-dd-item" data-act="build-release">Build Signed Bundle / ZIP</button>
+              <button type="button" class="ah-dd-item" data-act="clean-project">Clean Project</button>
+            </div>
+          </div>
+          <div class="ah-menu-wrap">
+            <button type="button" class="ah-menu-btn" data-menu="tools">Tools</button>
+            <div class="ah-dropdown" id="ah-menu-tools">
+              <button type="button" class="ah-dd-item" data-act="open-avd">Device Manager (AVD)</button>
+              <button type="button" class="ah-dd-item" data-act="open-sdk">SDK Manager</button>
+              <button type="button" class="ah-dd-item" data-act="open-templates">Starter Templates Gallery</button>
+            </div>
+          </div>
+          <div class="ah-menu-wrap">
+            <button type="button" class="ah-menu-btn" data-menu="help">Help</button>
+            <div class="ah-dropdown" id="ah-menu-help">
+              <button type="button" class="ah-dd-item" data-act="open-help">Android Studio Guide &amp; Shortcuts</button>
+              <button type="button" class="ah-dd-item" data-act="reset-demo">Reset Default Project</button>
+            </div>
+          </div>
+        </nav>
+      </div>
+
+      <div class="ah-tb-right">
+        <select class="ah-select" id="ah-device-select" aria-label="Target Emulator Device">
+          <option value="pixel9">Pixel 9 Pro · API 35</option>
+          <option value="galaxy25">Galaxy S25 · API 35</option>
+          <option value="medium">Medium Phone · API 34</option>
+          <option value="tablet">Tablet 10.1" · API 35</option>
+          <option value="wear">Wear OS Round · API 34</option>
+        </select>
+
+        <button type="button" class="ah-ic-btn run" id="ah-btn-run" title="Run 'app' (Shift+F10)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span class="ah-sb-hide-sm">Run</span>
+        </button>
+        <button type="button" class="ah-ic-btn stop" id="ah-btn-stop" title="Stop 'app'">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+        </button>
+        <button type="button" class="ah-ic-btn" id="ah-btn-sync" title="Sync Gradle">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+        <button type="button" class="ah-ic-btn" id="ah-btn-theme" title="Toggle Dark/Light IDE">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button type="button" class="ah-ic-btn primary" id="ah-btn-export" title="Download Complete Android Studio Project (.ZIP)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="ah-sb-hide-sm">Export ZIP</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile / Tablet View Switcher -->
+    <div class="ah-mobile-tabs" role="tablist" aria-label="Workspace Views">
+      <button type="button" class="ah-mtab" data-mview="files">Files</button>
+      <button type="button" class="ah-mtab active" data-mview="editor">Code</button>
+      <button type="button" class="ah-mtab" data-mview="design">Design</button>
+      <button type="button" class="ah-mtab" data-mview="run">Emulator</button>
+      <button type="button" class="ah-mtab" data-mview="console">Console</button>
+    </div>
+
+    <!-- 2. Main IDE Workspace -->
+    <div class="ah-workspace">
+      <!-- Vertical Tool Window Rail -->
+      <aside class="ah-rail" aria-label="Tool Windows">
+        <button type="button" class="ah-rail-btn active" data-side="project" title="Project Explorer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+        </button>
+        <button type="button" class="ah-rail-btn" data-side="templates" title="Starter Templates">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        </button>
+        <button type="button" class="ah-rail-btn" data-side="resources" title="Resource Manager">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+        </button>
+        <button type="button" class="ah-rail-btn" data-side="gradle" title="Gradle Tasks">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        </button>
+        <div class="ah-rail-spacer"></div>
+        <button type="button" class="ah-rail-btn" id="ah-rail-avd" title="Device Manager (AVD)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        </button>
+        <button type="button" class="ah-rail-btn" id="ah-rail-sdk" title="SDK Manager">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        </button>
+      </aside>
+
+      <!-- Left Sidebar -->
+      <aside class="ah-sidebar" id="ah-sidebar">
+        <div class="ah-pane-head">
+          <span id="ah-side-title">Project · Android</span>
+          <div style="display:flex;gap:2px;">
+            <button type="button" class="ah-mini-btn" id="ah-new-file-btn" title="New File">+</button>
+            <button type="button" class="ah-mini-btn" id="ah-collapse-side" title="Hide Sidebar">×</button>
+          </div>
+        </div>
+        <div class="ah-pane-body" id="ah-side-body"></div>
+      </aside>
+
+      <!-- Center Column: Editor/Designer + Bottom Tool Dock -->
+      <div class="ah-center-col">
+        <section class="ah-editor-area" aria-label="Code Editor and Visual Designer">
+          <div class="ah-tabbar">
+            <div class="ah-tabs-scroll" id="ah-tabs"></div>
+            <div class="ah-mode-switch" role="group" aria-label="Editor View Mode">
+              <button type="button" class="ah-mode-btn" data-mode="code">Code</button>
+              <button type="button" class="ah-mode-btn active" data-mode="split">Split</button>
+              <button type="button" class="ah-mode-btn" data-mode="design">Design</button>
+            </div>
+          </div>
+
+          <div class="ah-findbar" id="ah-findbar">
+            <input type="text" class="ah-input" id="ah-find-input" placeholder="Find in active file…">
+            <button type="button" class="ah-ic-btn" id="ah-find-next">Find</button>
+            <span id="ah-find-count" style="font-size:0.72rem;color:var(--ah-text-2);"></span>
+            <button type="button" class="ah-mini-btn" id="ah-find-close" style="margin-left:auto;">×</button>
+          </div>
+
+          <div class="ah-editor-split">
+            <div class="ah-code-pane" id="ah-code-pane">
+              <div class="ah-gutter" id="ah-gutter">1</div>
+              <textarea class="ah-textarea" id="ah-textarea" spellcheck="false" aria-label="Code editor"></textarea>
+            </div>
+
+            <div class="ah-design-pane" id="ah-design-pane">
+              <div class="ah-palette">
+                <div class="ah-pane-head"><span>Palette</span></div>
+                <div class="ah-palette-list" id="ah-palette-list"></div>
+              </div>
+              <div class="ah-inspector">
+                <div class="ah-pane-head"><span>Component Tree &amp; Attributes</span></div>
+                <div class="ah-insp-scroll">
+                  <div id="ah-comp-tree"></div>
+                  <div id="ah-prop-editor"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom Dock: Build / Logcat / Terminal / Problems / TODO -->
+        <section class="ah-bottom" id="ah-bottom" aria-label="IDE Console">
+          <div class="ah-btabs">
+            <div class="ah-btab-list" role="tablist">
+              <button type="button" class="ah-btab active" data-btab="build">Build <span class="ah-badge ok" id="ah-build-badge">OK</span></button>
+              <button type="button" class="ah-btab" data-btab="logcat">Logcat</button>
+              <button type="button" class="ah-btab" data-btab="terminal">Terminal</button>
+              <button type="button" class="ah-btab" data-btab="problems">Problems <span class="ah-badge" id="ah-prob-badge" style="display:none;">0</span></button>
+              <button type="button" class="ah-btab" data-btab="todo">TODO</button>
+            </div>
+            <button type="button" class="ah-mini-btn" id="ah-toggle-bottom" title="Minimize / Expand Console">_</button>
+          </div>
+          <div class="ah-bottom-body">
+            <div class="ah-bpanel active" id="ah-bp-build">
+              <div class="ah-log-toolbar">
+                <button type="button" class="ah-ic-btn" id="ah-b-sync">Sync Gradle</button>
+                <button type="button" class="ah-ic-btn" id="ah-b-make">Assemble Debug</button>
+                <button type="button" class="ah-ic-btn" id="ah-b-zip">Download Project ZIP</button>
+                <button type="button" class="ah-ic-btn" id="ah-b-clear" style="margin-left:auto;">Clear</button>
+              </div>
+              <div class="ah-log-lines" id="ah-build-log"></div>
+            </div>
+
+            <div class="ah-bpanel" id="ah-bp-logcat">
+              <div class="ah-log-toolbar">
+                <select class="ah-select" id="ah-log-level" style="height:24px;">
+                  <option value="ALL">All Levels</option>
+                  <option value="I">Info</option>
+                  <option value="D">Debug</option>
+                  <option value="W">Warn</option>
+                  <option value="E">Error</option>
+                </select>
+                <input type="text" class="ah-input" id="ah-log-filter" placeholder="Filter tag/message…" style="height:24px;flex:1;max-width:220px;">
+                <button type="button" class="ah-ic-btn" id="ah-log-clear" style="margin-left:auto;">Clear</button>
+              </div>
+              <div class="ah-log-lines" id="ah-logcat-lines"></div>
+            </div>
+
+            <div class="ah-bpanel" id="ah-bp-terminal">
+              <div class="ah-log-lines" id="ah-term-out"></div>
+              <div class="ah-term-in-row">
+                <span class="ah-term-prompt">khatu@android-hub:~/MyKhatuApp$</span>
+                <input type="text" class="ah-term-input" id="ah-term-in" placeholder="Try: help, ls, ./gradlew assembleDebug, adb devices, tree, cat strings.xml" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="ah-bpanel" id="ah-bp-problems">
+              <div class="ah-log-lines" id="ah-problems-list"></div>
+            </div>
+
+            <div class="ah-bpanel" id="ah-bp-todo">
+              <div class="ah-log-lines" id="ah-todo-list"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Live Android Emulator -->
+      <aside class="ah-emulator" id="ah-emulator" aria-label="Android Emulator">
+        <div class="ah-pane-head">
+          <span id="ah-emu-title">Running Devices · Pixel 9 Pro</span>
+          <button type="button" class="ah-mini-btn" id="ah-collapse-emu" title="Hide Emulator">×</button>
+        </div>
+        <div class="ah-emu-stage">
+          <div class="ah-device" id="ah-device">
+            <div class="ah-screen" id="ah-screen">
+              <div class="ah-status-bar" id="ah-status-bar">
+                <span id="ah-emu-clock">12:00</span>
+                <span class="ah-punch" aria-hidden="true"></span>
+                <span>5G · 98%</span>
+              </div>
+              <div class="ah-app-bar" id="ah-app-bar">
+                <span id="ah-emu-app-title">MyKhatuApp</span>
+                <span style="font-size:11px;opacity:0.9;">⋮</span>
+              </div>
+              <div class="ah-app-body" id="ah-app-body"></div>
+              <div class="ah-emu-toast" id="ah-emu-toast"></div>
+              <div class="ah-nav-bar" aria-hidden="true">
+                <span class="ah-pill-bar"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ah-emu-controls">
+          <button type="button" class="ah-ic-btn" id="ah-emu-rotate" title="Rotate Portrait / Landscape">↻ Rotate</button>
+          <button type="button" class="ah-ic-btn" id="ah-emu-dark" title="Toggle App Dark Theme">◐ Theme</button>
+          <button type="button" class="ah-ic-btn" id="ah-emu-reload" title="Cold Boot / Reload App">⟳ Reload</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Status Bar -->
+    <footer class="ah-statusbar">
+      <div class="ah-sb-group">
+        <span id="ah-sb-status">Ready · Gradle synced</span>
+        <span class="ah-sb-hide-sm" id="ah-sb-pkg">com.khatu.myapp</span>
+      </div>
+      <div class="ah-sb-group">
+        <span id="ah-sb-pos">Ln 1, Col 1</span>
+        <span class="ah-sb-hide-sm">UTF-8</span>
+        <span class="ah-sb-hide-sm" id="ah-sb-lang">Kotlin</span>
+        <span id="ah-sb-save">Saved</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal: Reusable Dialog (New Project / New File / AVD / SDK / Export Info / Help) -->
+  <div class="ah-modal-bg" id="ah-modal-bg" role="dialog" aria-modal="true" aria-labelledby="ah-modal-title">
+    <div class="ah-modal">
+      <div class="ah-modal-head">
+        <h3 id="ah-modal-title">Dialog</h3>
+        <button type="button" class="ah-mini-btn" id="ah-modal-close" style="font-size:1.1rem;">×</button>
+      </div>
+      <div class="ah-modal-body" id="ah-modal-body"></div>
+      <div class="ah-modal-foot" id="ah-modal-foot"></div>
+    </div>
+  </div>
+
+  <script src="/static/js/ku-android-hub.js?v=1"></script>
+</body>
+</html>

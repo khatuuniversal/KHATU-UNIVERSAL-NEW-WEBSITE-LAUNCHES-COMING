@@ -1575,3 +1575,17 @@ def test_v67_compact_gaps_scroll_reveal_no_auto_ny_popup():
     assert client.get("/static/js/ku-motion.js").status_code == 200
     assert Path("index.html").read_bytes() == Path("templates/app.html").read_bytes()
 
+
+def test_v69_khatu_android_hub():
+    from pathlib import Path
+
+    r = client.get("/android-hub/")
+    assert r.status_code == 200
+    assert "Khatu Android Hub" in r.text
+    assert "/static/css/ku-android-hub.css?v=1" in r.text
+    assert "/static/js/ku-android-hub.js?v=1" in r.text
+    assert client.get("/static/css/ku-android-hub.css").status_code == 200
+    assert client.get("/static/js/ku-android-hub.js").status_code == 200
+    assert 'href="/android-hub"' in client.get("/").text
+    assert "https://www.khatuuniversal.in/android-hub" in Path("sitemap.xml").read_text(encoding="utf-8")
+

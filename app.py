@@ -657,6 +657,9 @@ if PRO_DIR.exists():
 ABOUT_DIR = BASE_DIR / "about"
 if ABOUT_DIR.exists():
     app.mount("/about", StaticFiles(directory=str(ABOUT_DIR), html=True), name="about")
+ANDROID_HUB_DIR = BASE_DIR / "android-hub"
+if ANDROID_HUB_DIR.exists():
+    app.mount("/android-hub", StaticFiles(directory=str(ANDROID_HUB_DIR), html=True), name="android-hub")
 
 
 try:
