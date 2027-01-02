@@ -1,0 +1,240 @@
+/* =====================================================================
+   KHATU ANDROID HUB v3 — Next-Gen Suite Styles
+   Phase 1 (Cloud Gradle, APK Shrinker, Self-Healing AI, Web-to-Native,
+   Play Store Compliance Guard) + Future Lab Modules
+   ===================================================================== */
+
+.ah-ng-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  background: var(--ah-panel-2);
+  border-bottom: 1px solid var(--ah-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+.ah-ng-bar::-webkit-scrollbar { display: none; }
+
+.ah-ng-label {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ah-android);
+  margin-right: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ah-ng-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--ah-border);
+  background: var(--ah-panel);
+  color: var(--ah-text);
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.ah-ng-chip:hover {
+  border-color: var(--ah-android);
+  background: rgba(61, 220, 132, 0.15);
+  color: var(--ah-android);
+}
+.ah-ng-chip.heal {
+  border-color: rgba(245, 158, 11, 0.5);
+  color: var(--ah-warn);
+}
+.ah-ng-chip.heal:hover {
+  background: rgba(245, 158, 11, 0.16);
+}
+.ah-ng-chip.guard {
+  border-color: rgba(56, 189, 248, 0.5);
+  color: var(--ah-info);
+}
+.ah-ng-chip.guard:hover {
+  background: rgba(56, 189, 248, 0.16);
+}
+.ah-ng-sync-badge {
+  margin-left: auto;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(61, 220, 132, 0.14);
+  color: var(--ah-android);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ah-ng-sync-badge.offline {
+  background: rgba(245, 158, 11, 0.18);
+  color: var(--ah-warn);
+}
+
+/* Foldable emulator frame */
+.ah-device.foldable {
+  width: 288px;
+  height: 332px;
+  border-radius: 18px;
+}
+.ah-device.foldable::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+  border-radius: 2px;
+}
+
+/* Next-Gen modal UI elements */
+.ah-ng-queue-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: var(--ah-panel-2);
+  border: 1px solid var(--ah-border-soft);
+  margin-bottom: 6px;
+}
+.ah-ng-prog {
+  height: 6px;
+  width: 100%;
+  border-radius: 99px;
+  background: var(--ah-bg);
+  overflow: hidden;
+  margin-top: 6px;
+}
+.ah-ng-prog > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--ah-accent), var(--ah-android));
+  border-radius: 99px;
+  transition: width 0.3s ease;
+}
+
+.ah-ng-kv {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.ah-ng-stat {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--ah-panel-2);
+  border: 1px solid var(--ah-border-soft);
+  text-align: center;
+}
+.ah-ng-stat strong {
+  display: block;
+  font-family: var(--ah-head);
+  font-size: 1.18rem;
+  color: var(--ah-text);
+}
+.ah-ng-stat strong.ok { color: var(--ah-android); }
+.ah-ng-stat strong.warn { color: var(--ah-warn); }
+.ah-ng-stat span {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--ah-text-2);
+  margin-top: 2px;
+}
+
+.ah-ng-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--ah-panel-2);
+  border: 1px solid var(--ah-border-soft);
+  margin-bottom: 6px;
+  cursor: pointer;
+}
+.ah-ng-toggle strong { display: block; font-size: 0.78rem; color: var(--ah-text); }
+.ah-ng-toggle small { display: block; font-size: 0.69rem; color: var(--ah-text-2); }
+
+.ah-ng-grade {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
+  font-family: var(--ah-head);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #0b1220;
+  background: linear-gradient(135deg, #3ddc84, #7dd3fc);
+  flex-shrink: 0;
+}
+.ah-ng-grade.mid { background: linear-gradient(135deg, #fde047, #f59e0b); }
+.ah-ng-grade.low { background: linear-gradient(135deg, #fca5a5, #ef4444); color: #fff; }
+
+.ah-ng-textarea {
+  width: 100%;
+  min-height: 92px;
+  border-radius: 8px;
+  border: 1px solid var(--ah-border);
+  background: var(--ah-bg);
+  color: var(--ah-text);
+  font-family: var(--ah-mono);
+  font-size: 0.74rem;
+  padding: 8px 10px;
+  resize: vertical;
+  outline: none;
+}
+.ah-ng-textarea:focus { border-color: var(--ah-accent); }
+
+.ah-ng-audit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ah-ng-pill-tag {
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 99px;
+  text-transform: uppercase;
+  background: rgba(61, 220, 132, 0.16);
+  color: var(--ah-android);
+}
+.ah-ng-pill-tag.beta { background: rgba(56, 189, 248, 0.18); color: var(--ah-info); }
+.ah-ng-pill-tag.plan { background: rgba(148, 163, 184, 0.18); color: var(--ah-text-2); }
+
+.ah-ng-voice-pulse {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 99px;
+  background: #ef4444;
+  animation: ahNgPulse 1s ease-in-out infinite;
+}
+@keyframes ahNgPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.55; }
+}
+
+@media (max-width: 640px) {
+  .ah-ng-kv { grid-template-columns: 1fr; }
+  .ah-ng-audit-grid { grid-template-columns: 1fr; }
+  .ah-ng-label { display: none; }
+}

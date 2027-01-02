@@ -1620,3 +1620,31 @@ def test_v71_dual_deploy_and_profile_tracking():
     for tok in ["ku_my_deployed_apps_v1", "ku_pending_store_deploy_v1", "openPrefilledStoreModal", "data-dep-upd", "/android-hub?update="]:
         assert tok in st_js, f"Missing {tok} in store-easy-submit.js"
 
+
+def test_v72_android_hub_nextgen_phase1():
+    from pathlib import Path
+
+    arch = Path("android-hub/ARCHITECTURE.md").read_text(encoding="utf-8")
+    assert "Zero-RAM Cloud Gradle Builder" in arch
+    assert "Auto-PlayStore Compliance Guard" in arch
+
+    r = client.get("/android-hub/")
+    assert r.status_code == 200
+    assert "/static/css/ku-ah-nextgen.css?v=1" in r.text
+    assert "/static/js/ku-ah-nextgen.js?v=1" in r.text
+    assert client.get("/static/css/ku-ah-nextgen.css").status_code == 200
+
+    ng = client.get("/static/js/ku-ah-nextgen.js").text
+    for tok in [
+        "openCloudBuilder",
+        "openApkShrinker",
+        "openSelfHealing",
+        "openWebToNative",
+        "openComplianceGuard",
+        "openFutureLab",
+        "UpiPaymentHelper",
+        "indexedDB",
+        "foldable",
+    ]:
+        assert tok in ng, f"Missing {tok} in ku-ah-nextgen.js"
+
