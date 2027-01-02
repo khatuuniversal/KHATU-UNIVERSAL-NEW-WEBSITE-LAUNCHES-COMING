@@ -31,7 +31,7 @@
 }
 
 /* Vivid full-brightness fireworks canvas when modal is open */
-html.ku-ny2027-active #ku-ny-canvas {
+html.ku-ny2027-active body.ku-ny-modal-open #ku-ny-canvas {
   display: block !important;
   position: fixed;
   inset: 0;
@@ -42,10 +42,9 @@ html.ku-ny2027-active #ku-ny-canvas {
   opacity: 1 !important;
 }
 
-/* When overlay is closed, keep background canvas subtle & non-intrusive */
+/* When overlay is closed, keep fireworks canvas hidden & zero-cost */
 html.ku-ny2027-active body:not(.ku-ny-modal-open) #ku-ny-canvas {
-  z-index: 10040;
-  opacity: 0.72 !important;
+  display: none !important;
 }
 
 /* Foreground sparkle & confetti canvas (renders bursts cleanly in front of card edges) */

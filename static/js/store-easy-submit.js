@@ -259,6 +259,10 @@
         const d = deployed[Number(btn.getAttribute("data-dep-upd"))];
         if (!d) return;
         if (d.type === "web") {
+          if (window.KUAndroidHubLock && window.KUAndroidHubLock.isActive()) {
+            window.KUAndroidHubLock.open("Khatu Android Hub");
+            return;
+          }
           window.location.href = "/android-hub?update=" + encodeURIComponent(d.slug);
         } else {
           openPrefilledStoreModal({

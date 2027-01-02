@@ -1812,23 +1812,25 @@ function initSpace(){try{if(!starCanvas||!solarCanvas||!sCtx||!pCtx)return;W=Mat
       });
     }
     bindVoiceSearch("home-mic-btn", document.getElementById("home-search-input"), (q) => {
+      if (!seInput) return;
       goToPage("search");
       seInput.value = q;
-      runKhatuSearch(q);
+      if (typeof runKhatuSearch === "function") runKhatuSearch(q);
     });
-    bindVoiceSearch("se-mic-btn", document.getElementById("khatu-search-input"), (q) => runKhatuSearch(q));
+    bindVoiceSearch("se-mic-btn", seInput, (q) => { if (typeof runKhatuSearch === "function") runKhatuSearch(q); });
 
     /* Recent Searches Strip on #search */
     function renderRecentSearches() {
       const bar = document.getElementById("se-recent-bar");
-      if (!bar) return;
+      if (!bar || !seInput) return;
       const hist = loadJSON(SE_HIST_KEY, []);
       if (!hist.length) { bar.classList.add("hidden"); return; }
       bar.classList.remove("hidden");
       bar.innerHTML = `<span>Recent:</span>` + hist.map(h => `<button type="button" class="se-chip" data-rchip="${escapeHtml(h)}">${escapeHtml(h)}</button>`).join("") + `<button type="button" class="se-chip" id="se-clear-hist">Clear</button>`;
       bar.querySelectorAll("[data-rchip]").forEach(b => b.addEventListener("click", () => {
         const q = b.getAttribute("data-rchip");
-        seInput.value = q; runKhatuSearch(q);
+        seInput.value = q;
+        if (typeof runKhatuSearch === "function") runKhatuSearch(q);
       }));
       const clr = document.getElementById("se-clear-hist");
       if (clr) clr.addEventListener("click", () => { try { localStorage.removeItem(SE_HIST_KEY); } catch {} renderRecentSearches(); });

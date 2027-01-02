@@ -58,30 +58,19 @@
   function revealAfterLogoReady() {
     if (bootDone) return;
     bootDone = true;
-    var node = ensureLoader();
-    var img = node ? node.querySelector(".ku-loader-logo") : null;
-    var scheduleHide = function (delay) {
-      if (hideTimer) clearTimeout(hideTimer);
-      hideTimer = setTimeout(hideLoader, delay);
-    };
-
-    // Absolute hard failsafe so loader can never hang
-    var hardCap = setTimeout(hideLoader, 1400);
-
-    var finish = function () {
+    ensureLoader();
+    // Hide loader promptly once DOM/logo is ready so pages feel instant
+    var hardCap = setTimeout(hideLoader, 420);
+    if (document.readyState === "complete") {
       clearTimeout(hardCap);
-      scheduleHide(240);
-    };
-
-    if (img && !img.complete) {
-      img.addEventListener("load", finish, { once: true });
-      img.addEventListener("error", finish, { once: true });
+      hideLoader();
     } else {
-      // Logo is already decoded — hold a crisp branded beat before revealing page
-      scheduleHide(document.readyState === "complete" ? 220 : 320);
-      if (document.readyState !== "complete") {
-        window.addEventListener("load", finish, { once: true });
-      }
+      var finish = function () {
+        clearTimeout(hardCap);
+        hideLoader();
+      };
+      document.addEventListener("DOMContentLoaded", finish, { once: true });
+      window.addEventListener("load", finish, { once: true });
     }
   }
 
@@ -92,24 +81,29 @@
       "click",
       function (ev) {
         var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
-        if (a) {
-          var href = a.getAttribute("href") || "";
-          if (
-            href.charAt(0) === "/" &&
-            href.indexOf("//") !== 0 &&
-            !a.hasAttribute("download") &&
-            a.target !== "_blank" &&
-            !ev.ctrlKey &&
-            !ev.metaKey &&
-            !ev.shiftKey
-          ) {
-            showLoader(1200);
-          }
+        if (!a) return;
+        var href = a.getAttribute("href") || "";
+        // Never flash loader for locked launch gates (/android-hub, /pro) or hash/external links
+        if (
+          a.hasAttribute("data-ah-lock") ||
+          /^\/android-hub(\/|\?|#|$)/i.test(href) && (!window.KUAndroidHubLock || window.KUAndroidHubLock.isActive()) ||
+          /^\/pro(\/|\?|#|$)/i.test(href) && (!window.KUProMaintenance || window.KUProMaintenance.isActive())
+        ) {
           return;
         }
-        var goBtn = ev.target && ev.target.closest ? ev.target.closest("[data-go]") : null;
-        if (goBtn) {
-          showLoader(260);
+        if (
+          href.charAt(0) === "/" &&
+          href.indexOf("//") !== 0 &&
+          href.indexOf("/#") !== 0 &&
+          !a.hasAttribute("download") &&
+          a.target !== "_blank" &&
+          !ev.ctrlKey &&
+          !ev.metaKey &&
+          !ev.shiftKey
+        ) {
+          // Only show loader if navigation takes longer than 180ms
+          if (hideTimer) clearTimeout(hideTimer);
+          hideTimer = setTimeout(function () { showLoader(750); }, 180);
         }
       },
       true

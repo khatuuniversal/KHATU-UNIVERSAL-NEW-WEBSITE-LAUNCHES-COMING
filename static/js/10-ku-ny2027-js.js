@@ -911,40 +911,32 @@
     if (active) return;
     active = true;
     document.documentElement.classList.add("ku-ny2027-active");
-    resize();
-    initAmbient();
     updateTimer();
     updateSoundUI();
 
     if (!userDismissedOverlay && overlay) {
+      resize();
+      initAmbient();
       overlay.classList.add("open");
       if (reopenBtn) reopenBtn.classList.remove("show");
-    } else if (reopenBtn) {
-      reopenBtn.classList.add("show");
-    }
-    syncModalBodyState();
-
-    // Opening grand salvo + confetti celebration
-    if (!reducedMotion) {
-      launchSalvo(userDismissedOverlay ? 2 : 6, !userDismissedOverlay);
-      if (!rafId && !isTabHidden) rafId = requestAnimationFrame(frame);
-
-      launchTimer = setInterval(() => {
-        if (!active || isTabHidden) return;
-        const isOpen = overlay && overlay.classList.contains("open");
-        const burstCount = isOpen ? (Math.random() > 0.40 ? 2 : 1) : 1;
-        for (let i = 0; i < burstCount; i++) spawnRocket();
-      }, 1050);
+      syncModalBodyState();
+      if (!reducedMotion) {
+        launchSalvo(6, true);
+        if (!rafId && !isTabHidden) rafId = requestAnimationFrame(frame);
+        launchTimer = setInterval(() => {
+          if (!active || isTabHidden || !overlay || !overlay.classList.contains("open")) return;
+          const burstCount = Math.random() > 0.40 ? 2 : 1;
+          for (let i = 0; i < burstCount; i++) spawnRocket();
+        }, 1150);
+      }
+    } else {
+      // Keep popup suppressed and canvas idle/hidden so main website stays 100% fast
+      if (reopenBtn) reopenBtn.classList.add("show");
+      syncModalBodyState();
     }
   }
 
-  function stopCelebration() {
-    if (!active) return;
-    active = false;
-    document.documentElement.classList.remove("ku-ny2027-active");
-    document.body.classList.remove("ku-ny-modal-open");
-    if (overlay) overlay.classList.remove("open");
-    if (reopenBtn) reopenBtn.classList.remove("show");
+  function stopFireworksLoop() {
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     if (launchTimer) { clearInterval(launchTimer); launchTimer = null; }
     rockets.length = 0;
@@ -956,12 +948,22 @@
     if (fgCtx) fgCtx.clearRect(0, 0, W, H);
   }
 
+  function stopCelebration() {
+    if (!active) return;
+    active = false;
+    document.documentElement.classList.remove("ku-ny2027-active");
+    document.body.classList.remove("ku-ny-modal-open");
+    if (overlay) overlay.classList.remove("open");
+    if (reopenBtn) reopenBtn.classList.remove("show");
+    stopFireworksLoop();
+  }
+
   function checkSchedule() {
     const now = Date.now();
     const shouldBeActive = forcePreview || (now >= START_MS && now < END_MS);
     if (shouldBeActive) {
       if (!active) startCelebration();
-      updateTimer();
+      if (overlay && overlay.classList.contains("open")) updateTimer();
     } else {
       if (active) stopCelebration();
     }
@@ -973,22 +975,30 @@
     if (overlay) overlay.classList.remove("open");
     syncModalBodyState();
     if (reopenBtn && active) reopenBtn.classList.add("show");
-    confetti.length = 0;
-    if (fgCtx) fgCtx.clearRect(0, 0, W, H);
-    if (active && !rafId && !isTabHidden && !reducedMotion) {
-      rafId = requestAnimationFrame(frame);
-    }
+    stopFireworksLoop();
   }
 
   function openOverlay() {
     userDismissedOverlay = false;
     try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
-    if (overlay && active) overlay.classList.add("open");
+    if (overlay && active) {
+      resize();
+      initAmbient();
+      updateTimer();
+      overlay.classList.add("open");
+    }
     syncModalBodyState();
     if (reopenBtn) reopenBtn.classList.remove("show");
-    if (!reducedMotion) {
+    if (!reducedMotion && overlay && overlay.classList.contains("open")) {
       launchSalvo(6, true);
       if (!rafId && !isTabHidden) rafId = requestAnimationFrame(frame);
+      if (!launchTimer) {
+        launchTimer = setInterval(() => {
+          if (!active || isTabHidden || !overlay || !overlay.classList.contains("open")) return;
+          const burstCount = Math.random() > 0.40 ? 2 : 1;
+          for (let i = 0; i < burstCount; i++) spawnRocket();
+        }, 1150);
+      }
     }
   }
 

@@ -427,7 +427,7 @@ def test_v11_ui_elements_present():
         'id="ma-greeting"',
         'id="ma-publish-web-btn"',
         'id="ma-web-slug"',
-        "/static/js/store-easy-submit.js?v=13",
+        "/static/js/store-easy-submit.js?v=14",
         "/static/js/mobile-app-studio.js?v=13",
     ]:
         assert needle in home, f"Missing {needle} in index.html"
@@ -714,10 +714,10 @@ def test_v18_services_3cr_showcase_and_real_winter_snow():
     assert 'id="ku-3cr-showcase"' in home
     assert "services-3cr-embed.js?v=4" in home
     assert "winter-theme.css?v=14" in home
-    assert "winter-frost.js?v=14" in home
+    assert "winter-frost.js?v=15" in home
     assert client.get("/static/js/services-3cr-embed.js").status_code == 200
-    assert "winter-frost.js?v=14" in client.get("/services/").text
-    assert "winter-frost.js?v=14" in client.get("/universe/").text
+    assert "winter-frost.js?v=15" in client.get("/services/").text
+    assert "winter-frost.js?v=15" in client.get("/universe/").text
 
     wf = Path("static/js/winter-frost.js").read_text(encoding="utf-8")
     assert "ku-real-snow-canvas" in wf
@@ -1002,7 +1002,7 @@ def test_v29_ai_ecosystem_redesign():
     assert "/static/js/01-chunk.js?v=15" in home
     assert "/static/js/08-ku-theme-sweep-js.js?v=15" in home
     assert "/core/kuCounters.js?v=3" in home
-    assert "/static/js/ku-loader.js?v=3" in home
+    assert "/static/js/ku-loader.js?v=4" in home
     assert "/static/js/ku-tools-search.js?v=2" in home
     assert "/static/js/ku-quick-tools.js?v=2" in home
     assert 'data-qt="upi-qr"' in home
@@ -1053,7 +1053,7 @@ def test_v30_full_redesign_and_email_system(monkeypatch):
         assert '<html lang="en" class="ku-dark-mode">' not in html, f"Hardcoded dark class found on {path}"
         assert "ku-ecosystem.css?v=16" in html, f"Missing ku-ecosystem.css?v=16 on {path}"
         assert "ku-hdr-center-title" in html, f"Missing centered header title on {path}"
-        assert "/static/js/ku-loader.js?v=3" in html, f"Missing branded loader v3 on {path}"
+        assert "/static/js/ku-loader.js?v=4" in html, f"Missing branded loader v3 on {path}"
         assert 'id="ku-page-loader"' in html, f"Missing inline logo-first loader on {path}"
         assert 'ku-critical-loader-css' in html, f"Missing critical loader CSS on {path}"
         assert "Customer Support" in html, f"Missing Customer Support label on {path}"
@@ -1504,7 +1504,7 @@ def test_v63_about_upgrade_app_studio_zip_and_ny2027_text():
     assert 'id="ma-packed-summary"' in home
     assert "Download Pre-Packed Bundle (.ZIP)" in home
     assert "/static/js/mobile-app-studio.js?v=13" in home
-    assert "/static/js/10-ku-ny2027-js.js?v=6" in home
+    assert "/static/js/10-ku-ny2027-js.js?v=7" in home
 
     ms = client.get("/static/js/mobile-app-studio.js").text
     assert "buildZipBlob" in ms
@@ -1529,8 +1529,8 @@ def test_v64_ny2027_advanced_popup_fireworks():
 
     home = client.get("/").text
     assert Path("index.html").read_bytes() == Path("templates/app.html").read_bytes()
-    assert "/static/css/ku-ny2027.css?v=1" in home
-    assert "/static/js/10-ku-ny2027-js.js?v=6" in home
+    assert "/static/css/ku-ny2027.css?v=2" in home
+    assert "/static/js/10-ku-ny2027-js.js?v=7" in home
     assert 'id="ku-ny-fg-canvas"' in home
     assert 'id="ku-ny-sound-btn"' in home
     assert "नव वर्ष 2027 की हार्दिक शुभकामनाएँ" in home
@@ -1554,8 +1554,8 @@ def test_v67_compact_gaps_scroll_reveal_no_auto_ny_popup():
 
     for path in ["/", "/about/", "/universe/", "/services/", "/pro/", "/tools/"]:
         html = client.get(path).text
-        assert "/static/css/ku-motion.css?v=2" in html, f"Missing ku-motion.css on {path}"
-        assert "/static/js/ku-motion.js?v=2" in html, f"Missing ku-motion.js on {path}"
+        assert "/static/css/ku-motion.css?v=5" in html, f"Missing ku-motion.css on {path}"
+        assert "/static/js/ku-motion.js?v=3" in html, f"Missing ku-motion.js on {path}"
 
     assert client.get("/static/css/ku-motion.css").status_code == 200
     assert client.get("/static/js/ku-motion.js").status_code == 200
@@ -1595,7 +1595,7 @@ def test_v71_dual_deploy_and_profile_tracking():
 
     assert Path("index.html").read_bytes() == Path("templates/app.html").read_bytes()
     home = client.get("/").text
-    assert "/static/js/store-easy-submit.js?v=13" in home
+    assert "/static/js/store-easy-submit.js?v=14" in home
     assert "My Deployed Apps" in home
 
     pro = client.get("/static/js/ku-android-hub-pro.js").text
@@ -1769,10 +1769,42 @@ def test_v79_flagship_suite_removed():
     assert not Path("static/js/ku-flagship-suite.js").exists()
     assert not Path("static/css/ku-flagship-suite.css").exists()
 
+def test_v80_android_hub_lock_and_site_speed():
+    import re
+    from pathlib import Path
 
+    # 1. Red Lock & 4 March 2027 launch gate active on /, /about, /android-hub, store-easy-submit.js
+    lock_js = client.get("/core/androidHubLock.js").text
+    assert "2027-03-04T00:00:00+05:30" in lock_js
+    assert "Open from KU · 4 March 2027 Launch Date" in lock_js
+    assert "ku-ah-page-locked" in lock_js
+    assert not re.search(r"[\u0900-\u097F]", lock_js)
 
+    home = client.get("/").text
+    assert Path("index.html").read_bytes() == Path("templates/app.html").read_bytes()
+    assert "/core/androidHubLock.js?v=1" in home
+    assert 'data-ah-lock="1"' in home
+    assert "#dc2626" in home or "#ef4444" in home
+    assert "ku-ah-locked" in home
 
+    about = client.get("/about/").text
+    assert "/core/androidHubLock.js?v=1" in about
+    assert 'data-ah-lock="1"' in about
 
+    ah = client.get("/android-hub/").text
+    assert "/core/androidHubLock.js?v=1" in ah and 'data-gate-page="1"' in ah
+    assert "ku-ah-page-locked" in ah
 
+    st_js = client.get("/static/js/store-easy-submit.js").text
+    assert "KUAndroidHubLock" in st_js
 
+    # 2. Speed & glitch fixes: loader skips [data-go], NY2027 stops loop when closed, snow uses sprites, motion excludes .page-view
+    ldr = client.get("/static/js/ku-loader.js").text
+    assert "data-ah-lock" in ldr and "showLoader(260)" not in ldr
+    ny = client.get("/static/js/10-ku-ny2027-js.js").text
+    assert "stopFireworksLoop" in ny
+    wf = client.get("/static/js/winter-frost.js").text
+    assert "makeDotSprite" in wf and "makeCrystalSprite" in wf
+    mot = client.get("/static/js/ku-motion.js").text
+    assert "page-view" in mot and "ku-quick-tools" in mot
 

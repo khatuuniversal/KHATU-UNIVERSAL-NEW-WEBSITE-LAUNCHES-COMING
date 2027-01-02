@@ -80,7 +80,37 @@
     document.addEventListener("click", () => { setTimeout(() => { dirtyRects = true; }, 120); }, { passive: true });
 
     const mobile = w <= 760;
-    const count = mobile ? 48 : 96;
+    const count = mobile ? 28 : 54;
+
+    // Pre-render tiny flake sprites once so frame loop avoids per-flake gradients & shadowBlur
+    const makeDotSprite = (isDark) => {
+      const c = document.createElement("canvas");
+      c.width = 24; c.height = 24;
+      const gctx = c.getContext("2d");
+      const g = gctx.createRadialGradient(12, 12, 0, 12, 12, 12);
+      g.addColorStop(0, "rgba(255,255,255,0.98)");
+      g.addColorStop(isDark ? 0.55 : 0.5, isDark ? "rgba(224,242,254,0.68)" : "rgba(186,230,253,0.72)");
+      g.addColorStop(1, isDark ? "rgba(186,230,253,0)" : "rgba(14,165,233,0)");
+      gctx.fillStyle = g;
+      gctx.beginPath(); gctx.arc(12, 12, 12, 0, Math.PI * 2); gctx.fill();
+      return c;
+    };
+    const makeCrystalSprite = (isDark) => {
+      const c = document.createElement("canvas");
+      c.width = 32; c.height = 32;
+      const gctx = c.getContext("2d");
+      gctx.translate(16, 16);
+      gctx.strokeStyle = isDark ? "#F0F9FF" : "#FFFFFF";
+      gctx.shadowColor = isDark ? "rgba(186,230,253,0.65)" : "rgba(14,165,233,0.45)";
+      gctx.shadowBlur = 3;
+      gctx.lineWidth = 1.4;
+      drawCrystal(gctx, 9);
+      return c;
+    };
+    const dotLight = makeDotSprite(false);
+    const dotDark = makeDotSprite(true);
+    const crysLight = makeCrystalSprite(false);
+    const crysDark = makeCrystalSprite(true);
 
     // Track visible button & card top edges so falling snow lands & settles cleanly on them
     let surfaces = [];
@@ -88,7 +118,7 @@
       dirtyRects = false;
       const nodes = document.querySelectorAll(SNOW_TARGET_SELECTOR);
       const next = [];
-      for (let i = 0; i < nodes.length && next.length < 48; i++) {
+      for (let i = 0; i < nodes.length && next.length < 32; i++) {
         const el = nodes[i];
         const r = el.getBoundingClientRect();
         if (r.width < 18 || r.height < 18 || r.bottom < 0 || r.top > h) continue;
@@ -113,62 +143,56 @@
 
     const makeFlake = (i, randomY) => {
       const layer = i % 3;
-      const r = layer === 0 ? (1.4 + Math.random() * 1.4) : layer === 1 ? (2.3 + Math.random() * 1.7) : (4.0 + Math.random() * 2.8);
+      const r = layer === 0 ? (1.6 + Math.random() * 1.4) : layer === 1 ? (2.5 + Math.random() * 1.8) : (4.2 + Math.random() * 2.8);
       return {
         x: Math.random() * w,
         y: randomY ? Math.random() * h : -14 - Math.random() * 40,
         r,
         layer,
-        speedY: layer === 0 ? (0.5 + Math.random() * 0.45) : layer === 1 ? (0.9 + Math.random() * 0.65) : (1.2 + Math.random() * 0.85),
-        driftAmp: 0.26 + Math.random() * 0.5,
-        driftFreq: 0.008 + Math.random() * 0.014,
+        speedY: layer === 0 ? (0.9 + Math.random() * 0.65) : layer === 1 ? (1.5 + Math.random() * 0.9) : (2.1 + Math.random() * 1.2),
+        driftAmp: 0.35 + Math.random() * 0.65,
+        driftFreq: 0.015 + Math.random() * 0.022,
         phase: Math.random() * Math.PI * 2,
         rot: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.018,
-        crystal: layer === 2 && Math.random() < 0.65,
+        rotSpeed: (Math.random() - 0.5) * 0.03,
+        crystal: layer === 2 && Math.random() < 0.6,
         alpha: layer === 0 ? (0.44 + Math.random() * 0.24) : layer === 1 ? (0.64 + Math.random() * 0.26) : (0.8 + Math.random() * 0.2),
-        settledLife: 0,
-        settledMax: 0
+        settledLife: 0
       };
     };
 
     const flakes = Array.from({ length: count }, (_, i) => makeFlake(i, true));
-    let windTarget = 0, wind = 0, tick = 0;
+    let windTarget = 0, wind = 0, tick = 0, lastFrame = 0;
 
-    function frame() {
+    function frame(ts) {
       if (document.hidden) {
+        setTimeout(() => requestAnimationFrame(frame), 500);
+        return;
+      }
+      if (ts && ts - lastFrame < 33) {
         requestAnimationFrame(frame);
         return;
       }
+      lastFrame = ts || 0;
       tick++;
-      if (dirtyRects || tick % 90 === 0) refreshSurfaces();
-      if (tick % 240 === 0) windTarget = (Math.random() - 0.5) * 0.85;
-      wind += (windTarget - wind) * 0.01;
+      if (dirtyRects && tick % 6 === 0) refreshSurfaces();
+      if (tick % 180 === 0) windTarget = (Math.random() - 0.5) * 0.95;
+      wind += (windTarget - wind) * 0.02;
 
       ctx.clearRect(0, 0, w, h);
       const dark = isDarkCanvas();
+      const dotSp = dark ? dotDark : dotLight;
+      const crysSp = dark ? crysDark : crysLight;
 
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
         if (f.settledLife > 0) {
-          // Resting on top of a button/card edge, then gently fading out
           f.settledLife--;
-          const fade = Math.min(1, f.settledLife / 35);
-          ctx.save();
-          ctx.translate(f.x, f.y);
+          const fade = Math.min(1, f.settledLife / 24);
           ctx.globalAlpha = f.alpha * fade;
-          const g = ctx.createRadialGradient(0, 0, 0, 0, 0, f.r * 1.15);
-          g.addColorStop(0, "rgba(255,255,255,0.98)");
-          g.addColorStop(0.6, "rgba(224,242,254,0.7)");
-          g.addColorStop(1, "rgba(186,230,253,0)");
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(0, 0, f.r * 1.15, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-          if (f.settledLife === 0) {
-            flakes[i] = makeFlake(i, false);
-          }
+          const sz = f.r * 2.3;
+          ctx.drawImage(dotSp, f.x - sz * 0.5, f.y - sz * 0.5, sz, sz);
+          if (f.settledLife === 0) flakes[i] = makeFlake(i, false);
           continue;
         }
 
@@ -177,12 +201,10 @@
         f.x += wind + Math.sin(tick * f.driftFreq + f.phase) * f.driftAmp;
         f.rot += f.rotSpeed;
 
-        // Detect snowflake landing on the exact curved top rim of a visible button/card
-        if (f.layer >= 1 && surfaces.length && Math.random() < 0.28) {
+        if (f.layer >= 1 && surfaces.length && Math.random() < 0.22) {
           for (let s = 0; s < surfaces.length; s++) {
             const sf = surfaces[s];
             if (f.x >= sf.left && f.x <= sf.right && prevY <= sf.top + 3 && f.y >= sf.top - 1) {
-              // Calculate subtle top curve offset on circular buttons so flake hugs the rim
               let landY = sf.top + 1.5;
               if (sf.isCircle) {
                 const cx = (sf.left + sf.right) * 0.5;
@@ -191,8 +213,7 @@
                 landY = sf.top + 2 + dx * dx * 4.5;
               }
               f.y = landY;
-              f.settledLife = 95 + Math.floor(Math.random() * 120);
-              f.settledMax = f.settledLife;
+              f.settledLife = 45 + Math.floor(Math.random() * 55);
               if (sf.amt < 1) {
                 sf.amt = Math.min(1, sf.amt + (sf.width < 80 ? 0.22 : 0.16));
                 sf.el.style.setProperty("--ku-snow-amt", sf.amt.toFixed(2));
@@ -202,42 +223,24 @@
           }
         }
 
-        if (f.y > h + 16) {
-          flakes[i] = makeFlake(i, false);
-          continue;
-        }
+        if (f.y > h + 16) { flakes[i] = makeFlake(i, false); continue; }
         if (f.x > w + 16) f.x = -14;
         if (f.x < -16) f.x = w + 14;
 
-        ctx.save();
-        ctx.translate(f.x, f.y);
         ctx.globalAlpha = f.alpha;
-
         if (f.crystal) {
+          ctx.save();
+          ctx.translate(f.x, f.y);
           ctx.rotate(f.rot);
-          ctx.strokeStyle = dark ? "#F0F9FF" : "#FFFFFF";
-          ctx.shadowColor = dark ? "rgba(186,230,253,0.7)" : "rgba(14,165,233,0.5)";
-          ctx.shadowBlur = 4;
-          ctx.lineWidth = 1.25;
-          drawCrystal(ctx, f.r);
+          const sz = f.r * 3.1;
+          ctx.drawImage(crysSp, -sz * 0.5, -sz * 0.5, sz, sz);
+          ctx.restore();
         } else {
-          const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, f.r);
-          if (dark) {
-            grad.addColorStop(0, "rgba(255,255,255,0.98)");
-            grad.addColorStop(0.55, "rgba(224,242,254,0.68)");
-            grad.addColorStop(1, "rgba(186,230,253,0)");
-          } else {
-            grad.addColorStop(0, "rgba(255,255,255,0.98)");
-            grad.addColorStop(0.5, "rgba(186,230,253,0.72)");
-            grad.addColorStop(1, "rgba(14,165,233,0)");
-          }
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(0, 0, f.r, 0, Math.PI * 2);
-          ctx.fill();
+          const sz = f.r * 2.1;
+          ctx.drawImage(dotSp, f.x - sz * 0.5, f.y - sz * 0.5, sz, sz);
         }
-        ctx.restore();
       }
+      ctx.globalAlpha = 1;
       requestAnimationFrame(frame);
     }
 

@@ -22,14 +22,14 @@
   var seen = new WeakSet();
   var observer = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
-      if (entry.isIntersecting || entry.boundingClientRect.top < (window.innerHeight || 800)) {
+      if (entry.isIntersecting || entry.boundingClientRect.top < (window.innerHeight || 800) + 120) {
         entry.target.classList.add("ku-revealed");
         observer.unobserve(entry.target);
       }
     });
   }, {
     threshold: 0.01,
-    rootMargin: "0px 0px 40px 0px"
+    rootMargin: "0px 0px 120px 0px"
   });
 
   function hasAnimatedAncestor(el) {
@@ -48,7 +48,19 @@
 
     nodes.forEach(function (el) {
       if (seen.has(el)) return;
-      if (el.closest("#ku-ny-overlay") || el.closest("#ku-gg-modal") || el.closest("#search-modal") || el.closest("#ku-page-loader")) {
+      // Never hide SPA tab views or critical interactive/modal sections
+      if (
+        el.classList.contains("page-view") ||
+        (el.id && el.id.indexOf("page-") === 0) ||
+        el.id === "ku-quick-tools" ||
+        el.closest("#ku-ny-overlay") ||
+        el.closest("#ku-gg-modal") ||
+        el.closest("#ku-android-hub-lock-modal") ||
+        el.closest("#search-modal") ||
+        el.closest("#ku-page-loader")
+      ) {
+        el.classList.remove("ku-scroll-reveal");
+        el.classList.add("ku-revealed");
         seen.add(el);
         return;
       }
@@ -61,13 +73,13 @@
       if (rect.width === 0 && rect.height === 0) return;
 
       seen.add(el);
-      // Anything already above or inside the viewport stays immediately visible
-      if (rect.top < vh * 0.98) {
+      // Anything already above, inside, or just below viewport reveals immediately
+      if (rect.top < vh * 1.12) {
         el.classList.add("ku-revealed");
         return;
       }
 
-      var delay = (staggerCount % 4) * 50;
+      var delay = (staggerCount % 3) * 25;
       staggerCount++;
       el.style.setProperty("--ku-reveal-delay", delay + "ms");
       el.classList.add("ku-scroll-reveal");
@@ -79,8 +91,14 @@
   function sweepVisible() {
     var vh = window.innerHeight || document.documentElement.clientHeight || 800;
     document.querySelectorAll(".ku-scroll-reveal:not(.ku-revealed)").forEach(function (el) {
+      if (el.classList.contains("page-view") || el.id === "ku-quick-tools") {
+        el.classList.add("ku-revealed");
+        observer.unobserve(el);
+        return;
+      }
       var rect = el.getBoundingClientRect();
-      if (rect.top < vh + 80) {
+      if (rect.width === 0 && rect.height === 0) return;
+      if (rect.top < vh + 140) {
         el.classList.add("ku-revealed");
         observer.unobserve(el);
       }
@@ -98,10 +116,22 @@
         moTimer = setTimeout(function () {
           register(document);
           sweepVisible();
-        }, 120);
+        }, 60);
       });
       mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
     }
+
+    document.addEventListener("click", function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest("[data-go]")) {
+        setTimeout(sweepVisible, 20);
+        setTimeout(sweepVisible, 160);
+      }
+    }, true);
+
+    window.addEventListener("hashchange", function () {
+      setTimeout(sweepVisible, 20);
+      setTimeout(sweepVisible, 160);
+    }, { passive: true });
 
     var sTimer = null;
     window.addEventListener("scroll", function () {
@@ -109,7 +139,7 @@
       sTimer = setTimeout(function () {
         sTimer = null;
         sweepVisible();
-      }, 60);
+      }, 45);
     }, { passive: true });
 
     window.addEventListener("resize", sweepVisible, { passive: true });
