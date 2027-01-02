@@ -1260,9 +1260,7 @@ def test_v42_site_doctor_and_sound_ai_edit():
     assert "module.exports" in vercel_api and "isPrivateHost" in vercel_api and "const checks =" in vercel_api
     routes = Path("core/layerbase_routes.js").read_text(encoding="utf-8")
     assert "const checks =" in routes and "ENOTFOUND" in routes and "5500" in routes
-    fs_js = Path("static/js/ku-flagship-suite.js").read_text(encoding="utf-8")
-    assert "allorigins.win" not in fs_js and "/api/site-audit" in fs_js and "45000" in fs_js and "/api/health" in fs_js
-    assert "ku-flagship-suite.js?v=5" in Path("index.html").read_text(encoding="utf-8")
+    assert not Path("static/js/ku-flagship-suite.js").exists()
     assert Path("index.html").read_bytes() == Path("templates/app.html").read_bytes()
 
     # 2. Services Hub stale-modal fix
@@ -1274,7 +1272,6 @@ def test_v42_site_doctor_and_sound_ai_edit():
     vg = client.get("/core/videoStudioEngine.js").text
     for marker in ("scheduleSoundtrack", "SOUND_MOODS", "applyAiEditCommand", "editToggle", "Edit with AI", "speechSynthesis", "detectMoodKey", "video/webm;codecs=vp9,opus"):
         assert marker in vg, f"Missing Video Studio v2 feature: {marker}"
-    assert "videoStudioEngine.js?v=3" in fs_js
     assert "videoStudioEngine.js?v=3" in hub_js
     assert "videoStudioEngine.js?v=3" in Path("core/matrixEngine.js").read_text(encoding="utf-8")
     css = Path("static/css/ku-ecosystem.css").read_text(encoding="utf-8")
@@ -1760,6 +1757,18 @@ def test_v78_khatu_search_removed():
         assert not Path(fp).exists(), f"Deleted search file still exists: {fp}"
     assert "/api/search" not in Path("app.py").read_text(encoding="utf-8")
     assert client.get("/api/search?q=test").status_code == 404
+
+
+def test_v79_flagship_suite_removed():
+    from pathlib import Path
+
+    assert Path("index.html").read_bytes() == Path("templates/app.html").read_bytes()
+    home = client.get("/").text
+    for tok in ["ku-flagship-suite", "ku-flagship-suite.js", "ku-flagship-suite.css", "Khatu Flagship AI Suite", "INSTANT WORKSPACE", "data-fs-tab"]:
+        assert tok not in home, f"Stale flagship token found: {tok}"
+    assert not Path("static/js/ku-flagship-suite.js").exists()
+    assert not Path("static/css/ku-flagship-suite.css").exists()
+
 
 
 
