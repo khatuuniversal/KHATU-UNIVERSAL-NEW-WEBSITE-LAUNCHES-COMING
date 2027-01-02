@@ -1582,8 +1582,8 @@ def test_v69_khatu_android_hub():
     r = client.get("/android-hub/")
     assert r.status_code == 200
     assert "Khatu Android Hub" in r.text
-    assert "/static/css/ku-android-hub.css?v=1" in r.text
-    assert "/static/js/ku-android-hub.js?v=2" in r.text
+    assert "/static/css/ku-android-hub.css?v=2" in r.text
+    assert "/static/js/ku-android-hub.js?v=3" in r.text
     assert client.get("/static/css/ku-android-hub.css").status_code == 200
     assert client.get("/static/js/ku-android-hub.js").status_code == 200
     assert 'href="/android-hub"' in client.get("/").text
@@ -1593,9 +1593,9 @@ def test_v69_khatu_android_hub():
 def test_v70_android_hub_pro_suite():
     r = client.get("/android-hub/")
     assert r.status_code == 200
-    assert "/static/css/ku-android-hub-pro.css?v=1" in r.text
-    assert "/static/js/ku-android-hub.js?v=2" in r.text
-    assert "/static/js/ku-android-hub-pro.js?v=2" in r.text
+    assert "/static/css/ku-android-hub-pro.css?v=2" in r.text
+    assert "/static/js/ku-android-hub.js?v=3" in r.text
+    assert "/static/js/ku-android-hub-pro.js?v=3" in r.text
     assert "/static/js/02-ku-api-config.js?v=12" in r.text
     assert client.get("/static/css/ku-android-hub-pro.css").status_code == 200
     js = client.get("/static/js/ku-android-hub-pro.js")
@@ -1626,12 +1626,12 @@ def test_v72_android_hub_nextgen_phase1():
 
     arch = Path("android-hub/ARCHITECTURE.md").read_text(encoding="utf-8")
     assert "Zero-RAM Cloud Gradle Builder" in arch
-    assert "Auto-PlayStore Compliance Guard" in arch
+    assert "Khatu Store Compliance Guard" in arch
 
     r = client.get("/android-hub/")
     assert r.status_code == 200
-    assert "/static/css/ku-ah-nextgen.css?v=1" in r.text
-    assert "/static/js/ku-ah-nextgen.js?v=1" in r.text
+    assert "/static/css/ku-ah-nextgen.css?v=2" in r.text
+    assert "/static/js/ku-ah-nextgen.js?v=2" in r.text
     assert client.get("/static/css/ku-ah-nextgen.css").status_code == 200
 
     ng = client.get("/static/js/ku-ah-nextgen.js").text
@@ -1647,4 +1647,40 @@ def test_v72_android_hub_nextgen_phase1():
         "foldable",
     ]:
         assert tok in ng, f"Missing {tok} in ku-ah-nextgen.js"
+
+
+def test_v73_android_hub_polish():
+    r = client.get("/android-hub/")
+    assert r.status_code == 200
+    for tok in [
+        "ah-btn-hamburger",
+        "ah-btn-restore-emu",
+        "ah-drawer-bg",
+        "ah-ai-gen-overlay",
+        "ah-emu-back",
+        "ah-emu-home",
+        "ah-emu-zoom",
+        "ah-emu-shot",
+        "Test · Pixel 9 Pro",
+    ]:
+        assert tok in r.text, f"Missing {tok} in /android-hub/"
+
+    pro = client.get("/static/js/ku-android-hub-pro.js").text
+    for tok in [
+        "estimateBuildTime",
+        "runAiBuildOverlay",
+        "openKhatuPublishModal",
+        "Khatu Store Check",
+        "ah-kp-dev",
+        "ah-kp-terms",
+        "ah-kp-agree",
+        "fetchWithTimeout",
+    ]:
+        assert tok in pro, f"Missing {tok} in ku-android-hub-pro.js"
+    assert "Play Store Check" not in pro
+
+    ng = client.get("/static/js/ku-ah-nextgen.js").text
+    assert 'Test · Foldable 7.6"' in ng
+    assert "Khatu Store Compliance Guard" in ng
+
 

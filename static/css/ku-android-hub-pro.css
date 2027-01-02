@@ -275,3 +275,250 @@
   .ah-pro-grid { grid-template-columns: 1fr; }
   .ah-pro-label { display: none; }
 }
+
+/* ---------- v3 Polish: Hamburger Drawer, Undo Restore, SVG Bars,
+   AI Full-Screen Scanner Overlay & Khatu Store Terms Box ---------- */
+.ah-hamburger-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--ah-text);
+  border: 1px solid var(--ah-border-soft);
+}
+.ah-restore-btn {
+  background: rgba(61, 220, 132, 0.16) !important;
+  border: 1px solid rgba(61, 220, 132, 0.45) !important;
+  color: var(--ah-android) !important;
+  font-weight: 700;
+}
+.ah-restore-btn:hover {
+  background: rgba(61, 220, 132, 0.28) !important;
+}
+
+.ah-device.zoomed {
+  transform: scale(1.14);
+  transform-origin: center center;
+}
+.ah-emu-controls {
+  justify-content: space-between;
+  padding: 5px 6px;
+  gap: 2px;
+}
+.ah-emu-controls .ah-ic-btn {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 5px;
+}
+
+/* Full Left Drawer (3-line Hamburger) */
+.ah-drawer-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(3px);
+  display: none;
+}
+.ah-drawer-bg.open { display: block; }
+.ah-drawer {
+  width: min(320px, 88vw);
+  height: 100%;
+  background: var(--ah-panel);
+  border-right: 1px solid var(--ah-border);
+  box-shadow: 16px 0 48px rgba(0, 0, 0, 0.48);
+  display: flex;
+  flex-direction: column;
+  animation: ahDrawerIn 0.22s ease;
+}
+@keyframes ahDrawerIn {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(0); }
+}
+.ah-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+}
+.ah-dr-sec {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ah-muted);
+  margin: 12px 4px 6px;
+}
+.ah-dr-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ah-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+}
+.ah-dr-item:hover {
+  background: var(--ah-accent-soft);
+  color: var(--ah-info);
+}
+.ah-dr-item svg { flex-shrink: 0; color: var(--ah-text-2); }
+.ah-dr-item:hover svg { color: var(--ah-info); }
+
+/* Full-Screen AI Scanner & Code-Typing Overlay */
+.ah-ai-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  background: rgba(6, 10, 20, 0.90);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.ah-ai-overlay.open { display: flex; }
+.ah-ai-stage {
+  position: relative;
+  width: min(760px, 100%);
+  max-height: 90vh;
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #0f172a 0%, #090d16 100%);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 42px rgba(53, 116, 240, 0.22);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: #f8fafc;
+}
+.ah-scan-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #38bdf8, #3ddc84, transparent);
+  box-shadow: 0 0 18px #38bdf8, 0 0 32px rgba(61, 220, 132, 0.55);
+  animation: ahLaserScan 2.2s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 4;
+}
+@keyframes ahLaserScan {
+  0%   { top: 0%; opacity: 0.95; }
+  50%  { top: 96%; opacity: 1; }
+  100% { top: 0%; opacity: 0.95; }
+}
+.ah-ai-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  position: relative;
+  z-index: 2;
+}
+.ah-ai-head h3 {
+  margin: 0 0 4px;
+  font-family: var(--ah-head);
+  font-size: 1.15rem;
+  color: #ffffff;
+}
+.ah-ai-head p {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+.ah-ai-eta-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(61, 220, 132, 0.16);
+  border: 1px solid rgba(61, 220, 132, 0.45);
+  color: #3ddc84;
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ah-ai-prog-wrap { position: relative; z-index: 2; }
+.ah-ai-prog-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.ah-ai-prog-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2563eb, #38bdf8, #3ddc84);
+  transition: width 0.25s ease;
+}
+.ah-ai-prog-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 0.74rem;
+  color: #cbd5e1;
+}
+.ah-ai-terminal {
+  margin: 0;
+  min-height: 185px;
+  max-height: 290px;
+  overflow: auto;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #050811;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  font-family: var(--ah-mono);
+  font-size: 0.74rem;
+  line-height: 1.55;
+  color: #7dd3fc;
+  white-space: pre-wrap;
+  position: relative;
+  z-index: 2;
+}
+.ah-ai-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 2;
+}
+
+/* Khatu Store Terms & Conditions box */
+.ah-terms-box {
+  max-height: 155px;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--ah-bg);
+  border: 1px solid var(--ah-border);
+  font-size: 0.74rem;
+  line-height: 1.58;
+  color: var(--ah-text-2);
+  margin-bottom: 10px;
+}
+.ah-terms-box strong { color: var(--ah-text); }
+
+/* Keep inline SVG icons crisp inside toolbar chips & modal titles */
+.ah-pro-chip svg, .ah-ng-chip svg, #ah-modal-title svg {
+  flex-shrink: 0;
+  display: block;
+}
+#ah-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ah-pro-chip.khatu-pub {
+  background: linear-gradient(135deg, #047857, #10b981);
+  border-color: transparent;
+  color: #ffffff;
+}

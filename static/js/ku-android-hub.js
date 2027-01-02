@@ -385,13 +385,22 @@ kotlin.code.style=official
       counter: 0,
       sdk: SDK_PACKAGES.map(s => ({ ...s })),
       avds: [
-        { id: "pixel9", name: "Pixel 9 Pro", api: "API 35", res: "1280×2856", ram: "4 GB" },
-        { id: "galaxy25", name: "Galaxy S25", api: "API 35", res: "1080×2340", ram: "4 GB" },
-        { id: "medium", name: "Medium Phone", api: "API 34", res: "1080×2400", ram: "2 GB" },
-        { id: "tablet", name: "Tablet 10.1\"", api: "API 35", res: "2560×1600", ram: "4 GB" },
-        { id: "wear", name: "Wear OS Round", api: "API 34", res: "454×454", ram: "1.5 GB" }
+        { id: "pixel9", name: "Test · Pixel 9 Pro", api: "API 35", res: "1280×2856", ram: "4 GB" },
+        { id: "galaxy25", name: "Test · Galaxy S25", api: "API 35", res: "1080×2340", ram: "4 GB" },
+        { id: "medium", name: "Test · Medium Phone", api: "API 34", res: "1080×2400", ram: "2 GB" },
+        { id: "tablet", name: "Test · Tablet 10.1\"", api: "API 35", res: "2560×1600", ram: "4 GB" },
+        { id: "wear", name: "Test · Wear OS Round", api: "API 34", res: "454×454", ram: "1.5 GB" }
       ]
     };
+  }
+
+  function normalizeTestDeviceNames(st) {
+    if (st && Array.isArray(st.avds)) {
+      st.avds.forEach(a => {
+        if (a && a.name && !/^Test\s*·/i.test(a.name)) a.name = "Test · " + a.name;
+      });
+    }
+    return st;
   }
 
   function loadState() {
@@ -399,7 +408,7 @@ kotlin.code.style=official
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.files && parsed.widgets) return parsed;
+        if (parsed && parsed.files && parsed.widgets) return normalizeTestDeviceNames(parsed);
       }
     } catch (e) {}
     return createDefaultState("empty");
@@ -853,13 +862,16 @@ kotlin.code.style=official
     dev.className = "ah-device";
     if (state.device === "tablet") dev.classList.add("tablet");
     if (state.device === "wear") dev.classList.add("wear");
+    if (state.device === "foldable") dev.classList.add("foldable");
     if (state.landscape && state.device !== "wear") dev.classList.add("landscape");
+    if (state.emuZoom) dev.classList.add("zoomed");
 
     scr.classList.toggle("dark-app", Boolean(state.appDark));
     bar.style.background = state.primary;
     if (titleEl) titleEl.textContent = state.appName;
     const foundAvd = state.avds.find(a => a.id === state.device);
-    if (hdrEl) hdrEl.textContent = "Running Devices · " + (foundAvd ? foundAvd.name : "Pixel 9 Pro");
+    const devLabel = foundAvd ? foundAvd.name : "Test · Pixel 9 Pro";
+    if (hdrEl) hdrEl.textContent = devLabel.startsWith("Test") ? devLabel : ("Test · " + devLabel);
 
     const now = new Date();
     if ($("ah-emu-clock")) $("ah-emu-clock").textContent = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
@@ -1205,7 +1217,10 @@ kotlin.code.style=official
   // 11. Reusable Modals (New Project / New File / AVD / SDK / Help)
   // ------------------------------------------------------------------
   function openModal(title, bodyHtml, footBtns) {
-    $("ah-modal-title").textContent = title;
+    const titleEl = $("ah-modal-title");
+    const tStr = String(title == null ? "" : title);
+    if (tStr.trim().startsWith("<svg")) titleEl.innerHTML = tStr;
+    else titleEl.textContent = tStr;
     $("ah-modal-body").innerHTML = bodyHtml;
     const foot = $("ah-modal-foot");
     foot.innerHTML = "";
@@ -1270,16 +1285,19 @@ kotlin.code.style=official
   }
 
   function openAvdModal() {
+    const playSvg = `<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
     const listHtml = state.avds.map(a =>
-      `<div class="ah-sdk-row"><div><strong>${a.name}</strong><div style="font-size:0.72rem;color:var(--ah-text-2);">${a.api} · ${a.res} · ${a.ram}</div></div><button type="button" class="ah-ic-btn run" data-launch-avd="${a.id}">▶ Launch</button></div>`
+      `<div class="ah-sdk-row"><div><strong>${a.name}</strong><div style="font-size:0.72rem;color:var(--ah-text-2);">${a.api} · ${a.res} · ${a.ram}</div></div><button type="button" class="ah-ic-btn run" data-launch-avd="${a.id}">${playSvg} Launch</button></div>`
     ).join("");
-    openModal("Device Manager (AVD)", listHtml + `<p style="font-size:0.74rem;color:var(--ah-muted);margin:8px 0 0;">Click Launch to switch your live emulator immediately.</p>`);
+    openModal("Test Device Manager (Virtual AVD)", listHtml + `<p style="font-size:0.74rem;color:var(--ah-muted);margin:8px 0 0;">All items above are simulated <strong>Test Devices</strong> (not physical phones). Click Launch to switch your emulator immediately.</p>`);
     document.querySelectorAll("[data-launch-avd]").forEach(btn => {
       btn.addEventListener("click", () => {
         state.device = btn.dataset.launchAvd;
         if ($("ah-device-select")) $("ah-device-select").value = state.device;
+        $("ah-emulator")?.classList.remove("collapsed");
+        syncEmuRestoreBtn();
         saveState(); renderEmulator(); closeModal(); setMobileView("run");
-        addLog("I", "AVD", `Launched emulator: ${state.device}`);
+        addLog("I", "AVD", `Launched test device: ${state.device}`);
       });
     });
   }
@@ -1344,7 +1362,7 @@ kotlin.code.style=official
     } else if (act === "copy-code") {
       navigator.clipboard?.writeText(state.files[state.activeFile] || "").then(() => showToast("File copied!"));
     } else if (act === "toggle-sidebar") $("ah-sidebar").classList.toggle("collapsed");
-    else if (act === "toggle-emu") $("ah-emulator").classList.toggle("collapsed");
+    else if (act === "toggle-emu") { $("ah-emulator").classList.toggle("collapsed"); syncEmuRestoreBtn(); }
     else if (act === "toggle-bottom") $("ah-bottom").classList.toggle("collapsed");
     else if (act === "toggle-theme") {
       state.lightTheme = !state.lightTheme;
@@ -1365,6 +1383,15 @@ kotlin.code.style=official
     }
   }
 
+  function syncEmuRestoreBtn() {
+    const emu = $("ah-emulator");
+    const btn = $("ah-btn-restore-emu");
+    const sel = $("ah-device-select");
+    const hidden = Boolean(emu && emu.classList.contains("collapsed"));
+    if (btn) btn.style.display = hidden ? "inline-flex" : "none";
+    if (sel) sel.style.display = hidden ? "none" : "";
+  }
+
   function closeMenus() {
     document.querySelectorAll(".ah-dropdown.open").forEach(d => d.classList.remove("open"));
     document.querySelectorAll(".ah-menu-btn.open").forEach(b => b.classList.remove("open"));
@@ -1380,6 +1407,7 @@ kotlin.code.style=official
     renderDesigner();
     renderEmulator();
     runLinter();
+    syncEmuRestoreBtn();
   }
 
   // ------------------------------------------------------------------
@@ -1415,7 +1443,18 @@ kotlin.code.style=official
     $("ah-proj-btn")?.addEventListener("click", openNewProjectModal);
     $("ah-new-file-btn")?.addEventListener("click", openNewFileModal);
     $("ah-collapse-side")?.addEventListener("click", () => $("ah-sidebar").classList.add("collapsed"));
-    $("ah-collapse-emu")?.addEventListener("click", () => $("ah-emulator").classList.add("collapsed"));
+    $("ah-collapse-emu")?.addEventListener("click", () => {
+      $("ah-emulator").classList.add("collapsed");
+      syncEmuRestoreBtn();
+      showToast("Emulator hidden — click 'Show Device' at top to restore");
+    });
+    $("ah-btn-restore-emu")?.addEventListener("click", () => {
+      $("ah-emulator").classList.remove("collapsed");
+      syncEmuRestoreBtn();
+      renderEmulator();
+      if (window.innerWidth <= 1024) setMobileView("run");
+      showToast("Test Device restored");
+    });
     $("ah-toggle-bottom")?.addEventListener("click", () => $("ah-bottom").classList.toggle("collapsed"));
 
     document.querySelectorAll(".ah-mode-btn").forEach(b => {
@@ -1431,13 +1470,17 @@ kotlin.code.style=official
     // Top Toolbar actions
     $("ah-device-select")?.addEventListener("change", e => {
       state.device = e.target.value;
+      $("ah-emulator")?.classList.remove("collapsed");
+      syncEmuRestoreBtn();
       saveState(); renderEmulator();
-      addLog("I", "AVD", `Switched target device to ${state.device}`);
+      addLog("I", "AVD", `Switched test device to ${state.device}`);
     });
     $("ah-btn-run")?.addEventListener("click", () => {
+      $("ah-emulator")?.classList.remove("collapsed");
+      syncEmuRestoreBtn();
       runGradleTask("assembleDebug");
       renderEmulator();
-      showToast("App running!");
+      showToast("App running on Test Device!");
       if (window.innerWidth <= 1024) setMobileView("run");
     });
     $("ah-btn-stop")?.addEventListener("click", () => {
@@ -1457,10 +1500,44 @@ kotlin.code.style=official
     $("ah-log-level")?.addEventListener("change", renderLogcat);
     $("ah-log-filter")?.addEventListener("input", renderLogcat);
 
-    // Emulator controls
+    // Upgraded 7 Emulator controls
+    $("ah-emu-back")?.addEventListener("click", () => { showToast("Back pressed"); addLog("D", "Emulator", "KEYCODE_BACK dispatched"); });
+    $("ah-emu-home")?.addEventListener("click", () => { renderEmulator(); showToast("Home screen refreshed"); addLog("D", "Emulator", "KEYCODE_HOME dispatched"); });
     $("ah-emu-rotate")?.addEventListener("click", () => { state.landscape = !state.landscape; saveState(); renderEmulator(); });
     $("ah-emu-dark")?.addEventListener("click", () => { state.appDark = !state.appDark; saveState(); renderEmulator(); });
-    $("ah-emu-reload")?.addEventListener("click", () => { renderEmulator(); showToast("Emulator reloaded"); addLog("I", "Emulator", "Cold reloaded app UI."); });
+    $("ah-emu-zoom")?.addEventListener("click", () => { state.emuZoom = !state.emuZoom; saveState(); renderEmulator(); showToast(state.emuZoom ? "Zoom: 114%" : "Zoom: 100%"); });
+    $("ah-emu-shot")?.addEventListener("click", () => {
+      try {
+        const cv = document.createElement("canvas");
+        cv.width = 540; cv.height = 960;
+        const ctx = cv.getContext("2d");
+        ctx.fillStyle = state.appDark ? "#0f172a" : "#f8fafc";
+        ctx.fillRect(0, 0, 540, 960);
+        ctx.fillStyle = state.primary;
+        ctx.fillRect(0, 0, 540, 110);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 34px system-ui, sans-serif";
+        ctx.fillText(state.appName, 32, 68);
+        let y = 160;
+        state.widgets.slice(0, 8).forEach(w => {
+          ctx.fillStyle = w.type === "Button" ? (w.bg || state.primary) : (state.appDark ? "#1e293b" : "#e2e8f0");
+          ctx.fillRect(32, y, 476, w.type === "CardView" ? 96 : 62);
+          ctx.fillStyle = w.type === "Button" ? "#ffffff" : (state.appDark ? "#f8fafc" : "#0f172a");
+          ctx.font = "bold 22px system-ui, sans-serif";
+          ctx.fillText(String(w.text || w.type).slice(0, 28), 52, y + 40);
+          y += (w.type === "CardView" ? 116 : 80);
+        });
+        cv.toBlob(b => {
+          if (!b) return;
+          const u = URL.createObjectURL(b);
+          const a = document.createElement("a");
+          a.href = u; a.download = `${state.appName}-preview.png`; a.click();
+          setTimeout(() => URL.revokeObjectURL(u), 1500);
+          showToast("Preview screenshot saved!");
+        }, "image/png");
+      } catch (_) { showToast("Screenshot failed"); }
+    });
+    $("ah-emu-reload")?.addEventListener("click", () => { renderEmulator(); showToast("Test device reloaded"); addLog("I", "Emulator", "Cold reloaded app UI."); });
 
     // Code Editor live binding
     const ta = $("ah-textarea");
@@ -1524,6 +1601,7 @@ kotlin.code.style=official
         e.preventDefault(); handleAction("find");
       } else if (e.key === "Escape") {
         closeMenus(); closeModal();
+        $("ah-drawer-bg")?.classList.remove("open");
       }
     });
   }
@@ -1534,7 +1612,7 @@ kotlin.code.style=official
     addBuild("ah-log-I", `Khatu Android Hub IDE ready — Project: ${state.appName} (${state.pkg})`);
     addBuild("ah-log-S", "BUILD SUCCESSFUL in 0.8s (Gradle 8.7 · Kotlin 2.0 · API 35)");
     addLog("I", "IDE", `Initialized Khatu Android Hub (${Object.keys(state.files).length} files)`);
-    addLog("I", "Emulator", `Connected to ${state.device}`);
+    addLog("I", "Emulator", `Connected to test device: ${state.device}`);
     termPrint("Welcome to Khatu Android Hub Terminal. Type 'help' for available commands.", "ah-log-S");
     setInterval(() => {
       const now = new Date();
@@ -1559,7 +1637,13 @@ kotlin.code.style=official
     generateLayoutXml,
     setMobileView,
     runLinter,
-    switchBottomTab
+    switchBottomTab,
+    openAvdModal,
+    openSdkModal,
+    openHelpModal,
+    openNewProjectModal,
+    handleAction,
+    syncEmuRestoreBtn
   };
 
   if (document.readyState === "loading") {

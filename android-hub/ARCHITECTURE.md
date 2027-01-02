@@ -41,7 +41,7 @@ static/js/
 | 5 | **1-Click Web-to-Native APK Converter** | Phase 1 | **LIVE** | `WebToNativeConverter` — HTML/ZIP/URL wrapper with splash screen, pull-to-refresh, back navigation, offline fallback & cloud APK workflow |
 | 6 | **Screenshot/Sketch-to-UI Generator** | Phase 2 | Planned | Client-side vision/upload layout analyzer → editable XML / Compose tree |
 | 7 | **In-Browser Lightweight Emulator** | Phase 2 | **LIVE+** | Existing preview dock upgraded with responsive **Foldable 7.6"** toggle alongside Phone, Tablet & Wear OS |
-| 8 | **Auto-PlayStore Compliance Guard** | Phase 1 | **LIVE** | `ComplianceGuard` — 12-point Android 15 / API 35 pre-export scanner, score/grade, 1-click Auto-Fix All & report export |
+| 8 | **Khatu Store Compliance Guard (Auto-PlayStore)** | Phase 1 | **LIVE** | `ComplianceGuard` — 12-point Android 15 / API 35 Khatu Store pre-export scanner, score/grade, 1-click Auto-Fix All & report export |
 | 9 | **UPI & Indian Payment Plug-and-Play** | Phase 2 | **LIVE** | Generates customizable `UpiPaymentHelper.kt` (`upi://pay` deep-link + intent launcher + manifest query) |
 | 10 | **Multi-Agent Real-Time Code Auditor** | Phase 2 | **LIVE** | 4 parallel static auditors: Security, Performance, Accessibility, Battery |
 | 11 | **Crash-Before-Release Predictor** | Phase 3 | **LIVE** | Static risk scanner flagging `!!`, un-sampled `Bitmap`, main-thread sleeps, missing `exported`, & low-RAM issues |

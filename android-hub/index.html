@@ -11,9 +11,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/ku-android-hub.css?v=1">
-  <link rel="stylesheet" href="/static/css/ku-android-hub-pro.css?v=1">
-  <link rel="stylesheet" href="/static/css/ku-ah-nextgen.css?v=1">
+  <link rel="stylesheet" href="/static/css/ku-android-hub.css?v=2">
+  <link rel="stylesheet" href="/static/css/ku-android-hub-pro.css?v=2">
+  <link rel="stylesheet" href="/static/css/ku-ah-nextgen.css?v=2">
   <script src="/static/js/02-ku-api-config.js?v=12" defer></script>
 </head>
 <body class="ah-body">
@@ -21,6 +21,9 @@
     <!-- 1. Top Toolbar & Menu Bar -->
     <header class="ah-topbar">
       <div class="ah-tb-left">
+        <button type="button" class="ah-ic-btn ah-hamburger-btn" id="ah-btn-hamburger" title="Open Full Left Menu" aria-label="Open Full Left Menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
         <a href="/" class="ah-brand" title="Back to KHATU UNIVERSAL Home">
           <span class="ah-brand-ico" aria-hidden="true">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.463 11.463 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
@@ -76,7 +79,7 @@
           <div class="ah-menu-wrap">
             <button type="button" class="ah-menu-btn" data-menu="tools">Tools</button>
             <div class="ah-dropdown" id="ah-menu-tools">
-              <button type="button" class="ah-dd-item" data-act="open-avd">Device Manager (AVD)</button>
+              <button type="button" class="ah-dd-item" data-act="open-avd">Test Device Manager (AVD)</button>
               <button type="button" class="ah-dd-item" data-act="open-sdk">SDK Manager</button>
               <button type="button" class="ah-dd-item" data-act="open-templates">Starter Templates Gallery</button>
             </div>
@@ -92,12 +95,17 @@
       </div>
 
       <div class="ah-tb-right">
-        <select class="ah-select" id="ah-device-select" aria-label="Target Emulator Device">
-          <option value="pixel9">Pixel 9 Pro · API 35</option>
-          <option value="galaxy25">Galaxy S25 · API 35</option>
-          <option value="medium">Medium Phone · API 34</option>
-          <option value="tablet">Tablet 10.1" · API 35</option>
-          <option value="wear">Wear OS Round · API 34</option>
+        <button type="button" class="ah-ic-btn ah-restore-btn" id="ah-btn-restore-emu" title="Undo &amp; Show Mobile Emulator" style="display:none;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          <span>Show Device</span>
+        </button>
+
+        <select class="ah-select" id="ah-device-select" aria-label="Target Test Device">
+          <option value="pixel9">Test · Pixel 9 Pro · API 35</option>
+          <option value="galaxy25">Test · Galaxy S25 · API 35</option>
+          <option value="medium">Test · Medium Phone · API 34</option>
+          <option value="tablet">Test · Tablet 10.1" · API 35</option>
+          <option value="wear">Test · Wear OS Round · API 34</option>
         </select>
 
         <button type="button" class="ah-ic-btn run" id="ah-btn-run" title="Run 'app' (Shift+F10)">
@@ -265,10 +273,10 @@
       </div>
 
       <!-- Right Live Android Emulator -->
-      <aside class="ah-emulator" id="ah-emulator" aria-label="Android Emulator">
+      <aside class="ah-emulator" id="ah-emulator" aria-label="Test Device Emulator">
         <div class="ah-pane-head">
-          <span id="ah-emu-title">Running Devices · Pixel 9 Pro</span>
-          <button type="button" class="ah-mini-btn" id="ah-collapse-emu" title="Hide Emulator">×</button>
+          <span id="ah-emu-title">Test · Pixel 9 Pro</span>
+          <button type="button" class="ah-mini-btn" id="ah-collapse-emu" title="Hide Test Device (Restore from top bar)">×</button>
         </div>
         <div class="ah-emu-stage">
           <div class="ah-device" id="ah-device">
@@ -290,10 +298,28 @@
             </div>
           </div>
         </div>
-        <div class="ah-emu-controls">
-          <button type="button" class="ah-ic-btn" id="ah-emu-rotate" title="Rotate Portrait / Landscape">↻ Rotate</button>
-          <button type="button" class="ah-ic-btn" id="ah-emu-dark" title="Toggle App Dark Theme">◐ Theme</button>
-          <button type="button" class="ah-ic-btn" id="ah-emu-reload" title="Cold Boot / Reload App">⟳ Reload</button>
+        <div class="ah-emu-controls" role="toolbar" aria-label="Emulator controls">
+          <button type="button" class="ah-ic-btn" id="ah-emu-back" title="Back" aria-label="Back">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button type="button" class="ah-ic-btn" id="ah-emu-home" title="Home" aria-label="Home">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/></svg>
+          </button>
+          <button type="button" class="ah-ic-btn" id="ah-emu-rotate" title="Rotate Portrait / Landscape" aria-label="Rotate">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          </button>
+          <button type="button" class="ah-ic-btn" id="ah-emu-dark" title="Toggle App Dark Theme" aria-label="Toggle App Theme">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button type="button" class="ah-ic-btn" id="ah-emu-zoom" title="Zoom In / Reset" aria-label="Zoom">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          </button>
+          <button type="button" class="ah-ic-btn" id="ah-emu-shot" title="Take Preview Screenshot" aria-label="Screenshot">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </button>
+          <button type="button" class="ah-ic-btn" id="ah-emu-reload" title="Cold Boot / Reload App" aria-label="Reload">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
+          </button>
         </div>
       </aside>
     </div>
@@ -313,6 +339,43 @@
     </footer>
   </div>
 
+  <!-- Full Left Drawer (3-line Hamburger Menu) -->
+  <div class="ah-drawer-bg" id="ah-drawer-bg" aria-hidden="true">
+    <aside class="ah-drawer" aria-label="Khatu Android Hub Menu">
+      <div class="ah-pane-head" style="height:44px;">
+        <span>Khatu Android Hub</span>
+        <button type="button" class="ah-mini-btn" id="ah-drawer-close" style="font-size:1.1rem;">×</button>
+      </div>
+      <div class="ah-drawer-body" id="ah-drawer-body"></div>
+    </aside>
+  </div>
+
+  <!-- Full-Screen AI App Builder Scanner & Code Typing Overlay -->
+  <div class="ah-ai-overlay" id="ah-ai-gen-overlay" role="dialog" aria-modal="true" aria-label="AI App Builder Progress">
+    <div class="ah-ai-stage">
+      <div class="ah-scan-beam" aria-hidden="true"></div>
+      <div class="ah-ai-head">
+        <div>
+          <h3 id="ah-ai-ov-title">AI App Builder — Synthesizing Android Project</h3>
+          <p id="ah-ai-ov-sub">Scanning architecture, generating Kotlin &amp; XML, assembling live preview...</p>
+        </div>
+        <span class="ah-ai-eta-pill" id="ah-ai-ov-eta">Est. ~5 min</span>
+      </div>
+      <div class="ah-ai-prog-wrap">
+        <div class="ah-ai-prog-bar"><span id="ah-ai-ov-fill" style="width:0%;"></span></div>
+        <div class="ah-ai-prog-meta">
+          <span id="ah-ai-ov-stage">Analyzing prompt...</span>
+          <strong id="ah-ai-ov-pct">0%</strong>
+        </div>
+      </div>
+      <pre class="ah-ai-terminal" id="ah-ai-ov-code"></pre>
+      <div class="ah-ai-foot">
+        <span style="font-size:0.74rem;color:var(--ah-text-2);">Live visual preview completes fast in browser — estimated real build scope shown above.</span>
+        <button type="button" class="ah-ic-btn primary" id="ah-ai-ov-skip">Open Now</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Reusable Dialog (New Project / New File / AVD / SDK / Export Info / Help) -->
   <div class="ah-modal-bg" id="ah-modal-bg" role="dialog" aria-modal="true" aria-labelledby="ah-modal-title">
     <div class="ah-modal">
@@ -325,8 +388,8 @@
     </div>
   </div>
 
-  <script src="/static/js/ku-android-hub.js?v=2"></script>
-  <script src="/static/js/ku-android-hub-pro.js?v=2"></script>
-  <script src="/static/js/ku-ah-nextgen.js?v=1"></script>
+  <script src="/static/js/ku-android-hub.js?v=3"></script>
+  <script src="/static/js/ku-android-hub-pro.js?v=3"></script>
+  <script src="/static/js/ku-ah-nextgen.js?v=2"></script>
 </body>
 </html>
