@@ -431,7 +431,7 @@ def test_v11_ui_elements_present():
         'id="ma-greeting"',
         'id="ma-publish-web-btn"',
         'id="ma-web-slug"',
-        "/static/js/store-easy-submit.js?v=12",
+        "/static/js/store-easy-submit.js?v=13",
         "/static/js/mobile-app-studio.js?v=13",
     ]:
         assert needle in home, f"Missing {needle} in index.html"
@@ -1595,11 +1595,28 @@ def test_v70_android_hub_pro_suite():
     assert r.status_code == 200
     assert "/static/css/ku-android-hub-pro.css?v=1" in r.text
     assert "/static/js/ku-android-hub.js?v=2" in r.text
-    assert "/static/js/ku-android-hub-pro.js?v=1" in r.text
+    assert "/static/js/ku-android-hub-pro.js?v=2" in r.text
     assert "/static/js/02-ku-api-config.js?v=12" in r.text
     assert client.get("/static/css/ku-android-hub-pro.css").status_code == 200
     js = client.get("/static/js/ku-android-hub-pro.js")
     assert js.status_code == 200
     for tok in ["openAiBuilder", "openConverterModal", "openLivePushModal", "openUserGuide", "openExtrasModal", "khatuuniversal.in", "/api/web-apps", "build-apk.yml"]:
         assert tok in js.text, f"Missing {tok} in ku-android-hub-pro.js"
+
+
+def test_v71_dual_deploy_and_profile_tracking():
+    from pathlib import Path
+
+    assert Path("index.html").read_bytes() == Path("templates/app.html").read_bytes()
+    home = client.get("/").text
+    assert "/static/js/store-easy-submit.js?v=13" in home
+    assert "My Deployed Apps" in home
+
+    pro = client.get("/static/js/ku-android-hub-pro.js").text
+    for tok in ["ku_my_deployed_apps_v1", "ku_pending_store_deploy_v1", "Web Deploy", "App Deploy → Khatu Store", "checkDeepLinkUpdate"]:
+        assert tok in pro, f"Missing {tok} in ku-android-hub-pro.js"
+
+    st_js = client.get("/static/js/store-easy-submit.js").text
+    for tok in ["ku_my_deployed_apps_v1", "ku_pending_store_deploy_v1", "openPrefilledStoreModal", "data-dep-upd", "/android-hub?update="]:
+        assert tok in st_js, f"Missing {tok} in store-easy-submit.js"
 

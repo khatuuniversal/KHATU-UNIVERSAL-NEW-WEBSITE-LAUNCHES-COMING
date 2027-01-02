@@ -502,37 +502,117 @@ dependencies {
   }
 
   // ------------------------------------------------------------------
-  // 3. LIVE WEB APP PUSH (STRICTLY GATED TO khatuuniversal.in)
+  // 3. LIVE DEPLOY (WEB DEPLOY + APP DEPLOY -> KHATU STORE + PROFILE SAVE)
   // ------------------------------------------------------------------
-  function openLivePushModal() {
+  const DEPLOYED_KEY = "ku_my_deployed_apps_v1";
+  const PENDING_STORE_KEY = "ku_pending_store_deploy_v1";
+
+  function loadDeployedApps() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(DEPLOYED_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) { return []; }
+  }
+
+  function bumpPatchVersion(ver) {
+    const m = String(ver || "1.0.0").match(/^(\d+)\.(\d+)\.(\d+)$/);
+    if (!m) return "1.0.1";
+    return `${m[1]}.${m[2]}.${Number(m[3]) + 1}`;
+  }
+
+  function saveDeployedRecord(entry) {
+    const list = loadDeployedApps();
+    const key = `${entry.type}:${entry.slug}`;
+    const idx = list.findIndex(x => `${x.type}:${x.slug}` === key);
+    if (idx >= 0) {
+      const prev = list[idx];
+      const nextVer = entry.version || bumpPatchVersion(prev.version);
+      list.splice(idx, 1);
+      list.unshift({
+        ...prev,
+        ...entry,
+        version: nextVer,
+        updates: (prev.updates || 0) + 1,
+        updatedAt: new Date().toISOString()
+      });
+    } else {
+      list.unshift({
+        ...entry,
+        version: entry.version || "1.0.0",
+        updates: 0,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      });
+    }
+    try { localStorage.setItem(DEPLOYED_KEY, JSON.stringify(list.slice(0, 40))); } catch (_) {}
+    return list[0];
+  }
+
+  function openLivePushModal(prefill) {
     const st = hub().getState();
     const allowed = isKhatuDomain();
-    const defaultSlug = slugify(st.appName);
+    const existing = prefill || {};
+    const defaultName = existing.appName || st.appName;
+    const defaultSlug = slugify(existing.slug || defaultName);
+    const defaultTag = existing.description || st.aiTagline || "Built with Khatu Android Hub";
 
     makeWideModal(
-      "🚀 Push Live Web App to khatuuniversal.in",
-      `${allowed
-        ? `<span class="ah-status-pill ok">✓ Verified Domain: ${esc(window.location.hostname)} — Live Push Enabled</span>`
-        : `<span class="ah-status-pill lock">🔒 Domain Lock: Only available on khatuuniversal.in</span>
-           <p style="font-size:0.78rem;color:var(--ah-warn);margin:0 0 12px;line-height:1.5;">Live Web App Push सिर्फ <strong>khatuuniversal.in</strong> से ही किया जा सकता है। अभी आप <code>${esc(window.location.hostname || "local")}</code> पर हैं। लाइव पब्लिश करने के लिए <a href="https://www.khatuuniversal.in/android-hub" style="color:var(--ah-info);">khatuuniversal.in/android-hub</a> खोलें।</p>`}
-       <div class="ah-pro-grid">
-         <div class="ah-form-row"><label>App Name</label><input id="ah-lp-name" value="${esc(st.appName)}"></div>
-         <div class="ah-form-row"><label>Live URL Slug (khatuuniversal.in/apps/…)</label><input id="ah-lp-slug" value="${esc(defaultSlug)}"></div>
+      "🚀 Live Deploy — Web Deploy & App Deploy",
+      `<div class="ah-pro-grid" style="margin-bottom:12px;">
+         <div class="ah-pro-card" style="border-color:rgba(53,116,240,0.45);">
+           <h4>🌐 Web Deploy</h4>
+           <p>Live Web App सीधे <strong>khatuuniversal.in/apps/…</strong> पर पब्लिश करें और Profile में सेव करें।</p>
+         </div>
+         <div class="ah-pro-card" style="border-color:rgba(61,220,132,0.45);">
+           <h4>📱 App Deploy (Khatu Store)</h4>
+           <p>सीधा <strong>खाटू स्टोर</strong> पर जाएं जहाँ आप <code>.apk / .aab</code> डिप्लॉय व अपडेट कर सकते हैं — नाम/विवरण अपने आप भर जाएगा!</p>
+         </div>
        </div>
-       <div class="ah-form-row"><label>Tagline / Description</label><input id="ah-lp-tag" value="${esc(st.aiTagline || "Built with Khatu Android Hub")}"></div>
-       <div class="ah-form-row"><label>Welcome Greeting</label><input id="ah-lp-greet" value="Welcome to ${esc(st.appName)}!"></div>
+       ${allowed
+         ? `<span class="ah-status-pill ok">✓ Verified: ${esc(window.location.hostname)} — Web Deploy Enabled</span>`
+         : `<span class="ah-status-pill lock">🔒 Web Deploy only works on khatuuniversal.in (App Deploy → Khatu Store works anytime!)</span>`}
+       <div class="ah-pro-grid">
+         <div class="ah-form-row"><label>App Name</label><input id="ah-lp-name" value="${esc(defaultName)}"></div>
+         <div class="ah-form-row"><label>Slug / ID (khatuuniversal.in/apps/…)</label><input id="ah-lp-slug" value="${esc(defaultSlug)}"></div>
+       </div>
+       <div class="ah-pro-grid">
+         <div class="ah-form-row"><label>Category</label><select id="ah-lp-cat"><option>Apps</option><option>Productivity</option><option>Education</option><option>AI Tools</option><option>Utilities</option><option>Games</option></select></div>
+         <div class="ah-form-row"><label>Version</label><input id="ah-lp-ver" value="${esc(existing.version ? bumpPatchVersion(existing.version) : "1.0.0")}"></div>
+       </div>
+       <div class="ah-form-row"><label>Tagline / Description</label><input id="ah-lp-tag" value="${esc(defaultTag)}"></div>
+       <div class="ah-form-row"><label>Welcome Greeting (for Web Deploy)</label><input id="ah-lp-greet" value="Welcome to ${esc(defaultName)}!"></div>
        <div id="ah-lp-result" style="font-size:0.8rem;"></div>`,
       [
         { label: "Close", cls: "ah-ic-btn", fn: () => hub().closeModal() },
-        ...(allowed ? [{
-          label: "🚀 Push Live Now", cls: "ah-ic-btn primary", fn: async () => {
+        {
+          label: "📱 App Deploy → Khatu Store", cls: "ah-ic-btn run", fn: () => {
             const name = ($("ah-lp-name").value || st.appName).trim();
             const slug = slugify($("ah-lp-slug").value || name);
+            const cat = ($("ah-lp-cat").value || "Apps").trim();
+            const ver = ($("ah-lp-ver").value || "1.0.0").trim();
+            const desc = ($("ah-lp-tag").value || `Built with Khatu Android Hub`).trim();
+            const draft = { slug, appName: name, category: cat, version: ver, description: desc, packageId: st.pkg, fromHub: true };
+            try { localStorage.setItem(PENDING_STORE_KEY, JSON.stringify(draft)); } catch (_) {}
+            saveDeployedRecord({
+              slug, appName: name, type: "app", category: cat, version: ver,
+              description: desc, status: "pending_store", url: "/#store"
+            });
+            hub().addLog("I", "AppDeploy", `Prepared '${name}' v${ver} -> redirecting to Khatu Store`);
+            hub().showToast("Opening Khatu Store to deploy your app!");
+            window.location.href = "/#store";
+          }
+        },
+        ...(allowed ? [{
+          label: "🌐 Web Deploy Now", cls: "ah-ic-btn primary", fn: async () => {
+            const name = ($("ah-lp-name").value || st.appName).trim();
+            const slug = slugify($("ah-lp-slug").value || name);
+            const cat = ($("ah-lp-cat").value || "Apps").trim();
+            const ver = ($("ah-lp-ver").value || "1.0.0").trim();
             const tag = ($("ah-lp-tag").value || "").trim();
             const greet = ($("ah-lp-greet").value || "").trim();
             const resBox = $("ah-lp-result");
             if (slug.length < 3) { resBox.innerHTML = `<span style="color:var(--ah-err);">Slug must be at least 3 characters.</span>`; return; }
-            resBox.innerHTML = `<span style="color:var(--ah-info);">Publishing live to khatuuniversal.in/apps/${esc(slug)}…</span>`;
+            resBox.innerHTML = `<span style="color:var(--ah-info);">Deploying live to khatuuniversal.in/apps/${esc(slug)}…</span>`;
             try {
               const resp = await fetch(apiUrl("/api/web-apps"), {
                 method: "POST",
@@ -556,15 +636,24 @@ dependencies {
               });
               const data = await resp.json().catch(() => ({}));
               if (!resp.ok || !data.ok) {
-                resBox.innerHTML = `<span style="color:var(--ah-err);">${esc(data.detail || "Could not publish app.")}</span>`;
+                resBox.innerHTML = `<span style="color:var(--ah-err);">${esc(data.detail || "Could not deploy web app.")}</span>`;
                 return;
               }
               const liveUrl = (data.app && data.app.publishedUrl) || `https://www.khatuuniversal.in/apps/${slug}`;
-              resBox.innerHTML = `<div class="ah-live-url-box"><span style="color:var(--ah-text);">✓ Live!</span><a href="${esc(liveUrl)}" target="_blank" rel="noopener">${esc(liveUrl)}</a><button type="button" class="ah-ic-btn" id="ah-lp-copy">Copy</button></div>`;
+              const saved = saveDeployedRecord({
+                slug, appName: name, type: "web", category: cat, version: ver,
+                description: tag, status: "live", url: liveUrl
+              });
+              resBox.innerHTML = `<div class="ah-live-url-box">
+                <span style="color:var(--ah-text);">✓ Live v${esc(saved.version)} &amp; Saved to Profile!</span>
+                <a href="${esc(liveUrl)}" target="_blank" rel="noopener">${esc(liveUrl)}</a>
+                <button type="button" class="ah-ic-btn" id="ah-lp-copy">Copy</button>
+                <a href="/#profile" class="ah-ic-btn" style="text-decoration:none;border:1px solid var(--ah-border);">View in Profile</a>
+              </div>`;
               $("ah-lp-copy")?.addEventListener("click", () => navigator.clipboard?.writeText(liveUrl).then(() => hub().showToast("Live URL copied!")));
-              hub().addLog("I", "LivePush", `Published web app live -> ${liveUrl}`);
+              hub().addLog("I", "WebDeploy", `Deployed '${name}' v${saved.version} -> ${liveUrl}`);
             } catch (e) {
-              resBox.innerHTML = `<span style="color:var(--ah-err);">Network error while publishing. Please try again.</span>`;
+              resBox.innerHTML = `<span style="color:var(--ah-err);">Network error while deploying. Please try again.</span>`;
             }
           }
         }] : [])
@@ -776,7 +865,7 @@ dependencies {
       <span class="ah-pro-label">Studio+</span>
       <button type="button" class="ah-pro-chip ai" id="ah-pb-ai">✨ AI App Builder</button>
       <button type="button" class="ah-pro-chip apk" id="ah-pb-conv">📦 HTML/ZIP → APK</button>
-      <button type="button" class="ah-pro-chip live" id="ah-pb-live">🚀 Live Push</button>
+      <button type="button" class="ah-pro-chip live" id="ah-pb-live">🚀 Live Deploy</button>
       <button type="button" class="ah-pro-chip guide" id="ah-pb-guide">📖 User Guide (हिंदी/EN)</button>
       <button type="button" class="ah-pro-chip" id="ah-pb-icon">🎨 Icon Maker</button>
       <button type="button" class="ah-pro-chip" id="ah-pb-perms">🔐 Permissions</button>
@@ -788,7 +877,7 @@ dependencies {
 
     $("ah-pb-ai").addEventListener("click", openAiBuilder);
     $("ah-pb-conv").addEventListener("click", openConverterModal);
-    $("ah-pb-live").addEventListener("click", openLivePushModal);
+    $("ah-pb-live").addEventListener("click", () => openLivePushModal());
     $("ah-pb-guide").addEventListener("click", openUserGuide);
     $("ah-pb-icon").addEventListener("click", () => openExtrasModal("icon"));
     $("ah-pb-perms").addEventListener("click", () => openExtrasModal("perms"));
@@ -797,10 +886,21 @@ dependencies {
     $("ah-pb-fix").addEventListener("click", () => openExtrasModal("size"));
   }
 
+  function checkDeepLinkUpdate() {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const updSlug = (sp.get("update") || "").trim();
+      if (!updSlug) return;
+      const found = loadDeployedApps().find(x => x.slug === updSlug);
+      setTimeout(() => openLivePushModal(found || { slug: updSlug }), 220);
+    } catch (_) {}
+  }
+
   function init() {
     if (!hub()) return setTimeout(init, 60);
     clearWideOnClose();
     mountProBar();
+    checkDeepLinkUpdate();
   }
 
   if (document.readyState === "loading") {

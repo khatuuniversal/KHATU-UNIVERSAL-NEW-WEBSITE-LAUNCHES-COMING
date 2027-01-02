@@ -119,6 +119,64 @@
       </div>`).join("");
   }
 
+  const DEPLOYED_KEY = "ku_my_deployed_apps_v1";
+  const PENDING_STORE_KEY = "ku_pending_store_deploy_v1";
+
+  function loadDeployedApps() {
+    try {
+      const a = JSON.parse(localStorage.getItem(DEPLOYED_KEY) || "[]");
+      return Array.isArray(a) ? a : [];
+    } catch (_) { return []; }
+  }
+
+  function bumpPatch(ver) {
+    const m = String(ver || "1.0.0").match(/^(\d+)\.(\d+)\.(\d+)$/);
+    return m ? `${m[1]}.${m[2]}.${Number(m[3]) + 1}` : "1.0.1";
+  }
+
+  function saveDeployedApp(entry) {
+    const list = loadDeployedApps();
+    const k = `${entry.type}:${entry.slug}`;
+    const idx = list.findIndex((x) => `${x.type}:${x.slug}` === k);
+    if (idx >= 0) {
+      const prev = list[idx];
+      list.splice(idx, 1);
+      list.unshift({
+        ...prev,
+        ...entry,
+        version: entry.version || bumpPatch(prev.version),
+        updates: (prev.updates || 0) + 1,
+        updatedAt: new Date().toISOString()
+      });
+    } else {
+      list.unshift({
+        ...entry,
+        version: entry.version || "1.0.0",
+        updates: 0,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      });
+    }
+    try { localStorage.setItem(DEPLOYED_KEY, JSON.stringify(list.slice(0, 40))); } catch (_) {}
+  }
+
+  function openPrefilledStoreModal(draft) {
+    const modal = document.getElementById("ks-easy-modal");
+    if (!modal) return;
+    if (draft) {
+      const nameEl = document.getElementById("kse-name");
+      const catEl = document.getElementById("kse-cat");
+      const descEl = document.getElementById("kse-desc");
+      if (nameEl && draft.appName) nameEl.value = draft.appName;
+      if (catEl && draft.category) catEl.value = draft.category;
+      if (descEl && draft.description) descEl.value = draft.description;
+    }
+    if (typeof window.goToPage === "function") {
+      try { window.goToPage("store"); } catch (_) {}
+    }
+    modal.classList.remove("hidden");
+  }
+
   function renderProfileHistory(items) {
     const listEl = document.getElementById("ku-prof-history-list");
     const cTotal = document.getElementById("ku-ph-total");
@@ -126,6 +184,8 @@
     const cUpd = document.getElementById("ku-ph-updates");
     const cRej = document.getElementById("ku-ph-rejected");
     const arr = Array.isArray(items) ? items : [];
+    const deployed = loadDeployedApps();
+
     const seenSlugs = new Map();
     let updatesCount = 0;
     arr.forEach((x) => {
@@ -134,21 +194,46 @@
       seenSlugs.set(k, (seenSlugs.get(k) || 0) + 1);
     });
     seenSlugs.forEach((cnt) => { if (cnt > 1) updatesCount += (cnt - 1); });
+    deployed.forEach((d) => { updatesCount += Number(d.updates || 0); });
 
-    const readyCount = arr.filter((x) => x.status === "approved_live").length;
+    const readyCount = arr.filter((x) => x.status === "approved_live").length
+      + deployed.filter((d) => d.status === "live" || d.status === "approved_live").length;
     const rejCount = arr.filter((x) => x.status === "rejected").length;
-    if (cTotal) cTotal.textContent = String(arr.length);
+    if (cTotal) cTotal.textContent = String(arr.length + deployed.length);
     if (cReady) cReady.textContent = String(readyCount);
     if (cUpd) cUpd.textContent = String(updatesCount);
     if (cRej) cRej.textContent = String(rejCount);
 
     if (!listEl) return;
-    if (!arr.length) {
-      listEl.innerHTML = `<div style="padding:12px 14px;border-radius:12px;border:1px dashed var(--ku-ice-border-strong);font-size:0.84rem;color:var(--ku-ice-muted);">You haven't uploaded or updated any apps yet. Submit your first <code>.apk</code> or <code>.aab</code> from KHATU STORE to see it tracked here.</div>`;
+    if (!arr.length && !deployed.length) {
+      listEl.innerHTML = `<div style="padding:12px 14px;border-radius:12px;border:1px dashed var(--ku-ice-border-strong);font-size:0.84rem;color:var(--ku-ice-muted);">You haven't deployed or updated any apps yet. Deploy from <strong>Khatu Android Hub</strong> or submit your <code>.apk</code> / <code>.aab</code> from KHATU STORE to see &amp; update it here.</div>`;
       return;
     }
+
+    const deployedHtml = deployed.map((d, idx) => {
+      const when = d.updatedAt ? new Date(d.updatedAt).toLocaleString("en-IN") : "Recently";
+      const isWeb = d.type === "web";
+      const openHref = isWeb ? (d.url || `https://www.khatuuniversal.in/apps/${encodeURIComponent(d.slug)}`) : "/#store";
+      const badgeText = isWeb ? "WEB APP" : "ANDROID APP";
+      const statusTxt = d.status === "live" ? "Live" : d.status === "approved_live" ? "Live on Store" : d.status === "pending_store" ? "Draft → Store" : "Submitted";
+      return `<div class="ku-ph-row" style="border-left:3px solid ${isWeb ? "#2563eb" : "#16a34a"};">
+        <div class="ku-ph-main">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <strong>${esc(d.appName)}</strong>
+            <span class="ks-rpill ${isWeb ? "ok" : "wait"}" style="font-size:0.62rem;">${badgeText}</span>
+            <span class="ks-sub-meta" style="font-weight:700;">v${esc(d.version || "1.0.0")}</span>
+          </div>
+          <span class="ks-sub-meta">${esc(d.slug)} · ${esc(d.category || "Apps")} · ${esc(statusTxt)} · ${esc(when)}</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <a href="${esc(openHref)}" ${isWeb ? 'target="_blank" rel="noopener"' : ""} class="btn btn-ghost btn-sm" style="text-decoration:none;padding:5px 10px;font-size:0.74rem;">Open</a>
+          <button type="button" class="btn btn-accent btn-sm" data-dep-upd="${idx}" style="padding:5px 10px;font-size:0.74rem;">Update</button>
+        </div>
+      </div>`;
+    }).join("");
+
     const slugSeenOrder = new Map();
-    listEl.innerHTML = arr.slice(0, 15).map((sub) => {
+    const subsHtml = arr.slice(0, 15).map((sub) => {
       const k = String(sub.slug || sub.appName || "").toLowerCase();
       const totalForSlug = seenSlugs.get(k) || 1;
       const seenSoFar = (slugSeenOrder.get(k) || 0) + 1;
@@ -167,6 +252,24 @@
         <span class="${pillClass(sub.status)}">${esc(statusLabel(sub.status))}</span>
       </div>`;
     }).join("");
+
+    listEl.innerHTML = deployedHtml + subsHtml;
+    listEl.querySelectorAll("[data-dep-upd]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const d = deployed[Number(btn.getAttribute("data-dep-upd"))];
+        if (!d) return;
+        if (d.type === "web") {
+          window.location.href = "/android-hub?update=" + encodeURIComponent(d.slug);
+        } else {
+          openPrefilledStoreModal({
+            appName: d.appName,
+            category: d.category || "Apps",
+            description: d.description || `Updated release v${bumpPatch(d.version)} of ${d.appName}`
+          });
+          toast(`Loaded ${d.appName} — upload new .apk/.aab to update!`);
+        }
+      });
+    });
   }
 
   async function refreshTracker(filterId) {
@@ -269,10 +372,20 @@
         const prev = loadLocalSubs();
         prev.unshift(sub);
         saveLocalSubs(prev);
+        const slugVal = String(sub.slug || name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "khatu-app");
+        saveDeployedApp({
+          slug: slugVal,
+          appName: name || sub.appName,
+          type: "app",
+          category: cat,
+          description: desc,
+          status: sub.status || "in_review",
+          url: "/#store"
+        });
         renderReceipt(sub);
         renderTracker(prev);
         renderProfileHistory(prev);
-        toast(sub.status === "approved_live" ? "Passed both agents! ETA: 1–2 hrs." : "Submission rejected — check Agent notes.");
+        toast(sub.status === "approved_live" ? "Deployed & saved to Profile! ETA: 1–2 hrs." : "Submission saved to Profile — check Agent notes.");
       } catch (_) {
         toast("Network error sending submission. Try again.");
       } finally {
@@ -291,6 +404,21 @@
     document.querySelectorAll('[data-go="profile"]').forEach((el) => {
       el.addEventListener("click", () => setTimeout(() => refreshTracker(""), 180));
     });
+
+    // Auto-open prefilled Khatu Store deploy modal when coming from Khatu Android Hub -> App Deploy
+    try {
+      const rawDraft = localStorage.getItem(PENDING_STORE_KEY);
+      if (rawDraft) {
+        const draft = JSON.parse(rawDraft);
+        localStorage.removeItem(PENDING_STORE_KEY);
+        if (draft && draft.appName) {
+          setTimeout(() => {
+            openPrefilledStoreModal(draft);
+            toast("Khatu Android Hub app loaded! Select your .apk / .aab to deploy.");
+          }, 320);
+        }
+      }
+    } catch (_) {}
 
     refreshTracker("");
   }
