@@ -478,10 +478,6 @@ const GOOGLE_CLIENT_ID = "898918999674-56765ppo3jh2njtsmnav671tn8hd2br8.apps.goo
       returnToEntry();
       showToast("Signed out — select any Gmail account to sign in.");
     });
-    document.getElementById("prof-clear-cache-btn")?.addEventListener("click", () => {
-      try { localStorage.removeItem("ku_agent_keys_v1"); localStorage.removeItem("ku_api_base_url"); } catch {}
-      if (typeof showToast === "function") showToast("Local browser cache cleared safely.");
-    });
     document.getElementById("entry-guest-btn").addEventListener("click",()=>enterApp("guest",{displayName:"Guest"},false));
     document.getElementById("entry-skip-btn").addEventListener("click",()=>enterApp("skipped",null,false));
 

@@ -858,11 +858,30 @@ kotlin.code.style=official
   // ------------------------------------------------------------------
   function showToast(msg) {
     const el = $("ah-emu-toast");
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add("show");
-    clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => el.classList.remove("show"), 1900);
+    if (el) {
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 1900);
+    }
+    let ideToast = $("ah-ide-toast");
+    if (!ideToast && document.body) {
+      ideToast = document.createElement("div");
+      ideToast.id = "ah-ide-toast";
+      ideToast.setAttribute("role", "status");
+      ideToast.style.cssText = "position:fixed;top:54px;left:50%;transform:translateX(-50%) translateY(-8px);z-index:12000;padding:8px 16px;border-radius:999px;background:rgba(15,23,42,0.94);color:#86efac;border:1px solid rgba(34,197,94,0.55);font-size:0.78rem;font-weight:800;letter-spacing:0.02em;box-shadow:0 12px 28px rgba(0,0,0,0.45);pointer-events:none;opacity:0;transition:opacity .16s ease,transform .16s ease;";
+      document.body.appendChild(ideToast);
+    }
+    if (ideToast) {
+      ideToast.textContent = msg;
+      ideToast.style.opacity = "1";
+      ideToast.style.transform = "translateX(-50%) translateY(0)";
+      clearTimeout(showToast._it);
+      showToast._it = setTimeout(() => {
+        ideToast.style.opacity = "0";
+        ideToast.style.transform = "translateX(-50%) translateY(-8px)";
+      }, 1900);
+    }
   }
 
   function renderEmulator() {
@@ -1360,7 +1379,7 @@ kotlin.code.style=official
     closeMenus();
     if (act === "new-project") openNewProjectModal();
     else if (act === "new-file") openNewFileModal();
-    else if (act === "save-all") { state.dirty = {}; saveState(); renderTabs(); showToast("All files saved"); }
+    else if (act === "save-all") { state.dirty = {}; saveState(); renderTabs(); showToast("Saved successfully"); }
     else if (act === "export-zip" || act === "build-release") exportProjectZip();
     else if (act === "go-home") window.location.href = "/";
     else if (act === "find") { $("ah-findbar").classList.add("open"); $("ah-find-input").focus(); }

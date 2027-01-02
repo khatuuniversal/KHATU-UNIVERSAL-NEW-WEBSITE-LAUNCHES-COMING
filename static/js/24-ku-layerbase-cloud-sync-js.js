@@ -22,6 +22,7 @@
     "ku_software_",
     "ku_flagship_suite_",
     "ku_mobile_studio_",
+    "ku_android_hub_",
     "ku_os_progress_",
     "ku_lab_notebook_pro_",
     "khatu_universal_lab_v1",

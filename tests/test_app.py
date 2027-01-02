@@ -1302,7 +1302,7 @@ def test_v46_hi_en_only_cloud_copy_and_full_layerbase_sync():
         assert k in sync_js, f"Missing sync key/hook: {k}"
     for path in ("/", "/universe/", "/services/", "/pro/", "/tools/"):
         html = client.get(path).text
-        assert "24-ku-layerbase-cloud-sync-js.js?v=3" in html, f"Missing cloud sync v3 on {path}"
+        assert "24-ku-layerbase-cloud-sync-js.js?v=4" in html, f"Missing cloud sync v3 on {path}"
         assert "02-ku-api-config.js" in html, f"Missing API config on {path}"
     assert "rateLimit(\"workspace_write\", 180, 60_000)" in Path("core/layerbase_routes.js").read_text(encoding="utf-8")
 
@@ -1569,7 +1569,7 @@ def test_v69_khatu_android_hub():
     assert r.status_code == 200
     assert "Khatu Android Hub" in r.text
     assert "/static/css/ku-android-hub.css?v=5" in r.text
-    assert "/static/js/ku-android-hub.js?v=5" in r.text
+    assert "/static/js/ku-android-hub.js?v=6" in r.text
     assert client.get("/static/css/ku-android-hub.css").status_code == 200
     assert client.get("/static/js/ku-android-hub.js").status_code == 200
     assert 'href="/android-hub"' in client.get("/").text
@@ -1580,7 +1580,7 @@ def test_v70_android_hub_pro_suite():
     r = client.get("/android-hub/")
     assert r.status_code == 200
     assert "/static/css/ku-android-hub-pro.css?v=4" in r.text
-    assert "/static/js/ku-android-hub.js?v=5" in r.text
+    assert "/static/js/ku-android-hub.js?v=6" in r.text
     assert "/static/js/ku-android-hub-pro.js?v=5" in r.text
     assert "/static/js/02-ku-api-config.js?v=12" in r.text
     assert client.get("/static/css/ku-android-hub-pro.css").status_code == 200
@@ -1847,3 +1847,28 @@ def test_v82_india_max_hub():
 
     for fp in ["static/css/ku-ah-india-max.css", "static/js/ku-ah-india-max.js", "android-hub/index.html"]:
         assert not re.search(r"[\u0900-\u097F]", Path(fp).read_text(encoding="utf-8")), fp
+
+
+def test_v83_android_hub_save_layerbase_and_no_clear_cache():
+    import re
+    from pathlib import Path
+
+    # 1. Silent Layerbase sync + Saved successfully message on /android-hub
+    sync_js = client.get("/static/js/24-ku-layerbase-cloud-sync-js.js").text
+    assert "ku_android_hub_" in sync_js
+
+    hub_js = client.get("/static/js/ku-android-hub.js").text
+    assert "Saved successfully" in hub_js
+
+    ah = client.get("/android-hub/").text
+    assert "/static/js/24-ku-layerbase-cloud-sync-js.js?v=4" in ah
+    assert "/static/js/ku-android-hub.js?v=6" in ah
+    assert not re.search(r"[\u0900-\u097F]", ah)
+    assert not re.search(r"[\u0900-\u097F]", hub_js)
+
+    # 2. Clear Storage / Clear Cache removed from Profile & 03-chunk.js
+    home = client.get("/").text
+    assert "prof-clear-cache-btn" not in home
+    assert "Clear Storage" not in home
+    assert Path("index.html").read_bytes() == Path("templates/app.html").read_bytes()
+    assert "prof-clear-cache-btn" not in client.get("/static/js/03-chunk.js").text
