@@ -1782,17 +1782,17 @@ def test_v80_android_hub_lock_and_site_speed():
 
     home = client.get("/").text
     assert Path("index.html").read_bytes() == Path("templates/app.html").read_bytes()
-    assert "/core/androidHubLock.js?v=2" in home
+    assert "/core/androidHubLock.js?v=3" in home
     assert 'data-ah-lock="1"' in home
     assert "#dc2626" in home or "#ef4444" in home
     assert "ku-ah-locked" in home
 
     about = client.get("/about/").text
-    assert "/core/androidHubLock.js?v=2" in about
+    assert "/core/androidHubLock.js?v=3" in about
     assert 'data-ah-lock="1"' in about
 
     ah = client.get("/android-hub/").text
-    assert "/core/androidHubLock.js?v=2" in ah and 'data-gate-page="1"' in ah
+    assert "/core/androidHubLock.js?v=3" in ah and 'data-gate-page="1"' in ah
     assert "ku-ah-page-locked" in ah
 
     st_js = client.get("/static/js/store-easy-submit.js").text
@@ -1821,7 +1821,7 @@ def test_v81_passcode_1234_and_studio_pro():
     assert "unlockSession" in lock_js
 
     ah = client.get("/android-hub/").text
-    assert "/core/androidHubLock.js?v=2" in ah
+    assert "/core/androidHubLock.js?v=3" in ah
     assert "/static/css/ku-ah-studio-pro.css?v=1" in ah
     assert "/static/js/ku-ah-studio-pro.js?v=1" in ah
 
@@ -1896,3 +1896,12 @@ def test_v85_full_audit_animations_and_200_agents():
         assert "ku-guardian-100.js?v=13" in html, f"Missing 24/7 Guardian on {path}"
         assert "ku-motion.css?v=6" in html, f"Missing ku-motion.css?v=6 on {path}"
     assert Path("index.html").read_bytes() == Path("templates/app.html").read_bytes()
+
+
+def test_v86_single_lock_icon():
+    lock_js = client.get("/core/androidHubLock.js").text
+    assert '[aria-label="Locked"], svg' in lock_js
+    home = client.get("/").text
+    assert home.count("ku-ah-lock-ico sm") == 1
+    about = client.get("/about/").text
+    assert about.count("ku-ah-lock-ico sm") == 2

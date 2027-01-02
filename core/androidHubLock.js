@@ -330,7 +330,7 @@
       a.setAttribute("data-ah-lock", "1");
       a.setAttribute("aria-label", (a.getAttribute("aria-label") || "Khatu Android Hub") + " (Locked until 4 March 2027)");
       a.title = "Locked — Open from KU · 4 March 2027 Launch Date";
-      if (!a.querySelector(".ku-ah-lock-ico, .ku-ah-lock-badge")) {
+      if (!a.querySelector('.ku-ah-lock-ico, .ku-ah-lock-badge, [aria-label="Locked"], svg')) {
         var strong = a.querySelector("strong");
         if (strong) {
           var badge = el("span", "ku-ah-lock-badge", "LOCKED");
